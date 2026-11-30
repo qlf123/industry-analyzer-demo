@@ -46,6 +46,49 @@
         '成长星按行为发生时间归入所选统计周期（本周 / 本月 / 本学期 / 本学年），切换周期只改统计范围，不改历史记录。',
         '教研贡献只统计本人提交的记录，他人提交不计入个人成长星。'
       ]
+    },
+    {
+      page: 'teacher-tasks.html', portal: '教师端', module: '我的课程 · 教学进度', target: '.mc .mc-big', where: 'append', kind: 'rule',
+      title: '「已上 / 总课次」怎么算', open: 'teacher-tasks.html?t=courses&u=ACC-HE&pn=1',
+      items: [
+        '分母 = 有效课次：该课程计划下全部课次，排除待教务审核、已驳回、已停用的课次。',
+        '分子 = 已下课的有效课次：下课时间已过即计入，与是否发布学习内容无关，也不依赖老师手动标记。',
+        '同页每张课程卡片都按这个口径计算，进度条长度 = 已上 / 有效课次。'
+      ]
+    },
+    {
+      page: 'teacher-tasks.html', portal: '教师端', module: '我的课程 · 技能达成率', target: '.mc .mc-kv span', where: 'append', kind: 'rule',
+      title: '技能达成率怎么算', prd: 'PRD 学情统计口径（章节待补）', open: 'teacher-tasks.html?t=courses&u=ACC-HE&pn=1',
+      items: [
+        '技能达成率 = 达成人次 ÷（老师已下发的技能数 × 班级人数）。',
+        '老师下发过的技能才进入分母；老师没下发过的技能（无论什么课，包括公共基础课）全部不计入，卡片上正常展示百分比而不是隐藏。',
+        '已下发技能中，学生未提交、被退回后未重交的，按未达成处理：计入分母，不计入达成人次。',
+        '还没教的已下发技能也计入分母，学生这部分视为未达成。'
+      ]
+    },
+    {
+      page: 'teacher-tasks.html', portal: '教师端', module: '我的课程 · 知识点掌握率', target: '.mc .mc-kv + .mc-bar + .mc-kv span', where: 'append', kind: 'rule',
+      title: '知识点掌握率怎么算', prd: 'PRD 学情统计口径（章节待补）', open: 'teacher-tasks.html?t=courses&u=ACC-HE&pn=1',
+      items: [
+        '知识点掌握率 = 掌握人次 ÷（老师已下发的知识点数 × 班级人数），按全班逐生判断后汇总。',
+        '老师下发过的知识点才进入分母；无论什么课（包括公共基础课），老师没下发过的知识点全部不计入。',
+        '每名学生对已下发的知识点，取最近一次老师确认的评价（含退回）判断是否掌握。',
+        '最近一次评价没考查到的已下发知识点记为未评价，进退分母但按未掌握处理。'
+      ]
+    },
+    {
+      page: 'teacher-tasks.html', portal: '教师端', module: '学情 · 学生明细', target: '.stu-detail-card .blk-t', where: 'append',
+      status: 'design', prio: 'P1', open: 'teacher-tasks.html?t=courses&u=ACC-HE&pn=1',
+      note: '学情中的学生明细处于设计阶段：当前按未达成多的排前、点行展开逐项明细，排序规则、默认筛选维度、导出字段、点击「查看提交」跳转详情还是弹窗等口径均待定。'
+    },
+    {
+      page: 'teacher-tasks.html', portal: '教师端', module: '我的课程 · 待处理', target: '.mc .mc-body .mc-col:nth-of-type(3) .mc-h', where: 'append', kind: 'rule',
+      title: '三个待处理数字怎么算', open: 'teacher-tasks.html?t=courses&u=ACC-HE&pn=1',
+      items: [
+        '「次课内容还没下发」= 上课开始时间已过、内容仍未发布的有效课次；这些课次已按下课时间计入教学进度，补发只影响学生能否收到内容。',
+        '「份作业待评价」= 已发布任务下学生已提交、老师还没确认的作业份数，跨课次汇总；退回待重交的不计入。',
+        '「次课 3 天内上、还没发布」= 未来 3 天内开始、当前未发布的有效课次；待审核、已驳回、已停用的课次不计。'
+      ]
     }
   ];
 

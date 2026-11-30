@@ -1,6 +1,7 @@
 # 项目约定（2026-11-25，细节见日志）
 
 ## 范围与铁律
+- **讨论≠授权**：用户说「先讨论/先给方案/不要直接改/再考虑」时**禁止改代码**，只分析给选项；必须等明确「改/按方案X做/开始」才动手（2026-11-27 用户明确立规，违反过一次：方案讨论中直接改了分组）。已写入用户级 ~/.workbuddy/MEMORY.md
 - 只改 industry-analyzer-demo；**PRD 冻结**：页面调整不主动同步 PRD，明说「同步 PRD」才统一同步
 - **load 铁律**：teacher-kit.js load() 最新版直通（当前 **v22**）；v21→22 seedExtSkills、v20→22 +seedFbDemo、v17–19 走 upFrom17(s) 统一链；**v13–16 升 17 后 return upFrom17**（旧写法落穿误触重置，已修），v12→13 落 v13 分支；seed 路径跑全链再 s2.v=22。坑：migratePubs 判定 `!c.publishes||!c.publishes.length`（[] truthy）；验证「写新数据→刷新→仍在」
 - 调试 `?u=ACC-LI`；学情 `#course/CP1/stat`、学生 `#course/CP1/stu`、备课资源 `?t=res`；agent-browser 同 URL 加 `?r=N` 才重载；本地服务器 run_in_background 启动
