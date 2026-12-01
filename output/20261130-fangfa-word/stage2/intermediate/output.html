@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="docx-page-size" content="A4">
+  <title>《美食制作虚拟仿真设计与实践》《旅游文创产品定制开发》工具及方法论支持方案</title>
+  <style>
+  /* --- CSS @page 页面模型：正文页脚居中页码 --- */
+  @page {
+    @bottom-center { content: counter(page); }
+  }
+
+  :root {
+    /* ===== design tokens（business-modern 主题注入） ===== */
+    --typography-fontFamily-heading: var(--typography-fontFamily-heading, "微软雅黑", "Microsoft YaHei", "PingFang SC");
+    --typography-fontFamily-body: var(--typography-fontFamily-body, "微软雅黑", "Microsoft YaHei", "PingFang SC");
+    --typography-fontSize-title: var(--typography-fontSize-title, 28pt);
+    --typography-fontSize-h1: var(--typography-fontSize-h1, 20pt);
+    --typography-fontSize-sectionHeader: var(--typography-fontSize-sectionHeader, 13pt);
+    --typography-fontSize-h2: var(--typography-fontSize-h2, 11pt);
+    --typography-fontSize-h3: var(--typography-fontSize-h3, 10pt);
+    --typography-fontSize-body: var(--typography-fontSize-body, 9pt);
+    --typography-fontSize-small: var(--typography-fontSize-small, 8pt);
+    --typography-lineHeight-body: var(--typography-lineHeight-body, 1.6);
+    --typography-fontWeight-heading: var(--typography-fontWeight-heading, 600);
+    --typography-fontWeight-body: var(--typography-fontWeight-body, 400);
+    --color-primary: var(--color-primary, #1565C0);
+    --color-secondary: var(--color-secondary, #0288D1);
+    --color-accent: var(--color-accent, #00897B);
+    --color-text: var(--color-text, #212121);
+    --color-textSecondary: var(--color-textSecondary, #616161);
+    --color-heading: var(--color-heading, #1A237E);
+    --color-divider: var(--color-divider, #E0E0E0);
+    --color-background: var(--color-background, #FFFFFF);
+    --color-surface: var(--color-surface, #F5F7FA);
+    --spacing-paragraph: var(--spacing-paragraph, 0.75em);
+    --spacing-indent: var(--spacing-indent, 0em);
+    --spacing-sectionGap: var(--spacing-sectionGap, 2.5em);
+    --spacing-cardPadding: var(--spacing-cardPadding, 1.5em);
+    --layout-marginTop: var(--layout-marginTop, 2.5cm);
+    --layout-marginBottom: var(--layout-marginBottom, 2.0cm);
+    --layout-marginLeft: var(--layout-marginLeft, 2.5cm);
+    --layout-marginRight: var(--layout-marginRight, 2.5cm);
+    --decoration-headingBorderWidth: var(--decoration-headingBorderWidth, 4px);
+    --decoration-cardShadow: var(--decoration-cardShadow, 0 2px 8px rgba(0,0,0,0.08));
+
+    /* ===== 本地别名映射 ===== */
+    --fs-title: var(--typography-fontSize-h1);
+    --fs-h2: var(--typography-fontSize-sectionHeader);
+    --fs-h3: var(--typography-fontSize-h2);
+    --fs-body: var(--typography-fontSize-body);
+    --fs-small: var(--typography-fontSize-small);
+    --ff-heading: var(--typography-fontFamily-heading);
+    --ff-body: var(--typography-fontFamily-body);
+    --lh-body: var(--typography-lineHeight-body);
+    --fw-heading: var(--typography-fontWeight-heading);
+    --fw-body: var(--typography-fontWeight-body);
+    --color-muted: var(--color-textSecondary);
+    --color-border: var(--color-divider);
+    --color-bg: var(--color-background);
+    --color-highlight: var(--color-surface);
+    --page-content-width: var(--layout-contentWidth, 15.6cm);
+    --margin-page: var(--layout-marginTop, 2.5cm);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--ff-body);
+    font-size: var(--fs-body);
+    line-height: var(--lh-body);
+    font-weight: var(--fw-body);
+    color: var(--color-text);
+    background: var(--color-bg);
+    max-width: var(--page-content-width);
+    margin-left: auto;
+    margin-right: auto;
+    padding-top: var(--layout-marginTop);
+    padding-bottom: var(--layout-marginBottom);
+    padding-left: var(--layout-marginLeft);
+    padding-right: var(--layout-marginRight);
+  }
+
+  /* ===== 文档标题区 ===== */
+  .report-title {
+    font-size: var(--fs-title);
+    font-family: var(--ff-heading);
+    font-weight: var(--fw-heading);
+    line-height: var(--typography-lineHeight-title, 1.3);
+    color: var(--color-heading);
+    text-align: center;
+    margin-top: var(--spacing-cardPadding);
+    margin-bottom: var(--spacing-sectionGap);
+    padding-bottom: var(--spacing-cardPadding);
+    border-bottom: 2px solid var(--color-primary);
+  }
+
+  /* ===== 目录 ===== */
+  .doc-toc {
+    background: var(--color-highlight);
+    border-left: var(--decoration-headingBorderWidth) solid var(--color-primary);
+    padding: var(--spacing-cardPadding);
+    margin-bottom: var(--spacing-sectionGap);
+    border-radius: 0 var(--radius-card, 8px) var(--radius-card, 8px) 0;
+  }
+  .doc-toc .toc-title {
+    font-family: var(--ff-heading);
+    font-weight: var(--fw-heading);
+    font-size: var(--fs-h3);
+    color: var(--color-heading);
+    margin-bottom: var(--spacing-paragraph);
+  }
+  .doc-toc ol { padding-left: 1.5em; }
+  .doc-toc li { margin-bottom: 0.4em; font-size: var(--fs-body); }
+  .doc-toc a { color: var(--color-primary); text-decoration: none; }
+
+  /* ===== 正文标题层级 ===== */
+  h2.section-heading {
+    font-size: var(--fs-h2);
+    font-family: var(--ff-heading);
+    font-weight: var(--fw-heading);
+    color: var(--color-heading);
+    border-left: var(--decoration-headingBorderWidth) solid var(--color-primary);
+    padding-left: var(--spacing-paragraph);
+    margin-top: var(--spacing-sectionGap);
+    margin-bottom: var(--spacing-paragraph);
+    line-height: 1.4;
+  }
+  h3.subsection-heading {
+    font-size: var(--fs-h3);
+    font-family: var(--ff-heading);
+    font-weight: var(--fw-heading);
+    color: var(--color-heading);
+    margin-top: var(--spacing-cardPadding);
+    margin-bottom: var(--spacing-paragraph);
+  }
+
+  /* ===== 正文段落与列表 ===== */
+  p.body-paragraph { margin-bottom: var(--spacing-paragraph); text-align: justify; }
+  ul.content-list, ol.content-list {
+    margin-bottom: var(--spacing-paragraph);
+    padding-left: 2em;
+  }
+  ul.content-list li, ol.content-list li { margin-bottom: var(--spacing-paragraph); text-align: justify; }
+  strong { font-weight: var(--fw-heading); color: var(--color-text); }
+
+  /* ===== 强调说明块（单段落 CSS 强调） ===== */
+  p.emphasis-note {
+    border-left: 3px solid var(--color-accent);
+    background: var(--color-highlight);
+    padding: var(--spacing-paragraph) var(--spacing-cardPadding);
+    margin-bottom: var(--spacing-paragraph);
+    text-align: justify;
+    border-radius: 0 var(--radius-card, 8px) var(--radius-card, 8px) 0;
+  }
+  </style>
+</head>
+<body>
+
+  <h1 class="report-title">《美食制作虚拟仿真设计与实践》《旅游文创产品定制开发》工具及方法论支持方案</h1>
+
+  <nav class="doc-toc" aria-label="文档目录">
+    <p class="toc-title">目录</p>
+    <ol class="toc-list">
+      <li><a href="#section-1">一、整体支持模式</a></li>
+      <li><a href="#section-2">二、方法论之一：知识体系架构（模块化拆解标准）</a></li>
+      <li><a href="#section-3">三、方法论之二：资源封装与组合方法</a></li>
+      <li><a href="#section-4">四、两门课程的落地</a></li>
+      <li><a href="#section-5">五、专属开发工作台工具</a></li>
+    </ol>
+  </nav>
+
+  <main class="report-body">
+
+    <h2 class="section-heading" id="section-1">&nbsp;&nbsp;一、整体支持模式</h2>
+    <p class="body-paragraph">两门课程统一采用「模块化课程开发方法论 + 课程开发工作台」的标准化支撑模式：方法论定规范（怎么拆、怎么封装、怎么组合），工作台做落地（建体系、生成资源、管理复用）。这与实施方案"可拆解、可组合、可修改、可快速使用"的资源建设目标一一对应。</p>
+
+    <h2 class="section-heading" id="section-2">&nbsp;&nbsp;二、方法论之一：知识体系架构（模块化拆解标准）</h2>
+    <p class="body-paragraph">知识体系按课程 → 任务 → 技能 → 知识点等层级逐层拆解教学内容，形成结构化、可复用的教学标准。</p>
+    <ul class="content-list">
+      <li>知识体系按专业组织，修订经审核发布产生新版本，旧版本保留可查</li>
+      <li>对应到两门课程：按实施方案的模块架构（底层共享 / 中层融合 / 上层互选）建入知识体系，实现模块可拆、可组、可替换</li>
+    </ul>
+
+    <h2 class="section-heading" id="section-3">&nbsp;&nbsp;三、方法论之二：资源封装与组合方法</h2>
+
+    <h3 class="subsection-heading">（一）资源颗粒化封装〔实施方案三（一）〕</h3>
+    <p class="body-paragraph">将课程内容拆解为最小可复用单元：资源包记录所属任务与技能、关联知识点，并按实施方案元数据规范（所属模块、前置要求、学时、难度等级、适用场景）完成标注封装，支持快速检索与灵活调用。</p>
+
+    <h3 class="subsection-heading">（二）模块化组合机制〔实施方案三（二）〕</h3>
+    <ul class="content-list">
+      <li><strong>自由组合</strong>：教师根据教学需求，从资源库选取模块组装个性化课程方案</li>
+      <li><strong>动态调整</strong>：某模块内容需更新时仅替换该模块，无需重构整门课程</li>
+      <li><strong>弹性扩展</strong>：新开发模块可随时插入现有体系，实现课程持续迭代</li>
+    </ul>
+
+    <h2 class="section-heading" id="section-4">&nbsp;&nbsp;四、两门课程的落地</h2>
+
+    <h3 class="subsection-heading">（一）《美食制作虚拟仿真设计与实践》</h3>
+    <p class="body-paragraph">按实施方案"认知—操作—创新"三阶能力递进建知识体系——底层共享：烹饪文化认知、虚拟仿真操作基础；中层融合：中式烹饪实训、西式烘焙实训、食品营养与配餐；上层互选：创意菜品设计、虚实融合综合实践。中层模块可继续拆分子模块（如中式烹饪实训拆为鲁菜、川菜、粤菜制作），AI 按技能生成全流程教学资源。</p>
+
+    <h3 class="subsection-heading">（二）《旅游文创产品定制开发》</h3>
+    <p class="body-paragraph">按"文化挖掘—设计开发—运营推广"全链条建体系——底层共享：文旅产业认知、设计思维与工具；中层融合：文化IP开发、文创产品设计、定制化服务设计；上层互选：品牌运营与营销、项目制综合实战。项目制综合实战按"需求对接—设计—打样—交付"组织任务，企业真实案例、项目文档以单个案例 / 单份文档为单位封装入库、挂载技能。</p>
+
+    <h3 class="subsection-heading">（三）课程间关系</h3>
+    <p class="emphasis-note">&nbsp;&nbsp;底层共享模块两课程完全通用；中层融合模块保留交叉选学接口（美食课程学生可选修文创的"文化IP开发"模块，反之亦然）；上层互选模块完全开放跨课程组合。</p>
+
+    <h2 class="section-heading" id="section-5">&nbsp;&nbsp;五、专属开发工作台工具</h2>
+    <ol class="content-list">
+      <li><strong>知识体系编辑与版本管理</strong>：按专业组织、审核发版、旧版本保留可查——对应实施方案"动态调整、持续迭代"要求</li>
+      <li><strong>AI 备课工作台</strong>：课次备课、需求直接生成两种入口，系统自动匹配知识体系中的任务与技能；资源类型覆盖课件、教案、情景互动游戏、图片素材、视频素材五类；教案结构可选精简 / 标准 / 完整；微课视频、企业案例等资源支持上传入库</li>
+      <li><strong>资源挂载与复用</strong>：资源包自动关联课次，存入备课资源，可按技能 / 知识点检索复用；虚拟仿真项目等课程特色资源以资源文件形式挂载到对应任务 / 技能</li>
+      <li><strong>考核评价与学情分析</strong>：按技能 / 知识点统计达成与掌握情况，辅助教师掌握学情〔对应实施方案应用层"考核评价、学情分析"功能〕</li>
+    </ol>
+
+  </main>
+
+</body>
+</html>

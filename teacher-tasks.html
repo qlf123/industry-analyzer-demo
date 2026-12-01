@@ -95,9 +95,7 @@
 .rs-hsort i{font-style:normal;font-size:10px;color:var(--muted);line-height:1}
 .rs-hsort.on{color:var(--ink)}
 .rs-hsort.on i{color:var(--brand)}
-/* 备课资源：规模概览 / 批量选择 / 复选框列（2026-11-25） */
-.rs-stats{display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:-2px 2px 12px}
-.rs-stats b{color:var(--ink);font-weight:600}
+/* 备课资源：批量选择 / 复选框列（2026-11-25）；规模概览 .rs-stats 已随顶部统计删除（2026-12-01） */
 .rs-n .rs-l2{margin-top:4px;font-size:11.5px;line-height:1.4}
 .rs-row .rs-n b{color:var(--ink)}
 .rs-n{min-width:0;display:flex;flex-direction:column}.rs-n b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rs-n span{font-size:11.5px;color:var(--muted);font-family:var(--mono)}
@@ -434,7 +432,7 @@ a.stat:hover .go{opacity:1}
     var t = (S.edu.terms || []).filter(function (x) { return ((x.year || '') + ' ' + (x.term || '')) === term; })[0];
     return t && t.start ? mondayOf(t.start.replace(' ', 'T')) : mondayOf(new Date());
   }
-  var RF = { q: '', qtag: '', st: '', from: '', to: '', course: '', type: '', src: '', pkg: '', sort: '' };
+  var RF = { q: '', qtag: '', st: '', from: '', to: '', course: '', type: '', src: '', pkg: '', own: '', sort: '' };   // own=归属筛选（2026-11-30，12-01 去掉「独立文件」）：'' / 'pkg:名'备课资源包 / 'kb:名'知识库，仅资料库完整视图渲染与生效
   function save() { TK.save(S); }
   // 审计：关键状态变化（发布、评价、证据、补训 / 辅导、改进建议）记入平台审计日志（管理端「系统配置 › 操作日志」查看）
   function audit(action, object, before, after) {
@@ -1250,6 +1248,7 @@ a.stat:hover .go{opacity:1}
     return out;
   }
   function resList(only, emptyTxt, fileOnly, kbOnly) {
+    if (RF.own === 'self') RF.own = '';   // 12-01 归属下拉去掉「独立文件」：旧选中值归一化为全部归属，避免列表被静默过滤空
     // 只显示已生成的资源；生成中、生成失败的在工作台的任务列表里看（2026-11-11 定）
     // 2026-11-19 定位收窄：只做资源管理（上传 / 编辑 / 删除 / 预览下载 + 展示关联技能、知识点），
     // 关联课次、复用、下发引导等教学层面操作与「待关联 / 已关联」分组全部去掉，单一列表
@@ -1259,7 +1258,8 @@ a.stat:hover .go{opacity:1}
     var tagHit = function (r) { return !RF.qtag || !!RF.qtag.split(/\s+/).filter(Boolean).every(function (kw) { return resTagText(r).indexOf(kw) >= 0 || (r.files || []).some(function (f) { return resTagText(r, f).indexOf(kw) >= 0; }); }); };   // 多词 AND
     var list = all.filter(function (r) {
       var pkgHit = !RF.pkg || (RF.pkg === '未归属' ? !r.name : r.name === RF.pkg);
-      return pkgHit && qHit(r) && tagHit(r) && (only || !RF.course || resCourse(r) === RF.course) && (!RF.type || r.files.some(function (f) { return normFT(f.type) === RF.type; })) && (!RF.src || resSrc(r) === RF.src);
+      var ownHit = only || !RF.own || (RF.own.indexOf('pkg:') === 0 && r.name === RF.own.slice(4));   // 归属筛选仅资料库完整视图生效（避免本课资料视图静默隐藏）；12-01 去掉 self 独立文件分支
+      return ownHit && pkgHit && qHit(r) && tagHit(r) && (only || !RF.course || resCourse(r) === RF.course) && (!RF.type || r.files.some(function (f) { return normFT(f.type) === RF.type; })) && (!RF.src || resSrc(r) === RF.src);
     }).sort(function (a, b) { return a.createdAt < b.createdAt ? 1 : -1; });
     // 知识库文档自动映射（2026-11-25：备课资源=资料库，知识库文件天然属于资料库；只读、不可删除）
     var kbDocs = allKbDocs();
@@ -1267,35 +1267,34 @@ a.stat:hover .go{opacity:1}
     var kbList = (only && !kbOnly) ? [] : kbDocs.filter(function (x) {
       var d = x.d;
       if (kbOnly) return kbOnly(x);
-      return (!RF.q || (d.name || '').indexOf(RF.q) >= 0 || (x.kbName || '').indexOf(RF.q) >= 0) && !RF.qtag && (!only || !RF.course) && !RF.pkg && (!RF.type || KB_TYPE[d.cat] === RF.type) && (!RF.src || RF.src === '知识库');   // 本课资料不展示「课程」筛选，避免资料库带过来的课程筛选把知识库文件静默隐藏；知识库文档无技能/知识点标注，qtag 搜索时不命中
+      return (!RF.q || (d.name || '').indexOf(RF.q) >= 0 || (x.kbName || '').indexOf(RF.q) >= 0) && !RF.qtag && (!only || !RF.course) && !RF.pkg && (!RF.own || (only ? true : RF.own.indexOf('kb:') === 0 && (x.kbName || '') === RF.own.slice(3))) && (!RF.type || KB_TYPE[d.cat] === RF.type) && (!RF.src || RF.src === '知识库');   // 本课资料不展示「课程」筛选，避免资料库带过来的课程筛选把知识库文件静默隐藏；知识库文档无技能/知识点标注，qtag 搜索时不命中；归属筛选仅完整视图生效（选资源包或知识库时另一类文件自然排除）
     });
     var sel = function (k, all0, opts) { return '<select class="sel" data-rf="' + k + '"><option value="">' + all0 + '</option>' + opts.map(function (o) { return '<option' + (RF[k] === o ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>'; };
     var pkgNames = [].concat.apply([], all.map(function (r) { return r.name ? [r.name] : ['未归属']; })).filter(function (n, i, a) { return a.indexOf(n) === i; }).sort();
+    // 归属下拉（2026-11-30 方案A；12-01 去掉「独立文件」选项）：只列 备课资源包📦 + 知识库📚，避免两个下拉互相静默清零；value 带前缀防包名/库名撞名。独立文件（无包名的自传文件）用「来源=自传文件」筛
+    var kbNames = []; kbDocs.forEach(function (x) { if (x.kbName && kbNames.indexOf(x.kbName) < 0) kbNames.push(x.kbName); });
+    var ownSel = '<select class="sel" data-rf="own"><option value="">全部归属</option>'
+      + pkgNames.filter(function (n) { return n !== '未归属'; }).map(function (n) { return '<option value="pkg:' + esc(n) + '"' + (RF.own === 'pkg:' + n ? ' selected' : '') + '>📦 ' + esc(n) + '</option>'; }).join('')
+      + kbNames.map(function (n) { return '<option value="kb:' + esc(n) + '"' + (RF.own === 'kb:' + n ? ' selected' : '') + '>📚 ' + esc(n) + '</option>'; }).join('')
+      + '</select>';
     // 表头排序（2026-11-25）：点列头切换升/降序；仅备课资源可排序
     var sortHead = function (k, label) {
       if (only) return '<span>' + label + '</span>';
       var cur = RF.sort || 'time-desc', pp0 = cur.split('-'), on = pp0[0] === k;
       return '<span class="rs-hsort' + (on ? ' on' : '') + '" data-sort="' + k + '">' + label + '<i>' + (on ? (pp0[1] === 'asc' ? '↑' : '↓') : '↕') + '</i></span>';
     };
-    // 规模概览 + 批量操作（2026-11-25 新增，仅备课资源）
-    var statFiles = 0; all.forEach(function (r) { statFiles += (r.files || []).length; });
-    var wkAgo = (function () { var d0 = new Date(Date.now() - 7 * 864e5), p = function (n) { return (n < 10 ? '0' : '') + n; }; return d0.getFullYear() + '-' + p(d0.getMonth() + 1) + '-' + p(d0.getDate()); })();
-    var recentN = 0; all.forEach(function (r) { if ((r.createdAt || '') >= wkAgo) recentN++; }); kbDocs.forEach(function (x) { if ((x.d.time || '') >= wkAgo) recentN++; });
-    var statsHtml = '';
-    if (!only) {
-      // 批量操作条已隐藏（2026-11-26）：行内复选框、表头复选框列同步不渲染；数据层批量下载/删除逻辑保留备恢复
-      statsHtml = '<div class="rs-stats"><span>共 <b>' + (statFiles + kbDocs.length) + '</b> 个文件</span><span>知识库 <b>' + kbDocs.length + '</b></span><span>近 7 天新增 <b>' + recentN + '</b></span></div>';
-    }
+    // 顶部规模概览（共 N 个文件 / 知识库 N / 近 7 天新增）已删除（2026-12-01 用户确认不要）
+    // 批量操作条已隐藏（2026-11-26）：行内复选框、表头复选框列同步不渲染；数据层批量下载/删除逻辑保留备恢复
     // 来源筛选（2026-11-29）：value 保持底层值供筛选逻辑用，显示文字用对外口径
     var srcOpts = [['AI 生成', '备课资源'], ['上传', '自传文件'], ['知识库', '知识库']];
     var selSrc = '<select class="sel" data-rf="src"><option value="">全部来源</option>' + srcOpts.map(function (o) { return '<option value="' + o[0] + '"' + (RF.src === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>';
-    var h = statsHtml + '<div class="rs-bar">' + (only ? '' : sel('course', '全部课程', courses)) + sel('type', '全部类型', FTYPES) + selSrc + (only ? sel('pkg', '全部资源包', pkgNames) : '') +
+    var h = '<div class="rs-bar">' + (only ? '' : sel('course', '全部课程', courses)) + sel('type', '全部类型', FTYPES) + selSrc + (only ? '' : ownSel) + (only ? sel('pkg', '全部资源包', pkgNames) : '') +
       '<input class="inp search" data-rf="q" placeholder="搜索名称" value="' + esc(RF.q) + '" style="width:155px">' +
       '<input class="inp search" data-rf="qtag" placeholder="搜索知识点、技能" value="' + esc(RF.qtag) + '" style="width:175px">' +
       '<span style="display:flex;gap:8px;margin-left:auto">' + (only ? '' : '<button class="btn-s" type="button" data-rup style="height:32px">上传资源</button>') + '</span></div>';
     // 空态区分（2026-11-25）：无数据 → 引导上传；筛选无结果 → 清除筛选
     if (!list.length && !kbList.length) {
-      var hasFilter = RF.q || RF.qtag || RF.type || RF.src || RF.pkg || (!only && RF.course);   // 本课资料不看「课程」筛选，避免误判为“没有符合条件的文件”
+      var hasFilter = RF.q || RF.qtag || RF.type || RF.src || RF.pkg || (!only && RF.course) || (!only && RF.own);   // 本课资料不看「课程/归属」筛选，避免误判为“没有符合条件的文件”
       if (hasFilter) return h + '<div class="card empty2">没有符合条件的文件<br><button class="btn-s" type="button" data-rfclear style="margin-top:10px">清除筛选</button></div>';
       return h + '<div class="card empty2">' + (emptyTxt || '资料库还没有文件<br><button class="btn-s" type="button" data-rup style="margin-top:10px">上传资源</button>') + '</div>';
     }
@@ -1351,7 +1350,7 @@ a.stat:hover .go{opacity:1}
     kbList.forEach(function (x) {
       var d = x.d, kbt = { text: '文档', image: '图片', av: '视频' }[d.cat] || '文档';
       // 文件名第二行：与备课资源文件显示「📦 资源包名」对齐，知识库文件显示「📦 知识库名称」（2026-11-30）
-      var kbMeta = x.kbName ? '<div class="rs-l2"><span class="note">📦 ' + esc(x.kbName) + '</span></div>' : '';
+      var kbMeta = x.kbName ? '<div class="rs-l2"><span class="note">📚 ' + esc(x.kbName) + '</span></div>' : '';
       rows.push({ t: d.time, n: d.name, ty: kbt, sz: d.size, h: '<div class="rs-row"><div class="rs-n"><b title="' + esc(d.name) + '">' + esc(d.name) + '</b>' + kbMeta + '</div>' +
         '<div class="rs-t"><span class="rs-chip"><i style="background:' + (FT_COLOR_NORM[kbt] || '#7f63d8') + '"></i>' + esc(kbt) + '</span></div>' +
         '<div class="rs-sc"><span class="rs-src">知识库</span></div>' +
@@ -1361,7 +1360,7 @@ a.stat:hover .go{opacity:1}
     });
     // 排序（2026-11-25，仅备课资源）：时间 / 名称 / 类型 / 大小
     if (!rows.length) {
-      var hasFilter2 = RF.q || RF.qtag || RF.type || RF.src || RF.pkg || (!only && RF.course);
+      var hasFilter2 = RF.q || RF.qtag || RF.type || RF.src || RF.pkg || (!only && RF.course) || (!only && RF.own);
       return h + '<div class="card empty2">' + (hasFilter2 ? '没有符合条件的文件<br><button class="btn-s" type="button" data-rfclear style="margin-top:10px">清除筛选</button>' : (emptyTxt || '资料库还没有文件')) + '</div>';
     }
     var so = only ? 'time-desc' : (RF.sort || 'time-desc'), soK = so.split('-')[0], soD = so.split('-')[1] === 'asc' ? 1 : -1;
@@ -2995,19 +2994,32 @@ a.stat:hover .go{opacity:1}
     function aiOf(sid) { return ((s.ai && s.ai.items) || []).find(function (x) { return x.sid === sid; }); }
     function teOf(sid) { return ((s.teacher && s.teacher.items) || []).find(function (x) { return x.sid === sid; }); }
     function gradeNow() { return crit.length ? TK.overall(items) : grade1; }
+    // 技能达标两档（2026-12-01）：老师逐项只判「达成 / 未达成」，与知识点「掌握 / 未掌握」及学情状态词（SN.ok/no）统一。
+    // 底层 grade 仍存三档值（沿用 resSrc/resSrcLabel 的「底层值 + 对外文案」模式）：达成=合格、未达成=需改进，
+    // 故 statModel 达成判定、成长值 STU_STAR、学习证据、mock 数据全部零改动；AI 初评列保留其细粒度等级供参考。
+    var SK2 = [['达成', '合格'], ['未达成', '需改进']];
+    function reached(g) { return !!g && g !== '需改进' && g !== '未达成'; }
+    function sktag(g) { return g ? '<span class="tag ' + (reached(g) ? 'g' : 'r') + '">' + (reached(g) ? '达成' : '未达成') + '</span>' : '—'; }
     // 知识点（两维独立，任务级，2026-11-19）：✓ 体现 / ✗ 没体现；AI 按任务整体标注、老师确认时点一下切换。
     // 只评发布时勾选的考查知识点（t.kpIds，快照平铺）；存量评价只有逐技能 items[].kps，由 kpMarksOf 并集兼容读取。只用于学情分析，不进证据
     var kpAll = TK.taskKps(t);
     function aiKpNow() { if (!s.ai) return null; var m = TK.aiKpMarksOf(s, t); return (m && Object.keys(m).length) ? m : TK.aiKpMarks(t, s.ai.result, s.student); }
     function teKpNow() { var m = TK.kpMarksOf(s, t); return Object.keys(m).length ? m : null; }
-    function kpViewAll(marks) {
+    // 知识点表（2026-12-01 方案A）：与技能同为三列表格「考查知识点｜AI 初评｜老师确认」，状态用 掌握/未掌握 标签；
+    // 原「AI 标注的知识点 / 老师确认的知识点」平铺小标题（kpViewAll/kpEditAll）随之下线；判定依据收进编辑态「查看判定依据」折叠块
+    var KP2 = [['掌握', 'ok'], ['未掌握', 'miss']];
+    function kpTable(aiMk, teMk) {
       if (!kpAll.length) return '';
-      return '<div style="font-size:11.5px;line-height:1.9">' + kpAll.map(function (k) { var ok = marks[k.id] !== 'miss'; return '<span style="margin-right:8px;color:' + (ok ? 'var(--good)' : 'var(--crit)') + '" title="' + esc('判定依据：' + TK.kpCrit(t, k)) + '">' + (ok ? '✓' : '✗') + ' ' + esc(k.name) + (k.ext ? TK.extTag() : '') + '</span>'; }).join('') + '</div>';
-    }
-    function kpEditAll(marks) {
-      if (!kpAll.length) return '';
-      return '<div style="margin-top:12px;font-size:11.5px;color:var(--muted)">知识点（与技能相互独立，按判定依据逐点判断，点一下切换掌握 / 未掌握）</div><div class="chips2" style="margin-top:4px">' + kpAll.map(function (k) { var ok = marks[k.id] !== 'miss'; return '<button type="button" data-kpid="' + k.id + '" aria-pressed="' + ok + '" title="' + esc('判定依据：' + TK.kpCrit(t, k)) + '" style="font-size:11.5px">' + (ok ? '✓ ' : '✗ ') + esc(k.name) + (k.ext ? ' ⌜拓展⌟' : '') + '</button>'; }).join('') + '</div>' +
-        '<details style="margin-top:4px"><summary style="font-size:11.5px;color:var(--brand-ink);cursor:pointer">查看判定依据</summary>' + kpAll.map(function (k) { return '<div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b>' + esc(k.name) + '</b>' + (k.ext ? TK.extTag() : '') + '：' + esc(TK.kpCrit(t, k)) + '</div>'; }).join('') + '</details>';
+      var th2 = mode === 'edit' ? '老师调整' : '老师确认', w2 = mode === 'edit' ? 30 : 22;
+      var rows = kpAll.map(function (k) {
+        var aiT = s.ai ? '<span class="tag ' + (aiMk[k.id] !== 'miss' ? 'g' : 'r') + '">' + (aiMk[k.id] !== 'miss' ? '掌握' : '未掌握') + '</span>' : '<span style="color:var(--muted)">未开启 AI 初评</span>';
+        var teT = mode === 'edit'
+          ? '<span class="gbtn">' + KP2.map(function (o) { return '<button type="button" data-kid="' + esc(k.id) + '" data-kv="' + o[1] + '" aria-pressed="' + ((kpMk[k.id] !== 'miss') === (o[1] === 'ok')) + '">' + o[0] + '</button>'; }).join('') + '</span>'
+          : (teMk ? '<span class="tag ' + (teMk[k.id] !== 'miss' ? 'g' : 'r') + '">' + (teMk[k.id] !== 'miss' ? '掌握' : '未掌握') + '</span>' : '—');
+        return '<tr><td title="' + esc('判定依据：' + TK.kpCrit(t, k)) + '">' + esc(k.name) + (k.ext ? TK.extTag() : '') + '</td><td>' + aiT + '</td><td>' + teT + '</td></tr>';
+      }).join('');
+      return '<table class="crit" style="margin-top:12px"><thead><tr><th style="width:24%">考查知识点</th><th>AI 初评</th><th style="width:' + w2 + '%">' + th2 + '</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+        (mode === 'edit' ? '<details style="margin-top:6px"><summary style="font-size:11.5px;color:var(--brand-ink);cursor:pointer">查看判定依据</summary>' + kpAll.map(function (k) { return '<div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)"><b>' + esc(k.name) + '</b>' + (k.ext ? TK.extTag() : '') + '：' + esc(TK.kpCrit(t, k)) + '</div>'; }).join('') + '</details>' : '');
     }
     function paint() {
       var a = s.ai;
@@ -3027,12 +3039,11 @@ a.stat:hover .go{opacity:1}
           '<table class="crit" style="margin-top:10px"><thead><tr><th style="width:24%">考查技能</th><th>AI 初评</th><th style="width:' + (mode === 'edit' ? 30 : 22) + '%">' + (mode === 'edit' ? '老师调整' : '老师确认') + '</th></tr></thead><tbody>' +
           crit.map(function (x, i) {
             var ai = aiOf(x.sid), te = teOf(x.sid);
-            var mine = mode === 'edit' ? '<span class="gbtn">' + TK.GRADES.map(function (g) { return '<button type="button" data-ig="' + i + ':' + g + '" aria-pressed="' + (items[i].grade === g) + '">' + g + '</button>'; }).join('') + '</span>' : te ? gtag(te.grade) : '—';
-            return '<tr><td class="sn" title="' + esc('合格：' + (x.levels['合格'] || '')) + '">' + esc(x.name) + '</td><td>' + (ai ? gtag(ai.grade) + '<div style="margin-top:4px;color:var(--ink-2)">' + esc(ai.reason) + '</div>' : '<span style="color:var(--muted)">未开启 AI 初评</span>') + '</td><td>' + mine + '</td></tr>';
+            // 技能逐项两档（2026-12-01）：达成 / 未达成，底层 grade 写 合格 / 需改进；legacy 优秀/合格 归为达成
+            var mine = mode === 'edit' ? '<span class="gbtn">' + SK2.map(function (o) { return '<button type="button" data-ig="' + i + ':' + o[1] + '" aria-pressed="' + (!!items[i].grade && reached(items[i].grade) === (o[1] === '合格')) + '">' + o[0] + '</button>'; }).join('') + '</span>' : te ? sktag(te.grade) : '—';
+            return '<tr><td class="sn" title="' + esc('达成：' + (x.levels['合格'] || '')) + '">' + esc(x.name) + '</td><td>' + (ai ? sktag(ai.grade) + '<div style="margin-top:4px;color:var(--ink-2)">' + esc(ai.reason) + '</div>' : '<span style="color:var(--muted)">未开启 AI 初评</span>') + '</td><td>' + mine + '</td></tr>';
           }).join('') + '</tbody></table>' +
-          (mode === 'edit' ? kpEditAll(kpMk)
-            : (teKpNow() ? '<div style="margin-top:12px;font-size:11.5px;color:var(--muted)">老师确认的知识点</div>' + kpViewAll(teKpNow()) : '') +
-              (a ? '<div style="margin-top:' + (teKpNow() ? 8 : 12) + 'px;font-size:11.5px;color:var(--muted)">AI 标注的知识点</div>' + kpViewAll(aiMk) : '')) +
+          (mode === 'edit' ? kpTable(aiMk, null) : kpTable(aiMk, teKpNow())) +
           '</details></div>';
       } else {
         h += '<div class="warnline">' + (TK.planKind(S, plan(c.planId) || {}) === 'public' ? '公共基础课，' : '本次任务未选择考查技能，') + '按整体等级评价，不记学习证据。</div>';
@@ -3075,7 +3086,7 @@ a.stat:hover .go{opacity:1}
     d.body.addEventListener('click', function (e) {
       var b;
       if ((b = e.target.closest('[data-ig]'))) { var p = b.getAttribute('data-ig').split(':'); items[+p[0]].grade = p[1]; result = TK.overall(items) === '需改进' ? '退回修改' : '通过'; keepComment(paint); return; }
-      if ((b = e.target.closest('[data-kpid]'))) { var kid = b.getAttribute('data-kpid'); kpMk[kid] = kpMk[kid] === 'miss' ? 'ok' : 'miss'; keepComment(paint); return; }
+      if ((b = e.target.closest('[data-kv]'))) { kpMk[b.getAttribute('data-kid')] = b.getAttribute('data-kv'); keepComment(paint); return; }   // 知识点两档按钮（2026-12-01 方案A，替代原 data-kpid 点一下切换）
       if ((b = e.target.closest('[data-g1]'))) { grade1 = b.getAttribute('data-g1'); result = grade1 === '需改进' ? '退回修改' : '通过'; keepComment(paint); return; }
       if ((b = e.target.closest('[data-res]'))) { result = b.getAttribute('data-res'); d.body.querySelectorAll('[data-res]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); return; }
       if ((b = e.target.closest('[data-pv]'))) {
@@ -3307,7 +3318,7 @@ a.stat:hover .go{opacity:1}
       render(); return;
     }
     // 清除筛选（批量操作条 2026-11-26 隐藏，相关事件与状态一并移除）
-    if (e.target.closest('[data-rfclear]')) { RF.q = ''; RF.qtag = ''; RF.course = ''; RF.type = ''; RF.src = ''; RF.pkg = ''; render(); return; }
+    if (e.target.closest('[data-rfclear]')) { RF.q = ''; RF.qtag = ''; RF.course = ''; RF.type = ''; RF.src = ''; RF.pkg = ''; RF.own = ''; render(); return; }
     if ((t = e.target.closest('[data-newextra]'))) { courseForm(null, t.getAttribute('data-newextra')); return; }
     if ((t = e.target.closest('[data-newcourse]'))) { courseForm(null, t.getAttribute('data-newcourse')); return; }   // 课程空间内新建：锁定本课程计划
     if ((t = e.target.closest('[data-fview]'))) {
