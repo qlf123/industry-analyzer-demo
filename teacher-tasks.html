@@ -737,6 +737,8 @@ a.stat:hover .go{opacity:1}
   }
   // 2026-11-18：课程首页先隐藏 AI 教学助手模块（aiCard 逻辑保留，需要时改回 true）
   var SHOW_AI_CARD = false;
+  // 2026-12-01：课堂首页标题栏隐藏「✦ AI 备课」按钮（链接到 workbench.html 的逻辑保留，需要时改回 true）
+  var SHOW_AI_PREP = false;
   function homeView() {
     var me = teacherName(), mp = myPlans(), today = TK.fmt(new Date(), false), now = new Date();
     var r = TK.periodRange(period);
@@ -749,7 +751,7 @@ a.stat:hover .go{opacity:1}
     var stat = function (k, v, sub, ic, col, hot, nav, href) {
       return '<a class="stat" href="' + esc(href) + '" data-nav="' + nav + '" title="点击查看详情"><span class="ic" style="background:' + col + '">' + ic + '</span><div class="k">' + k + '</div><div class="v">' + v + (hot ? '<small>' + hot + '</small>' : '') + '</div><div class="s">' + sub + '</div><span class="go">›</span></a>';
     };
-    var h = '<div class="tk-h"><h2>' + esc(me) + '的智慧课堂</h2><a class="btn" href="' + esc(UI.link('workbench.html')) + '" style="height:32px;display:inline-flex;align-items:center;text-decoration:none;margin-left:8px">✦ AI 备课</a><span class="sp"></span><span class="seg">' +
+    var h = '<div class="tk-h"><h2>' + esc(me) + '的智慧课堂</h2>' + (SHOW_AI_PREP ? '<a class="btn" href="' + esc(UI.link('workbench.html')) + '" style="height:32px;display:inline-flex;align-items:center;text-decoration:none;margin-left:8px">✦ AI 备课</a>' : '') + '<span class="sp"></span><span class="seg">' +
       [['week', '本周'], ['month', '本月'], ['term', '本学期']].map(function (x) { return '<button data-period="' + x[0] + '" aria-pressed="' + (period === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</span></div>';
     h += '<div class="stats4">' +
       stat('资料库', nRes, '新生成课程包', '📘', '#0ea5e9', '', 'res', UI.link('teacher-tasks.html?t=res')) +
@@ -1037,6 +1039,8 @@ a.stat:hover .go{opacity:1}
     return h;
   }
   var evRows = [];   // 作业评价列表当前行（批量采用 AI 初评用）
+  // 2026-12-01：作业评价列表顶部「✓ 批量采用 AI 初评」隐藏（按钮逻辑与落库链路保留，需要时改回 true）
+  var SHOW_BATCH_AI = false;
   function evalList(pp) {
     var rows = [], all = !pp, pids = pp ? [pp.id] : myPlans().filter(function (q) { return (!evPlan || q.course === evPlan) && (!evCls || q.classId === evCls); }).map(function (q) { return q.id; });
     S.courses.filter(function (c) { return pids.indexOf(c.planId) >= 0; }).forEach(function (c) { pubs(c).forEach(function (pp) { if (!pp.task || !pp.task.on) return; (c.submissions || []).forEach(function (sb, i) { if (sb.status !== '未提交' && sb.taskId === pp.id) rows.push({ c: c, s: sb, t: pp.task, i: i }); }); }); });   // 多次发布：任务行按所属发布展开
@@ -1044,9 +1048,9 @@ a.stat:hover .go{opacity:1}
     var cnt = {}; rows.forEach(function (x) { cnt[stOf(x)] = (cnt[stOf(x)] || 0) + 1; });
     var list = rows.filter(function (x) { return evf === '全部' || stOf(x) === evf; }).sort(function (a, b) { return (stOf(a) === '待评价' ? 0 : 1) - (stOf(b) === '待评价' ? 0 : 1) || (a.s.at < b.s.at ? -1 : 1); });
     evRows = list;
-    var nBatch = list.filter(function (x) { return stOf(x) === '待评价' && x.s.ai; }).length;
+    var nBatch = SHOW_BATCH_AI ? list.filter(function (x) { return stOf(x) === '待评价' && x.s.ai; }).length : 0;
     var h = '<div class="tk-h" style="margin-bottom:10px"><span class="seg">' + STS.map(function (k) { return '<button data-evf="' + k + '" aria-pressed="' + (evf === k) + '">' + k + ' (' + (k === '全部' ? rows.length : cnt[k] || 0) + ')</button>'; }).join('') + '</span>' +
-      (nBatch ? '<button class="btn-s" data-batchai title="把有 AI 初评的待评价提交批量确认为老师评价，之后可逐条调整">✓ 批量采用 AI 初评（' + nBatch + '）</button>' : '') +
+      (SHOW_BATCH_AI && nBatch ? '<button class="btn-s" data-batchai title="把有 AI 初评的待评价提交批量确认为老师评价，之后可逐条调整">✓ 批量采用 AI 初评（' + nBatch + '）</button>' : '') +
       (all ? (function () { var mp = myPlans(), cs = mp.map(function (q) { return q.course; }).filter(function (v, k, x) { return x.indexOf(v) === k; }), cl = mp.map(function (q) { return q.classId; }).filter(function (v, k, x) { return x.indexOf(v) === k; }); return '<label style="font-size:12.5px;color:var(--ink-2);display:flex;align-items:center;gap:6px">课程<select class="sel" data-evplan><option value="">全部课程</option>' + cs.map(function (n) { return '<option' + (evPlan === n ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select></label>' + '<label style="font-size:12.5px;color:var(--ink-2);display:flex;align-items:center;gap:6px">班级<select class="sel" data-evcls><option value="">全部班级</option>' + cl.map(function (id) { return '<option value="' + id + '"' + (evCls === id ? ' selected' : '') + '>' + esc((cls(id) || {}).name || id) + '</option>'; }).join('') + '</select></label>'; })() : '') + '</div>';
     if (!list.length) return h + '<div class="card empty2">' + (evf === '待评价' ? '没有待评价的作业' : '没有记录') + '</div>';
     return h + '<div class="card tw"><table class="tbl2"><thead><tr><th>学生</th>' + (all ? '<th>课程</th>' : '') + '<th>课次</th><th>任务</th><th>提交时间</th><th>状态</th><th>AI 初评</th><th>老师评价</th><th></th></tr></thead><tbody>' +

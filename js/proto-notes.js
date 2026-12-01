@@ -89,6 +89,60 @@
         '「份作业待评价」= 已发布任务下学生已提交、老师还没确认的作业份数，跨课次汇总；退回待重交的不计入。',
         '「次课 3 天内上、还没发布」= 未来 3 天内开始、当前未发布的有效课次；待审核、已驳回、已停用的课次不计。'
       ]
+    },
+    {
+      page: 'teacher-tasks.html', portal: '教师端', module: '课堂首页 · 资料库', target: '.stats4 .stat:nth-child(1) .k', where: 'append', kind: 'rule',
+      title: '「资料库」数字怎么算', open: 'teacher-tasks.html?u=ACC-HE&pn=1',
+      items: [
+        '数字 = 我创建的资源包 + 关联到我课程的资源包中，状态为「已完成」、且生成时间落在所选周期（本周 / 本月 / 本学期）内的数量。',
+        '生成中、生成失败的不计；其他老师创建且没有关联我课程的资源包也不计。',
+        '切换周期只改统计范围，不影响资料库里的实际内容。'
+      ]
+    },
+    {
+      page: 'teacher-tasks.html', portal: '教师端', module: '课堂首页 · 发布学习内容', target: '.stats4 .stat:nth-child(2) .k', where: 'append', kind: 'rule',
+      title: '「发布学习内容」数字怎么算', open: 'teacher-tasks.html?u=ACC-HE&pn=1',
+      items: [
+        '数字 = 我负责的课次中，最近一次发布时间落在所选周期内的课次数（按课次计，不是发布次数）。',
+        '同一课次多次发布只算 1 次，按最近一次发布时间归属周期；只下发资料、没布置情景任务也算发布。',
+        '切换到其他周期时，只要最近一次发布时间不在该周期内就不计。'
+      ]
+    },
+    {
+      page: 'teacher-tasks.html', portal: '教师端', module: '课堂首页 · 待评价作业', target: '.stats4 .stat:nth-child(3) .k', where: 'append', kind: 'rule',
+      title: '「待评价作业」数字怎么算', open: 'teacher-tasks.html?u=ACC-HE&pn=1',
+      items: [
+        '数字 = 我负责的所有课次里，学生已提交、老师还没确认的作业份数之和。',
+        '只统计布置了情景任务的课次；只下发资料、没有任务的课次不计。',
+        '不随周期变化（切换本周 / 本月 / 本学期数字不变）；被退回、等学生重交的不计入，重交后重新变为待评价。'
+      ]
+    },
+    {
+      page: 'teacher-tasks.html', portal: '教师端', module: '课堂首页 · 待查看课程反馈', target: '.stats4 .stat:nth-child(4) .k', where: 'append', kind: 'rule',
+      title: '「待查看课程反馈」数字怎么算', open: 'teacher-tasks.html?u=ACC-HE&pn=1',
+      items: [
+        '数字 = 我负责的所有课次里，学生提交、老师还没读的课程反馈条数之和（按条计，同一学生多次反馈算多条）。',
+        '不随周期变化；在课程空间查看反馈（停留 3 秒）或点「全部标已读」后，数字随之减少。',
+        '学生提交反馈的前提是该课次已开启「学生课程反馈」，未开启的课次没有反馈可统计。'
+      ]
+    },
+    {
+      page: 'teacher-tasks.html', portal: '教师端', module: '课堂首页 · 今天的课', target: '.hm-col .hm-card .blk-t', where: 'append', kind: 'rule',
+      title: '「今天的课」数字怎么算', open: 'teacher-tasks.html?u=ACC-HE&pn=1',
+      items: [
+        '数字 = 开始时间为今天的课次数，列表按开始时间排序。',
+        '今天没有课时数字为 0，列表改为展示未来最近 3 次课，并在时间前带上日期。',
+        '「今天」按浏览器本地日期判定，与页面右上角的统计周期无关。'
+      ]
+    },
+    {
+      page: 'teacher-tasks.html', portal: '教师端', module: '课堂首页 · 待办', target: '.hm-grid > .hm-card > .blk-t', where: 'append', kind: 'rule',
+      title: '待办分组数字怎么算', open: 'teacher-tasks.html?u=ACC-HE&pn=1',
+      items: [
+        '每组右侧数字 = 该类型待办的总条数，不是当前显示的条数；每组默认显示 3 条，超过 3 条才出现「查看更多」。',
+        '四类口径：过期＝开课时间已过且内容未下发（不含待审核）；评价＝已提交待确认的作业份数；反馈＝未读反馈条数；变更＝教务调整过知识体系关联的课程数。',
+        '数字随处理实时变化：发布后过期项消失、评价确认后评价项减少、反馈读完后反馈项减少。'
+      ]
     }
   ];
 
