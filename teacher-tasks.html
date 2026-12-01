@@ -81,8 +81,6 @@
 .lt-list{overflow:visible}
 .lt-a .rs-more>summary{width:30px;height:26px;font-size:14px;line-height:1}
 .rs-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-.mc-ended{margin-top:16px}.mc-ended>summary{cursor:pointer;font-size:13.5px;font-weight:600;color:var(--ink-2);margin:0 2px 8px}
-.mc-er{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:10px 14px;margin-bottom:8px;font-size:13px}.mc-er>span{color:var(--muted);font-size:12px}
 .rs-bar .seg small{color:var(--muted);margin-left:2px}
 .rs-g{margin-bottom:16px}
 .rs-gh{display:flex;align-items:center;gap:8px;margin:0 2px 8px;font-size:13.5px}.rs-gh .note{font-size:12px;color:var(--muted)}
@@ -401,7 +399,7 @@ a.stat:hover .go{opacity:1}
 <script src="js/mock-data.js?v=4"></script>
 <script src="js/permission.js"></script>
 <script src="js/common.js"></script>
-<script src="js/proto-notes.js?v=1"></script>
+<script src="js/proto-notes.js?v=6"></script>
 <script src="js/assess-data.js"></script>
 <script src="js/teacher-kit.js?v=22"></script>
 <script src="js/resource-bridge.js"></script>
@@ -742,9 +740,13 @@ a.stat:hover .go{opacity:1}
   function homeView() {
     var me = teacherName(), mp = myPlans(), today = TK.fmt(new Date(), false), now = new Date();
     var r = TK.periodRange(period);
-    var nRes = myRes().filter(function (x) { return x.status === '已完成' && TK.inRange(x.createdAt, r); }).length;
-    var nPub = myCourses().filter(function (c) { return c.publish && TK.inRange(c.publish.at, r); }).length;
-    var nPend = myCourses().reduce(function (s0, c) { return s0 + pending(c); }, 0), nFb = myCourses().reduce(function (s0, c) { return s0 + unread(c); }, 0);
+    // 备课资源卡口径（2026-12-01 用户明确）：只数我创建的资源包（不含「关联到我课程的」他人资源），状态已完成、创建时间落在所选周期
+    var nRes = myRes().filter(function (x) { return (x.owner || '李老师') === teacherName() && x.status === '已完成' && TK.inRange(x.createdAt, r); }).length;
+    // 发布学习内容卡口径（2026-12-01 用户明确）：所选周期内「发布过学习内容的次数」——一课次多次发布各算一次，不再按课次取最近一次
+    var nPub = myCourses().reduce(function (s0, c) { return s0 + pubs(c).filter(function (p) { return TK.inRange(p.at, r); }).length; }, 0);
+    // 待评价 / 未读反馈两张概览卡随周期变（2026-12-01）：按提交/反馈时间落在所选周期计；待办分组仍用 pending()/unread() 的全量口径，不受影响
+    var nPend = myCourses().reduce(function (s0, c) { return s0 + (pubs(c).some(function (p) { return p.task && p.task.on; }) ? (c.submissions || []).filter(function (s) { return s.status === '已提交' && TK.inRange(s.at, r); }).length : 0); }, 0);
+    var nFb = myCourses().reduce(function (s0, c) { return s0 + (c.feedbacks || []).filter(function (f) { return !f.read && TK.inRange(f.at, r); }).length; }, 0);
     // 2026-11-25：反馈卡直达跨课程反馈汇总（不再只到最近一个课次）
     var pubPlan = myCourses().filter(function (c) { return c.publish && TK.inRange(c.publish.at, r); }).sort(function (a, b) { return a.publish.at < b.publish.at ? 1 : -1; })[0];
     // 数据概览：四张卡不新增，全部可点进对应页面
@@ -754,7 +756,7 @@ a.stat:hover .go{opacity:1}
     var h = '<div class="tk-h"><h2>' + esc(me) + '的智慧课堂</h2>' + (SHOW_AI_PREP ? '<a class="btn" href="' + esc(UI.link('workbench.html')) + '" style="height:32px;display:inline-flex;align-items:center;text-decoration:none;margin-left:8px">✦ AI 备课</a>' : '') + '<span class="sp"></span><span class="seg">' +
       [['week', '本周'], ['month', '本月'], ['term', '本学期']].map(function (x) { return '<button data-period="' + x[0] + '" aria-pressed="' + (period === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</span></div>';
     h += '<div class="stats4">' +
-      stat('资料库', nRes, '新生成课程包', '📘', '#0ea5e9', '', 'res', UI.link('teacher-tasks.html?t=res')) +
+      stat('备课资源', nRes, '新生成课程包', '📘', '#0ea5e9', '', 'res', UI.link('teacher-tasks.html?t=res')) +
       stat('发布学习内容', nPub, '已发布给学生，点击看课次', '➤', '#7f63d8', '', 'courses', pubPlan ? UI.link('teacher-tasks.html?t=courses#course/' + pubPlan.id + '/lessons') : UI.link('teacher-tasks.html?t=courses')) +
       stat('待评价作业', nPend, '学生已提交待评', '✎', '#f59e0b', nPend ? '待处理' : '', 'eval', UI.link('teacher-tasks.html?t=eval')) +
       stat('待查看课程反馈', nFb, '学生反馈待查看', '✉', '#10b981', nFb ? '未读' : '', 'fb', UI.link('teacher-tasks.html?t=courses&filter=feedback')) + '</div>';
@@ -891,10 +893,10 @@ a.stat:hover .go{opacity:1}
     var md = function (x) { return x.slice(5, 16).replace('-', '月').replace(' ', '日 '); };
     var bar = function (v, col) { return '<div class="mc-bar"><i style="width:' + (v || 0) + '%;background:' + col + '"></i></div>'; };
     var h = pageH('我的课程', '', termSel);
-    // 课程计划不再停用：按课次自动算状态；已结束的收进底部
+    // 课程计划不再停用：按课次自动算状态；2026-12-01 已结束课程不再单独折叠，与其他课程用同一套卡片展示、排在后面
     var ended = mp.filter(function (pp) { return TK.planState(S, pp) === '已结束'; });
     var act = mp.filter(function (pp) { return ended.indexOf(pp) < 0; });
-    h += act.map(function (pp) {
+    h += act.concat(ended).map(function (pp) {
       var list = S.courses.filter(function (c) { return c.planId === pp.id; }).sort(function (a, b) { return a.start < b.start ? -1 : 1; });
       var eff = list.filter(function (c) { return !auditPend(c) && !rejected(c) && !c.disabled; });   // 待审核、已驳回、已停用的课次不进教学进度等统计
       var kind = TK.planKind(S, pp), M = kind === 'public' ? null : statModel(pp), KP = M ? kpModel(pp, M) : null;
@@ -936,12 +938,7 @@ a.stat:hover .go{opacity:1}
           (kind === 'public' ? '<span class="tag">公共基础课</span>' : kind === 'linked' ? '<span class="tag g">已关联知识体系</span>' : '<span class="tag w">未关联知识体系</span>') + '</div>' +
           '<div class="mc-tabs">' + go('lessons', '课次') + go('eval', '作业评价') + '</div>' + go('lessons', '进入课程 ›', 'btn') + '</div>' +
         '<div class="mc-body">' + prog + eff + todoH + '</div></div>';
-    }).join('') || '<div class="card empty2">' + (hist ? '这个学期的课程都已结束，在下方查看' : '进行中的课程都已结束') + '</div>';
-    if (ended.length) h += '<details class="mc-ended"' + (act.length && !hist ? '' : ' open') + '><summary>已结束的课程（' + ended.length + '）</summary>' + ended.map(function (pp) {
-      var list = S.courses.filter(function (c) { return c.planId === pp.id; }), pend = list.reduce(function (a, c) { return a + pending(c); }, 0);
-      return '<div class="mc-er"><b>' + esc(pp.course) + '</b><span>' + esc(TK.planClsTxt(S, pp) + ' · ' + pp.term + ' · 共 ' + list.length + ' 次课') + '</span>' + (pend ? '<span class="tag w">' + pend + ' 份作业待评价</span>' : '') +
-        '<span style="flex:1"></span><button class="lk" data-space="' + pp.id + '|stat">看学情</button><button class="lk" data-space="' + pp.id + '|eval">作业评价</button><button class="btn-s" data-space="' + pp.id + '|lessons">进入课程 ›</button></div>';
-    }).join('') + '</details>';
+    }).join('');
     return h;
   }
   var CTABS = [['lessons', '课次'], ['eval', '作业评价'], ['stat', '学情']];   // 「学生」页签已隐藏（2026-11-26）：学生明细改从学情页下钻；「本课资料」页签已去掉（2026-11-25）：课程级资源汇总与资料库、课次资料重复；「改进建议」页签本期隐藏（2026-11-19），CTABS 保留 imp 渲染函数
@@ -1690,26 +1687,26 @@ a.stat:hover .go{opacity:1}
       TK.toast(r ? '已保存' : target ? '已并入资源包「' + nm + '」' : '已上传');
     };
   }
-  // 文件级删除（2026-11-20 文件为主）：只删一个文件；已下发给学生的文件不能删（保护落到文件级）
+  // 文件级删除（2026-11-20 文件为主）：先查是否已下发（终态不可删），再查课次关联（未下发的可解除关联后删）
   function resFileDelete(r, f) {
-    var issued = linkedCourses(r).some(function (c) { return c.status === '已发布' && pubFileIds(c).indexOf(f.id) >= 0; });
-    if (issued) { TK.toast('这个文件已经下发给学生，不能删除'); return; }
+    var lc = linkedCourses(r);
+    var issued = lc.some(function (c) { return c.status === '已发布' && pubFileIds(c).indexOf(f.id) >= 0; });
+    if (issued) { TK.toast('这个文件已下发给学生，不能删除'); return; }
+    if (lc.length) { TK.toast('文件已关联课次，不能删除，请先解除与课次的关联'); return; }
     TK.confirm('删除文件「' + f.name + '」？', function () {
       r.files = r.files.filter(function (x) { return x !== f; });
       TK.syncResTags(r);
-      linkedCourses(r).forEach(function (c) { TK.fillSkillsFromRes(S, c); });
-      // 已关联课次里若记录了该文件 id，一并清理
-      linkedCourses(r).forEach(function (c) { pubs(c).forEach(function (p) { if (p.fileIds) p.fileIds = p.fileIds.filter(function (id) { return id !== f.id; }); }); });
       save(); render(); if (curR) curR.render(); TK.toast('已删除文件');
     });
   }
   function resDelete(r) {
     var fids = r.files.map(function (f) { return f.id; });
-    var issued = linkedCourses(r).some(function (c) { return c.status === '已发布' && pubFileIds(c).some(function (id) { return fids.indexOf(id) >= 0; }); });
-    if (issued) { TK.toast('这份资源已经下发给学生，不能删除'); return; }
+    // 删除保护顺序（2026-12-01）：先查是否已下发（终态不可删），再查课次关联（未下发的可解除关联后删）
+    var issued = S.courses.some(function (c) { return pubFileIds(c).some(function (id) { return fids.indexOf(id) >= 0; }); });
+    if (issued) { TK.toast('资源包内有文件已下发给学生，不能删除'); return; }
     var lc = linkedCourses(r);
-    TK.confirm('删除「' + r.name + '」？' + (lc.length ? '它已关联 ' + lc.length + ' 个课次，删除后会一起取消关联。' : ''), function () {
-      lc.forEach(function (c) { c.resIds = c.resIds.filter(function (id) { return id !== r.id; }); c.resFileIds = (c.resFileIds || []).filter(function (k) { return k.split('|')[0] !== r.id; }); TK.fillSkillsFromRes(S, c); });
+    if (lc.length) { TK.toast('资源包已关联课次，不能删除，请先解除与课次的关联'); return; }
+    TK.confirm('删除「' + r.name + '」？', function () {
       S.resources = S.resources.filter(function (x) { return x !== r; });
       save(); render(); TK.toast('已删除');
     });
