@@ -135,6 +135,7 @@
 .rs-tn{position:relative}
 .rs-tn-row{display:flex;align-items:center;gap:6px;min-height:26px;padding:2px 4px;border-radius:5px;font-size:12px}
 .rs-tn-row:hover{background:var(--card-2)}
+.rs-tn-row.rs-tn-hl{background:#fff3d6;box-shadow:inset 0 0 0 1.5px #e8a13c}   /* 体系同名节点高亮定位（2026-12-02） */
 .rs-tn-tw{flex:none;width:16px;height:18px;border:0;background:none;padding:0;color:var(--muted);cursor:pointer;font-size:11px}
 .rs-tn-tw.ph{display:inline-block}
 .rs-tn-badge{flex:none;font-size:10.5px;border-radius:4px;padding:1px 5px;background:var(--card-2);color:var(--muted);white-space:nowrap}
@@ -147,6 +148,15 @@
 .rs-pk-custom .inp{flex:1;min-width:0;width:auto}
 .rs-pk-custom .lk{white-space:nowrap}
 .rs-pk-foot{display:flex;align-items:center;gap:8px;margin-top:6px;border-top:1px solid var(--rule-2);padding-top:6px}
+/* 重名提示条（2026-12-02 B+C 方案）：面板内联常驻不自动消失，带「选用已有节点 / 仍要创建」二选一，与节点高亮同生命周期 */
+.rs-pk-dup{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:6px;padding:7px 9px;border:1px solid color-mix(in srgb,var(--warn) 45%,transparent);border-radius:8px;background:var(--warn-bg);font-size:12px;color:var(--warn-ink)}
+.rs-pk-dup[hidden]{display:none}   /* hidden 属性必须真正隐藏：否则空提示条在默认状态下仍占一个黄框（2026-12-02） */
+.rs-pk-dup .tx{flex:1;min-width:180px;line-height:1.5}
+.rs-pk-dup .b{display:flex;gap:6px;flex:none;align-items:center}
+.rs-pk-dup .lk{white-space:nowrap}
+/* 提示条出现时面板内容变高：允许面板纵向滚动 + 树保底高度，避免 flex 把树挤没、高亮节点看不见（2026-12-02） */
+.rs-pk-panel.dup-on{overflow-y:auto}
+.rs-pk-panel.dup-on .rs-pk-tree{flex:none;min-height:120px;max-height:150px}
 /* 资源表单技能 / 知识点选择区：已选 chips 行、chip 内移除按钮 */
 .rs-sel{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:26px}.rs-sel:empty{display:none}
 .rs-xdel{border:0;background:none;cursor:pointer;font-size:13px;line-height:1;color:var(--muted);padding:0 0 0 2px}.rs-xdel:hover{color:var(--danger,#e5484d)}
@@ -399,7 +409,7 @@ a.stat:hover .go{opacity:1}
 <script src="js/mock-data.js?v=4"></script>
 <script src="js/permission.js"></script>
 <script src="js/common.js"></script>
-<script src="js/proto-notes.js?v=6"></script>
+<script src="js/proto-notes.js?v=9"></script>
 <script src="js/assess-data.js"></script>
 <script src="js/teacher-kit.js?v=22"></script>
 <script src="js/resource-bridge.js"></script>
@@ -487,7 +497,8 @@ a.stat:hover .go{opacity:1}
     return '<div style="font-size:11.5px;color:var(--muted);margin-bottom:6px">按全班 ' + nStu + ' 人统计，每人按最近一次老师确认评价（含退回）判断</div>' +
       '<table class="tbl2" style="font-size:12.5px"><thead><tr><th>知识点</th><th style="width:70px;text-align:center">达成</th><th style="width:70px;text-align:center">未达成</th><th style="width:70px;text-align:center">待评价</th><th style="width:76px;text-align:center" title="达成 / 已评价（达成 + 未达成）；待评价不计入分母">达成率</th></tr></thead><tbody>' +
       KP.rows.map(function (x) {
-        return '<tr><td title="' + esc(x.k.name) + '">' + esc(x.k.name) + (x.ext ? TK.extTag() : '') + '</td>' +
+        var dupKp = dupNameIds('kp', KP.rows.map(function (y) { return y.k.id; }));   // 按需消歧（2026-12-02）
+        return '<tr><td title="' + esc(x.k.name) + (dupKp[x.k.id] ? ' · ' + esc(nodeSrcOf('kp', x.k.id)) : '') + '">' + esc(x.k.name) + (dupKp[x.k.id] ? srcBadge('kp', x.k.id) : '') + (x.ext ? TK.extTag() : '') + '</td>' +
           '<td style="text-align:center;color:' + (x.cnt.ok ? 'var(--good)' : 'var(--muted)') + '">' + x.cnt.ok + '</td>' +
           '<td style="text-align:center">' + (x.cnt.miss ? '<button class="lk" data-kpweak="' + x.k.id + '" title="点击看未掌握名单" style="color:var(--crit)">' + x.cnt.miss + '</button>' : '<span style="color:var(--muted)">0</span>') + '</td>' +
           '<td style="text-align:center;color:var(--muted)">' + x.cnt.none + '</td>' +
@@ -564,6 +575,35 @@ a.stat:hover .go{opacity:1}
   function ktask(c) { return TK.kn().task[c.ktask]; }
   // 课次选的知识体系任务（可多个，可不选）
   function ktaskIds(c) { return (c.ktasks || (c.ktask ? [c.ktask] : [])).filter(function (id) { return TK.kn().task[id]; }); }
+  /* 按需消歧（2026-12-02）：同视图内出现重名技能/知识点时，才给这些项加「来源」角标（体系名/自定义），平时不标。
+     来源取节点 path（形如 专业--课程--任务--技能）里的课程段，取不到则按 courseId 反查课程名。 */
+  function nodeSrcOf(kind, id) {
+    if (String(id).indexOf('CUS') === 0) return '自定义';
+    var K = TK.kn(), n = kind === 'sk' ? K.skill[id] : TK.kpById(id);
+    if (!n) return '';
+    var path = n.path || '';
+    if (path) { var seg = path.split('--'); if (seg.length >= 3) return seg[seg.length - 3] || ''; if (seg.length === 2) return seg[0]; }
+    var cid = n.courseId || (K.task[n.taskId] || {}).courseId;
+    return (K.course[cid] || {}).name || '';
+  }
+  function nodeNameOf(kind, id, custom) {
+    var K = TK.kn(), n = kind === 'sk' ? K.skill[id] : TK.kpById(id);
+    if (n && n.name) return n.name;
+    var cn = custom || (S.customNodes && (kind === 'sk' ? S.customNodes.skill : S.customNodes.kp));
+    if (cn && cn[id]) return kind === 'sk' ? cn[id] : cn[id].name;
+    return id;
+  }
+  function dupNameIds(kind, ids, custom) {
+    var cnt = {};
+    (ids || []).forEach(function (id) { var nm = nodeNameOf(kind, id, custom); cnt[nm] = (cnt[nm] || 0) + 1; });
+    var out = {};
+    (ids || []).forEach(function (id) { var nm = nodeNameOf(kind, id, custom); if (cnt[nm] > 1) out[id] = nm; });
+    return out;
+  }
+  function srcBadge(kind, id) {
+    var src = nodeSrcOf(kind, id);
+    return src ? '<span class="src-badge" style="font-size:10px;color:var(--muted);border:1px solid var(--rule);border-radius:4px;padding:0 4px;margin-left:4px;white-space:nowrap">' + esc(src) + '</span>' : '';
+  }
   // 课次的技能说明：有技能显示技能；没有时按课程情况说明（公共基础课 / 专业课未关联知识体系）
   function skillLine(c) {
     if ((c.skillIds || []).length) return skChips(c.skillIds, null, pubExtUnion(c).length ? pubExtUnion(c) : null);
@@ -1463,12 +1503,57 @@ a.stat:hover .go{opacity:1}
       var nm = kind === 'sk' ? TK.skillName(id) : ((TK.kpById(id) || {}).name);
       return (nm && nm !== id) ? nm : nodeName(id);
     }
+    // 知识体系里按名称查同名节点（2026-12-02，用于自定义重名提示）：返回 {sysId, sys, nodeId, name} 或 null
+    function findByName(kind, nm) {
+      var hit = null;
+      sys.some(function (s) {
+        var found = false;
+        walkTree(s, function (n) {
+          if (found || !isSelectable(kind, n)) return;
+          if (n.name === nm) { hit = { sysId: s.id, sys: s.name, nodeId: n.id, name: nm }; found = true; }
+        });
+        return found;
+      });
+      return hit;
+    }
+    // 高亮定位体系同名节点（2026-12-02 B+C）：切到对应体系、清搜索、全部展开；
+    // 高亮不再 3 秒定时消失，由 paintDupBar 在每次重绘后挂上、与提示条同生命周期
+    function locateNode(kind, sysId, nodeId) {
+      var w = m.body.querySelector('[data-rspk="' + kind + '"]'); if (!w) return;
+      if (w.querySelector('.rs-pk-panel').hidden) openPicker(kind);
+      pkTab[kind] = 'all'; pkQ[kind] = ''; pkSys[kind] = sysId; pkClosed[kind] = {};
+      var q = w.querySelector('[data-rspkq]'); if (q) q.value = '';
+      paintPicker(kind);
+    }
+    // 重名提示条（2026-12-02 B+C 方案）：内联常驻、不自动消失，带「选用已有节点 / 仍要创建」二选一；
+    // 任一操作（点按钮/改输入/切体系/搜索/勾选/关面板）即收起并同步去掉节点高亮
+    function paintDupBar(kind) {
+      var w = m.body.querySelector('[data-rspk="' + kind + '"]'); if (!w) return;
+      var bar = w.querySelector('[data-rspkdup]'); if (!bar) return;
+      var hit = draft[kind].pendingHit;
+      if (!draft[kind].pending || !hit) {
+        bar.hidden = true; w.querySelector('.rs-pk-panel').classList.remove('dup-on'); w.querySelector('.rs-pk-panel').scrollTop = 0;
+        w.querySelectorAll('.rs-tn-row.rs-tn-hl').forEach(function (r) { r.classList.remove('rs-tn-hl'); });
+        return;
+      }
+      bar.hidden = false; w.querySelector('.rs-pk-panel').classList.add('dup-on');
+      bar.innerHTML = '<span class="tx">知识体系已有同名' + (kind === 'sk' ? '技能' : '知识点') + '《' + esc(draft[kind].pending) + '》（来自《' + esc(hit.sys) + '》），已在树中高亮定位，可直接勾选使用：</span>' +
+        '<span class="b"><button type="button" class="btn-s" data-rspkuse>选用已有节点</button><button type="button" class="lk" data-rspkforce>仍要创建</button></span>';
+      if (pkSys[kind] === hit.sysId && pkTab[kind] === 'all') {
+        var inp = null;
+        w.querySelectorAll('input[data-rspkitem]').forEach(function (i) { if (i.getAttribute('data-rspkitem') === kind + '|' + hit.nodeId) inp = i; });
+        if (inp) { var row = inp.closest('.rs-tn-row'); row.scrollIntoView({ block: 'nearest' }); row.classList.add('rs-tn-hl'); }
+      }
+      w.querySelector('.rs-pk-panel').scrollTop = w.querySelector('.rs-pk-panel').scrollHeight;   // 提示条与高亮节点同屏（2026-12-02）
+    }
     function sysOptions() {
       return sys.map(function (x) { return '<option value="' + x.id + '">' + esc(x.name) + ' · ' + x.tasks.reduce(function (a, t) { return a + t.skills.length; }, 0) + ' 项技能</option>'; }).join('');
     }
     function triggerHTML(kind) {
       var ids = kind === 'sk' ? skSel : kpSel;
-      return ids.length ? ids.map(function (id) { return '<span class="rs-chip">' + esc(nameOf(kind, id, false)) + '<button type="button" class="rs-xdel" data-rsdel="' + kind + '" data-rsdelid="' + id + '" title="移除">×</button></span>'; }).join('') : '<span class="note">点击选择' + (kind === 'sk' ? '技能' : '知识点') + '</span>';
+      var custom = kind === 'sk' ? newSk : newKp;
+      var dup = dupNameIds(kind, ids, custom);   // 按需消歧：同视图重名才标来源（2026-12-02）
+      return ids.length ? ids.map(function (id) { return '<span class="rs-chip">' + esc(nameOf(kind, id, false)) + (dup[id] ? srcBadge(kind, id) : '') + '<button type="button" class="rs-xdel" data-rsdel="' + kind + '" data-rsdelid="' + id + '" title="移除">×</button></span>'; }).join('') : '<span class="note">点击选择' + (kind === 'sk' ? '技能' : '知识点') + '</span>';
     }
     function pickerHTML(kind) {
       var label = kind === 'sk' ? '技能' : '知识点';
@@ -1476,11 +1561,12 @@ a.stat:hover .go{opacity:1}
         '<span class="lh"><span>关联' + label + '</span></span>' +
         '<div class="rs-pk-trigger" data-rspktrigger tabindex="0" role="button">' + triggerHTML(kind) + '</div>' +
         '<div class="rs-pk-panel" hidden>' +
-          '<div class="rs-pk-h"><b>选择' + label + '</b><span class="r"><button type="button" class="rs-pk-fold" data-rspkfold>全部收起</button><span data-rspkcount>0/0</span></span></div>' +
+          '<div class="rs-pk-h"><b>选择' + label + '</b></div>' +
           '<input class="inp" data-rspkq placeholder="搜索节点 / ' + label + '">' +
           '<div class="rs-pk-tabs"><button type="button" data-rspktab="all" class="on">全部分类</button><button type="button" data-rspktab="sel">已选' + label + '（<span data-rspkseln>0</span>）</button></div>' +
           '<select class="inp" data-rspksys style="width:100%"><option value="">选择知识体系…</option>' + sysOptions() + '</select>' +
           '<div class="rs-pk-tree" data-rspktree></div>' +
+          '<div class="rs-pk-dup" data-rspkdup hidden></div>' +
           '<div class="rs-pk-custom"><input class="inp" data-rspkcustom placeholder="自定义' + label + '名称，回车添加"><button type="button" class="lk" data-rspkcustomadd>添加</button></div>' +
           '<div class="rs-pk-foot"><button type="button" class="lk" data-rspkall>全选</button><span class="sp"></span><button type="button" class="btn-s" data-rspkcancel>取消</button><button type="button" class="btn" data-rspkok>确认</button></div>' +
         '</div></div>';
@@ -1550,7 +1636,8 @@ a.stat:hover .go{opacity:1}
     }
     function selectedHTML(kind) {
       if (!draft[kind].ids.length) return '<span class="note">还没有选择</span>';
-      return draft[kind].ids.map(function (id) { return '<label><input type="checkbox" checked data-rspkitem="' + kind + '|' + id + '"><span>' + esc(nameOf(kind, id, true)) + '</span></label>'; }).join('');
+      var dup = dupNameIds(kind, draft[kind].ids, draft[kind].custom);
+      return draft[kind].ids.map(function (id) { return '<label><input type="checkbox" checked data-rspkitem="' + kind + '|' + id + '"><span>' + esc(nameOf(kind, id, true)) + (dup[id] ? srcBadge(kind, id) : '') + '</span></label>'; }).join('');
     }
     function paintTrigger(kind) { var el = m.body.querySelector('[data-rspk="' + kind + '"] [data-rspktrigger]'); if (el) el.innerHTML = triggerHTML(kind); }
     function paintPicker(kind) {
@@ -1562,12 +1649,15 @@ a.stat:hover .go{opacity:1}
       var sel = w.querySelector('[data-rspksys]'); if (sel) sel.value = pkSys[kind];
       var fb = w.querySelector('[data-rspkfold]'); if (fb) fb.textContent = pkFold[kind] ? '全部展开' : '全部收起';
       w.querySelector('[data-rspktree]').innerHTML = pkTab[kind] === 'sel' ? selectedHTML(kind) : treeHTML(kind, sy, pkQ[kind]);
+      paintDupBar(kind);
     }
     function closePicker(kind) {
       var w = m.body.querySelector('[data-rspk="' + kind + '"] .rs-pk-panel'); if (w) w.hidden = true;
       if (!m.body.querySelector('.rs-pk-panel:not([hidden])')) m.body.classList.remove('rs-pk-open');
     }
     function openPicker(kind) {
+      // 两个面板互斥展开（2026-12-02）：否则后开的面板会覆盖先开面板的提示条按钮，点按钮像「没反应」
+      m.body.querySelectorAll('.rs-pk-panel:not([hidden])').forEach(function (p) { if (!p.closest('[data-rspk="' + kind + '"]')) p.hidden = true; });
       draft[kind] = { ids: (kind === 'sk' ? skSel : kpSel).slice(), custom: Object.assign({}, kind === 'sk' ? newSk : newKp) };
       pkTab[kind] = 'all'; pkQ[kind] = ''; pkSys[kind] = sys0; pkClosed[kind] = {};
       var w = m.body.querySelector('[data-rspk="' + kind + '"]');
@@ -1591,7 +1681,17 @@ a.stat:hover .go{opacity:1}
     function addCustom(kind) {
       var w = m.body.querySelector('[data-rspk="' + kind + '"]'), inp = w.querySelector('[data-rspkcustom]'), nm = (inp.value || '').trim();
       if (!nm) { TK.toast('请输入' + (kind === 'sk' ? '技能' : '知识点') + '名称'); return; }
-      if (draft[kind].ids.some(function (id) { return nameOf(kind, id, true) === nm; })) { TK.toast('已存在同名' + (kind === 'sk' ? '技能' : '知识点')); return; }
+      // 同一弹窗已选项重名 = 真重复，硬拦（2026-12-02）
+      if (draft[kind].ids.some(function (id) { return nameOf(kind, id, true) === nm; })) { TK.toast('已选择同名' + (kind === 'sk' ? '技能' : '知识点') + '，无需重复添加'); return; }
+      // 知识体系已有同名（含跨体系）：不直接创建——常驻提示条 + 高亮定位同名节点，用户二选一
+      // （「选用已有节点」勾选体系项 / 「仍要创建」确认为不同拓展项）（2026-12-02 B+C 方案）
+      var hit = findByName(kind, nm);
+      if (hit && draft[kind].pending !== nm) {
+        draft[kind].pending = nm; draft[kind].pendingHit = hit;
+        locateNode(kind, hit.sysId, hit.nodeId);
+        return;
+      }
+      delete draft[kind].pending; delete draft[kind].pendingHit;
       var id = TK.uid('CUS'); draft[kind].custom[id] = kind === 'sk' ? nm : { name: nm }; draft[kind].ids.push(id);
       inp.value = ''; paintPicker(kind); inp.focus();
     }
@@ -1616,6 +1716,21 @@ a.stat:hover .go{opacity:1}
       if (tab) { var kt = tab.closest('[data-rspk]').getAttribute('data-rspk'); pkTab[kt] = tab.getAttribute('data-rspktab'); paintPicker(kt); return; }
       var ab = e.target.closest('[data-rspkcustomadd]');
       if (ab) { addCustom(ab.closest('[data-rspk]').getAttribute('data-rspk')); return; }
+      var useb = e.target.closest('[data-rspkuse]');
+      if (useb) {   // 重名提示条·选用已有节点：勾选体系同名项并收起提示（2026-12-02 B+C）
+        var ku = useb.closest('[data-rspk]').getAttribute('data-rspk'), hu = draft[ku].pendingHit;
+        if (hu && draft[ku].ids.indexOf(hu.nodeId) < 0) { draft[ku].ids.push(hu.nodeId); registerNode(ku, hu.nodeId, sys.filter(function (x) { return x.id === hu.sysId; })[0]); }
+        delete draft[ku].pending; delete draft[ku].pendingHit;
+        paintPicker(ku); TK.toast('已选用体系同名' + (ku === 'sk' ? '技能' : '知识点')); return;
+      }
+      var fob = e.target.closest('[data-rspkforce]');
+      if (fob) {   // 重名提示条·仍要创建：确认为不同拓展项，立即创建（2026-12-02 B+C）
+        var kf = fob.closest('[data-rspk]').getAttribute('data-rspk'), w2 = m.body.querySelector('[data-rspk="' + kf + '"]'), nm2 = draft[kf].pending;
+        if (nm2) { var nid = TK.uid('CUS'); draft[kf].custom[nid] = kf === 'sk' ? nm2 : { name: nm2 }; draft[kf].ids.push(nid); }
+        delete draft[kf].pending; delete draft[kf].pendingHit;
+        var in2 = w2.querySelector('[data-rspkcustom]'); if (in2) in2.value = '';
+        paintPicker(kf); if (in2) in2.focus(); return;
+      }
       var allb = e.target.closest('[data-rspkall]');
       if (allb) { var ka = allb.closest('[data-rspk]').getAttribute('data-rspk'), sya = sys.filter(function (x) { return x.id === pkSys[ka]; })[0]; collectIds(ka, sya, pkQ[ka]).forEach(function (id) { if (draft[ka].ids.indexOf(id) < 0) { draft[ka].ids.push(id); registerNode(ka, id, sya); } }); paintPicker(ka); return; }
       if (e.target.closest('[data-rspkcancel]')) { closePicker(e.target.closest('[data-rspk]').getAttribute('data-rspk')); return; }
@@ -1624,16 +1739,25 @@ a.stat:hover .go{opacity:1}
     });
     m.body.addEventListener('change', function (e) {
       var sel = e.target.closest('[data-rspksys]');
-      if (sel) { var ks = sel.closest('[data-rspk]').getAttribute('data-rspk'); pkSys[ks] = sel.value; pkTab[ks] = 'all'; paintPicker(ks); return; }
+      if (sel) { var ks = sel.closest('[data-rspk]').getAttribute('data-rspk'); pkSys[ks] = sel.value; pkTab[ks] = 'all'; if (draft[ks]) { delete draft[ks].pending; delete draft[ks].pendingHit; } paintPicker(ks); return; }
       var item = e.target.closest('[data-rspkitem]');
       if (item) {
         var p = item.getAttribute('data-rspkitem').split('|'), kk = p[0], id = p[1], arr = draft[kk].ids, i = arr.indexOf(id);
-        if (e.target.checked && i < 0) { arr.push(id); registerNode(kk, id, sys.filter(function (x) { return x.id === pkSys[kk]; })[0]); } if (!e.target.checked && i >= 0) arr.splice(i, 1);
+        if (e.target.checked && i < 0) { arr.push(id); registerNode(kk, id, sys.filter(function (x) { return x.id === pkSys[kk]; })[0]); }
+        if (!e.target.checked && i >= 0) {
+          arr.splice(i, 1);
+          // 取消勾选体系节点时清掉 registerNode 写入的镜像名（2026-12-02），避免残留导致后续自定义同名被误拦；自定义节点 CUS 前缀保留
+          if (id.indexOf('CUS') !== 0) delete draft[kk].custom[id];
+        }
+        // 勾选/取消任一节点即视为已处理重名提示，收起提示条（2026-12-02 B+C）
+        delete draft[kk].pending; delete draft[kk].pendingHit;
         paintPicker(kk); return;
       }
     });
     m.body.addEventListener('input', function (e) {
-      if (e.target.hasAttribute && e.target.hasAttribute('data-rspkq')) { var kq = e.target.closest('[data-rspk]').getAttribute('data-rspk'); pkQ[kq] = e.target.value; pkTab[kq] = 'all'; paintPicker(kq); }
+      if (e.target.hasAttribute && e.target.hasAttribute('data-rspkq')) { var kq = e.target.closest('[data-rspk]').getAttribute('data-rspk'); pkQ[kq] = e.target.value; pkTab[kq] = 'all'; if (draft[kq]) { delete draft[kq].pending; delete draft[kq].pendingHit; } paintPicker(kq); }
+      // 自定义输入内容变化即收起重名提示条（改完名字需重新触发）（2026-12-02 B+C）
+      if (e.target.hasAttribute && e.target.hasAttribute('data-rspkcustom')) { var kc = e.target.closest('[data-rspk]').getAttribute('data-rspk'); if (draft[kc]) { delete draft[kc].pending; delete draft[kc].pendingHit; paintDupBar(kc); } }
     });
     m.body.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' && e.target.hasAttribute && e.target.hasAttribute('data-rspkcustom')) { e.preventDefault(); addCustom(e.target.closest('[data-rspk]').getAttribute('data-rspk')); }
@@ -1903,7 +2027,8 @@ a.stat:hover .go{opacity:1}
       (M.rows.length ? '<table class="tbl2" style="font-size:12.5px"><thead><tr><th>技能</th><th style="width:70px;text-align:center">达成</th><th style="width:70px;text-align:center">未达成</th><th style="width:70px;text-align:center">待评价</th><th style="width:76px;text-align:center" title="达成 / 已评价（达成 + 未达成）；待评价不计入分母">达成率</th></tr></thead><tbody>' + M.rows.map(function (r) {
           var miss = r.cnt.no + r.cnt.ret + r.cnt.todo;
           var goev = ((r.sess.filter(function (c) { return pending(c); })[0] || r.sess[0] || {}).id || '');
-          return '<tr><td title="' + esc(r.name) + '">' + esc(r.name) + (r.ext ? TK.extTag() : '') + '</td>' +
+          var dupSk = dupNameIds('sk', M.rows.map(function (x) { return x.sid; }));   // 按需消歧（2026-12-02）
+          return '<tr><td title="' + esc(r.name) + (dupSk[r.sid] ? ' · ' + esc(nodeSrcOf('sk', r.sid)) : '') + '">' + esc(r.name) + (dupSk[r.sid] ? srcBadge('sk', r.sid) : '') + (r.ext ? TK.extTag() : '') + '</td>' +
             '<td style="text-align:center;color:' + (r.cnt.ok ? 'var(--good)' : 'var(--muted)') + '">' + r.cnt.ok + '</td>' +
             '<td style="text-align:center">' + (miss ? '<button class="lk" data-weak="' + r.sid + '" title="点击看未达成名单" style="color:var(--crit)">' + miss + '</button>' : '<span style="color:var(--muted)">0</span>') + '</td>' +
             '<td style="text-align:center">' + (r.cnt.wait ? '<button class="lk" data-goeval="' + goev + '" title="点击去评价">' + r.cnt.wait + '</button>' : '<span style="color:var(--muted)">0</span>') + '</td>' +
@@ -2432,6 +2557,46 @@ a.stat:hover .go{opacity:1}
     function pkIsSel(kind, n) { return kind === 'sk' ? n.type === 'skill' : (n.type === 'knowledge' || n.type === 'kp' || n.type === '知识点'); }
     function pkFind(sy, id) { var hit = null; if (sy) pkWalk(sy, function (n) { if (n.id === id) hit = n; }); return hit; }
     function pkNodeName(id) { var hit = null; sys.some(function (x) { hit = pkFind(x, id); return !!hit; }); return hit ? hit.name : id; }
+    // 知识体系里按名称查同名（2026-12-02，自定义重名提示用）：返回 {sysId, sys, nodeId, name} 或 null
+    function pkFindByName(kind, nm) {
+      var hit = null;
+      sys.some(function (s) {
+        var found = false;
+        pkWalk(s, function (n) { if (!found && pkIsSel(kind, n) && n.name === nm) { hit = { sysId: s.id, sys: s.name, nodeId: n.id, name: nm }; found = true; } });
+        return found;
+      });
+      return hit;
+    }
+    // 高亮定位体系同名节点（2026-12-02 B+C，发布弹窗）：切体系、清搜索、全部展开；
+    // 高亮不再 3 秒定时消失，由 pkPaintDupBar 在每次重绘后挂上、与提示条同生命周期
+    function pkLocateNode(kind, sysId, nodeId) {
+      var w = d.body.querySelector('[data-rspk="' + kind + '"]'); if (!w) return;
+      if (w.querySelector('.rs-pk-panel').hidden) pkOpen(kind);
+      pkTab[kind] = 'all'; pkQ[kind] = ''; pkSys[kind] = sysId; pkClosed[kind] = {};
+      var q = w.querySelector('[data-rspkq]'); if (q) q.value = '';
+      pkPaintPicker(kind);
+    }
+    // 重名提示条（2026-12-02 B+C 方案，发布弹窗同口径）：内联常驻不自动消失，二选一按钮；
+    // 任一操作（点按钮/改输入/切体系/搜索/勾选/关面板）即收起并同步去掉节点高亮
+    function pkPaintDupBar(kind) {
+      var w = d.body.querySelector('[data-rspk="' + kind + '"]'); if (!w) return;
+      var bar = w.querySelector('[data-rspkdup]'); if (!bar) return;
+      var hit = pkDraft[kind].pendingHit;
+      if (!pkDraft[kind].pending || !hit) {
+        bar.hidden = true; w.querySelector('.rs-pk-panel').classList.remove('dup-on'); w.querySelector('.rs-pk-panel').scrollTop = 0;
+        w.querySelectorAll('.rs-tn-row.rs-tn-hl').forEach(function (r) { r.classList.remove('rs-tn-hl'); });
+        return;
+      }
+      bar.hidden = false; w.querySelector('.rs-pk-panel').classList.add('dup-on');
+      bar.innerHTML = '<span class="tx">知识体系已有同名' + (kind === 'sk' ? '技能' : '知识点') + '《' + esc(pkDraft[kind].pending) + '》（来自《' + esc(hit.sys) + '》），已在树中高亮定位，可直接勾选使用：</span>' +
+        '<span class="b"><button type="button" class="btn-s" data-rspkuse>选用已有节点</button><button type="button" class="lk" data-rspkforce>仍要创建</button></span>';
+      if (pkSys[kind] === hit.sysId && pkTab[kind] === 'all') {
+        var inp = null;
+        w.querySelectorAll('input[data-rspkitem]').forEach(function (i) { if (i.getAttribute('data-rspkitem') === kind + '|' + hit.nodeId) inp = i; });
+        if (inp) { var row = inp.closest('.rs-tn-row'); row.scrollIntoView({ block: 'nearest' }); row.classList.add('rs-tn-hl'); }
+      }
+      w.querySelector('.rs-pk-panel').scrollTop = w.querySelector('.rs-pk-panel').scrollHeight;   // 提示条与高亮节点同屏（2026-12-02）
+    }
     function pkRegister(kind, id, sy) {
       var n = pkFind(sy, id); if (!n) return;
       var c2 = pkDraft[kind].custom; if (c2[id]) return;
@@ -2472,7 +2637,8 @@ a.stat:hover .go{opacity:1}
     }
     function pkSelectedHTML(kind) {
       if (!pkDraft[kind].ids.length) return '<span class="note">还没有选择</span>';
-      return pkDraft[kind].ids.map(function (id) { return '<label><input type="checkbox" checked data-rspkitem="' + kind + '|' + id + '"><span>' + esc(pkNameOf(kind, id, true)) + '</span></label>'; }).join('');
+      var dup = dupNameIds(kind, pkDraft[kind].ids, pkDraft[kind].custom);
+      return pkDraft[kind].ids.map(function (id) { return '<label><input type="checkbox" checked data-rspkitem="' + kind + '|' + id + '"><span>' + esc(pkNameOf(kind, id, true)) + (dup[id] ? srcBadge(kind, id) : '') + '</span></label>'; }).join('');
     }
     function pkTriggerHTML(kind) {
       return '<span style="font-size:12.5px;color:var(--brand-ink)">+ 从知识体系添加，或自定义输入</span>';
@@ -2501,6 +2667,7 @@ a.stat:hover .go{opacity:1}
           '<div class="rs-pk-tabs"><button type="button" data-rspktab="all" class="on">全部分类</button><button type="button" data-rspktab="sel">已选' + label + '（<span data-rspkseln>0</span>）</button></div>' +
           '<select class="inp" data-rspksys style="width:100%"><option value="">选择知识体系…</option>' + pkSysOptions() + '</select>' +
           '<div class="rs-pk-tree" data-rspktree></div>' +
+          '<div class="rs-pk-dup" data-rspkdup hidden></div>' +
           '<div class="rs-pk-custom"><input class="inp" data-rspkcustom placeholder="自定义' + label + '名称，回车添加"><button type="button" class="lk" data-rspkcustomadd>添加</button></div>' +
           '<div class="rs-pk-foot"><button type="button" class="lk" data-rspkall>全选</button><span class="sp"></span><button type="button" class="btn-s" data-rspkcancel>取消</button><button type="button" class="btn" data-rspkok>确认</button></div>' +
         '</div></div>';
@@ -2515,12 +2682,15 @@ a.stat:hover .go{opacity:1}
       var sel = w.querySelector('[data-rspksys]'); if (sel) sel.value = pkSys[kind];
       var fb = w.querySelector('[data-rspkfold]'); if (fb) fb.textContent = pkFold[kind] ? '全部展开' : '全部收起';
       w.querySelector('[data-rspktree]').innerHTML = pkTab[kind] === 'sel' ? pkSelectedHTML(kind) : pkTreeHTML(kind, sy, pkQ[kind]);
+      pkPaintDupBar(kind);
     }
     function pkClose(kind) {
       var w = d.body.querySelector('[data-rspk="' + kind + '"] .rs-pk-panel'); if (w) w.hidden = true;
       if (!d.body.querySelector('.rs-pk-panel:not([hidden])')) d.body.classList.remove('rs-pk-open');
     }
     function pkOpen(kind) {
+      // 两个面板互斥展开（2026-12-02）：避免先开面板的提示条按钮被后开面板遮挡（同上传侧）
+      d.body.querySelectorAll('.rs-pk-panel:not([hidden])').forEach(function (p) { if (!p.closest('[data-rspk="' + kind + '"]')) p.hidden = true; });
       pkDraft[kind] = { ids: pkSelIds(kind).slice(), custom: Object.assign({}, kind === 'sk' ? pkNewSk : pkNewKp) };
       pkTab[kind] = 'all'; pkQ[kind] = ''; pkClosed[kind] = {}; pkFold[kind] = false;
       pkSys[kind] = pkSysDefault(kind);
@@ -2573,7 +2743,17 @@ a.stat:hover .go{opacity:1}
     function pkAddCustom(kind) {
       var w = d.body.querySelector('[data-rspk="' + kind + '"]'), inp = w.querySelector('[data-rspkcustom]'), nm = (inp.value || '').trim();
       if (!nm) { TK.toast('请输入' + (kind === 'sk' ? '技能' : '知识点') + '名称'); return; }
-      if (pkDraft[kind].ids.some(function (id) { return pkNameOf(kind, id, true) === nm; })) { TK.toast('已存在同名' + (kind === 'sk' ? '技能' : '知识点')); return; }
+      // 同一弹窗已选项重名 = 真重复，硬拦；知识体系已有同名（含跨体系）只软提示（2026-12-02）
+      if (pkDraft[kind].ids.some(function (id) { return pkNameOf(kind, id, true) === nm; })) { TK.toast('已选择同名' + (kind === 'sk' ? '技能' : '知识点') + '，无需重复添加'); return; }
+      // 知识体系已有同名（含跨体系）：不直接创建——常驻提示条 + 高亮定位同名节点，用户二选一
+      // （「选用已有节点」勾选体系项 / 「仍要创建」确认为不同拓展项）（2026-12-02 B+C 方案）
+      var hit = pkFindByName(kind, nm);
+      if (hit && pkDraft[kind].pending !== nm) {
+        pkDraft[kind].pending = nm; pkDraft[kind].pendingHit = hit;
+        pkLocateNode(kind, hit.sysId, hit.nodeId);
+        return;
+      }
+      delete pkDraft[kind].pending; delete pkDraft[kind].pendingHit;
       var id = TK.uid('CUS'); pkDraft[kind].custom[id] = kind === 'sk' ? nm : { name: nm }; pkDraft[kind].ids.push(id);
       inp.value = ''; pkPaintPicker(kind); inp.focus();
     }
@@ -2600,22 +2780,18 @@ a.stat:hover .go{opacity:1}
         TK.formHTML(TASK_F, { name: c.name, modes: ['文字', '文档'], ai: true }) +
         '<div class="ff full" style="margin-top:6px" data-aireqbox><span class="lh"><span><b style="color:var(--crit)">*</b> AI评价要求</span><span class="sp"></span><button type="button" class="ai-btn" data-aigen>AI生成</button></span>' +
           '<textarea data-aireq maxlength="500" rows="7" placeholder="请输入 AI 评价要求，例如：从内容准确性、表达流畅度、结构完整性等维度进行评价..." style="width:100%;font:inherit;font-size:12.5px;line-height:1.7;padding:8px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--card);color:var(--ink);resize:vertical"></textarea>' +
-          '<div style="display:flex;font-size:11.5px;color:var(--muted);margin-top:2px"><span>AI 按这份要求给出一份总评；展开可看各考查技能是否达到、各知识点是否掌握，老师可调整</span><span style="flex:1"></span><span data-aicnt style="flex:none;margin-left:12px">0 / 500</span></div></div>' +
+          '<div style="display:flex;font-size:11.5px;color:var(--muted);margin-top:2px"><span>整体要求：AI 按这份要求给出一份总评（不超过 500 字）；各技能/知识点的逐项评判标准单独按知识体系带出，不写在这里</span><span style="flex:1"></span><span data-aicnt style="flex:none;margin-left:12px">0 / 500</span></div></div>' +
       '</div></div>' +
       '<div class="blk"><div class="blk-t">学生课程反馈<span class="sp"></span><button type="button" class="sw" data-fbon aria-pressed="true"></button></div><div style="font-size:12px;color:var(--muted)">收集学生对课程资源与任务难度的反馈</div></div>';
     function readCrit() { d.body.querySelectorAll('[data-crit]').forEach(function (t) { crit[+t.getAttribute('data-crit')].levels[t.getAttribute('data-g')] = t.value.trim(); }); }
-    // AI 评价要求：一份，按任务、考查技能和考查知识点生成，老师可改（技能的分档描述留在后台，用于逐项结果和学习证据，不再逐个展示）
+    // AI 评价要求（2026-12-02 拆分）：只写整体要求（≤500字），不罗列考查项、不写逐项判定细则——
+    // 技能分档（criteria）与知识点判定依据（kpSnap）由体系结构化带出、单独存字段并注入 AI 初评，与本要求分开（存量任务不回填）
     function genReq() {
       var nm = (d.body.querySelector('[data-taskbox] [data-f="name"]') || {}).value || c.name;
-      var sk = on.map(function (id) { return TK.skillName(id); }), kpN = [];
-      kpCheckedList().forEach(function (k) { kpN.push(k.name); });
-      var list = function (a, n) { return a.slice(0, n).join('、') + (a.length > n ? ' 等 ' + a.length + ' 项' : ''); };
-      var txt = '请按以下要求评价学生提交的「' + nm + '」：\n1. 整体看任务完成度：是否按任务说明完成全部交付物，内容准确、结构完整、表达清楚。' +
-        (sk.length ? '\n2. 考查技能（逐项判断是否达到要求）：' + list(sk, 4) + '。' : '') +
-        (kpN.length ? '\n' + (sk.length ? 3 : 2) + '. 考查知识点（作答中体现判定依据即算掌握）：' + list(kpN, 6) + '。' : '') +
-        '\n' + (1 + (sk.length ? 1 : 0) + (kpN.length ? 1 : 0) + 1) + '. 等级：考查技能都达到要求且有亮点为优秀；基本达到为合格；关键技能未达到或交付物缺失为需改进。' +
-        '\n' + (2 + (sk.length ? 1 : 0) + (kpN.length ? 1 : 0) + 1) + '. 评语写明亮点、存在问题和改进建议。';
-      return txt.slice(0, 500);
+      return ('请按以下要求评价学生提交的「' + nm + '」：\n' +
+        '1. 整体完成度：是否按任务说明完成全部交付物，内容准确、结构完整、表达清楚。\n' +
+        '2. 等级：各考查项均达到其评判标准且整体表现突出为优秀；基本达到为合格；关键项未达到或交付物缺失为需改进。\n' +
+        '3. 评语写明亮点、存在问题和改进建议。').slice(0, 500);
     }
     var aiReqEdited = false;
     function paintReq(force) {
@@ -2690,6 +2866,21 @@ a.stat:hover .go{opacity:1}
       if (tab) { var kt = tab.closest('[data-rspk]').getAttribute('data-rspk'); pkTab[kt] = tab.getAttribute('data-rspktab'); pkPaintPicker(kt); return; }
       var ab = e.target.closest('[data-rspkcustomadd]');
       if (ab) { pkAddCustom(ab.closest('[data-rspk]').getAttribute('data-rspk')); return; }
+      var useb = e.target.closest('[data-rspkuse]');
+      if (useb) {   // 重名提示条·选用已有节点：勾选体系同名项并收起提示（2026-12-02 B+C）
+        var ku = useb.closest('[data-rspk]').getAttribute('data-rspk'), hu = pkDraft[ku].pendingHit;
+        if (hu && pkDraft[ku].ids.indexOf(hu.nodeId) < 0) { pkDraft[ku].ids.push(hu.nodeId); pkRegister(ku, hu.nodeId, sys.filter(function (x) { return x.id === hu.sysId; })[0]); }
+        delete pkDraft[ku].pending; delete pkDraft[ku].pendingHit;
+        pkPaintPicker(ku); if (ku === 'sk') { on = pkDraft[ku].ids.slice(); var keep2 = {}; crit.forEach(function (x) { keep2[x.sid] = x; }); crit = on.map(function (id) { return keep2[id] || TK.genCriteria([id])[0]; }); paintCrit(); } pkPaintFlatAll(); TK.toast('已选用体系同名' + (ku === 'sk' ? '技能' : '知识点')); return;
+      }
+      var fob = e.target.closest('[data-rspkforce]');
+      if (fob) {   // 重名提示条·仍要创建：确认为不同拓展项，立即创建（2026-12-02 B+C）
+        var kf = fob.closest('[data-rspk]').getAttribute('data-rspk'), w2 = d.body.querySelector('[data-rspk="' + kf + '"]'), nm2 = pkDraft[kf].pending;
+        if (nm2) { var nid = TK.uid('CUS'); pkDraft[kf].custom[nid] = kf === 'sk' ? nm2 : { name: nm2 }; pkDraft[kf].ids.push(nid); }
+        delete pkDraft[kf].pending; delete pkDraft[kf].pendingHit;
+        var in2 = w2.querySelector('[data-rspkcustom]'); if (in2) in2.value = '';
+        pkPaintPicker(kf); if (in2) in2.focus(); return;
+      }
       var allb = e.target.closest('[data-rspkall]');
       if (allb) { var ka = allb.closest('[data-rspk]').getAttribute('data-rspk'), sya = sys.filter(function (x) { return x.id === pkSys[ka]; })[0]; pkCollect(ka, sya, pkQ[ka]).forEach(function (id) { if (pkDraft[ka].ids.indexOf(id) < 0) { pkDraft[ka].ids.push(id); pkRegister(ka, id, sya); } }); pkPaintPicker(ka); return; }
       if (e.target.closest('[data-rspkcancel]')) { pkClose(e.target.closest('[data-rspk]').getAttribute('data-rspk')); return; }
@@ -2706,7 +2897,7 @@ a.stat:hover .go{opacity:1}
       if (e.target.closest('[data-taskbox] [data-f="ai"]')) setTimeout(function () { paintReq(); }, 0);
       if (!e.target.closest('[data-rspk]')) { pkClose('sk'); pkClose('kp'); }
     });
-    d.body.addEventListener('input', function (e) { if (e.target.closest && e.target.closest('[data-taskbox]') && (e.target.getAttribute('data-f') === 'name' || e.target.getAttribute('data-f') === 'desc')) pubDirty = true; if (e.target.hasAttribute('data-aireq')) { aiReqEdited = true; d.body.querySelector('[data-aicnt]').textContent = e.target.value.length + ' / 500'; } if (e.target.hasAttribute && e.target.hasAttribute('data-rspkq')) { var kq = e.target.closest('[data-rspk]').getAttribute('data-rspk'); pkQ[kq] = e.target.value; pkTab[kq] = 'all'; pkPaintPicker(kq); } });
+    d.body.addEventListener('input', function (e) { if (e.target.closest && e.target.closest('[data-taskbox]') && (e.target.getAttribute('data-f') === 'name' || e.target.getAttribute('data-f') === 'desc')) pubDirty = true; if (e.target.hasAttribute('data-aireq')) { aiReqEdited = true; d.body.querySelector('[data-aicnt]').textContent = e.target.value.length + ' / 500'; } if (e.target.hasAttribute && e.target.hasAttribute('data-rspkq')) { var kq = e.target.closest('[data-rspk]').getAttribute('data-rspk'); pkQ[kq] = e.target.value; pkTab[kq] = 'all'; if (pkDraft[kq]) { delete pkDraft[kq].pending; delete pkDraft[kq].pendingHit; } pkPaintPicker(kq); } if (e.target.hasAttribute && e.target.hasAttribute('data-rspkcustom')) { var kc2 = e.target.closest('[data-rspk]').getAttribute('data-rspk'); if (pkDraft[kc2]) { delete pkDraft[kc2].pending; delete pkDraft[kc2].pendingHit; pkPaintDupBar(kc2); } } });
     d.body.addEventListener('change', function (e) {
       d.body.querySelector('[data-fn]').textContent = '已选 ' + d.body.querySelectorAll('[data-pf]:checked').length + ' 项';
       var fl = e.target.closest('[data-pkflatck]');
@@ -2721,12 +2912,17 @@ a.stat:hover .go{opacity:1}
         paintCrit(); return;
       }
       var sel = e.target.closest('[data-rspksys]');
-      if (sel) { var ks = sel.closest('[data-rspk]').getAttribute('data-rspk'); pkSys[ks] = sel.value; pkTab[ks] = 'all'; pkPaintPicker(ks); return; }
+      if (sel) { var ks = sel.closest('[data-rspk]').getAttribute('data-rspk'); pkSys[ks] = sel.value; pkTab[ks] = 'all'; if (pkDraft[ks]) { delete pkDraft[ks].pending; delete pkDraft[ks].pendingHit; } pkPaintPicker(ks); return; }
       var item = e.target.closest('[data-rspkitem]');
       if (item) {
         var p = item.getAttribute('data-rspkitem').split('|'), kk = p[0], id = p[1], arr = pkDraft[kk].ids, i = arr.indexOf(id);
         if (e.target.checked && i < 0) { arr.push(id); pkRegister(kk, id, sys.filter(function (x) { return x.id === pkSys[kk]; })[0]); }
-        if (!e.target.checked && i >= 0) arr.splice(i, 1);
+        if (!e.target.checked && i >= 0) {
+          arr.splice(i, 1);
+          if (id.indexOf('CUS') !== 0) delete pkDraft[kk].custom[id];   // 取消勾选清镜像名，避免自定义同名误拦（2026-12-02）
+        }
+        // 勾选/取消任一节点即视为已处理重名提示，收起提示条（2026-12-02 B+C）
+        delete pkDraft[kk].pending; delete pkDraft[kk].pendingHit;
         pkPaintPicker(kk); return;
       }
     });
@@ -2744,6 +2940,17 @@ a.stat:hover .go{opacity:1}
         readCrit();
         var aiReq = (d.body.querySelector('[data-aireq]') || {}).value || ''; aiReq = aiReq.trim();
         if (r.v.ai && !aiReq) { TK.toast('请填写：AI评价要求'); return; }
+        // 开启 AI 初评：逐项评判依据必须齐备（2026-12-02）。标准体系节点默认带 require/result、core，
+        // 缺失的只会是自定义项——拦截并提示移除或换用体系已有项；只校验本次发布任务，存量已发布任务不追溯
+        if (r.v.ai) {
+          var lack = [];
+          crit.forEach(function (x) {
+            var lv = x.levels || {}, ok = (lv['优秀'] || '').trim() || (lv['合格'] || '').replace(/^基本做到：/, '').trim();
+            if (!ok) lack.push('技能《' + (x.name || x.sid) + '》');
+          });
+          kpCheckedList().forEach(function (k) { if (!(k.core || '').trim()) lack.push('知识点《' + k.name + '》'); });
+          if (lack.length) { TK.toast('开启 AI 初评需有逐项评判依据：' + lack.slice(0, 3).join('、') + (lack.length > 3 ? ' 等 ' + lack.length + ' 项' : '') + '缺少判定依据，请移除该项或换用体系已有项'); return; }
+        }
         pkSaveCustom();   // 自定义技能 / 知识点：确认发布时才落库并注册，取消发布不残留
         var kpIds0 = kpPick(); task = Object.assign({ on: true, skillIds: on.slice(), kpIds: kpIds0, criteria: crit, aiReq: r.v.ai ? aiReq : '' }, r.v);
         var extSk = on.filter(function (id) { return !stdS[id]; });   // 拓展技能：发布时按课程标准体系判定固化，之后体系怎么变都不影响这份任务
@@ -3240,9 +3447,9 @@ a.stat:hover .go{opacity:1}
           ].map(function (x) { return '<div><div class="k">' + x[0] + '</div><div class="v">' + x[1] + '</div></div>'; }).join('') +
         '</div></div>' +
         '<div class="blk"><div class="blk-t">关联技能 <span class="tag">' + skAll.length + '</span></div>' +
-          (skAll.length ? '<div class="rs-skg">' + skIds.map(function (id) { return chip(TK.skillName(id)); }).join('') + '</div>' : '<span class="note">未记技能</span>') + '</div>' +
+          (skAll.length ? '<div class="rs-skg">' + skIds.map(function (id) { return '<span class="rs-chip">' + esc(TK.skillName(id)) + srcBadge('sk', id) + '</span>'; }).join('') + '</div>' : '<span class="note">未记技能</span>') + '</div>' +
         '<div class="blk"><div class="blk-t">关联知识点 <span class="tag">' + kpUse.length + '</span></div>' +
-          (kpUse.length ? '<div class="rs-skg">' + kpUse.map(function (k) { return chip(k.name); }).join('') + '</div>' : '<span class="note">未记知识点</span>') + '</div>';
+          (kpUse.length ? '<div class="rs-skg">' + kpUse.map(function (k) { return '<span class="rs-chip">' + esc(k.name) + srcBadge('kp', k.id) + '</span>'; }).join('') + '</div>' : '<span class="note">未记知识点</span>') + '</div>';
       // 方案C（2026-11-26）：编辑入口收敛到文件详情——「编辑信息」=编辑文件表单（课程+标注），**只在自传（上传来源）文件详情显示**（2026-11-26 16:41）；「在线编辑」已全部下线（2026-11-30 不支持文件在线编辑）
       // 「查看资源包」按钮（2026-11-26）：文件无所属资源包（独立文件）时不显示
       d.foot.innerHTML = (ro || roView || resSrc(r) !== '上传' ? '' : '<button class="btn" data-vinfo style="height:32px">编辑信息</button>') +
