@@ -34,7 +34,8 @@
 .tt .th{background:var(--card-2);text-align:center;padding:8px 4px;font-size:12.5px;font-weight:600}
 .tt .th small{display:block;font-weight:400;color:var(--muted);font-family:var(--mono);font-size:11px}
 .tt .th.today{background:var(--brand-soft);color:var(--brand-ink)}
-.tt .ph{background:var(--card-2);font-size:12px;color:var(--muted);display:grid;place-items:center;text-align:center;line-height:1.5}
+.tt .ph{background:var(--card-2);font-size:12px;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;line-height:1.35}
+.tt .ph br{display:none} /* 行头两行（名称+时间）紧凑居中，行高被卡片撑开时不分离 */
 .tt .cell{padding:6px;min-height:52px}
 .tt>.tt-ev{border:0;min-height:0;padding:5px;z-index:1;display:flex;flex-direction:column;gap:4px;pointer-events:none}
 .tt-ev .lsn{flex:1;margin:0;pointer-events:auto}
@@ -45,6 +46,9 @@
 .lsn .t{display:inline-block;margin-top:3px;font-size:10.5px;padding:0 6px;border-radius:10px}
 .lsn .t.ok{background:var(--good-bg);color:var(--good)}
 .lsn .t.wait{background:var(--warn-bg);color:var(--warn-ink)}
+.tt-more{flex:0 0 auto;border:0;background:var(--warn-bg);color:var(--warn-ink);border-radius:8px;padding:5px 8px;font:inherit;font-size:11.5px;cursor:pointer;width:100%;text-align:center;pointer-events:auto}
+.tt-more:hover{filter:brightness(.97)}
+.tt-ev .tt-more{margin:0}
 .tt-wrap{overflow-x:auto}
 .pd-h{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}.pd-h b{font-size:16px}.pd-h span{font-size:12.5px;color:var(--muted)}
 .pd-card{padding:16px 20px}.pd-card .dr-s+.dr-s{margin-top:18px}
@@ -103,7 +107,7 @@
 <script src="js/common.js"></script>
 <script src="js/proto-notes.js?v=1"></script>
 <script src="js/assess-data.js"></script>
-<script src="js/teacher-kit.js"></script>
+<script src="js/teacher-kit.js?v=24"></script>
 <script>
 (function () {
   'use strict';

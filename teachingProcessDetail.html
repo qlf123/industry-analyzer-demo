@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>教学过程数据明细</title>
+<link rel="stylesheet" href="css/common.css">
+<link rel="stylesheet" href="css/teacher.css">
+</head>
+<body>
+<div class="app">
+  <aside class="lnav" id="lnav"></aside>
+  <div class="panel">
+    <div class="ptop"><div class="ptop-r"><div class="pt-l"><h1 class="pt-t" id="pt"></h1><div class="pt-d" id="pd"></div></div></div></div>
+    <div class="body"><div id="main"></div></div>
+  </div>
+</div>
+<script src="js/mock-data.js?v=4"></script>
+<script src="js/permission.js"></script>
+<script src="js/common.js"></script>
+<script src="js/proto-notes.js?v=1"></script>
+<script src="js/assess-data.js"></script>
+<script src="js/teacher-kit.js"></script>
+<script src="js/teach-reach.js?v=4"></script>
+<script src="js/admin-detail.js"></script>
+<script>
+(function () {
+  'use strict';
+  UI.boot({ portal: 'admin', active: 'dash' });
+  var q = {}; new URLSearchParams(location.search).forEach(function (v, k) { q[k] = v; });
+  AD.build({
+    key: 'teachingProcessDetail', title: '教学过程数据明细', desc: '按备课资源生成、学习资源发布、情景任务发布、任务提交、评价完成与课程反馈查看教学过程明细。', q: q,
+    tabs: [
+      { k: 'prep', n: '备课资源生成', ds: 'prepFiles' },
+      { k: 'pub', n: '学习资源发布', ds: 'pubFiles' },
+      { k: 'task', n: '情景任务发布', ds: 'taskPub' },
+      { k: 'submit', n: '任务提交', ds: 'submissions' },
+      { k: 'evaluate', n: '任务评价完成', ds: 'evaluations' },
+      { k: 'feedback', n: '课程反馈', ds: 'feedbacks' }
+    ]
+  });
+})();
+</script>
+</body>
+</html>

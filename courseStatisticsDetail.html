@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>课程统计详情</title>
+<link rel="stylesheet" href="css/common.css">
+<link rel="stylesheet" href="css/teacher.css">
+</head>
+<body>
+<div class="app">
+  <aside class="lnav" id="lnav"></aside>
+  <div class="panel">
+    <div class="ptop"><div class="ptop-r"><div class="pt-l"><h1 class="pt-t" id="pt"></h1><div class="pt-d" id="pd"></div></div></div></div>
+    <div class="body"><div id="main"></div></div>
+  </div>
+</div>
+<script src="js/mock-data.js?v=4"></script>
+<script src="js/permission.js"></script>
+<script src="js/common.js"></script>
+<script src="js/proto-notes.js?v=1"></script>
+<script src="js/assess-data.js"></script>
+<script src="js/teacher-kit.js"></script>
+<script src="js/teach-reach.js?v=4"></script>
+<script src="js/admin-detail.js"></script>
+<script>
+(function () {
+  'use strict';
+  UI.boot({ portal: 'admin', active: 'dash' });
+  var q = {}; new URLSearchParams(location.search).forEach(function (v, k) { q[k] = v; });
+  AD.build({
+    key: 'courseStatisticsDetail', title: '课程统计详情', desc: '按课次查看课程名称、专业、班级、教师、授课时间与来源等明细。', q: q,
+    tabs: [
+      { k: 'all', n: '全部课程', ds: 'courseStats' }
+    ]
+  });
+})();
+</script>
+</body>
+</html>

@@ -24,7 +24,22 @@
     var files = [];
     c.resIds.forEach(function (rid) {
       var r = S.resources.find(function (x) { return x.id === rid; }); if (!r) return;
-      r.files.forEach(function (f) { if (p.fileIds.indexOf(f.id) >= 0) { var ad = (p.adds || []).filter(function (x) { return x.fileIds.indexOf(f.id) >= 0; })[0]; files.push({ id: f.id, type: f.type, name: f.name, size: f.size, pack: r.name, learnedAt: learn[f.id] || '', addedAt: ad ? ad.at : '' }); } });   // addedAt：发布后追加下发的
+      r.files.forEach(function (f) { if (p.fileIds.indexOf(f.id) >= 0) { var ad = (p.adds || []).filter(function (x) { return x.fileIds.indexOf(f.id) >= 0; })[0]; files.push({ id: f.id, type: f.type, name: f.name, size: f.size, pack: r.name || '独立文件', learnedAt: learn[f.id] || '', addedAt: ad ? ad.at : '' }); } });   // addedAt：发布后追加下发的
+    });
+    /* 下发三类源统一（2026-12-03）：包内文件 + 单文件（resFileIds）+ 知识库文档（pub.fileIds 的 kb: 前缀）。
+       单文件与知识库此前不进学生端列表，导致「已下发但学生看不到」、不计入成长统计 */
+    var seen = {}; files.forEach(function (f) { seen[f.id] = 1; });
+    var PF = TK.pubFileIds(c);   // 多次发布的文件并集（含 'kb:kbId|docId'）
+    (c.resFileIds || []).forEach(function (k) {   // 单文件：'资源ID|文件ID'（独立文件也是资源，r.name 为空）
+      var pr = k.split('|'), r = S.resources.find(function (x) { return x.id === pr[0]; });
+      var f = r && (r.files || []).find(function (x) { return x.id === pr[1]; });
+      if (f && !seen[f.id] && PF.indexOf(f.id) >= 0) { seen[f.id] = 1; files.push({ id: f.id, type: f.type, name: f.name, size: f.size, pack: r.name || '独立文件', learnedAt: learn[f.id] || '', addedAt: '' }); }
+    });
+    var kbStore = {}; try { kbStore = JSON.parse(localStorage.getItem('kbDocs.v1') || '{}'); } catch (e) {}
+    PF.forEach(function (id) {   // 知识库文档：只读引用，预览即已学习
+      if (String(id).indexOf('kb:') !== 0 || seen[id]) return;
+      var pr = id.slice(3).split('|'), lib = kbStore[pr[0]], d = lib && (lib.docs || []).find(function (x) { return x.id === pr[1]; });
+      if (d) { seen[id] = 1; files.push({ id: id, type: ({ text: '文档', image: '图片', av: '视频' })[d.cat] || '文档', name: d.name, size: d.size, pack: '知识库 · ' + (lib.name || pr[0]), learnedAt: learn[id] || '', addedAt: '' }); }
     });
     var subs = [];
     if (sub) { (sub.history || []).forEach(function (h, i) { subs.push(attempt(h, i + 1)); }); if (sub.at) subs.push(attempt(sub, subs.length + 1)); }
@@ -44,18 +59,20 @@
       growth: (S.stuGrowth[who] || []).slice(), skills: skillView(S, who), kps: kpView(S, who) };
   }
 
-  /* 技能达成：只看老师确认通过的证据，单个技能按最近一次证据判断（需改进 = 未达成）；
+  /* 技能达成：只看老师确认通过的证据，同一技能只要有一次达成即达成（2026-12-07 用户口径，替代「取最近一次」）；
+     全局去重：同一学生同一技能只有一个状态，后续判「需改进」不推翻已有达成；展示取最近一次达成证据（无达成则取最近一次），与状态自洽。
      能力经已确认的能力—技能映射汇总，显示「支撑技能几个、已达成几个」，支撑技能只算已开课程 */
   function skillView(S, who) {
     var K = TK.kn(), last = {}, hist = {};
     (S.evidence || []).forEach(function (e) {
       if (e.student !== who) return;
       (hist[e.sid] = hist[e.sid] || []).push(e);
-      if (!last[e.sid] || e.at >= last[e.sid].at) last[e.sid] = e;   // 证据按时间先后追加，同一分钟内取后记的
+      if (!last[e.sid] || e.at >= last[e.sid].at) last[e.sid] = e;   // 无达成时的兜底展示：最近一次证据
     });
     var list = Object.keys(last).map(function (sid) {
-      var e = last[sid], c = S.courses.find(function (x) { return x.id === e.tid; }) || {}, pl = (S.plans || []).find(function (x) { return x.id === e.planId; }) || {};
-      return { sid: sid, name: TK.skillName(sid), grade: e.grade, ok: e.grade !== '需改进', at: e.at, tid: e.tid, session: c.name || '', course: pl.course || '', times: hist[sid].length };
+      var okEv = hist[sid].slice().sort(function (a, b) { return a.at < b.at ? 1 : -1; }).filter(function (x) { return x.grade !== '需改进'; })[0];
+      var e = okEv || last[sid], c = S.courses.find(function (x) { return x.id === e.tid; }) || {}, pl = (S.plans || []).find(function (x) { return x.id === e.planId; }) || {};
+      return { sid: sid, name: TK.skillName(sid), grade: e.grade, ok: !!okEv, at: e.at, tid: e.tid, session: c.name || '', course: pl.course || '', times: hist[sid].length };
     }).sort(function (a, b) { return a.at < b.at ? 1 : -1; });
     // 支撑技能只算本人已开课程（所在班级的课程计划）里的技能
     var k = S.classes.find(function (c) { return c.students.indexOf(who) >= 0; }) || {};
@@ -65,7 +82,7 @@
     list.forEach(function (x) { (K.map[x.sid] || []).forEach(function (m) { abl[m.abl] = abl[m.abl] || { id: m.abl, name: (K.abl[m.abl] || {}).name || m.abl }; }); });
     var abls = Object.keys(abl).map(function (id) {
       var sup = Object.keys(K.map).filter(function (sid) { return inOpened(sid) && K.map[sid].some(function (m) { return m.abl === id; }); });
-      var got = sup.filter(function (sid) { return last[sid] && last[sid].grade !== '需改进'; });
+      var got = sup.filter(function (sid) { return hist[sid] && hist[sid].some(function (e) { return e.grade !== '需改进'; }); });   // 任一次达成即达成
       return { id: id, name: abl[id].name, total: sup.length, ok: got.length, evd: sup.filter(function (sid) { return last[sid]; }).map(TK.skillName) };
     }).sort(function (a, b) { return b.ok / b.total - a.ok / a.total; });
     return { list: list, abls: abls };

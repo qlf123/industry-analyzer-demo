@@ -297,7 +297,8 @@
     // 课次的情景任务：评价标准按课次对应任务的技能生成
     var task = function (tid, o) { return Object.assign({ on: true, ai: true, needTeacher: true, skillIds: sk(tid), criteria: genCriteria(sk(tid)) }, o); };
     var AI = function (t, grades, txt) { return Object.assign({ result: overall(gradeItems(t.criteria, grades)), items: aiItems(t.criteria, grades) }, txt); };
-    var TE = function (t, grades, comment, at, result) { var it = gradeItems(t.criteria, grades); return { items: it, grade: overall(it), comment: comment, result: result || '通过', at: at }; };
+    // 任务整体评价三档（优秀/合格/需改进），技能级（items）两档（合格=达成、需改进=未达成）：mock 可写「优秀」，落库 items 归一为合格（2026-12-03 口径）
+    var TE = function (t, grades, comment, at, result) { var it = gradeItems(t.criteria, grades); return { items: it.map(function (x) { return Object.assign({}, x, { grade: x.grade === '优秀' ? '合格' : x.grade }); }), grade: overall(it), comment: comment, result: result || '通过', at: at }; };
     var good = { summary: '按要求完成了任务，主要内容齐全。', highlights: '结构清楚，关键要素都有涉及。', problems: '部分内容缺少依据或数据来源。', advice: '补充关键数据的来源，结论部分再精炼一些。' };
 
     var tk2 = task(T_RECEIVE, { name: '门店客户咨询接待记录', desc: '以一位咨询周边游的客户为对象，完成一次门店咨询接待演练，提交接待记录：客户需求要点、推荐思路和接待礼仪自查。', modes: ['文字', '语音', '图片', '文档'], due: daysAgo(0, 18, 0) });
@@ -452,7 +453,18 @@
     }
   }
   function load() {
-    function finish(s) { registerCustomNodes(s); return s; }   // 自定义节点注册进 kn() 运行时索引（跨页面共享）
+    // 演示数据去重：清掉 seed 误生成的「同老师/同班同时间」排课空壳（含其 slot），保证课表不再出现冲突课次；幂等
+    // 技能级评价归一为两档（合格=达成/需改进=未达成）：存量 items/evidence 里的「优秀」改「合格」，任务整体 grade 三档不动；幂等
+    function normSkillGrades(s) {
+      var chg = false;
+      var two = function (g) { return g === '优秀' ? '合格' : g; };
+      (s.evidence || []).forEach(function (e) { if (e.grade === '优秀') { e.grade = '合格'; chg = true; } });
+      (s.courses || []).forEach(function (c) { (c.submissions || []).forEach(function (sb) {
+        if (sb.teacher && sb.teacher.items) sb.teacher.items.forEach(function (x) { if (x.grade === '优秀') { x.grade = '合格'; chg = true; } });
+      }); });
+      return chg;
+    }
+    function finish(s) { registerCustomNodes(s); var d = dedupeLessonConflicts(s), n = normSkillGrades(s); if (d || n) save(s); return s; }
     try {
       var s = JSON.parse(localStorage.getItem(KEY));
       /* v17→v22 统一迁移（v13–v16 分支升到 v17 后也走这里，避免落穿到重置路径） */
@@ -771,25 +783,66 @@
     [].slice.call(box.querySelectorAll('[data-perrow]')).forEach(function (x) { x.style.display = isC ? 'none' : ''; });
     [].slice.call(box.querySelectorAll('[data-custrow]')).forEach(function (x) { x.style.display = isC ? '' : 'none'; });
   }
-  /* 周课表网格：行 = 学校配置的节次，列 = 7 天；items: [{start, end, html}]，跨节的课跨行显示，同一天同一段的课放在一起 */
+  /* 周课表网格：行 = 学校配置的节次，列 = 7 天；items: [{start, end, html, ct}]（ct=1 自定义时间课次，排序靠后），
+     跨节的课跨行显示，同一天同一段的课放在一起。
+     2026-12-03 方案D：本周存在完全早于首节 / 晚于末节的课次时，网格首尾动态补「首节前 / 末节后」行（琥珀虚线、略矮，副标题为时间锚点）；落在节次间隙的时间仍就近映射节次行；无超界课时网格与原先完全一致。
+     2026-12-03 方案G：同一格超过 2 张卡时只显示前 2 张 + 「还有 N 次 ›」折叠角标（常规课在前、自定义靠后、组内按开始时间升序），点角标由全局委托弹该时段课次列表 */
+  var ttGroups = [];
   function ttGrid(st, days, today, items) {
     var ps = periods(st), wd = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'], keys = days.map(function (d) { return fmt(d, false); });
-    var h = '<div class="tt" style="grid-template-rows:auto repeat(' + ps.length + ',minmax(52px,auto))"><div class="th" style="grid-row:1;grid-column:1">节次</div>';
+    var first = ps[0], last = ps[ps.length - 1];
+    var hasEarly = items.some(function (it) { return String(it.end || it.start).slice(11, 16) <= first.start; });
+    var hasLate = items.some(function (it) { return String(it.start).slice(11, 16) >= last.end; });
+    var eo = hasEarly ? 1 : 0, lateRow = 2 + eo + ps.length;
+    var rows = ['auto'];
+    if (hasEarly) rows.push('minmax(44px,auto)');
+    rows.push('repeat(' + ps.length + ',minmax(52px,auto))');
+    if (hasLate) rows.push('minmax(44px,auto)');
+    var h = '<div class="tt" style="grid-template-rows:' + rows.join(' ') + '"><div class="th" style="grid-row:1;grid-column:1">节次</div>';
     keys.forEach(function (k, j) { h += '<div class="th' + (k === today ? ' today' : '') + '" style="grid-row:1;grid-column:' + (j + 2) + '">' + wd[days[j].getDay()] + '<small>' + k.slice(5) + (k === today ? ' · 今天' : '') + '</small></div>'; });
+    var edge = function (label, sub, r) {
+      h += '<div class="ph" style="grid-row:' + r + ';grid-column:1;background:var(--warn-bg,#FAEEDA);border:1px dashed var(--warn,#BA7517)">' + label + '<br><span style="font-size:10.5px">' + sub + '</span></div>';
+      keys.forEach(function (k, j) { h += '<div class="cell' + (k === today ? ' today' : '') + '" style="grid-row:' + r + ';grid-column:' + (j + 2) + '"></div>'; });
+    };
+    if (hasEarly) edge('首节前', first.start + ' 前', 2);
     ps.forEach(function (p, i) {
-      h += '<div class="ph" style="grid-row:' + (i + 2) + ';grid-column:1">第' + (i + 1) + '节<br><span class="mono" style="font-size:10.5px">' + p.start + '–' + p.end + '</span></div>';
-      keys.forEach(function (k, j) { h += '<div class="cell' + (k === today ? ' today' : '') + '" style="grid-row:' + (i + 2) + ';grid-column:' + (j + 2) + '"></div>'; });
+      var r = 2 + eo + i;
+      h += '<div class="ph" style="grid-row:' + r + ';grid-column:1">第' + (i + 1) + '节<br><span class="mono" style="font-size:10.5px">' + p.start + '–' + p.end + '</span></div>';
+      keys.forEach(function (k, j) { h += '<div class="cell' + (k === today ? ' today' : '') + '" style="grid-row:' + r + ';grid-column:' + (j + 2) + '"></div>'; });
     });
+    if (hasLate) edge('末节后', last.end + ' 后', lateRow);
     var g = {}, order = [];
     items.slice().sort(function (a, b) { return a.start < b.start ? -1 : 1; }).forEach(function (it) {
       var j = keys.indexOf(String(it.start).slice(0, 10)); if (j < 0) return;
-      var sp = periodSpan(st, it.start, it.end), k = j + '|' + sp[0] + '|' + sp[1];
-      if (!g[k]) { g[k] = { j: j, sp: sp, html: '' }; order.push(k); }
-      g[k].html += it.html;
+      var s = String(it.start).slice(11, 16), e = String(it.end || it.start).slice(11, 16), pl;
+      if (e <= first.start) pl = ['e', 0, 0];
+      else if (s >= last.end) pl = ['l', 0, 0];
+      else pl = ['p'].concat(periodSpan(st, it.start, it.end));
+      var k = j + '|' + pl.join('|');
+      if (!g[k]) { g[k] = { j: j, pl: pl, arr: [] }; order.push(k); }
+      g[k].arr.push(it);
     });
-    order.forEach(function (k) { var x = g[k]; h += '<div class="tt-ev" style="grid-row:' + (x.sp[0] + 1) + ' / ' + (x.sp[1] + 2) + ';grid-column:' + (x.j + 2) + '">' + x.html + '</div>'; });
+    ttGroups = [];
+    var MAXC = 2;
+    order.forEach(function (k) { var x = g[k];
+      x.arr.sort(function (a, b) { return (b.ct ? 0 : 1) - (a.ct ? 0 : 1) || (a.start < b.start ? -1 : 1); });
+      var r1 = x.pl[0] === 'e' ? 2 : x.pl[0] === 'l' ? lateRow : 1 + eo + x.pl[1];
+      var r2 = x.pl[0] === 'e' ? 3 : x.pl[0] === 'l' ? lateRow + 1 : 2 + eo + x.pl[2];
+      var html = x.arr.slice(0, MAXC).map(function (it) { return it.html; }).join('');
+      if (x.arr.length > MAXC) {
+        ttGroups.push({ label: (x.pl[0] === 'e' ? '首节前' : x.pl[0] === 'l' ? '末节后' : periodText(x.pl[1], x.pl[2])) + ' · ' + wd[days[x.j].getDay()] + '（' + x.arr.length + ' 次课）', arr: x.arr });
+        html += '<button type="button" class="tt-more" data-ttmore="' + (ttGroups.length - 1) + '">还有 ' + (x.arr.length - MAXC) + ' 次 ›</button>';
+      }
+      h += '<div class="tt-ev" style="grid-row:' + r1 + ' / ' + r2 + ';grid-column:' + (x.j + 2) + (x.arr.length > MAXC ? ';z-index:3' : '') + '">' + html + '</div>';
+    });
     return h + '</div>';
   }
+  // 「还有 N 次 ›」全局委托：弹该时段课次列表（列表内为原卡片段落，teacher-tasks 的 data-ttc 委托、course-plan 的只读卡都可直接复用）
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-ttmore]'); if (!b) return;
+    var g = ttGroups[+b.getAttribute('data-ttmore')]; if (!g) return;
+    modal({ title: g.label, width: 380, body: g.arr.map(function (it) { return it.html; }).join('') });
+  });
   var PERIODS = DEF_PERIODS;
   function seedEdu(st) {
     if (st.edu) return;
@@ -899,6 +952,57 @@
   /* ── 课次技能从备课资源自动补上 ──
      课次还没有技能（或技能本来就是从资源补的，skillsFrom '资源'）时，取它关联的备课资源记下的技能；
      老师在「编辑」里改过技能后不再自动变；已发布、补训课次、公共基础课不动。老师确认发布即确认这些技能 */
+  /* ── 演示数据去重：同一老师（或同一班级）同一时间段只保留一个课次（2026-12-03）──
+     seed 时 seedEdu 会把已建课次的时间复制成 slots，syncSessions 又按这些 slots 生成一条同时间的排课空壳；
+     不同课程计划的未来排课也可能撞到同一节次，于是出现「同一老师同一时间两门课」这种业务上不会出现的数据。
+     只清理 未发布、无提交/发布/反馈/学习记录、非待审核、非停用/顶替 的排课空壳，并同步移除其 slot，
+     否则 syncSessions 下次加载又会生成回来；有业务数据或老师自建的课次一律保留。幂等：无冗余时不写库。 */
+  function dedupeLessonConflicts(st) {
+    var plans = st.plans || [], courses = st.courses || [];
+    var planOf = function (c) { return plans.filter(function (p) { return p.id === c.planId; })[0]; };
+    var classesOf = function (c) { return planClassIds(st, planOf(c)); };
+    var teacherOf = function (c) { var p = planOf(c); return p ? p.teacher : ''; };
+    var hasData = function (c) {
+      return c.status === '已发布' || !!c.publish || (c.publishes || []).length > 0 ||
+        (c.submissions || []).length > 0 || (c.feedbacks || []).length > 0 || Object.keys(c.learn || {}).length > 0;
+    };
+    var isShell = function (c) {
+      return c.source === '排课' && c.autoName && !c.disabled && c.status !== '待审核' && !c.swappedIn && !hasData(c);
+    };
+    var drop = {}, cs = courses.filter(function (c) { return !c.disabled && c.start && c.end; });
+    var conflict = function (a, b) {
+      if (String(a.start).slice(0, 10) !== String(b.start).slice(0, 10)) return false;
+      if (!(a.start < b.end && b.start < a.end)) return false;
+      var ta = teacherOf(a), tb = teacherOf(b);
+      var cls = classesOf(a), sameCls = cls.some(function (id) { return classesOf(b).indexOf(id) >= 0; });
+      return (ta && ta === tb) || sameCls;
+    };
+    // 反复扫描：卷入冲突的排课空壳全部清除；冲突双方都是真实课次（已发布/自建）时不动，避免误删演示数据
+    var pass = true;
+    while (pass) {
+      pass = false;
+      var live = cs.filter(function (c) { return !drop[c.id]; });
+      for (var i = 0; i < live.length; i++) {
+        for (var j = i + 1; j < live.length; j++) {
+          var a = live[i], b = live[j];
+          if (!conflict(a, b)) continue;
+          var sa = isShell(a), sb = isShell(b);
+          if (!sa && !sb) continue;
+          if (sa) { drop[a.id] = 1; pass = true; }
+          if (sb) { drop[b.id] = 1; pass = true; }
+        }
+      }
+    }
+    var ids = Object.keys(drop);
+    if (!ids.length) return false;
+    st.courses = courses.filter(function (c) {
+      if (!drop[c.id]) return true;
+      var p = planOf(c);
+      if (p && p.slots && c.slotId) p.slots = p.slots.filter(function (sl) { return sl.id !== c.slotId; });
+      return false;
+    });
+    return true;
+  }
   function fillSkillsFromRes(st, c) {
     if (!c || c.status === '已发布' || c.remedy) return false;
     var p = st.plans.filter(function (x) { return x.id === c.planId; })[0];

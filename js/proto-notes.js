@@ -118,6 +118,16 @@
       ]
     },
     {
+      page: 'teacher-tasks.html', portal: '教师端', module: '我的课表 · 自定义时间与同格折叠', tab: 'tt', target: '.tk-h h2', where: 'append', kind: 'rule',
+      title: '自定义时间课次与一格多课怎么展示', open: 'teacher-tasks.html?t=tt&u=ACC-LI',
+      items: [
+        '自建课次且自定义时间段（起止不对齐节次）：卡片不显示推算的「第X节」，时间行只显示精确起止（卡片已有「自建」标签，不再加「自定义」前缀），卡片带橙色左边条。',
+        '课次时间完全早于首节 / 晚于末节：网格首尾自动补「首节前 / 末节后」行（琥珀虚线，副标题为首/末节时间锚点）；落在节次间隙的时间就近落入时间最近的节次行；无超界课次的周与原网格完全一致。',
+        '同一格超过 2 张卡：只显示前 2 张 + 「还有 N 次 ›」角标（常规课在前、自定义靠后、按开始时间升序），点角标弹该时段课次列表，再点单项进课次详情。',
+        '该机制为格子级通用规则：老师自建课扎堆与管理端排课冲突同样生效；课程空间的班级 / 教师课表共用同一网格。'
+      ]
+    },
+    {
       page: 'teacher-tasks.html', portal: '教师端', module: '课堂首页 · 待查看课程反馈', target: '.stats4 .stat:nth-child(4) .k', where: 'append', kind: 'rule',
       title: '「待查看课程反馈」数字怎么算', open: 'teacher-tasks.html?u=ACC-HE&pn=1',
       items: [
@@ -154,8 +164,8 @@
       ]
     },
     {
-      page: 'teacher-tasks.html', portal: '教师端', module: '资料库 · 自定义重名提示', target: '.rs-head span:last-child', where: 'append', kind: 'rule',
-      title: '自定义技能/知识点重名处理', prd: 'PRD 资料库（章节待补）', open: 'teacher-tasks.html?t=res&u=ACC-HE&pn=1',
+      page: 'teacher-tasks.html', portal: '教师端', module: '我的课表 · 自定义重名提示', tab: 'tt', target: '[data-assessbox] .rs-pickers .rs-pk-wrap[data-rspk="sk"] > .lh > span', where: 'append', kind: 'rule',
+      title: '自定义技能/知识点重名处理', prd: 'PRD 发布学习内容（章节待补）', open: 'teacher-tasks.html?t=tt&u=ACC-LI&pn=1',
       items: [
         '同名允许共存（2026-12-03 定稿）：已选项里已有同名时，自定义录入 / 勾选体系节点 / 发布弹窗平铺勾选 / 面板全选四条入口都弹确认框（说明两项各来自哪个体系、会同时保留并用角标区分），老师点「确定」才添加，点「取消」不加；跨体系同名同样放行。',
         '自定义输入的名称与知识体系已有节点同名（含跨体系）：不直接创建——下拉面板内出现常驻提示条「知识体系已有同名《X》（来自《体系名》）…」（warn 样式，不自动消失，不用 toast），同时自动切到对应体系、清空搜索、展开树、滚动定位并高亮同名节点；高亮与提示条同生命周期，不定时消失。',
@@ -173,6 +183,366 @@
         '逐项评判依据由知识体系结构化带出：技能取节点的分档描述（criteria），知识点取核心内容（kpSnap），发布时固化进任务，作为 AI 初评逐项判定的输入，不占 500 字。',
         '开启 AI 初评时校验依据齐备：任一勾选技能无分档描述、任一勾选知识点无核心内容（通常是自定义项），拦截发布并提示「缺少判定依据，请移除该项或换用体系已有项」；只校验本次发布的任务，存量已发布任务不追溯、不回填。',
         '整体等级保留三档（优秀 / 合格 / 需改进），与老师确认时的两档展示（达成 / 未达成）并存：AI 初评列显示细粒度三档供老师参考，老师确认后的学习证据按两档统计。'
+      ]
+    },
+    {
+      page: 'student-growth.html', portal: '学生端', module: '学生成长中心 · 成长星', target: '.big .k', where: 'append', kind: 'rule',
+      title: '成长星怎么算', prd: 'PRD 成长值规则（章节待补）', open: 'student-growth.html?u=ACC-STU&pn=1',
+      items: [
+        '成长星共四类来源：学习资源、提交任务、老师评价、课程反馈（来源固定，技能达成 / 知识点掌握不新增来源、不额外发星）；1 成长值 = 1 星，允许小数（后台建议保留 2 位，前端展示 1–2 位），星值不封顶；学习时长、签到不计星。',
+        '计星标准：学习资源按任务计（任务资源 ≤5 个时每学 1 个 1 星，>5 个时「已学 ÷ 资源总数 × 5 星」，单任务最高 5 星）；提交任务＝正常提交 2 星、超时提交 1 星；老师评价＝优秀 5 星、合格 3 星、需改进 1 星、退回 0 星；课程反馈＝成功提交 1 星。',
+        '本期成长星 = 当前周期（本周 / 本月 / 本学期 / 本学年，默认本学期）四类之和；历史累计 = 全部成长记录之和，不受时间筛选、不清零、不封顶；较上期 = 本期 − 上一同类周期。'
+      ]
+    },
+    {
+      page: 'student-growth.html', portal: '学生端', module: '学生成长中心 · 技能达成', target: '.sg-skill .blk-t', where: 'append', kind: 'rule',
+      title: '技能达成数字怎么算', prd: 'PRD 学情统计口径（章节待补）', open: 'student-growth.html?u=ACC-STU&pn=1',
+      items: [
+        '统计范围 = 累计，不随本周 / 本月切换：我收到的所有已发布任务里，老师下发过的技能去重后作为分母。',
+        '已达成 = 其中只要有一次老师评价判定为「达成」即达成，后续判「未达成」也不推翻（全局去重：同一技能只有一个状态）；从未达成过的才算未达成；被退回不算判定，不产生结果，重交后以最终评价为准。注意：技能只有「达成 / 未达成」两档，「合格 / 优秀 / 需改进」是任务整体评价的三档，不用于技能。',
+        '老师已下发但还没评价的技能也计入分母、按未达成算（与教师端学情口径一致）；达成率 = 已达成技能数 ÷ 已下发技能数。',
+        '同一技能多次评价任一次达成即达成；明细里「来自任务 / 评价时间」取达成那次（无达成才取最近一次），与状态自洽；技能达成只做统计展示，不额外发放成长星——成长星仍只按老师评价结果计一次（优秀 5 / 合格 3 / 需改进 1）。'
+      ]
+    },
+    {
+      page: 'student-growth.html', portal: '学生端', module: '学生成长中心 · 知识点掌握', target: '.sg-kp .blk-t', where: 'append', kind: 'rule',
+      title: '知识点掌握数字怎么算', prd: 'PRD 学情统计口径（章节待补）', open: 'student-growth.html?u=ACC-STU&pn=1',
+      items: [
+        '统计范围 = 累计，不随周期切换：分母为我收到的所有已发布任务里，老师勾选考查的知识点去重数。',
+        '已掌握 = 其中最近一次任务评价明确标注为「掌握」；标注「未掌握」或老师没标注（未考查）都按未掌握算，与教师端一致。',
+        '掌握率 = 已掌握知识点数 ÷ 已下发知识点数；同一知识点在多个任务出现时，以最近一次任务的判定为准。',
+        '退回不算判定，不改变最近一次有效判定；知识点掌握只用于学习参考，不额外发放成长星、也不计入技能达成。'
+      ]
+    },
+    {
+      page: 'student-growth.html', portal: '学生端', module: '学生成长中心 · 任务反馈', target: '.sg-eval .blk-t', where: 'append', kind: 'rule',
+      title: '任务反馈数字怎么算', open: 'student-growth.html?u=ACC-STU&pn=1',
+      items: [
+        '已评价任务 = 当前周期内老师完成最终评价的情景任务数；只算最终评价，已退回但未重新提交完成评价的不计入。',
+        '优秀 / 合格 / 需改进 = 周期内最终评价为该结果的任务数；退回次数单独统计（同一任务退回两次算 2 次），退回不计入已评价任务。',
+        '「老师评价成长星」= 周期内老师评价产生的星值之和，与成长值概览里的「老师评价」一致。'
+      ]
+    },
+    {
+      page: 'student-growth.html', portal: '学生端', module: '学生成长中心 · 学习资源', target: '.sg-res .blk-t', where: 'append', kind: 'rule',
+      title: '学习资源数字怎么算', open: 'student-growth.html?u=ACC-STU&pn=1',
+      items: [
+        '已学习资源 = 当前周期内首次预览或下载的资源项数（按单个资源项计，不按资源包）；同一资源重复预览 / 下载不重复计。',
+        '资源成长星按任务封顶：任务资源 ≤5 个时每学 1 个 1 星；>5 个时「已学 ÷ 资源总数 × 5 星」，单任务最高 5 星，允许小数。',
+        '未学习资源 = 已收到但未预览、未下载的资源项数，不受时间筛选；只统计学生可见（已发布）的资源，教案发布给学生也计入。',
+        '资源下架：已获得的成长星不减少；未学习的资源下架后，学习资源总数相应减少。'
+      ]
+    },
+    {
+      page: 'student-growth.html', portal: '学生端', module: '学生成长中心 · 提交任务', target: '.sg-task .blk-t', where: 'append', kind: 'rule',
+      title: '提交任务数字怎么算', open: 'student-growth.html?u=ACC-STU&pn=1',
+      items: [
+        '已提交任务 = 当前周期内首次正式提交的情景任务数；只计首次提交，被退回后重新提交不重复计入。',
+        '正常提交 = 首次提交时间 ≤ 截止时间（2 星）；超时提交 = 首次提交时间 > 截止时间（1 星）。',
+        '提交成长星 = 正常提交任务数 × 2 星 + 超时提交任务数 × 1 星；退回不扣已获得的提交星，超时只影响提交星、不影响老师评价星。'
+      ]
+    },
+    {
+      page: 'student-growth.html', portal: '学生端', module: '学生成长中心 · 累计成长星', target: '.top .tot', where: 'append', kind: 'rule',
+      title: '累计成长星怎么算', open: 'student-growth.html?u=ACC-STU&pn=1',
+      items: [
+        '累计成长星 = 该学生全部历史成长记录星值之和，等于四类来源累计星之和。',
+        '不受本周 / 本月 / 本学期 / 本学年切换影响，跨周、跨月、跨学期、跨学年继续累计，不清零、不封顶、允许小数。',
+        '与下方「本期成长星」的区别：本期只看当前所选周期，累计看全部历史；两者口径一致，只是时间范围不同。'
+      ]
+    },
+    {
+      page: 'student-growth.html', portal: '学生端', module: '学生成长中心 · 来源贡献', target: '.gv .src-row:first-child .t', where: 'append', kind: 'rule',
+      title: '来源贡献星数与占比怎么算', open: 'student-growth.html?u=ACC-STU&pn=1',
+      items: [
+        '每行星值 = 该来源在当前周期内的成长记录星值之和；四行相加 = 本期成长星。',
+        '占比 = 该来源星值 ÷ 本期成长星总数，按百分比四舍五入展示，四行占比合计可能因四舍五入不等于 100%。',
+        '本期总星为 0 时，整块展示空态「当前暂无成长记录」，不展示 0% 占比。'
+      ]
+    },
+    {
+      page: 'student-growth.html', portal: '学生端', module: '学生成长中心 · 成长趋势', target: '.sg-trend .blk-t', where: 'append', kind: 'rule',
+      title: '成长趋势数字怎么算', open: 'student-growth.html?u=ACC-STU&pn=1',
+      items: [
+        '每个数据点 = 该时间段内该来源所有成长记录星值之和；四条线分别对应四类来源。',
+        '横轴粒度：本周按天、本月按天（或按周）、本学期与本学年按月；还未到来的时间段不画线、不计 0。',
+        '纵轴刻度最大值取 5 的整数倍，仅影响刻度显示，不改变实际星值。'
+      ]
+    },
+    {
+      page: 'student-growth.html', portal: '学生端', module: '学生成长中心 · 最近成长记录', target: '.sg-recent .blk-t', where: 'append', kind: 'rule',
+      title: '最近成长记录怎么取', open: 'student-growth.html?u=ACC-STU&pn=1',
+      items: [
+        '按成长记录产生时间倒序，首页默认展示最近 5 条；完整记录进「成长明细记录」页。',
+        '每条星数 = 该条成长记录的星值，允许小数；同一条记录不会重复出现。',
+        '查看入口按类型跳转我的任务详情对应区域（学习资源 / 提交记录 / 老师评价 / 课程反馈）；资源已下架时提示「该资源已被下架，暂不可查看」。'
+      ]
+    },
+    {
+      page: 'student-growth.html', portal: '学生端', module: '学生成长中心 · 技能达成明细页', target: '.sg-skill-detail .blk-t', where: 'append', kind: 'rule',
+      title: '技能达成明细页怎么读', open: 'student-growth.html?u=ACC-STU&pn=1#skills',
+      items: [
+        '本页是首页「技能达成情况」卡的下钻：概览三格（已下发 / 已达成 / 达成率）与首页一致，统计范围累计、不随周期切换；分母 = 全部发布任务考查技能的并集，未评价按未达成计。',
+        '明细按五档筛选：达成 / 未达成（老师评价判定）、待评价（已提交待老师确认，学生无需动作）、待完成（未提交或已退回待重交，学生要动手）、全部；排序 未达成 → 待完成 → 待评价 → 达成。',
+        '同一技能任一次老师判定达成即永久达成，后续判未达成不推翻（2026-12-07 口径）；明细行「来自任务 / 评价时间」取达成那次，从未达成过的取最近一次评价。',
+        '无证据项的来源按最近一次下发任务的状态判定：已提交=待评价，未提交 / 已退回=待完成；点「去看任务」跳到对应任务详情。'
+      ]
+    },
+    {
+      page: 'student-growth.html', portal: '学生端', module: '学生成长中心 · 知识点明细页', target: '.sg-kp-detail .blk-t', where: 'append', kind: 'rule',
+      title: '知识点掌握明细页怎么读', open: 'student-growth.html?u=ACC-STU&pn=1#kps',
+      items: [
+        '本页是首页「知识点掌握情况」卡的下钻：概览三格（已下发 / 已掌握 / 掌握率）与首页一致，统计范围累计、不随周期切换；分母 = 全部发布任务勾选考查的知识点并集，未评价按未掌握计。',
+        '明细按四档筛选：已掌握 / 未掌握 / 待评价（已下发但未标注）、全部；排序 未掌握 → 待评价 → 已掌握。知识点按每个学生最近一次老师确认的评价（含退回的那次）判定掌握，与教师端学情口径一致。',
+        '知识点与技能是两条独立链路：知识点掌握来自提交评价里的掌握标注，不进证据、不汇总到技能达成、不额外发成长星。',
+        '快照带出的拓展项（发布时未勾选、但知识体系快照里有）也保留在明细里并标「拓展」；无标注项的来源按最近一次下发任务反查，点「去看任务」跳到对应任务详情。'
+      ]
+    },
+    /* ═══ 教师成长中心 ═══ */
+    {
+      page: 'teacher-growth.html', portal: '教师端', module: '教师成长中心 · 历史累计成长星', target: '.who-sum', where: 'append', kind: 'rule',
+      title: '历史累计成长星怎么算', open: 'teacher-growth.html?u=ACC-HE&pn=1',
+      items: [
+        '历史累计成长星 = 该教师全部历史成长记录星值之和。',
+        '构成：备课成长记录 + 发布学习内容成长记录 + 评价学生任务成长记录 + 学生课程反馈成长记录（四个维度之和）。',
+        '不受本周 / 本月 / 本学期 / 本学年切换影响，不清零、不设上限。',
+        '注意：原型当前多了「教研贡献」维度，PRD 暂未定义其计星规则，待补充。'
+      ]
+    },
+    {
+      page: 'teacher-growth.html', portal: '教师端', module: '教师成长中心 · 本期成长星', target: '.tg-growth .big .k', where: 'append', kind: 'rule',
+      title: '本期成长星与「较上期」怎么算', open: 'teacher-growth.html?u=ACC-HE&pn=1',
+      items: [
+        '本期成长星 = 当前所选周期内，四个维度成长星之和；周期由周期切换器决定（本周 / 本月 / 本学期 / 本学年）。',
+        '较上期 = 本期成长星 − 上一个同周期的成长星（如选本周则上一个同周期为上一周）；为负时显示 ↘。',
+        '周期切换只改统计范围，不改变任何成长记录本身；切换学期 / 学年支持翻页。'
+      ]
+    },
+    {
+      page: 'teacher-growth.html', portal: '教师端', module: '教师成长中心 · 来源贡献', target: '.tg-growth .src-row:first-of-type .t', where: 'append', kind: 'rule',
+      title: '五个维度星值与占比怎么算', open: 'teacher-growth.html?u=ACC-HE&pn=1',
+      items: [
+        '每行星值 = 该维度在当前周期内的成长记录星值之和；五行相加 = 本期成长星。',
+        '占比 = 该维度星值 ÷ 本期成长星总数，按百分比四舍五入；本期总星为 0 时展示空态。',
+        '原型当前第五行是「教研贡献」，PRD 暂未定义其计星规则，该行星值与占比口径待补充。'
+      ]
+    },
+    {
+      page: 'teacher-growth.html', portal: '教师端', module: '教师成长中心 · 备课成长计星规则', target: '.tg-growth .src-row[data-gt="备课"] .t', where: 'append', kind: 'rule',
+      title: '备课成长 怎么计星', open: 'teacher-growth.html?u=ACC-HE&pn=1',
+      items: [
+        '每成功生成一项备课资源 = +1★；适用资源类型：课件、教案、图片、视频、情景互动游戏。',
+        '「一整堂课生成」不是资源类型，而是生成方式；计星统一按成功的资源项计算，不区分生成方式。',
+        '写入时机：每个生成子任务状态变为 success 时立即写入；防重复约束：teacher_id + generation_task_id。失败资源重新生成成功后，产生新 task_id，按新任务正常计星。'
+      ]
+    },
+    {
+      page: 'teacher-growth.html', portal: '教师端', module: '教师成长中心 · 发布成长计星规则', target: '.tg-growth .src-row[data-gt="发布学习内容"] .t', where: 'append', kind: 'rule',
+      title: '发布学习内容 怎么计星', open: 'teacher-growth.html?u=ACC-HE&pn=1',
+      items: [
+        '星值梯度：只下发学习资源 = +2★；只布置情景任务 = +3★；资源 + 任务都有 = +5★（5:3:2 梯度，情景任务设计难度更高）。',
+        '发布成长奖励的是教师完成下发行为，不是奖励学生是否学习或提交。',
+        '写入时机：课程学习内容状态从 draft → published 时写入；防重复约束：teacher_id + published_course_id + growth_type=publish，同一发布只计一次。'
+      ]
+    },
+    {
+      page: 'teacher-growth.html', portal: '教师端', module: '教师成长中心 · 评价成长计星规则', target: '.tg-growth .src-row[data-gt="评价学生任务"] .t', where: 'append', kind: 'rule',
+      title: '评价学生任务 怎么计星', open: 'teacher-growth.html?u=ACC-HE&pn=1',
+      items: [
+        '评价成长按评价完成度计星，不与学生评价结果（优秀/合格/需改进）挂钩——不管学生得什么等级，老师的评价星只看是否完成了评价。',
+        '公式：评价成长星 = （已完成最终评价学生数 ÷ 发布对象总人数）× 5；保留 2 位小数四舍五入。',
+        '写入时机：老师确认第一个学生评价时创建一条记录，后续每完成一个学生评价更新同一条记录的星值；防重复约束：teacher_id + published_course_id + growth_type=evaluate，一个发布任务只生成一条记录。'
+      ]
+    },
+    {
+      page: 'teacher-growth.html', portal: '教师端', module: '教师成长中心 · 反馈成长计星规则', target: '.tg-growth .src-row[data-gt="学生课程反馈"] .t', where: 'append', kind: 'rule',
+      title: '学生课程反馈 怎么计星', open: 'teacher-growth.html?u=ACC-HE&pn=1',
+      items: [
+        '有效反馈定义：已提交、所属发布内容为当前老师发布、学生填了总体评分 + 四个分项评分。',
+        '单条反馈贡献星 = 学生总体评分映射星值 ÷ 发布对象总人数；同一发布内容反馈成长星最高不超过 5★；同一学生对同一发布只计一次。',
+        '写入时机：学生提交有效反馈后立即写入一条成长记录（时间 = 反馈提交时间）；防重复约束：teacher_id + 课程反馈ID + growth_type。',
+        '同一发布内容所有反馈按「Σ 单条贡献星」求和，封顶 5★。'
+      ]
+    },
+    {
+      page: 'teacher-growth.html', portal: '教师端', module: '教师成长中心 · 成长趋势', target: '.tg-trend .blk-t', where: 'append', kind: 'rule',
+      title: '成长趋势数字怎么算', open: 'teacher-growth.html?u=ACC-HE&pn=1',
+      items: [
+        '五条线分别对应五个成长来源（备课、发布、评价、反馈、教研贡献）；每个数据点 = 该时间段内该来源所有成长星之和。',
+        '横轴粒度：本周按天、本月按天、本学期 / 本学年按月；还未到来的时间段不画线、不计 0。',
+        '纵轴刻度最大值取 5 的整数倍，仅影响刻度显示，不改变实际星值。'
+      ]
+    },
+    {
+      page: 'teacher-growth.html', portal: '教师端', module: '教师成长中心 · 备课资源统计', target: '.tg-res .blk-t', where: 'append', kind: 'rule',
+      title: '备课资源卡片数字怎么算', open: 'teacher-growth.html?u=ACC-HE&pn=1',
+      items: [
+        '生成资源数 = 所选周期内我创建的资源包中，所有已完成状态资源包内的文件数之和（课件 + 教案 + 图片 + 视频 + 情景互动游戏）。',
+        '备课成长值 = 同周期内备课成长星之和；与备课维度来源贡献的星值一致。',
+        '右侧环形图各扇区星值 = 按备课成长记录 target / desc 里的资源类型关键词拆分后求和；跨类型资源按出现次数均分。'
+      ]
+    },
+    {
+      page: 'teacher-growth.html', portal: '教师端', module: '教师成长中心 · 课程反馈与成长计划', target: '.tg-fb .blk-t', where: 'append', kind: 'rule',
+      title: '课程反馈与成长计划 怎么算', open: 'teacher-growth.html?u=ACC-HE&pn=1',
+      items: [
+        '课程平均分 = 所选周期内所有有效反馈的总体评分均值（4 个分项评分的算术平均）；无反馈时显示 0。',
+        '薄弱维度 = 四个分项（讲授内容 / 教学方式 / 互动体验 / 学习收获）中平均分 < 3.5 的维度；多个维度同时低于 3.5 时全部列出，不做优先级判断；四个维度都低于 3.5 时显示「4 项均低于 3 分」。',
+        '成长建议 = 系统根据薄弱维度自动生成；首页只展示建议数量，详细内容进「课程反馈与成长计划」页。'
+      ]
+    },
+    {
+      page: 'teacher-growth.html', portal: '教师端', module: '教师成长中心 · 最近成长记录', target: '.tg-recent .blk-t', where: 'append', kind: 'rule',
+      title: '最近成长记录 怎么取', open: 'teacher-growth.html?u=ACC-HE&pn=1',
+      items: [
+        '按成长记录产生时间（at）倒序，首页默认展示最近 5 条；完整记录进「成长明细记录」页。',
+        '过滤掉 owner 非本人的记录（如教研贡献中其他老师提交的）。',
+        '每条星数 = 该条成长记录的星值，允许小数；评价成长记录星值随评价进度实时更新，所以同一条记录的星值在不同时间看可能不同。'
+      ]
+    },
+    {
+      page: 'dashboard.html', portal: '管理端', module: '数据概览', target: '.pt-l', where: 'append',
+      status: 'design', prio: 'P1', open: 'dashboard.html?u=ACC-SUPER&pn=1',
+      note: '整个页面处于设计阶段：前 1-5 块为线上旧版复用，第 6 块「教学效果统计」为新增设计内容，统计口径与交互细节待 PRD 评审后确定。'
+    },
+    {
+      page: 'dashboard.html', portal: '管理端', module: '教学达成分析', target: '#body > .db-sec:nth-of-type(7) .db-st .qmark', kind: 'rule',
+      title: '三组指标总口径', prd: 'PRD 数据概览·教学达成分析 §0', open: 'dashboard.html?u=ACC-SUPER&pn=1',
+      items: [
+        '三组指标（覆盖率 / 达成率 / 拓展）各分技能、知识点两维，两维独立计算、互不混算。',
+        '全校汇总按「课程计划（老师 × 班级）」聚合：同课多师算多个计划，先累加 / 并集再相除，不做平均。',
+        '模块内数值与二级详情页（教学达成详情）同源同口径；口径说明也可悬停名称旁的「?」查看。',
+        '本块在 PRD v2.0（首页只留三卡）基础上，于 2026-12-06 扩展了评价覆盖、各专业达成对比、达成趋势三个小模块（课程达成最低已于 2026-12-07 下沉到课程明细页），PRD 需同步补齐这几块的说明。'
+      ]
+    },
+    {
+      page: 'dashboard.html', portal: '管理端', module: '教学达成分析 · 教学覆盖率', target: '#body > .db-sec:nth-of-type(7) > div:nth-of-type(2) > .panel2:nth-of-type(1) > .ph2 .qmark', kind: 'rule',
+      title: '教学覆盖率怎么算', prd: '§1.1 教学覆盖率', open: 'dashboard.html?u=ACC-SUPER&pn=1',
+      items: [
+        '覆盖率 = |已教 ∩ 标准| ÷ |标准|，四舍五入取整；技能、知识点各算各的。',
+        '标准 = 课程关联知识体系的技能 / 知识点全集；已教 = 各课次全部发布任务的考查项，同一课次多次发布取并集。',
+        '只算已关联知识体系的课程计划；未关联的课不计入标准要求，标准为空时该维显示「—」。'
+      ]
+    },
+    {
+      page: 'dashboard.html', portal: '管理端', module: '教学达成分析 · 教学达成率', target: '#body > .db-sec:nth-of-type(7) > div:nth-of-type(2) > .panel2:nth-of-type(2) > .ph2 .qmark', kind: 'rule',
+      title: '教学达成率怎么算', prd: '§1.2 教学达成率', open: 'dashboard.html?u=ACC-SUPER&pn=1',
+      items: [
+        '达成率 = 已达成人次 ÷ 已提交且已评价人次，四舍五入取整；未提交、提交未评价都不进分母。',
+        '技能看老师确认的证据（优秀 / 合格 = 达成，需改进 = 未达成）；知识点看最近一次老师确认评价里的掌握标注。',
+        '标准与拓展都计入分子分母；两维口径同源但不混算，当前周期无评价时显示「—」。',
+        '右上角环比 = 较上一周期的百分点变化；上一周期无可比数据时不显示。'
+      ]
+    },
+    {
+      page: 'dashboard.html', portal: '管理端', module: '教学达成分析 · 教学拓展情况', target: '#body > .db-sec:nth-of-type(7) > div:nth-of-type(2) > .panel2:nth-of-type(3) > .ph2 .qmark', kind: 'rule',
+      title: '教学拓展情况怎么算', prd: '§1.3 教学拓展情况', open: 'dashboard.html?u=ACC-SUPER&pn=1',
+      items: [
+        '拓展 = |已教 − 标准| 差集，统计老师在课程标准之外多教的技能项数 / 知识点个数。',
+        '拓展内容不计入覆盖率分母，但计入达成率的分子分母。',
+        '点「查看详情」按「类型 / 内容 / 来自课程 / 来自老师」逐条列出，按「课程 | 老师」去重。'
+      ]
+    },
+    {
+      page: 'dashboard.html', portal: '管理端', module: '教学达成分析 · 评价覆盖', target: '#body > .db-sec:nth-of-type(7) > div:nth-of-type(3) > .ph2 .qmark', kind: 'rule',
+      title: '评价覆盖怎么读', prd: '§1.2 / §3 明细页', open: 'dashboard.html?u=ACC-SUPER&pn=1',
+      items: [
+        '技能、知识点各一条漏斗，链条均为：下发 → 已提交 → 已评价 → 达成 / 掌握；知识点的「已评价」= 老师给的掌握标注（标注即评价），与技能评价同源。',
+        '两条漏斗量纲不同（学生 × 技能对 / 下发知识点 × 学生），分开看、不横向比较宽度；每级百分比 = 该级 ÷ 下发，梯形宽度按同一比例绘制，不再按层级等距收窄。',
+        '任务完成不是漏斗，改为提交进度条 + 状态拆分：已提交（含已退回）、已退回、超时未交、未提交。',
+        '级间转化率单独标注：下发→已提交、已提交→已评价、已评价→达成 / 掌握。'
+      ]
+    },
+    {
+      page: 'dashboard.html', portal: '管理端', module: '教学达成分析 · 各专业达成对比', target: '#body > .db-sec:nth-of-type(7) > div:nth-of-type(4) > .panel2:nth-of-type(1) > .ph2 .qmark', kind: 'rule',
+      title: '各专业达成怎么汇总', prd: '§3 各课程达成与覆盖', open: 'dashboard.html?u=ACC-SUPER&pn=1',
+      items: [
+        '按专业汇总其课程计划的达成率，技能 / 知识点双条展示，低的排前。',
+        '口径同本块：已达成人次 ÷（下发技能或知识点 × 接收学生数），未评价按未达成计；各专业只用本专业的课程计划计算。',
+        '用于校级横向定位薄弱专业，点「详情」看课程明细。'
+      ]
+    },
+    {
+      page: 'dashboard.html', portal: '管理端', module: '教学达成分析 · 达成趋势', target: '#body > .db-sec:nth-of-type(7) > div:nth-of-type(4) > .panel2:nth-of-type(3) > .ph2 .qmark', kind: 'rule',
+      title: '达成趋势怎么算', prd: '§2 达成趋势', open: 'dashboard.html?u=ACC-SUPER&pn=1',
+      items: [
+        '概览趋势固定按本学期、周维度累计；进入「教学达成详情 → 达成趋势」后，统计粒度跟随时间范围：学期按月、月按周、周按天。',
+        '每个刻度统计截至当周末 / 月末 / 当天的累计数据，未评价按未达成计。',
+        '技能与知识点各一条主线，并拆分标准 / 拓展；整体 = 标准 + 拓展。'
+      ]
+    },
+    /* 教学达成详情（2026-12-07）：详情页数据标注 */
+    {
+      page: 'teachReachDetail.html', portal: '管理端', module: '教学达成详情 · 页面口径', target: '#pd', kind: 'rule',
+      title: '这一页的数据怎么读', prd: '§3 明细页', open: 'teachReachDetail.html?u=ACC-SUPER&p=admin&pn=1',
+      items: [
+        '所有页签都跟随上方「专业 / 时间范围 / 教师」筛选；统计卡是当前范围的全量口径，表格是筛选后的明细。',
+        '未评价统一按未达成 / 未掌握计；技能与知识点的分母都是「下发项 × 接收学生数」，不是只算已评价。',
+        '各页签与数据概览第 6 块同源同口径，明细页只做下钻，不另算一套数字。'
+      ]
+    },
+    {
+      page: 'teachReachDetail.html', portal: '管理端', module: '教学达成详情 · 课程达成', target: '#main .card.pad[data-ds="reachCourses"] .kpis', kind: 'rule',
+      title: '课程达成表怎么算', prd: '§3.1 课程达成', open: 'teachReachDetail.html?tab=course&u=ACC-SUPER&p=admin&pn=1',
+      items: [
+        '技能对数 = 下发技能数 × 接收学生数；技能达成率 = 已达成 / 技能对数，未评价按未达成。',
+        '知识点同理：知识点对 = 下发知识点 × 接收学生；知识点掌握率 = 已掌握 / 知识点对。',
+        '覆盖率 = 已教标准项 / 标准项总数，只算标准项；老师多教的拓展项不计入覆盖率，但计入达成率。',
+        '按专业汇总 = 该专业下各课程计划逐项相加，不是再取一次平均。'
+      ]
+    },
+    {
+      page: 'teachReachDetail.html', portal: '管理端', module: '教学达成详情 · 达成趋势', target: '#main .card.pad[data-ds="reachTrend"] .kpis', kind: 'rule',
+      title: '趋势的粒度和口径', prd: '§3.2 达成趋势', open: 'teachReachDetail.html?tab=trend&timeTab=semester&u=ACC-SUPER&p=admin&pn=1',
+      items: [
+        '粒度跟随时间范围：学期 / 学年按月，月按周，周按天。',
+        '每个刻度是累计值：从当前时间范围起点累计到该刻度末；未评价按未达成。',
+        '整体 = 标准 + 拓展；实线为整体、虚线为标准、点线为拓展；悬停数据点可看刻度与数值。'
+      ]
+    },
+    {
+      page: 'teachReachDetail.html', portal: '管理端', module: '教学达成详情 · 学生分布', target: '#main .card.pad[data-ds="reachStudents"] .kpis', kind: 'rule',
+      title: '学生分布怎么算', prd: '§3.3 学生分布', open: 'teachReachDetail.html?tab=student&u=ACC-SUPER&p=admin&pn=1',
+      items: [
+        '按学生汇总：技能 / 知识点分母 = 该生被下发的技能对数 / 知识点对数，未评价按未达成。',
+        '低于 60% 的人数用于快速定位需要关注的学生；比例四舍五入取整。',
+        '学生名单来自当前筛选范围内的课程计划，不包含未参与计划的学生。'
+      ]
+    },
+    {
+      page: 'teachReachDetail.html', portal: '管理端', module: '教学达成详情 · 教学拓展', target: '#main .card.pad[data-ds="reachExt"] .kpis', kind: 'rule',
+      title: '教学拓展怎么算', prd: '§3.4 教学拓展', open: 'teachReachDetail.html?tab=ext&u=ACC-SUPER&p=admin&pn=1',
+      items: [
+        '拓展 = 老师实际教了、但不在课程计划标准内的技能 / 知识点，即「已教 − 标准」。',
+        '拓展只影响达成率的分子，不计入覆盖率；来源课程 / 老师取第一次出现的位置。',
+        '同一拓展项被多个课程或老师教过时，课程和老师用「、」并列，不重复成行。'
+      ]
+    },
+    {
+      page: 'teachReachDetail.html', portal: '管理端', module: '教学达成详情 · 岗位能力', target: '#main .card.pad[data-ds="reachAbility"] .kpis', kind: 'rule',
+      title: '岗位能力怎么算', prd: '§3.5 岗位能力', open: 'teachReachDetail.html?tab=ability&u=ACC-SUPER&p=admin&pn=1',
+      items: [
+        '一个技能可以映射多个岗位能力，会在对应岗位下分别计入。',
+        '岗位达成率 = 该岗位下技能评价对的达成数 / 已评价对数，未评价不计入分母。',
+        '顶部「平均达成率」是各岗位达成率的简单平均，不按评价对数加权；有证据能力 = 已评价对数大于 0 的岗位数。'
+      ]
+    },
+    {
+      page: 'teachReachDetail.html', portal: '管理端', module: '教学达成详情 · 教师达成', target: '#main .card.pad[data-ds="reachTeacher"] .kpis', kind: 'rule',
+      title: '教师达成的两个口径', prd: '§3.6 教师达成', open: 'teachReachDetail.html?tab=teacher&u=ACC-SUPER&p=admin&pn=1',
+      items: [
+        '「达成率（已评价）」= 达成数 / 已评价对数，只看老师已经评过的。',
+        '「达成率（下发）」= 达成数 / 下发技能对数，未评价按未达成，更能反映实际覆盖。',
+        '两个口径的差 = 未评价部分；课程计划数、下发对数都按当前筛选范围统计。'
+      ]
+    },
+    {
+      page: 'teachReachDetail.html', portal: '管理端', module: '教学达成详情 · 评价过程', target: '#main .card.pad[data-ds="reachProcess"] .kpis', kind: 'rule',
+      title: '评价过程怎么看', prd: '§3.7 评价过程', open: 'teachReachDetail.html?tab=process&u=ACC-SUPER&p=admin&pn=1',
+      items: [
+        '任务链：应提交 → 已提交 → 已退回 / 超时未交；提交率 = 已提交 / 应提交。',
+        '技能链：下发 → 已提交 → 已评价 → 达成；知识点的「已评价」= 老师给的掌握标注（标注即评价）。',
+        'AI 初评覆盖 / 一致率 / 漏判只统计已提交任务，用于看 AI 评价质量。'
       ]
     }
   ];
@@ -210,6 +580,13 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function file() { var a = location.pathname.split('/'); return a[a.length - 1] || 'index.html'; }
   function notesOf(f) { return NOTES.filter(function (n) { return n.page === f; }); }
+  // 单页多 tab 页面（teacher-tasks.html）按 URL 的 t 参数区分当前 tab，
+  // 与页面内 VIEW 取值保持一致：courses/tt/eval/res 之外均视为 home（课堂首页）。
+  function currentTab() {
+    if (file() !== 'teacher-tasks.html') return null;
+    var t = new URLSearchParams(location.search).get('t');
+    return ['courses', 'tt', 'eval', 'res'].indexOf(t) >= 0 ? t : 'home';
+  }
   function inSub() { return location.pathname.indexOf('/platform/') >= 0 || location.pathname.indexOf('/graph/') >= 0; }
   function st(n) { return STATUS[n.status] || STATUS.design; }
 
@@ -307,6 +684,7 @@
   function renderMarks(list) {
     list.forEach(function (n) {
       if (!n.target) return;
+      if (n.tab && n.tab !== currentTab()) return;   // 单页多 tab：仅在归属 tab 注入
       var host = document.querySelector(n.target);
       if (!host || document.querySelector('[data-pn-mark="' + n.module + '"]')) return;
       var s = n.kind === 'rule' ? RULE : st(n);

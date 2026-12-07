@@ -366,7 +366,8 @@ a.stat:hover .go{opacity:1}
 .tt .th{background:var(--card-2);text-align:center;padding:8px 4px;font-size:12.5px;font-weight:600}
 .tt .th small{display:block;font-weight:400;color:var(--muted);font-family:var(--mono);font-size:11px}
 .tt .th.today{background:var(--brand-soft);color:var(--brand-ink)}
-.tt .ph{background:var(--card-2);font-size:12px;color:var(--muted);display:grid;place-items:center;text-align:center;line-height:1.5}
+.tt .ph{background:var(--card-2);font-size:12px;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;line-height:1.35}
+.tt .ph br{display:none} /* 行头两行（名称+时间）紧凑居中，行高被卡片撑开时不分离 */
 .tt .cell{padding:6px;min-height:52px}
 .tt>.tt-ev{border:0;min-height:0;padding:5px;z-index:1;display:flex;flex-direction:column;gap:4px;pointer-events:none}
 .tt-ev .lsn{flex:1;margin:0;pointer-events:auto}
@@ -402,6 +403,11 @@ a.stat:hover .go{opacity:1}
 .lsn .t{display:inline-block;margin-top:3px;font-size:10.5px;padding:0 6px;border-radius:10px}
 .lsn .t.ok{background:var(--good-bg);color:var(--good)}
 .lsn .t.wait{background:var(--warn-bg);color:var(--warn-ink)}
+.lsn.ct{border-left-color:var(--warn)}
+.tt-more{flex:0 0 auto;border:0;background:var(--warn-bg);color:var(--warn-ink);border-radius:8px;padding:5px 8px;font:inherit;font-size:11.5px;cursor:pointer;width:100%;text-align:center;pointer-events:auto}
+.tt-more:hover{filter:brightness(.97)}
+.tt-ev .tt-more{margin:0}
+.tmd .lsn{margin-bottom:6px}
 </style>
 </head>
 <body>
@@ -412,9 +418,9 @@ a.stat:hover .go{opacity:1}
 <script src="js/mock-data.js?v=4"></script>
 <script src="js/permission.js"></script>
 <script src="js/common.js"></script>
-<script src="js/proto-notes.js?v=11"></script>
+<script src="js/proto-notes.js?v=14"></script>
 <script src="js/assess-data.js"></script>
-<script src="js/teacher-kit.js?v=22"></script>
+<script src="js/teacher-kit.js?v=24"></script>
 <script src="js/resource-bridge.js"></script>
 <script>
 (function () {
@@ -1191,7 +1197,12 @@ a.stat:hover .go{opacity:1}
       (courseTerm === TK.TERM ? '<button class="btn-s" data-wk="0">本周</button>' : '') + '</div>';
     h += '<div class="tt-wrap">' + TK.ttGrid(S, days, today, items.map(function (c) {
           var pub = c.status === '已发布', p = plan(c.planId), sp = TK.periodSpan(S, c.start, c.end);
-          return { start: c.start, end: c.end, html: '<button type="button" class="lsn" data-ttc="' + c.id + '"><b>' + esc(p ? p.course : c.name) + '</b>' + esc(p ? TK.planClsTxt(S, p) : '') + '<div class="m">' + TK.periodText(sp[0], sp[1]) + ' · ' + c.start.slice(11) + '–' + c.end.slice(11) + '</div>' +
+          // 自建课次 + 自定义时间段（起止不对齐节次）：不显示推算的「第X节」，时间行只显示精确起止（卡片已有「自建」标签，不再加「自定义」前缀），卡片橙色左边条 .ct，折叠排序靠后（2026-12-03 方案D+G）
+          var selfBuilt = c.source === '自建课次' && !c.slotId;
+          var pt = TK.periodTime(S, c.start.slice(0, 10), sp[0], sp[1]);
+          var customTime = selfBuilt && !(pt.start === c.start && pt.end === c.end);
+          var timeTxt = (customTime ? '' : TK.periodText(sp[0], sp[1]) + ' · ') + c.start.slice(11) + '–' + c.end.slice(11);
+          return { start: c.start, end: c.end, ct: customTime ? 1 : 0, html: '<button type="button" class="lsn' + (customTime ? ' ct' : '') + '" data-ttc="' + c.id + '"><b>' + esc(p ? p.course : c.name) + '</b>' + esc(p ? TK.planClsTxt(S, p) : '') + '<div class="m">' + timeTxt + '</div>' +
             '<div>' + esc(c.name) + '</div><span class="t ' + (pub ? 'ok' : 'wait') + '">' + (c.disabled ? '已停用' : c.status) + '</span>' + (c.disabled ? ' <span class="t wait">停用</span>' : '') + (c.targets ? ' <span class="t wait">定向</span>' : c.source === '自建课次' ? ' <span class="t wait">自建</span>' : '') + '</button>' };
     }));
     var nPub = items.filter(function (c) { return c.status === '已发布'; }).length;
@@ -1898,11 +1909,20 @@ a.stat:hover .go{opacity:1}
   }
 
 
-  /* ═══ 学情：按课程计划看技能达成；单个技能按最近一次证据判断，需改进为未达成 ═══ */
+  /* ═══ 学情：按课程计划看技能达成；同一学生同一技能任一次达成即达成（2026-12-07 用户口径，替代「取最近一次」）═══ */
   var statPlan = '';
   function latestEv(pid, sid) {
-    var m = {};
-    S.evidence.forEach(function (e) { if (e.planId === pid && e.sid === sid && (!m[e.student] || e.at >= m[e.student].at)) m[e.student] = e; });   // 同一分钟内取后记的
+    var m = {}, hist = {};
+    S.evidence.forEach(function (e) {
+      if (e.planId !== pid || e.sid !== sid) return;
+      (hist[e.student] = hist[e.student] || []).push(e);
+      if (!m[e.student] || e.at >= m[e.student].at) m[e.student] = e;   // 兜底展示：最近一次
+    });
+    // 任一次达成即达成：展示取最近一次达成证据，与状态自洽（后续需改进不推翻）
+    Object.keys(hist).forEach(function (st) {
+      var ok = hist[st].slice().sort(function (a, b) { return a.at < b.at ? 1 : -1; }).filter(function (e) { return e.grade !== '需改进'; })[0];
+      if (ok) m[st] = ok;
+    });
     return m;
   }
   function statRows(p) {
@@ -1935,7 +1955,7 @@ a.stat:hover .go{opacity:1}
     return rows.sort(function (a, b) { return (b.no.length - a.no.length) || ((b.sess.length ? 1 : 0) - (a.sess.length ? 1 : 0)) || ((a.origin === 'snap' ? 1 : 0) - (b.origin === 'snap' ? 1 : 0)); });
   }
   /* ═══ 学情：我的课程总览 → 选一门看课程整体情况、技能状态、知识点掌握（学生明细已并入学情页内） ═══
-     每个学生在每个技能上只有一种状态：达成 / 未达成（最近一次老师确认为「需改进」）/ 待评价（已提交、老师未确认，不算达成）/ 未提交 / 未教 */
+     每个学生在每个技能上只有一种状态：达成（任一次老师确认达成即达成，后续需改进不推翻）/ 未达成（从未达成过）/ 待评价（已提交、老师未确认，不算达成）/ 未提交 / 未教 */
   var SK = ['ok', 'no', 'wait', 'ret', 'todo', 'none'];
   var SN = { ok: '达成', no: '未达成', wait: '待评价', ret: '已退回', todo: '未提交', none: '未教' };
   var SC = { ok: 'var(--good)', no: 'var(--crit)', wait: 'var(--warn)', ret: 'var(--warn-ink)', todo: '#a8b3c7', none: 'var(--rule)' };
@@ -2011,7 +2031,7 @@ a.stat:hover .go{opacity:1}
     }
     var none = M.rows.filter(function (r) { return !r.sess.length; });   // 未教技能不进待办（信息提示非待办），数量与引导并入下方「技能状态」卡；「需要你处理」模块已按用户要求移除（2026-11-19）
     if (kind === 'unlinked') h += '<div class="scbar" style="margin:0 0 14px">《' + esc(p.course) + '》还没关联知识体系：只统计已发布任务中老师确认过的技能，无法对照课程标准。<a class="lk" href="' + esc(UI.link('graph/knowledge-system.html', 'teacher')) + '">去图谱中心为这门课建知识体系 ›</a></div>';
-    var tip = '技能只统计老师确认通过的结果；单个技能按最近一次评价判断，「需改进」记为未达成；学生已提交、老师还没确认的记为待评价；被老师退回、等学生重交的记为已退回，不算达成。知识点按每个学生最近一次老师确认的评价（含退回）判断掌握，只用于学情分析，不计入证据' + (kind === 'linked' ? '。技能达成率 = 已达成人次 /（下发技能数 × 接收学生数），下发技能=已发布任务考查过的技能，未评价按未达成计' : '') + '。备课资源关联、但不属于本课程标准知识体系的技能 / 知识点标「拓展」，与标准的一并统计、单独标记';
+    var tip = '技能只统计老师确认通过的结果；同一技能任一次达成即达成，后续判「需改进」不推翻；从未达成过的记为未达成；学生已提交、老师还没确认的记为待评价；被老师退回、等学生重交的记为已退回，不算达成。知识点按每个学生最近一次老师确认的评价（含退回）判断掌握，只用于学情分析，不计入证据' + (kind === 'linked' ? '。技能达成率 = 已达成人次 /（下发技能数 × 接收学生数），下发技能=已发布任务考查过的技能，未评价按未达成计' : '') + '。备课资源关联、但不属于本课程标准知识体系的技能 / 知识点标「拓展」，与标准的一并统计、单独标记';
     // 课程整体情况（2026-11-23）：技能、知识点同构三层——标准要求 → 教学覆盖 → 学生达成率。
     // 标准要求 = 纯标准技能 / 知识点数（不含拓展，拓展单列「+N 拓展」）；教学覆盖 = 已考查过的（含拓展，标准与拓展分开标）；学生达成率按标准口径（标准技能人均达成 / 标准要求）
     var nExt = M.rows.filter(function (r) { return r.ext; }).length, nKpExt = KP.rows.filter(function (x) { return x.ext; }).length;   // 拓展技能 / 拓展知识点数量
@@ -3415,8 +3435,9 @@ a.stat:hover .go{opacity:1}
         result = gradeNow() === '需改进' ? '退回修改' : '通过'; paint();
       }
       else if (e.target.closest('[data-useai]')) {
-        var it = crit.map(function (x) { var ai = aiOf(x.sid); return { sid: x.sid, grade: ai ? ai.grade : '合格' }; });
-        var g = crit.length ? TK.overall(it) : (TK.GRADES.indexOf(s.ai.result) >= 0 ? s.ai.result : '合格');
+        var itRaw = crit.map(function (x) { var ai = aiOf(x.sid); return { sid: x.sid, grade: ai ? ai.grade : '合格' }; });
+        var it = itRaw.map(function (x) { return { sid: x.sid, grade: x.grade === '优秀' ? '合格' : x.grade }; });   // 技能级两档（合格=达成），整体等级仍按三档初评推导（2026-12-03）
+        var g = crit.length ? TK.overall(itRaw) : (TK.GRADES.indexOf(s.ai.result) >= 0 ? s.ai.result : '合格');
         var mk = aiKpNow(); if (!mk) mk = TK.aiKpMarks(t, g, s.student);
         finish({ items: it, kpMarks: mk, grade: g, comment: s.ai.advice, result: g === '需改进' ? '退回修改' : '通过', byAi: true });
       }
@@ -3587,6 +3608,11 @@ a.stat:hover .go{opacity:1}
   // 点页面其他地方收起资源行的「⋯」菜单
   document.addEventListener('click', function (e) { if (!e.target.closest('.rs-more')) [].forEach.call(document.querySelectorAll('.rs-more[open]'), function (x) { x.open = false; }); });
   var body = document.getElementById('body');
+  // 「还有 N 次」折叠弹窗里的课次卡：TK 折叠弹窗挂在 document.body 下，#body 的大委托收不到，这里单独接（2026-12-03 方案G）
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('.tmd .lsn[data-ttc]');
+    if (t) courseDetail(course(t.getAttribute('data-ttc')));
+  });
   // 学期下拉：change 时切换（click 委托里拿不到变更后的 value，故单独监听 change）
   body.addEventListener('change', function (e) {
     if (e.target.closest('[data-courseterm]')) {

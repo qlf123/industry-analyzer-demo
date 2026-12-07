@@ -91,8 +91,8 @@
 <script src="js/common.js"></script>
 <script src="js/proto-notes.js?v=1"></script>
 <script src="js/assess-data.js"></script>
-<script src="js/teacher-kit.js"></script>
-<script src="js/student-kit.js"></script>
+<script src="js/teacher-kit.js?v=24"></script>
+<script src="js/student-kit.js?v=3"></script>
 <script>
 (function () {
   'use strict';
@@ -195,7 +195,7 @@
       t.files.map(function (f, i) {
         // 按资源包分组
         return (i === 0 || t.files[i - 1].pack !== f.pack ? '<div class="pack"><span>' + esc(f.pack) + '</span></div>' : '') + '<div class="fx">' + icon(f.type, f.name) + '<div class="fn">' + esc(f.name) + (f.addedAt ? '<span style="display:inline-block;margin-left:6px;font-size:10.5px;padding:0 6px;border-radius:8px;background:#fff1e6;color:#c2410c">新增 · ' + esc(f.addedAt.slice(5, 16)) + '</span>' : '') + '<small>' + esc(f.size) + ' · ' + (f.learnedAt ? '<span class="ok">已学习 ' + esc(f.learnedAt) + '</span>' : '未学习') + '</small></div>' +
-          '<button class="lk" data-dl="' + f.id + '" title="下载">⤓</button><button class="btn-s" data-pv="' + f.id + '">' + (f.type === '视频' ? '▶ 播放' : '◉ 预览') + '</button></div>';
+          (String(f.id).indexOf('kb:') === 0 ? '<span class="note" style="font-size:11px;color:var(--muted)">知识库 · 只读</span>' : '<button class="lk" data-dl="' + f.id + '" title="下载">⤓</button>') + '<button class="btn-s" data-pv="' + f.id + '">' + (f.type === '视频' ? '▶ 播放' : '◉ 预览') + '</button></div>';
       }).join('') + '</div>';
     // 情景任务
     if (t.task) h += '<div class="card pad" style="margin-bottom:14px"><div class="blk-t">情景任务</div><div class="taskbox"><b>' + esc(t.task.name) + '</b><p>' + esc(t.task.desc) + '</p><div class="m">提交方式：' + t.task.modes.join('、') + '　·　截止时间：' + esc(t.due) + '</div></div>' +
@@ -234,7 +234,8 @@
       (items || []).forEach(function (x) { Object.keys(x.kps || {}).forEach(function (id) { if (x.kps[id] === 'miss' && !seen[id] && (!allow || allow.indexOf(id) >= 0)) { seen[id] = 1; var k = ks.filter(function (y) { return y.id === id; })[0]; if (k) miss.push(k.name + (k.ext ? '（拓展）' : '')); } }); });
     }
     return '<div class="items">' + items.map(function (x) {
-      return '<span>' + esc(nm[x.sid] || TK.skillName(x.sid)) + ' <span class="tag ' + GRADEC[x.grade] + '">' + x.grade + '</span></span>';
+      var ok = x.grade !== '需改进';   // 技能级两档：达成（含 legacy 优秀/合格）/ 未达成；任务整体等级仍三档（2026-12-03）
+      return '<span>' + esc(nm[x.sid] || TK.skillName(x.sid)) + ' <span class="tag ' + (ok ? 'g' : GRADEC['需改进']) + '">' + (ok ? '达成' : '未达成') + '</span></span>';
     }).join('') + (miss.length ? '<div style="margin-top:6px;font-size:12px;color:var(--crit)">未掌握知识点：' + esc(miss.join('、')) + '</div>' : '') + '</div>';
   }
 

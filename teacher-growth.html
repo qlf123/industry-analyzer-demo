@@ -68,7 +68,8 @@
   var TYPES = ['备课', '发布学习内容', '评价学生任务', '学生课程反馈', '教研贡献'];
   var COL = { '备课': '#3b82f6', '发布学习内容': '#10b981', '评价学生任务': '#f59e0b', '学生课程反馈': '#8b5cf6', '教研贡献': '#ea580c' };
   var GT = { '备课': '备课成长', '发布学习内容': '发布成长', '评价学生任务': '评价成长', '学生课程反馈': '反馈成长', '教研贡献': '教研贡献' };
-  var RES_T = ['课件', '教案', '图片', '视频', '情景互动游戏'], RES_C = ['#3b82f6', '#f59e0b', '#ef4444', '#10b981', '#8b5cf6'];
+  var RES_T = ['文档', '图片', '音频', '视频'], RES_C = ['#3b82f6', '#f59e0b', '#10b981', '#ef4444'];   // 类型统一到资料库 4 类（2026-12-03），旧 5 类词归一
+  function ftTxt(s) { return String(s).replace(/课件|教案|情景互动游戏/g, '文档'); }
   var DIMS = ['讲授内容', '教学方式', '互动体验', '学习收获'];
   function teacherName() { try { return UI.currentIdentity(DEMO.getState()).account.name; } catch (e) { return '教师'; } }
   function r2(n) { return Math.round(n * 100) / 100; }
@@ -80,7 +81,7 @@
     var total = sum(S.growth);
     return (back ? '<div class="crumb"><a href="#">返回成长中心</a> / ' + title + '</div>' : '<div class="crumb">教师成长中心</div>') +
       '<div class="tk-h"><h2>' + title + '</h2><span class="sp"></span>' + periodSeg() + '</div>' +
-      '<div class="tk-h"><div class="who"><span class="av">' + esc(teacherName().slice(0, 1)) + '</span><div><b>' + esc(teacherName()) + '</b><span>累计成长值 <em>' + total + '</em> 星</span></div></div><span class="sp"></span><span class="cyc">当前周期　' + esc(TK.periodRange(period).label) + '</span></div>';
+      '<div class="tk-h"><div class="who"><span class="av">' + esc(teacherName().slice(0, 1)) + '</span><div><b>' + esc(teacherName()) + '</b><span class="who-sum">累计成长值 <em>' + total + '</em> 星</span></div></div><span class="sp"></span><span class="cyc">当前周期　' + esc(TK.periodRange(period).label) + '</span></div>';
   }
   function inP(list) { var r = TK.periodRange(period); return list.filter(function (g) { return TK.inRange(g.at, r); }); }
   function fbAll() { var a = []; S.courses.forEach(function (c) { c.feedbacks.forEach(function (f) { a.push({ c: c, f: f }); }); }); return a; }
@@ -93,28 +94,28 @@
     var by = {}; TYPES.forEach(function (t) { by[t] = sum(gs.filter(function (g) { return g.type === t; })); });
     var h = head('教师成长中心');
     // 成长值
-    h += '<div class="card pad" style="margin-bottom:14px"><div class="blk-t">成长值<span class="sp"></span><a class="lk" href="#records">查看成长记录 ›</a></div><div class="gv">' +
+    h += '<div class="card pad tg-growth" style="margin-bottom:14px"><div class="blk-t">成长值<span class="sp"></span><a class="lk" href="#records">查看成长记录 ›</a></div><div class="gv">' +
       '<div class="big"><div class="k">' + ({ week: '本周', month: '本月', term: '本学期', year: '本学年' }[period]) + '成长星</div><div class="v">' + tot + '<small> 星</small></div><div class="d">' + (tot >= prevTot ? '↗ 较上期 +' : '↘ 较上期 ') + r2(tot - prevTot) + ' 星</div></div><div>' +
       '<div style="font-size:12px;color:var(--muted);margin-bottom:10px">成长来源贡献</div>' + TYPES.map(function (t) {
         var p = tot ? Math.round(by[t] / tot * 100) : 0;
-        return '<div class="src-row"><div class="t"><span class="dot" style="background:' + COL[t] + '"></span>' + t + '<span class="sp"></span><b style="color:' + COL[t] + '">' + by[t] + ' 星</b><small>' + p + '%</small></div><div class="prog"><i style="width:' + p + '%;background:' + COL[t] + '"></i></div></div>';
+        return '<div class="src-row" data-gt="' + t + '"><div class="t"><span class="dot" style="background:' + COL[t] + '"></span>' + t + '<span class="sp"></span><b style="color:' + COL[t] + '">' + by[t] + ' 星</b><small>' + p + '%</small></div><div class="prog"><i style="width:' + p + '%;background:' + COL[t] + '"></i></div></div>';
       }).join('') + '</div></div></div>';
     // 成长趋势
-    h += '<div class="card pad" style="margin-bottom:14px"><div class="blk-t">成长趋势</div><div class="chart">' + trend() + '</div><div class="leg">' + TYPES.map(function (t) { return '<span><i style="background:' + COL[t] + '"></i>' + t + '</span>'; }).join('') + '</div></div>';
+    h += '<div class="card pad tg-trend" style="margin-bottom:14px"><div class="blk-t">成长趋势</div><div class="chart">' + trend() + '</div><div class="leg">' + TYPES.map(function (t) { return '<span><i style="background:' + COL[t] + '"></i>' + t + '</span>'; }).join('') + '</div></div>';
     // 备课资源统计 + 课程反馈
     var resG = gs.filter(function (g) { return g.type === '备课'; });
-    var byRes = RES_T.map(function (t) { return sum(resG.filter(function (g) { return g.target.indexOf(t) >= 0 || g.desc.indexOf(t) >= 0; }).map(function (g) { var n = (g.desc.match(/课件|教案|图片|视频|情景互动游戏/g) || []).length || 1; return { stars: g.stars / n }; })); });
+    var byRes = RES_T.map(function (t) { return sum(resG.filter(function (g) { return ftTxt(g.target).indexOf(t) >= 0 || ftTxt(g.desc).indexOf(t) >= 0; }).map(function (g) { var n = (ftTxt(g.desc).match(/文档|图片|音频|视频/g) || []).length || 1; return { stars: g.stars / n }; })); });
     var nFiles = S.resources.filter(function (x) { return TK.inRange(x.createdAt, r); }).reduce(function (s, x) { return s + x.files.length; }, 0);
     var fb = fbAll().filter(function (x) { return TK.inRange(x.f.at, r); }), avg = function (k) { return fb.length ? fb.reduce(function (s, x) { return s + x.f.scores[k]; }, 0) / fb.length : 0; };
     var all = fb.length ? DIMS.reduce(function (s, k) { return s + avg(k); }, 0) / DIMS.length : 0;
     var weak = fb.length ? DIMS.filter(function (k) { return avg(k) < 3.5; }) : [];
-    h += '<div class="g2"><div class="card pad"><div class="blk-t">备课资源统计</div><div class="mini2"><div><div class="k">生成资源</div><div class="v" style="color:var(--brand)">' + nFiles + '<small> 个</small></div></div><div><div class="k">备课成长值</div><div class="v" style="color:#8b5cf6">' + by['备课'] + '<small> 星</small></div></div></div>' +
+    h += '<div class="g2"><div class="card pad tg-res"><div class="blk-t">备课资源统计</div><div class="mini2"><div><div class="k">生成资源</div><div class="v" style="color:var(--brand)">' + nFiles + '<small> 个</small></div></div><div><div class="k">备课成长值</div><div class="v" style="color:#8b5cf6">' + by['备课'] + '<small> 星</small></div></div></div>' +
       '<div class="donut">' + donut(byRes) + '<div class="dl">' + RES_T.map(function (t, i) { return '<div><i style="background:' + RES_C[i] + '"></i><span>' + t + '</span><b class="mono">' + r2(byRes[i]) + ' 星</b></div>'; }).join('') + '</div></div></div>' +
-      '<div class="card pad"><div class="blk-t">课程反馈与成长计划<span class="sp"></span><a class="lk" href="#feedback">查看详情 ›</a></div><div class="mini2"><div><div class="k">课程平均评分</div><div class="v">' + all.toFixed(2) + '</div></div><div><div class="k">薄弱维度</div><div class="v" style="font-size:14px;padding-top:6px">' + (weak.length ? '需优化：' + weak.join('、') : fb.length ? '暂无' : '暂无反馈') + '</div></div></div>' +
+      '<div class="card pad tg-fb"><div class="blk-t">课程反馈与成长计划<span class="sp"></span><a class="lk" href="#feedback">查看详情 ›</a></div><div class="mini2"><div><div class="k">课程平均评分</div><div class="v">' + all.toFixed(2) + '</div></div><div><div class="k">薄弱维度</div><div class="v" style="font-size:14px;padding-top:6px">' + (weak.length ? '需优化：' + weak.join('、') : fb.length ? '暂无' : '暂无反馈') + '</div></div></div>' +
       '<div class="ai-box">' + planText(weak, fb.length) + '</div></div></div>';
     // 最近成长记录
     var recent = S.growth.slice().sort(function (a, b) { return a.at < b.at ? 1 : -1; }).slice(0, 5);
-    h += '<div class="card pad"><div class="blk-t">最近成长记录<span class="sp"></span><a class="lk" href="#records">查看更多 ›</a></div>' + recent.map(recRow).join('') + '</div>';
+    h += '<div class="card pad tg-recent"><div class="blk-t">最近成长记录<span class="sp"></span><a class="lk" href="#records">查看更多 ›</a></div>' + recent.map(recRow).join('') + '</div>';
     return h;
   }
   function planText(weak, n) {
