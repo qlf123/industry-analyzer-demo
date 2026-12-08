@@ -31,6 +31,18 @@
 .wb-try{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:#99a1af}
 .wb-try button{height:26px;padding:0 10px;border-radius:13px;border:1px solid #e6e4fb;background:#fff;color:#45556c;font-size:12px;cursor:pointer}
 .wb-try button:hover{border-color:#a5a1f5;color:#6366f1}
+/* 范围过大时的补全建议（不弹窗、不打断）：点一下把需求补完整 */
+.wb-hint{width:100%;max-width:780px;margin-top:10px;background:#fafaff;border:1px solid #e6e4fb;border-radius:12px;padding:10px 12px}
+.wb-hint .t{font-size:12px;color:#62748e;margin-bottom:7px}
+.wb-hint .t b{color:#6366f1;font-weight:600}
+.wb-hint .opts{display:flex;flex-direction:column;gap:6px}
+.wb-hint .op{display:flex;align-items:center;gap:8px;width:100%;text-align:left;font:inherit;font-size:12.5px;color:#364153;background:#fff;border:1px solid #eeecfb;border-radius:8px;padding:7px 10px;cursor:pointer}
+.wb-hint .op:hover{border-color:#c7c4f7;background:#fbfaff}
+.wb-hint .op small{color:#99a1af;font-size:11px}
+.wb-hint .op .sp{flex:1}
+.wb-hint .ft{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:11.5px;color:#99a1af}
+.wb-hint .ft button{font:inherit;font-size:11.5px;color:#62748e;background:none;border:0;cursor:pointer;padding:0;text-decoration:underline}
+.wb-hint .ft button:hover{color:#6366f1}
 .wb-chips{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;justify-content:center}
 .wb-chip{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;font-size:12px;cursor:pointer;user-select:none;
   background:#f6f6fa;color:#62748e;border:1px solid transparent;transition:all .15s}
@@ -55,6 +67,9 @@
 #rhtFull .tb{white-space:nowrap;flex:none;font:inherit;font-size:12px;color:#6366f1;background:#fff;border:1px solid #e3e0fb;border-radius:6px;padding:3px 10px;cursor:pointer}
 #rhtFull .tb:hover{background:#f4f2ff}
 .sum-row .tb{font-size:11.5px;color:#6366f1;background:none;border:none;cursor:pointer;padding:0 2px}
+/* 备课范围复述：生成结果顶部一行，说明系统理解的范围，可点「改」回到输入 */
+.fnote{display:flex;align-items:center;gap:8px;font-size:12px;color:#62748e;background:#f7f6ff;border:1px solid #eeecfb;border-radius:8px;padding:6px 10px;margin-bottom:10px}
+.fnote button{font:inherit;font-size:11.5px;color:#6366f1;background:none;border:0;cursor:pointer;padding:0;text-decoration:underline}
 /* 横版树状图：上级链路 → 当前节点 → 下级各层，自左向右展开 */
 .htree{overflow:auto;max-height:340px;background:#fff;border:1px solid #eeecfb;border-radius:8px;padding:12px 14px}
 .ht-node{display:flex;align-items:center}
@@ -350,6 +365,7 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
             </div>
           </div>
           <div class="wb-try" id="wbTry" hidden></div>
+          <div class="wb-hint" id="wbHint" hidden></div>
         </div>
         <!-- 任务过程 -->
         <div class="flow" id="wbFlow" hidden></div>
@@ -526,12 +542,55 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
     var b = e.target.closest('[data-try]'); if (!b) return;
     var ta = $('#wbTa'); ta.value = TRY[+b.getAttribute('data-try')]; ta.dispatchEvent(new Event('input')); ta.focus();
   });
+  /* ── 范围过大（如只输入「导游」）时的补全建议：不弹窗、不跳页，点一下就补成完整需求（2026-12-08） ── */
+  var hint = null;
+  function shortUnit(n) {   // 任务/课程名常带长修饰，补全句里只取能说清主题的部分
+    n = String(n || '').replace(/[《》]/g, '');
+    if (n.length <= 16) return n;
+    var m = n.split(/[，,、；;。]/)[0];
+    return m.length >= 4 && m.length <= 16 ? m : n.slice(0, 14) + '…';
+  }
+  function buildHint(p, word) {
+    var opts = [], rn = RES_NAME[state.selected[0]] || '课件';
+    try { opts = sgBuild(p) || []; } catch (e) { opts = []; }
+    var out = opts.slice(0, 3).map(function (o) {
+      var what = o.task ? o.task.name : (o.course && o.course.name) || '';
+      return { text: '帮我做一个' + shortUnit(what) + '的' + rn, why: o.why || '' };
+    }).filter(function (o) { return o.text.length > 10; });
+    return { word: word, opts: out };
+  }
+  function renderHint() {
+    var box = $('#wbHint');
+    if (!hint) { box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false;
+    box.innerHTML = '<div class="t">「' + esc(hint.word) + '」范围比较大，补一句就更准：</div>' +
+      (hint.opts.length ? '<div class="opts">' + hint.opts.map(function (o, i) {
+        return '<button type="button" class="op" data-hint="' + i + '">' + esc(o.text) + '<span class="sp"></span><small>' + esc(o.why) + '</small></button>';
+      }).join('') + '</div>' : '') +
+      '<div class="ft"><span>' + (hint.opts.length ? '都不合适？直接改上面的输入，或' : '补一句这节课想讲什么，或') + '</span><button type="button" data-hintdirect>就按这句话直接生成</button></div>';
+  }
+  $('#wbHint').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-hint]');
+    if (b) {
+      var o = hint.opts[+b.getAttribute('data-hint')], ta = $('#wbTa'), cur = ta.value.trim();
+      var p2 = o.task ? scopeFromTask(o) : null;   // 补全项背后就是知识体系里的任务，直接按它的技能范围备课，不再走文本匹配
+      ta.value = (cur.length > 6 ? cur + '，' : '') + o.text;   // 短句直接补成完整需求，长句在后面追加
+      hint = null; renderHint();
+      ta.dispatchEvent(new Event('input')); ta.focus();
+      if (p2) { skipMatch = true; prep = p2; renderPrep(prep); renderSend(); }
+      return;
+    }
+    if (e.target.closest('[data-hintdirect]')) { hint = null; renderHint(); skipMatch = true; send(); }
+  });
   function renderChips() {
     renderTry();
     $('#wbChips').innerHTML = TYPES.map(function (t) {
       return '<span class="wb-chip' + (state.selected.indexOf(t) >= 0 ? ' on' : '') + '" data-t="' + esc(t) + '"><span class="dot"></span>' + esc(t) + '</span>';
     }).join('');
-    $('#wbTa').placeholder = prep && prep.scope ? '请先在上方选择本次备课范围' : (PLACEHOLDER[state.selected[0]] || PLACEHOLDER['课件生成']);
+    // 提示跟随当前选中类型：单选给该类型示例，多选说明会同时生成哪些内容（2026-12-08）
+    $('#wbTa').placeholder = prep && prep.scope ? '请先在上方选择本次备课范围' :
+      state.selected.length === 1 ? (PLACEHOLDER[state.selected[0]] || PLACEHOLDER['课件生成']) :
+      '描述这次的教学需求，将同时生成：' + state.selected.map(function (t) { return RES_NAME[t] || t; }).join('、');
   }
   function renderTools() {
     $('#wbLesson').hidden = state.selected.indexOf('教案生成') < 0;
@@ -666,7 +725,11 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
       var m = matchScope(text), keep = bare ? prep.session : null;
       if (m && keep) { m.session = keep; m.bare = prep; }
       if (!m && bare) m = sessScope(prep);   // 课次只关联了课程：按这门课给备课范围建议
-      if (m && m.scope) { prep = m; renderPrep(prep); renderSend(); return; }
+      if (m && m.scope) {
+        // 纯文字输入（未关联课次）且只命中大范围：不弹「选择范围」，改为在输入框下方给补全建议
+        if (m.auto && !m.session) { hint = buildHint(m, text); prep = null; renderPrep(null); renderHint(); renderSend(); return; }
+        prep = m; renderPrep(prep); renderSend(); return;
+      }
       if (m) { prep = m; renderPrep(prep); }
     }
     var topic = topicOf(text);
@@ -678,6 +741,15 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
       run.ksCount = ksSize(run.ks);
     }
     run.types = state.selected.slice();
+    // 复述确认：把系统理解到的备课范围写在任务顶部（不阻断生成，可点「改」回到输入）
+    if (prep && !prep.scope) {
+      var pc0 = prepCounts(prep);
+      run.scopeNote = {
+        name: shortUnit(prep.pickName || (prep.current && prep.current.name) || (prep.from && prep.from[0] && prep.from[0].name) || '匹配范围'),
+        skills: (prep.skills || []).length,
+        kps: pc0.counts['知识点'] || 0
+      };
+    }
     if (sgDirect) { run.direct = true; sgDirect = false; }
     else if (!prep || (prep.session && !prep.ks && !(prep.tree || []).length)) run.nomatch = true;   // 匹配不到知识体系：按需求直接生成，不确认知识点
     if (prep && !prep.scope && (prep.tree || []).length) { var pc = prepCounts(prep), rt = htRoot(JSON.parse(JSON.stringify(prep))), op = {}; htWalk(rt, '0', function (n, id) { if (n.anc || n.cur) op[id] = true; }); run.map = { root: rt, open: op, total: pc.total, counts: pc.counts, title: fromMap() ? '带入的图谱树' : '知识体系', fromMap: fromMap(), picked: !!prep.picked }; }
@@ -733,7 +805,8 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
     return '<span class="tag idle">等待中</span>';
   }
   function render() {
-    var h = run.text ? '<div class="fq"><span>' + esc(run.text) + '</span></div>' : '';
+    var h = run.scopeNote ? '<div class="fnote">按《' + esc(run.scopeNote.name) + '》备课 · 技能 ' + run.scopeNote.skills + ' · 知识点 ' + run.scopeNote.kps + '<button type="button" data-scope-edit>改</button></div>' : '';
+    h += run.text ? '<div class="fq"><span>' + esc(run.text) + '</span></div>' : '';
     run.steps.forEach(function (s, i) {
       if (s.status === 'idle') return;
       h += '<div class="fs">' + AV + '<div class="bd"><div class="hd">AIGC 智课 <span class="nm">' + esc(s.name) + '</span>' + tagOf(s) + '</div>';
@@ -938,6 +1011,7 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
   });
   $('#wbTa').addEventListener('input', function () {
     state.text = this.value; skipMatch = false;
+    if (hint) { hint = null; renderHint(); }   // 需求改了，旧的补全建议不再适用
     if (prep && prep.auto) { prep = null; sc = null; renderPrep(null); }   // 需求改了，重新匹配
     renderSend();
   });
@@ -1005,6 +1079,15 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
   // 时间线交互
   $('#wbFlow').addEventListener('click', function (e) {
     var t;
+    if (e.target.closest('[data-scope-edit]')) {   // 复述摘要上的「改」：回到输入框，原文不丢
+      var tx = (run && run.text) || '';
+      run = null;
+      $('#wbFlow').hidden = true; $('#wbFlow').innerHTML = ''; $('#wbTop').hidden = true; $('#wbSide').hidden = true;
+      $('#wbInput').hidden = false; $('#wbHero').hidden = false;
+      prep = null; hint = null; renderPrep(null); renderHint();
+      $('#wbTa').value = tx; state.text = tx; renderChips(); renderTools(); renderSend(); $('#wbTa').focus();
+      return;
+    }
     if (e.target.closest('[data-rhtfull]')) { openMapFull(); return; }
     if ((t = e.target.closest('[data-rht]')) && run.map) { var rid = t.getAttribute('data-rht'); run.map.open[rid] = !run.map.open[rid]; run.edit = 'x'; render(); run.edit = null; return; }
     if ((t = e.target.closest('[data-tog]'))) { var s = run.steps[+t.getAttribute('data-tog')]; s.open = !s.open; run.edit = 'x'; render(); run.edit = null; return; }
@@ -1420,6 +1503,18 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
     scInit(p);
     Object.keys(sc.nodes).forEach(function (k) { var n = sc.nodes[k]; if (n.type === '技能') sc.sel[k] = true; });
     var np = scApply(); np.auto = true; np.scopeOrig = null; np.from = from; sc = null;
+    return np;
+  }
+  // 补全建议点选后：直接按该任务的技能范围备课（不依赖再次文本匹配，避免截断后的短句匹配不到）
+  function scopeFromTask(o) {
+    if (!o || !o.task || !o.task.skills || !o.task.skills.length) return null;
+    kmIndex();
+    var skills = o.task.skills.map(function (k) { return k.id; });
+    var p = { scope: true, auto: true, from: [{ type: '任务', name: o.task.name }], skills: skills, majors: kmTree(skills) };
+    scInit(p);
+    Object.keys(sc.nodes).forEach(function (k) { if (sc.nodes[k].type === '技能') sc.sel[k] = true; });
+    var np = scApply(); if (!np || np.scope) { sc = null; return null; }
+    np.auto = true; np.scopeOrig = null; np.from = p.from; sc = null;
     return np;
   }
   // 从课次「去备课」、课次没挂技能但课程已关联知识体系：整门课作为范围，给备课范围建议

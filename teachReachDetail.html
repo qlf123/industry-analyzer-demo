@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>教学达成详情</title>
 <link rel="stylesheet" href="css/common.css">
-<link rel="stylesheet" href="css/teacher.css">
+<link rel="stylesheet" href="css/teacher.css?v=24">
 </head>
 <body>
 <div class="app">
@@ -18,25 +18,22 @@
 <script src="js/mock-data.js?v=4"></script>
 <script src="js/permission.js"></script>
 <script src="js/common.js"></script>
-<script src="js/proto-notes.js?v=2"></script>
+<script src="js/proto-notes.js?v=7"></script>
 <script src="js/assess-data.js"></script>
 <script src="js/teacher-kit.js"></script>
-<script src="js/teach-reach.js?v=4"></script>
-<script src="js/admin-detail.js?v=3"></script>
+<script src="js/teach-reach.js?v=5"></script>
+<script src="js/admin-detail.js?v=25"></script>
 <script>
 (function () {
   'use strict';
   UI.boot({ portal: 'admin', active: 'dash' });
   var q = {}; new URLSearchParams(location.search).forEach(function (v, k) { q[k] = v; });
   AD.build({
-    key: 'teachReachDetail', title: '教学达成详情', desc: '按课程计划、岗位能力、教师、评价过程、达成趋势、学生分布与教学拓展查看教学达成的明细数据（下发口径）。', q: q,
+    key: 'teachReachDetail', title: '教学达成详情', desc: '按课程计划、教师、达成趋势与教学拓展查看教学达成的明细数据（下发口径）。', q: q,
     tabs: [
       { k: 'course', n: '课程达成', ds: 'reachCourses' },
-      { k: 'ability', n: '岗位能力', ds: 'reachAbility' },
       { k: 'teacher', n: '教师达成', ds: 'reachTeacher' },
-      { k: 'process', n: '评价过程', ds: 'reachProcess' },
       { k: 'trend', n: '达成趋势', ds: 'reachTrend' },
-      { k: 'student', n: '学生分布', ds: 'reachStudents' },
       { k: 'ext', n: '教学拓展', ds: 'reachExt' }
     ]
   });

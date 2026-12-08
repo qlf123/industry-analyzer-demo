@@ -48,9 +48,9 @@
   }
   function p2(n) { return (n < 10 ? '0' : '') + n; }
   function daysOf(rg) {
-    var end = new Date(rg.b.getFullYear(), rg.b.getMonth(), rg.b.getDate() + 1), start = new Date(end); start.setDate(start.getDate() - 7);
+    var end = new Date(rg.b.getFullYear(), rg.b.getMonth(), rg.b.getDate() + 1), start = new Date(rg.a.getFullYear(), rg.a.getMonth(), rg.a.getDate());
     var out = [];
-    for (var d = new Date(start); d < end; d.setDate(d.getDate() + 1)) { var e = new Date(d); e.setDate(e.getDate() + 1); out.push({ a: new Date(d), b: e, l: p2(d.getMonth() + 1) + '-' + p2(d.getDate()) }); }
+    for (var d = new Date(start); d < end && out.length < 40; d.setDate(d.getDate() + 1)) { var e = new Date(d); e.setDate(e.getDate() + 1); out.push({ a: new Date(d), b: e, l: p2(d.getMonth() + 1) + '-' + p2(d.getDate()) }); }
     return out;
   }
   function monthsOf(rg) {
@@ -193,78 +193,49 @@
     var plans = scopedPlans(B, scope), R = root.TR.compute(B.S, plans, rg), tsAll = root.TR.teachScope(B.S, plans), krAll = root.TR.kpRate(root.TR.kpsAgg(B.S, plans, rg.b));
     var rows = plans.map(function (p) {
       var b = R.stdByPlan[p.id], ib = R.issuedByPlan[p.id] || {}, k = root.TR.kpsAgg(B.S, [p], rg.b), kr = root.TR.kpRate(k), tc = root.TR.teachScope(B.S, [p]);
-      return [p.course + ' · ' + (root.TK.planClsTxt(B.S, p) || ''), p.teacher, ib.issuedSk || 0, ib.stus || 0, b ? b.ok : 0, b && b.rate != null ? b.rate + '%' : '—', k.issuedDen, k.issuedOk, kr.r == null ? '—' : kr.r + '%', tc.skCoverRate == null ? '—' : tc.skCoverRate + '%', tc.kpCoverRate == null ? '—' : tc.kpCoverRate + '%'];
+      var mj = root.TK.majorPath(B.E, majorOf(B.S, p) || root.TK.planMajors(B.S, p)[0] || '') || '—';   // 专业列（2026-12-08）：与「按专业汇总」同源
+      var cls = root.TK.planClsTxt(B.S, p) || '—';   // 班级列（2026-12-08）：从课程计划列拆出
+      // 每行两组口径并列（2026-12-08）：① 覆盖链 标准→已教→覆盖率，单位「项」（只统计课标要求内、不含拓展）
+      //                                        ② 达成链 应达成→达成→达成率，单位「人次」（分母=下发项×学生数，含拓展）
+      var stip = (ib.issuedSk || 0) * (ib.stus || 0);   // 技能应达成人次：下发项 × 学生数
+      return [p.course, cls, mj, p.teacher, ib.stus || 0,
+        tc.stdSk, tc.skCovered, tc.skCoverRate == null ? '—' : tc.skCoverRate + '%',
+        stip, b ? b.ok : 0, b && b.rate != null ? b.rate + '%' : '—',
+        tc.stdKp, tc.kpCovered, tc.kpCoverRate == null ? '—' : tc.kpCoverRate + '%',
+        k.issuedDen, k.issuedOk, kr.r == null ? '—' : kr.r + '%'];
     });
-    // 最低课程视图（2026-12-07）：概览「课程达成最低」面板移除后，由课程明细页承接排序与最低 N 门
-    var sorted = !!(q && (q.sort === 'rateAsc' || q.top));
-    if (sorted) {
-      var rv = function (x) { return x === '—' ? 101 : (parseFloat(x) || 0); };
-      rows.sort(function (a, b) { return rv(a[5]) - rv(b[5]); });
-      if (+q.top > 0) rows = rows.slice(0, +q.top);
-    }
-    // 按专业汇总（2026-12-07）：概览「各专业达成对比」的明细展开——口径同统计卡（下发口径），全局 = 逐专业之和
-    var byMajor = {};
-    plans.forEach(function (p) {
-      var mp = root.TK.majorPath(B.E, majorOf(B.S, p) || root.TK.planMajors(B.S, p)[0] || '') || '—';
-      (byMajor[mp] = byMajor[mp] || []).push(p);
-    });
-    var sub = Object.keys(byMajor).sort().map(function (mp) {
-      var gs = byMajor[mp], rm = root.TR.compute(B.S, gs, rg), km = root.TR.kpRate(root.TR.kpsAgg(B.S, gs, rg.b));
-      return '<div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px;line-height:2"><span>' + esc(mp) + '<span style="color:var(--muted);font-size:11px;margin-left:8px">' + gs.length + ' 门课程计划</span></span>' +
-        '<span style="white-space:nowrap">技能 <b>' + (rm.std.rate == null ? '—' : rm.std.rate + '%') + '</b><span style="color:var(--muted);margin:0 6px">·</span>知识点 <b>' + (km.r == null ? '—' : km.r + '%') + '</b></span></div>';
-    }).join('');
-    var u0 = new URLSearchParams(location.search); u0.set('tab', 'course'); u0.delete('page');
-    var mk = function (extra) {
-      var u = new URLSearchParams(u0.toString()); u.delete('sort'); u.delete('top');
-      Object.keys(extra || {}).forEach(function (k) { u.set(k, extra[k]); });
-      return location.pathname + '?' + u.toString();
-    };
-    var toolbar = sorted
-      ? '<div style="font-size:11.5px;color:var(--muted);margin-bottom:8px">当前按技能达成率升序' + (+q.top > 0 ? '，仅显示最低 ' + (+q.top) + ' 门' : '') + '；上方统计卡仍为全量口径。<a class="lk" href="' + mk({}) + '">查看全部课程 ›</a></div>'
-      : '<div style="display:flex;gap:14px;align-items:center;font-size:11.5px;margin-bottom:8px"><a class="lk" href="' + mk({ sort: 'rateAsc' }) + '">按技能达成率升序 ›</a><a class="lk" href="' + mk({ sort: 'rateAsc', top: '2' }) + '">只看最低 2 门 ›</a></div>';
-    var subBlock = toolbar + (sub ? '<div style="border-top:1px solid var(--rule-2);margin-top:10px;padding-top:8px"><div style="font-size:12px;font-weight:600;color:var(--ink-2)">按专业汇总<span title="口径同统计卡：已达成人次 /（下发技能或知识点 × 接收学生数），未评价按未达成/未掌握计；各专业只用本专业课程计划计算，与数据概览「各专业达成对比」同源同数" style="display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;background:var(--rule-2);color:var(--muted);font-size:10px;margin-left:6px;cursor:help">?</span></div>' + sub + '</div>' : '');
-    return { cols: ['课程计划', '教师', '技能对数', '学生数', '已达成', '技能达成率', '知识点对', '已掌握', '知识点掌握率', '技能覆盖率', '知识点覆盖率'], rows: rows, sub: subBlock,
-      stats: [['技能达成率', R.std.rate == null ? '—' : R.std.rate + '%', ''], ['知识点掌握率', krAll.r == null ? '—' : krAll.r + '%', ''], ['技能覆盖率', tsAll.skCoverRate == null ? '—' : tsAll.skCoverRate + '%', ''], ['知识点覆盖率', tsAll.kpCoverRate == null ? '—' : tsAll.kpCoverRate + '%', ''], ['已评价覆盖', R.issuedPairs ? Math.round(R.pairs * 100 / R.issuedPairs) + '%' : '—', '']], filters: ['major', 'time', 'teacher'] };
-  }
-  function reachAbility(B, scope, rg) {
-    var R = root.TR.compute(B.S, scopedPlans(B, scope), rg);
-    var rows = R.abilities.map(function (a) { return [a.name, a.sk.length, a.pairs, a.ok, a.no, root.TR.rate(a.ok, a.pairs) == null ? '—' : root.TR.rate(a.ok, a.pairs) + '%']; });
-    return { cols: ['岗位能力', '支撑技能', '已评价对数', '达成', '未达成', '达成率'], rows: rows, stats: [['能力数', rows.length, '项'], ['有证据能力', rows.filter(function (x) { return +x[2] > 0; }).length, '项'], ['平均达成率', rows.length ? Math.round(rows.reduce(function (a, x) { return a + (parseFloat(x[5]) || 0); }, 0) / rows.length) + '%' : '—', '']], filters: ['major', 'time'] };
+    // 排序与「只看最低 N 门」快捷操作已移除（2026-12-08）：改由列表表头通用排序承接
+    // 按专业汇总块已移除（2026-12-08）：专业已在表格「专业」列、百分比与顶部统计卡重复
+    return { cols: ['课程计划', '班级', '专业', '教师', '学生数', '标准技能', '已教技能', '技能覆盖率', '应达成人次', '达成人次', '技能达成率', '标准知识点', '已教知识点', '知识点覆盖率', '应掌握人次', '掌握人次', '知识点掌握率'], rows: rows,
+      sub: '<div style="font-size:11.5px;color:var(--muted);margin:-2px 0 8px">「标准 / 已教 / 覆盖率」按「项」统计，只算课程标准要求内的内容；「应达成 / 达成 / 达成率」按「人次」统计，分母＝下发项数 × 学生数，含教师额外拓展的技能与知识点。</div>',
+      stats: [['技能覆盖率', tsAll.skCoverRate == null ? '—' : tsAll.skCoverRate + '%', ''], ['知识点覆盖率', tsAll.kpCoverRate == null ? '—' : tsAll.kpCoverRate + '%', ''], ['技能达成率', R.std.rate == null ? '—' : R.std.rate + '%', ''], ['知识点掌握率', krAll.r == null ? '—' : krAll.r + '%', '']], filters: ['major', 'time', 'teacher'] };   // 「已评价覆盖」卡已去掉（2026-12-08）；卡序与概览第 6 块一致：覆盖率 → 达成率
   }
   function reachTeacher(B, scope, rg) {
     var R = root.TR.compute(B.S, scopedPlans(B, scope), rg);
     var rows = Object.keys(R.byTeacher).map(function (t) { var b = R.byTeacher[t]; return [t, b.courses, b.pairs, b.ok, b.rate == null ? '—' : b.rate + '%', b.issuedDen, b.issuedRate == null ? '—' : b.issuedRate + '%']; });
-    return { cols: ['教师', '课程计划数', '已评价对数', '达成（已评价）', '达成率（已评价）', '下发对数', '达成率（下发）'], rows: rows, stats: [['教师数', rows.length, '人'], ['下发达成率', R.std.rate == null ? '—' : R.std.rate + '%', ''], ['已评价对数', R.pairs, '对']], filters: ['major', 'time'] };
+    return { cols: ['教师', '课程计划数', '已评价对数', '达成（已评价）', '达成率（已评价）', '下发对数', '达成率（下发）'], rows: rows, stats: [['教师数', rows.length, '人'], ['下发达成率', R.std.rate == null ? '—' : R.std.rate + '%', ''], ['已评价对数', R.pairs, '对']], filters: ['time'] };   // 2026-12-08：去掉「专业」筛选项
   }
-  function reachProcess(B, scope, rg) {
-    var plans = scopedPlans(B, scope), SS = root.TR.submitStats(B.S, plans, rg);
-    // 技能/知识点对级漏斗明细（2026-12-07）：与数据概览第 6 块「评价覆盖漏斗」同源（TR.pairSubStats / compute / kpsAgg），四级链条逐级可查
-    var R = root.TR.compute(B.S, plans, rg), A = root.TR.kpsAgg(B.S, plans, rg.b), PS = root.TR.pairSubStats(B.S, plans, rg);
-    var kpMarked = A.rows.reduce(function (n, x) { return n + x.c.ok + x.c.miss; }, 0);
-    var rows = [['应提交', SS.total, '份'], ['已提交', SS.submitted, '份'], ['提交率', SS.submitRate == null ? '—' : SS.submitRate + '%', ''], ['已退回', SS.returned, '份'], ['退回率', SS.returnRate == null ? '—' : SS.returnRate + '%', ''], ['超时未交', SS.overdue, '份'], ['AI 初评覆盖', SS.aiCoverRate == null ? '—' : SS.aiCoverRate + '%', ''], ['AI 一致率', SS.aiAgreeRate == null ? '—' : SS.aiAgreeRate + '%', ''], ['AI 漏判', SS.aiFalseNeg, '份'],
-      ['技能评价 · 下发', R.issuedPairs, '对'], ['技能评价 · 已提交', PS.skSub, '对'], ['技能评价 · 已评价', R.pairs, '对'], ['技能评价 · 达成', R.std.ok, '对'], ['技能评价 · 未达成', R.pairs - R.std.ok, '对'],
-      ['知识点评价 · 下发', A.issuedDen, '对'], ['知识点评价 · 已提交', PS.kpSub, '对'], ['知识点评价 · 已评价（掌握标注）', kpMarked, '对'], ['知识点评价 · 掌握', A.issuedOk, '对'], ['知识点评价 · 未掌握', kpMarked - A.issuedOk, '对']];
-    return { cols: ['指标', '数值', '单位'], rows: rows, pageSize: 50, stats: [['提交率', SS.submitRate == null ? '—' : SS.submitRate + '%', ''], ['技能评价覆盖', R.issuedPairs ? Math.round(R.pairs * 100 / R.issuedPairs) + '%' : '—', ''], ['知识点评价覆盖', A.issuedDen ? Math.round(kpMarked * 100 / A.issuedDen) + '%' : '—', '']], filters: ['major', 'time'] };
-  }
-
   /* 达成趋势（2026-12-07 合并自「教学达成分析」页）：本学期按周累计，6 条线与概览「达成趋势」同口径 */
-  function lineSVG(ws, series) {
-    var W = 640, H = 200, L = 36, Rr = 34, T = 14, B = 26, n = ws.length, iw = W - L - Rr, ih = H - T - B;
+  function lineSVG(ws, series, dense) {
+    // dense（按天）：画布用实宽避免放大导致字号虚胖，全量日期斜排（同概览第6块）；其余周期横排采样
+    var W = dense ? 960 : 640, H = dense ? 230 : 200, L = 36, Rr = 34, T = 14, B = dense ? 64 : 26, n = ws.length, iw = W - L - Rr, ih = H - T - B;
     var x = function (i) { return L + (n <= 1 ? iw / 2 : iw * i / (n - 1)); }, y = function (v) { return T + ih * (1 - v / 100); };
     var h = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="累计达成率趋势" style="width:100%;height:auto;font-family:var(--sans)">';
-    [0, 25, 50, 75, 100].forEach(function (v) { h += '<line x1="' + L + '" x2="' + (W - Rr) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--rule-2)"/><text x="' + (L - 6) + '" y="' + (y(v) + 4) + '" font-size="10" text-anchor="end" fill="var(--muted)">' + v + '%</text>'; });
-    var step = Math.max(1, Math.ceil(n / 9));
-    ws.forEach(function (w, i) { if (i % step === 0 || i === n - 1) h += '<text x="' + x(i) + '" y="' + (H - 8) + '" font-size="10" text-anchor="middle" fill="var(--muted)">' + w.l + '</text>'; });
+    [0, 25, 50, 75, 100].forEach(function (v) { h += '<line x1="' + L + '" x2="' + (W - Rr) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--rule-2)"/><text x="' + (L - 6) + '" y="' + (y(v) + 4) + '" font-size="' + (dense ? 9 : 10) + '" text-anchor="end" fill="var(--muted)">' + v + '%</text>'; });
+    if (dense) ws.forEach(function (w, i) { var yy = H - B + 16; h += '<text x="' + x(i) + '" y="' + yy + '" transform="rotate(-45 ' + x(i) + ' ' + yy + ')" text-anchor="end" font-size="9" fill="var(--muted)">' + w.l + '</text>'; });
+    else { var step = Math.max(1, Math.ceil(n / 9)); ws.forEach(function (w, i) { if (i % step === 0 || i === n - 1) h += '<text x="' + x(i) + '" y="' + (H - 8) + '" font-size="10" text-anchor="middle" fill="var(--muted)">' + w.l + '</text>'; }); }
     series.forEach(function (sr) {
       var pts = sr.v.map(function (v, i) { return v == null ? null : [x(i), y(v), v, i]; }).filter(Boolean);
       if (pts.length > 1) h += '<polyline points="' + pts.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ') + '" fill="none" stroke="' + sr.c + '" stroke-width="2" stroke-linejoin="round"' + (sr.dash ? ' stroke-dasharray="' + sr.dash + '"' : '') + '/>';
-      pts.forEach(function (p) { h += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="4" fill="' + sr.c + '" stroke="var(--card)" stroke-width="2"><title>' + ws[p[3]].l + ' · ' + sr.n + ' ' + p[2] + '%</title></circle>'; });
+      pts.forEach(function (p) { h += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="2.5" fill="' + sr.c + '"><title>' + ws[p[3]].l + ' · ' + sr.n + ' ' + p[2] + '%</title></circle>'; });
     });
     return h + '</svg>';
   }
   function reachTrend(B, scope, rg, q) {
-    var mode = q && q.timeTab === 'week' ? 'day' : q && q.timeTab === 'month' ? 'week' : 'month';
-    var buckets = mode === 'day' ? daysOf(rg) : mode === 'week' ? weeksOf(rg) : monthsOf(rg);
+    var mode = (q && (q.timeTab === 'week' || q.timeTab === 'month')) ? 'day' : 'month';   // 周/月都按天，与数据概览第6块一致；学期/学年按月
+    // 月按天画完整自然月（本月 1 号 → 月末），与概览第 6 块口径一致；详情页 rangeOf 的「月」原本只到今天，故此处单独补全
+    var trendRg = (q && q.timeTab === 'month') ? { a: rg.a, b: new Date(rg.a.getFullYear(), rg.a.getMonth() + 1, 0) } : rg;   // b=当月末日，daysOf 内部 +1 天作开区间终点
+    var buckets = mode === 'day' ? daysOf(trendRg) : mode === 'week' ? weeksOf(trendRg) : monthsOf(trendRg);
     var unit = mode === 'day' ? '天' : mode === 'week' ? '周' : '月', head = mode === 'day' ? '日期' : mode === 'week' ? '周次' : '月份';
     var plans = scopedPlans(B, scope), ser = { sv: [], svStd: [], svExt: [], kv: [], kvStd: [], kvExt: [] }, rows = [];
     buckets.forEach(function (w) {
@@ -281,43 +252,24 @@
     var series = [
       { n: '整体技能达成率', short: '技能', c: '#4f7cff', v: ser.sv },
       { n: '整体知识点掌握率', short: '知识点', c: '#f59e0b', v: ser.kv },
-      { n: '标准技能达成率', short: '标准技能', c: '#7aa2ff', dash: '7 4', v: ser.svStd },
-      { n: '标准知识点掌握率', short: '标准知识点', c: '#fbbf24', dash: '7 4', v: ser.kvStd },
-      { n: '拓展技能达成率', short: '拓展技能', c: '#1d4ed8', dash: '2 4', v: ser.svExt },
-      { n: '拓展知识点掌握率', short: '拓展知识点', c: '#b45309', dash: '2 4', v: ser.kvExt }
+      { n: '标准技能达成率', short: '标准技能', c: '#7aa2ff', v: ser.svStd },
+      { n: '标准知识点掌握率', short: '标准知识点', c: '#fbbf24', v: ser.kvStd },
+      { n: '拓展技能达成率', short: '拓展技能', c: '#1d4ed8', v: ser.svExt },
+      { n: '拓展知识点掌握率', short: '拓展知识点', c: '#b45309', v: ser.kvExt }
     ];
-    var lg = '<div style="display:flex;flex-wrap:wrap;gap:2px 14px;font-size:11.5px;color:var(--muted);margin-bottom:6px">' + series.map(function (s) { return '<span style="display:inline-flex;align-items:center;gap:4px"><i style="display:inline-block;width:14px;border-top:2px ' + (s.dash === '2 4' ? 'dotted' : s.dash ? 'dashed' : 'solid') + ' ' + s.c + '"></i>' + s.n + '</span>'; }).join('') + '</div>';
-    var yy = function (i) { for (var j = rows.length - 1; j >= 0; j--) { if (rows[j][i] !== '—') return rows[j][i]; } return '—'; };
+    var lg = '<div style="display:flex;flex-wrap:wrap;gap:2px 14px;font-size:11.5px;color:var(--muted);margin-bottom:6px">' + series.map(function (s) { return '<span style="display:inline-flex;align-items:center;gap:4px"><i style="display:inline-block;width:14px;border-top:2px solid ' + s.c + '"></i>' + s.n + '</span>'; }).join('') + '</div>';
     return {
       cols: [head, '整体技能达成率', '整体知识点掌握率', '标准技能达成率', '标准知识点掌握率', '拓展技能达成率', '拓展知识点掌握率'],
       rows: rows,
-      sub: '<div style="margin-bottom:10px">' + lg + (rows.length ? lineSVG(buckets, series) : '<div class="empty3">当前时间范围还没有课堂证据</div>') + '<div style="font-size:11px;color:var(--muted);margin-top:4px">按' + unit + '统计；累计口径：每个刻度统计截至当' + (mode === 'day' ? '天' : mode === 'week' ? '周末' : '月末') + '的达成 / 掌握情况；整体 = 标准 + 拓展，虚线为标准、点线为拓展。</div></div>',
-      stats: [['统计' + unit + '数', rows.length, unit], ['最新整体技能', yy(1), ''], ['最新整体知识点', yy(2), '']],
-      filters: ['major', 'time']
+      sub: '<div style="margin-bottom:10px">' + lg + (rows.length ? lineSVG(buckets, series, mode === 'day') : '<div class="empty3">当前时间范围还没有课堂证据</div>') + '<div style="font-size:11px;color:var(--muted);margin-top:4px">按' + unit + '统计；累计口径：每个刻度统计截至当' + (mode === 'day' ? '天' : mode === 'week' ? '周末' : '月末') + '的达成 / 掌握情况；整体 = 标准 + 拓展，各线以颜色区分。</div></div>',
+      stats: [],   // 2026-12-08：达成趋势 tab 去掉顶部统计卡，保留折线图 + 明细表
+      filters: ['time']   // 2026-12-08：去掉「专业」筛选项
     };
   }
-  /* 学生分布（2026-12-07 合并）：每个学生的技能 / 知识点下发、达成与比例 */
-  function reachStudents(B, scope, rg) {
-    var plans = scopedPlans(B, scope), R = root.TR.compute(B.S, plans, rg), A = root.TR.kpsAgg(B.S, plans, rg.b);
-    var names = {};
-    Object.keys(R.stdStu || {}).forEach(function (n) { names[n] = 1; });
-    Object.keys(A.stu || {}).forEach(function (n) { names[n] = 1; });
-    var rows = Object.keys(names).sort().map(function (n) {
-      var s = (R.stdStu || {})[n] || { den: 0, ok: 0 }, k = (A.stu || {})[n] || { den: 0, ok: 0 };
-      var sr = s.den ? Math.round(s.ok * 100 / s.den) : null, kr = k.den ? Math.round(k.ok * 100 / k.den) : null;
-      return [n, s.den, s.ok, pctText(sr), k.den, k.ok, pctText(kr)];
-    });
-    var low = function (i) { return rows.filter(function (r) { var v = parseFloat(r[i]); return v === v && v < 60; }).length; };
-    return {
-      cols: ['学生', '下发技能数', '已达成技能数', '技能达成率', '下发知识点数', '已掌握知识点数', '知识点掌握率'],
-      rows: rows,
-      stats: [['学生数', rows.length, '人'], ['技能低于60%', low(3), '人'], ['知识点低于60%', low(6), '人']],
-      filters: ['major', 'time']
-    };
-  }
-  /* 教学拓展（2026-12-07 合并）：老师超出标准多教的技能 / 知识点，标注来源课程与老师 */
-  function reachExt(B, scope) {
-    var plans = scopedPlans(B, scope), ts = root.TR.teachScope(B.S, plans);
+  /* 教学拓展（2026-12-07 合并）：老师超出标准多教的技能 / 知识点，标注来源课程与老师
+   * 2026-12-08：支持时间范围（按任务发布时间过滤）→ 老师 / 课程筛选 */
+  function reachExt(B, scope, rg) {
+    var plans = scopedPlans(B, scope), ts = root.TR.teachScope(B.S, plans, rg);
     var nm = function (id, isKp) { var n = isKp ? (root.TK.kpById(id) || {}).name : root.TK.skillName(id); return (n && n !== id) ? n : id; };
     var uniq = function (ws) { var seen = {}, out = []; (ws || []).forEach(function (w) { var k = w.course + '|' + w.teacher; if (!seen[k]) { seen[k] = 1; out.push(w); } }); return out; };
     var rows = [];
@@ -327,7 +279,7 @@
     return {
       cols: ['类型', '内容', '来自课程', '来自老师'], rows: rows,
       stats: [['拓展技能', (ts.extSkIds || []).length, '项'], ['拓展知识点', (ts.extKpIds || []).length, '个'], ['涉及课程', Object.keys(courses).length, '门']],
-      filters: ['major']
+      filters: ['time', 'teacher', 'course']   // 2026-12-08：加时间范围 / 教师 / 课程三项（教师、课程带搜索下拉）
     };
   }
 
@@ -335,14 +287,27 @@
     teacherActive: teacherActive, teacherPortrait: teacherPortrait, teacherDuration: teacherDuration, teacherStructure: teacherStructure,
     prepFiles: prepFiles, pubFiles: pubFiles, taskPub: taskPub, submissions: submissions, evaluations: evaluations, feedbacks: feedbacks,
     riskInactive: riskInactive, riskLow: riskLow, courseStats: courseStats,
-    reachCourses: reachCourses, reachAbility: reachAbility, reachTeacher: reachTeacher, reachProcess: reachProcess,
-    reachTrend: reachTrend, reachStudents: reachStudents, reachExt: reachExt
+    reachCourses: reachCourses, reachTeacher: reachTeacher,
+    reachTrend: reachTrend, reachExt: reachExt
   };
 
   /* ── 通用 UI ── */
   var PAGE_SIZE = 10;
-  function selectHTML(data, B, q, scope) {
+  function selectHTML(data, B, q, scope, useSearch) {
     var opts = function (id, label, list, cur, allLabel) { return '<label>' + label + '<select class="sel" data-f="' + id + '"><option value="__all__">' + esc(allLabel || (label + '：全部')) + '</option>' + list.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (cur === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label>'; };
+    // 带搜索的下拉（同教师端资料库）：选项多时用；隐藏 input 存值（沿用 data-f 筛选），可见框显示名称；data-sst 供搜索匹配
+    var selSearch = function (id, label, list, cur, allLabel) {
+      cur = cur || '__all__';
+      var hit = list.filter(function (o) { return o[0] === cur; })[0], all = allLabel || ('全部' + label);
+      return '<label>' + label + '<span class="ss" data-ads style="width:160px">' +
+        '<input type="hidden" data-f="' + id + '" value="' + esc(cur) + '">' +
+        '<input class="inp ss-in' + (cur !== '__all__' ? ' has-val' : '') + '" value="' + esc(cur === '__all__' ? '' : (hit ? hit[1] : '')) + '" placeholder="' + esc(all) + '" style="width:160px;height:32px" autocomplete="off">' +
+        (cur !== '__all__' ? '<button type="button" class="ss-clear" data-ssclear="' + id + '" title="清除筛选"></button>' : '') +
+        '<div class="ss-dd" hidden>' +
+        '<button type="button" data-ssv="__all__" data-sst="' + esc(all) + '">' + esc(all) + '</button>' +
+        list.map(function (o) { return '<button type="button" data-ssv="' + esc(o[0]) + '" data-sst="' + esc(o[1]) + '">' + esc(o[1]) + '</button>'; }).join('') +
+        '<div class="ss-empty" hidden>没有匹配的选项</div></div></span></label>';
+    };
     var majors = root.TK.majorTree(B.E).filter(function (x) { return x.m.status === '启用' && (!B.LEAD || B.LEAD.some(function (id) { return root.TK.majorSubIds(B.E, id).indexOf(x.m.id) >= 0; })); }).map(function (x) { return [x.m.id, new Array(x.depth + 1).join('　') + x.m.name]; });
     var times = [['week', '本周'], ['month', '本月'], ['semester', '本学期'], ['year', '本学年']];
     var types = [['课件', '课件'], ['教案', '教案'], ['图片', '图片'], ['视频', '视频'], ['情景互动游戏', '情景互动游戏']];
@@ -352,13 +317,16 @@
     var grades = [['优秀（≥85分）', '优秀'], ['良好（70~84分）', '良好'], ['中等（60~69分）', '中等'], ['待提升（<60分）', '待提升']];
     var teachers = scopedTeachers(B, scope || '__all__').map(function (n) { return [n, n]; });
     var classes = B.S.classes.filter(function (c) { return c.status !== '停用'; }).map(function (c) { return [c.name, c.name]; });
+    // 课程下拉（2026-12-08，教学拓展用）：scope 内课程计划的课程名去重
+    var courseNames = (function () { var seen = {}, out = []; scopedPlans(B, scope || '__all__').forEach(function (p) { var n = p.course; if (n && !seen[n]) { seen[n] = 1; out.push([n, n]); } }); return out.sort(function (a, b) { return a[1].localeCompare(b[1], 'zh-CN'); }); })();
     var fs = data.filters || ['major', 'time'], h = '';
     fs.forEach(function (f) {
-      if (f === 'major') h += opts('major', '专业', majors, scope || '__all__');
+      if (f === 'major') h += useSearch ? selSearch('major', '专业', majors, scope || '__all__') : opts('major', '专业', majors, scope || '__all__');
       else if (f === 'time') h += opts('timeTab', '时间范围', times, q.timeTab || 'semester', '时间范围：全部');
       else if (f === 'type') h += opts('type', '资源类型', types, q.type || '__all__');
-      else if (f === 'teacher') h += opts('teacher', '教师', teachers, q.teacher || '__all__');
+      else if (f === 'teacher') h += useSearch ? selSearch('teacher', '教师', teachers, q.teacher || '__all__') : opts('teacher', '教师', teachers, q.teacher || '__all__');
       else if (f === 'class') h += opts('class', '班级', classes, q.cls || '__all__');
+      else if (f === 'course') h += useSearch ? selSearch('course', '课程', courseNames, q.course || '__all__') : opts('course', '课程', courseNames, q.course || '__all__');
       else if (f === 'status') h += opts('status', '状态', states, q.status || '__all__');
       else if (f === 'source') h += opts('source', '课堂来源', srcs, q.source || '__all__');
       else if (f === 'active') h += opts('active', '活跃状态', acts, q.active || '__all__');
@@ -366,13 +334,53 @@
     });
     return h;
   }
+  /* 带搜索下拉的绑定（教学达成详情专用，同教师端资料库）：选中显示名称、隐藏值沿用 data-f 触发筛选；键盘上下/回车/Esc、输入过滤、清空 */
+  function bindSelSearch(root) {
+    [].forEach.call(root.querySelectorAll('[data-ads]'), function (box) {
+      var hid = box.querySelector('input[type=hidden]'), inp = box.querySelector('.ss-in'), dd = box.querySelector('.ss-dd'), cur = -1;
+      var opts = function () { return [].slice.call(dd.querySelectorAll('[data-ssv]')).filter(function (b) { return !b.hidden; }); };
+      var labelOf = function (v) { var b = [].slice.call(dd.querySelectorAll('[data-ssv]')).filter(function (x) { return x.getAttribute('data-ssv') === v; })[0]; return b ? b.textContent : ''; };
+      function place() { var r = inp.getBoundingClientRect(); dd.style.left = r.left + 'px'; dd.style.top = (r.bottom + 4) + 'px'; dd.style.width = Math.max(r.width, 160) + 'px'; }
+      function close() { dd.hidden = true; cur = -1; }
+      function mark() { opts().forEach(function (b, i) { b.classList.toggle('on', i === cur); }); }
+      function filter(q) {
+        q = (q || '').trim().toLowerCase(); var n = 0;
+        [].forEach.call(dd.querySelectorAll('[data-ssv]'), function (b) { var on = !q || b.getAttribute('data-sst').toLowerCase().indexOf(q) >= 0; b.hidden = !on; b.classList.toggle('sel', b.getAttribute('data-ssv') === hid.value); if (on) n++; });
+        dd.querySelector('.ss-empty').hidden = n > 0; cur = -1; mark();
+      }
+      function pick(v) {
+        var ch = hid.value !== v; hid.value = v;
+        inp.value = v === '__all__' ? '' : labelOf(v); inp.classList.toggle('has-val', v !== '__all__');
+        var clr = box.querySelector('.ss-clear'); if (v !== '__all__' && !clr) box.insertAdjacentHTML('beforeend', '<button type="button" class="ss-clear" data-ssclear title="清除筛选"></button>');
+        if (v === '__all__' && clr) clr.remove();
+        close(); if (ch) hid.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      inp.addEventListener('focus', function () { inp.select(); place(); dd.hidden = false; filter(''); });
+      inp.addEventListener('click', function () { if (dd.hidden) { place(); dd.hidden = false; filter(''); } });
+      inp.addEventListener('input', function () { if (dd.hidden) { place(); dd.hidden = false; } filter(inp.value); });
+      inp.addEventListener('keydown', function (e) {
+        var l = opts();
+        if (e.key === 'ArrowDown') { e.preventDefault(); if (dd.hidden) { place(); dd.hidden = false; } cur = Math.min(cur + 1, l.length - 1); mark(); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); cur = Math.max(cur - 1, 0); mark(); }
+        else if (e.key === 'Enter') { e.preventDefault(); var o = l[cur] || (l.length === 1 ? l[0] : null); if (o) pick(o.getAttribute('data-ssv')); }
+        else if (e.key === 'Escape') { e.stopPropagation(); inp.value = hid.value === '__all__' ? '' : labelOf(hid.value); close(); }
+      });
+      inp.addEventListener('blur', function () { setTimeout(function () { if (!dd.hidden) close(); if (inp.value !== (hid.value === '__all__' ? '' : labelOf(hid.value))) inp.value = hid.value === '__all__' ? '' : labelOf(hid.value); }, 150); });
+      dd.addEventListener('mousedown', function (e) { e.preventDefault(); var b = e.target.closest('[data-ssv]'); if (b) pick(b.getAttribute('data-ssv')); });
+      box.addEventListener('click', function (e) { if (e.target.closest('[data-ssclear]')) { e.stopPropagation(); pick('__all__'); } });
+      window.addEventListener('resize', function () { if (!dd.hidden) place(); });
+    });
+  }
   /* 明细表通用筛选：按列名语义匹配（教师/类型/状态/班级/来源），统计卡仍是全量（表上方标注） */
   function filterRows(data, q) {
     var rows = (data.rows || []).slice(), cols = data.cols || [];
     var col = function (re) { for (var i = 0; i < cols.length; i++) if (re.test(cols[i])) return i; return -1; };
     var plain = function (x) { return String(x).replace(/<[^>]*>/g, ''); };
-    var ti = col(/教师|授课教师/), yi = col(/类型/), si = col(/状态|活跃状态/), ci = col(/班级/), ri = col(/来源/);
-    if (q.teacher && q.teacher !== '__all__' && ti >= 0) rows = rows.filter(function (r) { return plain(r[ti]) === q.teacher; });
+    var ti = col(/教师|来自老师/), yi = col(/类型/), si = col(/状态|活跃状态/), ci = col(/班级/), ri = col(/来源/);
+    // 教师：单元格可能是「老师A、老师B」（教学拓展），按顿号拆分匹配；单个姓名同样命中
+    if (q.teacher && q.teacher !== '__all__' && ti >= 0) rows = rows.filter(function (r) { return plain(r[ti]).split('、').indexOf(q.teacher) >= 0; });
+    // 课程筛选（2026-12-08，教学拓展）：单元格可能是「课程A、课程B」，按顿号拆分精确匹配
+    if (q.course && q.course !== '__all__') { var coi = col(/来自课程/); if (coi >= 0) rows = rows.filter(function (r) { return plain(r[coi]).split('、').indexOf(q.course) >= 0; }); }
     if (q.type && q.type !== '__all__' && yi >= 0) rows = rows.filter(function (r) { return plain(r[yi]) === q.type; });
     if (q.status && q.status !== '__all__' && si >= 0) rows = rows.filter(function (r) { return plain(r[si]).indexOf(q.status) >= 0; });
     if (q.cls && q.cls !== '__all__' && ci >= 0) rows = rows.filter(function (r) { return plain(r[ci]).indexOf(q.cls) >= 0; });
@@ -381,10 +389,32 @@
     if (q.grade && q.grade !== '__all__') { var gi = col(/评分等级/); if (gi >= 0) rows = rows.filter(function (r) { return plain(r[gi]).indexOf(q.grade.split('（')[0]) >= 0; }); }
     return rows;
   }
+  /* 表头排序（2026-12-08）：数值列按数值、其余按文本，「—」空值恒排末尾；dir 只影响非空值 */
+  function cellVal(x) {
+    var s = String(x == null ? '' : x).replace(/<[^>]*>/g, '').trim();
+    if (s === '' || s === '—' || s === '-') return { blank: true };
+    var m = s.match(/^-?\d+(\.\d+)?/);
+    if (m && /^[-+]?\d/.test(s)) return { num: parseFloat(m[0]) };
+    return { txt: s };
+  }
+  function cmpCell(x, y, dir) {
+    var a = cellVal(x), b = cellVal(y), r;
+    if (a.blank && b.blank) return 0;
+    if (a.blank) return 1;
+    if (b.blank) return -1;
+    if (a.num != null && b.num != null) r = a.num - b.num;
+    else if (a.num != null) r = -1;
+    else if (b.num != null) r = 1;
+    else r = a.txt.localeCompare(b.txt, 'zh-CN');
+    return dir === 'desc' ? -r : r;
+  }
   function statsHTML(stats) { return '<div class="kpis">' + (stats || []).map(function (s) { return '<div class="kpi"><div><div class="k">' + esc(s[0]) + '</div><div class="v">' + esc(s[1]) + '<small>' + esc(s[2] || '') + '</small></div></div></div>'; }).join('') + '</div>'; }
-  function tableHTML(cols, rows, page, ps) {
+  function tableHTML(cols, rows, page, ps, sort) {
     var ps = ps || PAGE_SIZE, from = (page - 1) * ps, part = rows.slice(from, from + ps), pages = Math.max(1, Math.ceil(rows.length / ps));
-    return '<div style="overflow-x:auto"><table class="tbl2' + (cols.length >= 9 ? ' tbl-wide' : '') + '"><thead><tr>' + cols.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+    return '<div style="overflow-x:auto"><table class="tbl2' + (cols.length >= 9 ? ' tbl-wide' : '') + '"><thead><tr>' + cols.map(function (c, i) {
+      var on = sort && sort.col === i, ar = on ? (sort.dir === 'desc' ? '▼' : '▲') : '↕';
+      return '<th><button class="th-sort' + (on ? ' on' : '') + '" data-sc="' + i + '" title="点击排序">' + esc(c) + '<i>' + ar + '</i></button></th>';
+    }).join('') + '</tr></thead><tbody>' +
       (part.length ? part.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + (String(c).indexOf('<') === 0 ? c : esc(c)) + '</td>'; }).join('') + '</tr>'; }).join('') : '<tr><td colspan="' + cols.length + '"><div class="empty3">暂无数据</div></td></tr>') + '</tbody></table></div>' +
       '<div class="pager">共 ' + rows.length + ' 条记录　<button class="btn-s" data-page="' + Math.max(1, page - 1) + '"' + (page <= 1 ? ' disabled' : '') + '>上一页</button>' + page + ' / ' + pages + '<button class="btn-s" data-page="' + Math.min(pages, page + 1) + '"' + (page >= pages ? ' disabled' : '') + '>下一页</button></div>';
   }
@@ -401,12 +431,27 @@
     var data = (DATASETS[active.ds] || function () { return { cols: [], rows: [], stats: [] }; })(B, scope, rg, q);
     var view = Object.assign({}, data, { rows: filterRows(data, q) });   // 保留 data.stats 为全量，表格用过滤后的行
     var filtered = view.rows.length !== (data.rows || []).length;
-    var h = '<div class="tabs l2">' + opts.tabs.map(function (t) { return '<a class="tab" aria-selected="' + (t.k === tab ? 'true' : 'false') + '" href="' + link(opts.key, q, { tab: t.k, page: null }) + '">' + esc(t.n) + '</a>'; }).join('') + '</div>';
-    h += '<div class="card filters">' + selectHTML(data, B, q, scope) + '<button class="btn-s" data-reset>重置</button></div>';
-    h += '<div class="card pad" data-ds="' + active.ds + '">' + statsHTML(data.stats) + (data.sub || '') + (filtered ? '<div style="font-size:11.5px;color:var(--muted);margin-bottom:6px">已按筛选条件过滤，显示 ' + view.rows.length + ' / ' + (data.rows || []).length + ' 条；上方统计卡为全量口径。</div>' : '') + tableHTML(view.cols, view.rows, +(q.page || 1), data.pageSize) + '</div>';
+    // 表头排序（2026-12-08）：sc=列索引，sd=asc/desc；作用于过滤后的行、统计卡仍全量
+    var sort = q.sc != null && q.sc !== '' ? { col: +q.sc, dir: q.sd === 'desc' ? 'desc' : 'asc' } : null;
+    if (sort && sort.col >= 0 && sort.col < view.cols.length) {
+      var sc = sort.col, sd = sort.dir;
+      view.rows.sort(function (a, b) { return cmpCell(a[sc], b[sc], sd); });
+    }
+    var h = '<div class="tabs l2">' + opts.tabs.map(function (t) { return '<a class="tab" aria-selected="' + (t.k === tab ? 'true' : 'false') + '" href="' + link(opts.key, q, { tab: t.k, page: null, sc: null, sd: null }) + '">' + esc(t.n) + '</a>'; }).join('') + '</div>';
+    var useSearch = opts.key === 'teachReachDetail';   // 教学达成详情筛选项与平台一致：专业/教师选项多用带搜索下拉
+    var noFilter = !(data.filters && data.filters.length);   // 2026-12-08：无筛选项的 tab（教学拓展）不渲染筛选条
+    if (!noFilter) h += '<div class="card filters">' + selectHTML(data, B, q, scope, useSearch) + '<button class="btn-s" data-reset>重置</button></div>';
+    h += '<div class="card pad" data-ds="' + active.ds + '">' + statsHTML(data.stats) + (data.sub || '') + (filtered ? '<div style="font-size:11.5px;color:var(--muted);margin-bottom:6px">已按筛选条件过滤，显示 ' + view.rows.length + ' / ' + (data.rows || []).length + ' 条；上方统计卡为全量口径。</div>' : '') + tableHTML(view.cols, view.rows, +(q.page || 1), data.pageSize, sort) + '</div>';
     var main = document.getElementById('main'); main.innerHTML = h;
+    if (useSearch) bindSelSearch(main);
     main.addEventListener('click', function (e) {
       var p = e.target.closest('[data-page]'); if (p && !p.disabled) { var nq = Object.assign({}, q, { page: p.getAttribute('data-page') }); location.href = link(opts.key, nq); }
+      var th = e.target.closest('[data-sc]');
+      if (th) {
+        var c = +th.getAttribute('data-sc');
+        var dir = sort && sort.col === c && sort.dir === 'asc' ? 'desc' : 'asc';
+        location.href = link(opts.key, Object.assign({}, q, { sc: c, sd: dir, page: 1 }));
+      }
       if (e.target.closest('[data-reset]')) location.href = link(opts.key, { tab: tab, timeTab: q.timeTab || 'semester', scope: scope });
     });
     // 筛选器真正生效：写回 URL 并重载（P0 硬伤修复）

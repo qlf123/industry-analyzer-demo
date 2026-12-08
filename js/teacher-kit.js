@@ -255,6 +255,14 @@
 
   /* ── mock 数据 ── */
   var TERM = '2026-2027 第一学期';
+  // 每个成功生成的资源文件 = 1 星：补齐演示数据里漏记的备课成长值，保证「生成资源数 = 备课成长值」
+  function seedResGrowthAlign(st) {
+    var g = st.growth || (st.growth = []), has = function (id) { return g.some(function (x) { return x.id === id; }); };
+    var resHas = function (id) { return (st.resources || []).some(function (r) { return r.id === id; }); };
+    if (resHas('RES7') && !has('G-RES7')) g.push({ id: 'G-RES7', at: daysAgo(3, 8, 40), type: '备课', target: '《客户需求分析与行程主题定位》备课资源包', desc: '生成课件、教案、图片', stars: 3, ref: { kind: 'res', id: 'RES7' } });
+    if (resHas('RES2') && !has('G-RES2-IMG')) g.push({ id: 'G-RES2-IMG', at: daysAgo(1, 15, 25), type: '备课', target: '《策划方案呈现与营销推广》备课资源包 · 图片', desc: '生成图片素材成功', stars: 1, ref: { kind: 'res', id: 'RES2' } });
+    st.growth = g;
+  }
   function seed() {
     var stu1 = ['张晓雨', '李嘉豪', '王思琪'], stu2 = ['陈子轩', '刘雨涵', '赵一鸣', '孙佳怡'];
     var files = function (base, types) {
@@ -386,11 +394,13 @@
       { id: uid('G'), at: today(12, 1), type: '发布学习内容', target: '《客户咨询与接待》发布学习内容', desc: '同时发布学习资源 + 情景任务', stars: 5, ref: { kind: 'course', id: 'CRS2' } },
       { id: uid('G'), at: daysAgo(1, 21, 40), type: '评价学生任务', target: '《三日游线路设计与报价》学生任务评价', desc: '完成学生任务评价，当前进度：3/4', stars: 3.75, ref: { kind: 'course', id: 'CRS3' } },
       { id: uid('G'), at: daysAgo(1, 15, 26), type: '备课', target: '《策划方案呈现与营销推广》备课资源包 · 课件', desc: '生成课件成功', stars: 1, ref: { kind: 'res', id: 'RES2' } },
+      { id: 'G-RES2-IMG', at: daysAgo(1, 15, 25), type: '备课', target: '《策划方案呈现与营销推广》备课资源包 · 图片', desc: '生成图片素材成功', stars: 1, ref: { kind: 'res', id: 'RES2' } },
       { id: uid('G'), at: daysAgo(1, 15, 24), type: '发布学习内容', target: '《三日游线路规划与成本》发布学习内容', desc: '同时发布学习资源 + 情景任务', stars: 5, ref: { kind: 'course', id: 'CRS3' } },
       { id: uid('G'), at: daysAgo(1, 15, 23), type: '备课', target: '《策划方案呈现与营销推广》备课资源包 · 情景互动游戏', desc: '生成情景互动游戏成功', stars: 1, ref: { kind: 'res', id: 'RES2' } },
       { id: uid('G'), at: daysAgo(1, 15, 20), type: '备课', target: '《策划方案呈现与营销推广》备课资源包 · 教案', desc: '生成教案成功', stars: 1, ref: { kind: 'res', id: 'RES2' } },
       { id: uid('G'), at: daysAgo(2, 10, 15), type: '备课', target: '《客户咨询与接待》备课资源包', desc: '生成课件、教案、图片、情景互动游戏', stars: 4, ref: { kind: 'res', id: 'RES1' } },
       { id: uid('G'), at: daysAgo(3, 14, 30), type: '备课', target: '《旅行线路规划与资源整合》备课资源包', desc: '生成课件、教案、图片、视频', stars: 4, ref: { kind: 'res', id: 'RES3' } },
+      { id: 'G-RES7', at: daysAgo(3, 8, 40), type: '备课', target: '《客户需求分析与行程主题定位》备课资源包', desc: '生成课件、教案、图片', stars: 3, ref: { kind: 'res', id: 'RES7' } },
       { id: uid('G'), at: daysAgo(1, 19, 0), type: '学生课程反馈', target: '《三日游线路规划与成本》学生课程反馈', desc: '课程反馈均分 4.0 分', stars: 2, ref: { kind: 'course', id: 'CRS3' } },
       { id: uid('G'), at: daysAgo(34, 10, 0), type: '备课', target: '《旅行社产品推荐与销售》备课资源包', desc: '生成课件、教案', stars: 2, ref: { kind: 'res', id: 'RES6' } },
       { id: uid('G'), at: daysAgo(33, 16, 0), type: '发布学习内容', target: '《旅行社产品推荐与销售》发布学习内容', desc: '同时发布学习资源 + 情景任务', stars: 5, ref: { kind: 'course', id: 'CRS6' } },
@@ -452,6 +462,7 @@
       c.feedbacks.push({ student: '王思琪', at: daysAgo(9, 18, 5), scores: { '讲授内容': 4, '教学方式': 4, '互动体验': 3, '学习收获': 4 }, text: '应急案例很实用，想再练一次。', read: true });
     }
   }
+  var DATA_V = 26;   // 当前演示数据版本（load 迁移链的终点）
   function load() {
     // 演示数据去重：清掉 seed 误生成的「同老师/同班同时间」排课空壳（含其 slot），保证课表不再出现冲突课次；幂等
     // 技能级评价归一为两档（合格=达成/需改进=未达成）：存量 items/evidence 里的「优秀」改「合格」，任务整体 grade 三档不动；幂等
@@ -464,7 +475,13 @@
       }); });
       return chg;
     }
-    function finish(s) { registerCustomNodes(s); var d = dedupeLessonConflicts(s), n = normSkillGrades(s); if (d || n) save(s); return s; }
+    function finish(s) {
+      registerCustomNodes(s);
+      var c = seedDisabledConflict(s), a = seedAuditReqs(s), d = dedupeLessonConflicts(s), n = normSkillGrades(s);
+      var bump = (s.v || 0) < DATA_V; if (bump) s.v = DATA_V;
+      if (c || a || d || n || bump) save(s);
+      return s;
+    }
     try {
       var s = JSON.parse(localStorage.getItem(KEY));
       /* v17→v22 统一迁移（v13–v16 分支升到 v17 后也走这里，避免落穿到重置路径） */
@@ -473,7 +490,10 @@
         migratePubs(st); seedKpSnap(st); seedKpMarks(st); seedExtEvals(st); seedExtSkills(st); seedFbDemo(st); fillResKpIds(st);
         st.v = 23; save(st); return finish(st);
       };
-      if (s && s.v === 23) { Object.keys(s.gks || {}).forEach(function (k) { registerGks(s.gks[k]); }); return finish(s); }   // 已是最新版：直接用，切勿走到下面重置演示数据（否则管理端新增的计划/资源被抹掉）
+      if (s && s.v === 26) { Object.keys(s.gks || {}).forEach(function (k) { registerGks(s.gks[k]); }); return finish(s); }   // 已是最新版：直接用，切勿走到下面重置演示数据（否则管理端新增的计划/资源被抹掉）
+      if (s && s.v === 25) { Object.keys(s.gks || {}).forEach(function (k) { registerGks(s.gks[k]); }); seedResGrowthAlign(s); s.v = 26; save(s); return finish(s); }   // v26：补齐漏记的备课成长值，保证「生成资源数 = 备课成长值」
+      if (s && s.v === 24) { Object.keys(s.gks || {}).forEach(function (k) { registerGks(s.gks[k]); }); seedAuditReqs(s); s.v = 25; save(s); return finish(s); }   // v25：演示「老师自建课次与教务排课冲突 → 课次审核」
+      if (s && s.v === 23) { Object.keys(s.gks || {}).forEach(function (k) { registerGks(s.gks[k]); }); seedDisabledConflict(s); s.v = 24; save(s); return finish(s); }   // v24：演示「启用停用课次冲突提示」
       if (s && s.v === 22) { Object.keys(s.gks || {}).forEach(function (k) { registerGks(s.gks[k]); }); fillResKpIds(s); s.v = 23; save(s); return finish(s); }   // v23：AI 资源补知识点标注
       if (s && s.v === 21) { Object.keys(s.gks || {}).forEach(function (k) { registerGks(s.gks[k]); }); seedExtSkills(s); fillResKpIds(s); s.v = 23; save(s); return finish(s); }   // v22：拓展技能补进发布快照（教学拓展列表口径对齐）
       if (s && s.v === 20) { Object.keys(s.gks || {}).forEach(function (k) { registerGks(s.gks[k]); }); seedExtEvals(s); seedExtSkills(s); seedFbDemo(s); fillResKpIds(s); s.v = 23; save(s); return finish(s); }   // v20 拓展评价 → v23
@@ -957,6 +977,73 @@
      不同课程计划的未来排课也可能撞到同一节次，于是出现「同一老师同一时间两门课」这种业务上不会出现的数据。
      只清理 未发布、无提交/发布/反馈/学习记录、非待审核、非停用/顶替 的排课空壳，并同步移除其 slot，
      否则 syncSessions 下次加载又会生成回来；有业务数据或老师自建的课次一律保留。幂等：无冗余时不写库。 */
+  /* 演示数据（2026-12-07）：给 CP1 加一条「已停用」的教务排课，时间与现有启用课次完全重叠，用于演示「启用时冲突提示」。
+     幂等：已有标记 sl.demoConflict 就跳过；课次与 slot 都 disabled，dedupeLessonConflicts 会跳过 disabled 课次，不会被清。 */
+  function seedDisabledConflict(st) {
+    var p = (st.plans || []).filter(function (x) { return x.id === 'CP1'; })[0];
+    if (!p || !(p.slots || []).length) return false;
+    if ((p.slots || []).some(function (s) { return s.demoConflict; })) return false;
+    var src = p.slots.filter(function (s) { return !s.disabled; })[0];
+    if (!src) return false;
+    var sl = { id: uid('SL'), start: src.start, end: src.end, no: 0, disabled: true, demoConflict: true };
+    p.slots.push(sl);
+    p.slots.sort(function (a, b) { return a.start < b.start ? -1 : 1; });
+    var c = { id: uid('CRS'), planId: 'CP1', ktask: (st.courses.filter(function (x) { return x.planId === 'CP1'; })[0] || {}).ktask || '',
+      name: '客户接待与服务礼仪（备用排课·演示）', major: '导游', source: '排课', term: p.term, status: '未发布',
+      classIds: (p.classIds || []).slice(), slotId: sl.id, start: sl.start, end: sl.end, disabled: true, demoConflict: true,
+      skillIds: [], resIds: [], publish: null, publishes: [], submissions: [], feedbacks: [], learn: {}, createdAt: '2026-12-07 17:00', autoName: false };
+    st.courses.push(c);
+    return true;
+  }
+  /* 演示数据（2026-12-08）：老师自建课次与教务排课冲突、提交教务审核的待办（「课程计划 › 课次审核」默认列表）。
+     每条 = 一条教务排课（未发布，审核通过时可停用）+ 老师自建课次（待审核）+ 审核单；
+     时间取未来 30 天内同班级 / 同老师都没有课的空档（含该计划已有排课），避免与演示数据其他课次撞车。
+     幂等：已有 demoAudit 审核单就跳过。 */
+  function seedAuditReqs(st) {
+    if (!st.plans || !st.courses) return false;
+    st.lessonReqs = st.lessonReqs || [];
+    if (st.lessonReqs.some(function (q) { return q.demoAudit; })) return false;
+    // win = 教务排课时间段（第 X–Y 节），tw = 老师自建课次时间段（与排课有重叠，老师不想改时间）
+    var CASES = [
+      { planId: 'CP1', name: '客户需求复盘与咨询演练', at: daysAgo(1, 19, 20), from: 3, win: ['14:00', '15:40'], tw: ['14:00', '16:00'] },
+      { planId: 'CP4', name: '景区导览模拟带团（补练）', at: daysAgo(1, 21, 8), from: 5, win: ['10:00', '11:40'], tw: ['10:00', '12:00'] },
+      { planId: 'CP3', name: '线路方案点评与优化', at: daysAgo(0, 9, 12), from: 8, win: ['16:00', '17:40'], tw: ['16:00', '18:00'] }
+    ];
+    var made = 0, usedDay = {};
+    CASES.forEach(function (cs) {
+      var p = st.plans.filter(function (x) { return x.id === cs.planId; })[0];
+      if (!p) return;
+      var ids = planClassIds(st, p), tm = null;
+      for (var k = cs.from; k <= cs.from + 27 && !tm; k++) {
+        var d = new Date(); d.setDate(d.getDate() + k);
+        if (d.getDay() === 0 || d.getDay() === 6) continue;   // 跳过周末
+        var day = fmt(d, false), s0 = day + ' ' + cs.win[0], e0 = day + ' ' + cs.win[1];
+        if (usedDay[day]) continue;   // 三条演示分散在不同天
+        if (lessonConflict(st, ids, p.teacher, s0, e0)) continue;   // 同班或同老师这天这个时段已有课
+        if ((p.slots || []).some(function (sl) { return !sl.disabled && String(sl.start).slice(0, 10) === day && sl.start < e0 && sl.end > s0; })) continue;
+        tm = { start: s0, end: e0 }; usedDay[day] = 1;
+      }
+      if (!tm) return;
+      var no = (p.slots || []).reduce(function (a, s2) { return Math.max(a, s2.no || 0); }, 0) + 1;
+      var sl = { id: uid('SL'), start: tm.start, end: tm.end, no: no };
+      p.slots = p.slots || []; p.slots.push(sl); p.slots.sort(function (a, b) { return a.start < b.start ? -1 : 1; });
+      var cls = ids.slice(), major = (planCls(st, p)[0] || {}).major || '';
+      var admin = { id: uid('CRS'), planId: p.id, slotId: sl.id, source: '排课', autoName: true, name: p.course + ' · 第 ' + no + ' 次课',
+        ktask: '', skillIds: [], classIds: cls, major: major, term: p.term, start: tm.start, end: tm.end, status: '未发布',
+        resIds: [], createdAt: tm.start.slice(0, 10) + ' 08:30', publish: null, publishes: [], submissions: [], feedbacks: [], learn: {} };
+      var day2 = tm.start.slice(0, 10);
+      var te = { id: uid('CRS'), planId: p.id, source: '自建课次', name: cs.name, classIds: cls.slice(), major: major, term: p.term,
+        start: day2 + ' ' + cs.tw[0], end: day2 + ' ' + cs.tw[1], status: '待审核', ktask: '', ktasks: [], skillIds: [], resIds: [],
+        createdAt: cs.at, publish: null, publishes: [], submissions: [], feedbacks: [], learn: {} };
+      st.courses.push(admin, te);
+      st.lessonReqs.push({ id: uid('LRQ'), demoAudit: true, courseId: te.id, planId: p.id, course: te.name, teacher: p.teacher,
+        klass: planClsTxt(st, p), time: te.start.slice(0, 16) + '–' + te.end.slice(11),
+        conflict: planClsTxt(st, p) + ' 这时有《' + p.course + '》（' + tm.start.slice(5, 16) + '–' + tm.end.slice(11) + '）',
+        conflictId: admin.id, status: '待审核', at: cs.at });
+      made++;
+    });
+    return made > 0;
+  }
   function dedupeLessonConflicts(st) {
     var plans = st.plans || [], courses = st.courses || [];
     var planOf = function (c) { return plans.filter(function (p) { return p.id === c.planId; })[0]; };
@@ -967,8 +1054,12 @@
         (c.submissions || []).length > 0 || (c.feedbacks || []).length > 0 || Object.keys(c.learn || {}).length > 0;
     };
     var isShell = function (c) {
+      // 被课次审核单引用的排课不是空壳：它是审核单里「原冲突排课」，通过时要停用、驳回后也要留着
+      if (audited[c.id]) return false;
       return c.source === '排课' && c.autoName && !c.disabled && c.status !== '待审核' && !c.swappedIn && !hasData(c);
     };
+    var audited = {};
+    (st.lessonReqs || []).forEach(function (q) { if (q.conflictId) audited[q.conflictId] = 1; });
     var drop = {}, cs = courses.filter(function (c) { return !c.disabled && c.start && c.end; });
     var conflict = function (a, b) {
       if (String(a.start).slice(0, 10) !== String(b.start).slice(0, 10)) return false;

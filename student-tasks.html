@@ -59,6 +59,25 @@
 .mtabs button[aria-pressed="true"]{color:var(--brand-ink);border-color:var(--brand)}
 .mtabs button em{font-style:normal;font-size:10.5px;color:var(--good)}
 .warn-bar{background:var(--crit-bg);color:var(--crit);font-size:12.5px;border-radius:9px;padding:9px 12px;margin:10px 0}
+.aidet-wrap{border:1px solid var(--rule);border-radius:11px;padding:10px 12px;margin-top:14px;background:var(--card-2)}
+.aidet-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.aidet-bar .nk{font-size:12.5px;font-weight:700}
+.aidet-bar .nt{font-size:11.5px;color:var(--muted)}
+.aidet-bar .sp{flex:1}
+.aidet-card{margin-top:10px;background:var(--card);border:1px solid var(--rule-2);border-radius:10px;padding:10px 12px}
+.aidet-card .ah{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.aidet-card .ah b{font-size:12.5px}
+.aidet-card .ah .sp{flex:1}
+.aidet-card .ah .nt{font-size:11px;color:var(--muted)}
+.aidet-card .sc-g{font-size:11.5px;color:var(--muted);margin:10px 0 4px}
+.aidet-card .sc-row{display:flex;align-items:flex-start;gap:8px;font-size:12.5px;padding:3px 0}
+.aidet-card .sc-st{flex:0 0 16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:11px;color:#fff;margin-top:1px}
+.aidet-card .sc-st.ok{background:var(--good)}
+.aidet-card .sc-st.todo{background:#f59e0b}
+.aidet-card .sc-st.unknown{background:var(--muted)}
+.aidet-card .sc-t{color:var(--ink)}
+.aidet-card .sc-tip{font-size:11.5px;color:var(--muted);margin-left:2px}
+.aidet-card .atip{font-size:12px;color:var(--ink-2);line-height:1.7;margin-top:10px;padding-top:8px;border-top:1px dashed var(--rule)}
 .rec2{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:center}
 .recbtn{width:64px;height:64px;border-radius:50%;border:0;background:#f43f5e;color:#fff;font-size:22px;cursor:pointer;display:block;margin:0 auto 8px}
 .recbtn.on{animation:pulse 1s infinite}
@@ -91,7 +110,7 @@
 <script src="js/common.js"></script>
 <script src="js/proto-notes.js?v=1"></script>
 <script src="js/assess-data.js"></script>
-<script src="js/teacher-kit.js?v=24"></script>
+<script src="js/teacher-kit.js?v=26"></script>
 <script src="js/student-kit.js?v=3"></script>
 <script>
 (function () {
@@ -199,7 +218,10 @@
       }).join('') + '</div>';
     // 情景任务
     if (t.task) h += '<div class="card pad" style="margin-bottom:14px"><div class="blk-t">情景任务</div><div class="taskbox"><b>' + esc(t.task.name) + '</b><p>' + esc(t.task.desc) + '</p><div class="m">提交方式：' + t.task.modes.join('、') + '　·　截止时间：' + esc(t.due) + '</div></div>' +
-      ((t.task.skillIds || []).length || TK.taskKps(t.task).length ? '<div class="blk-t" style="margin-top:12px">考查的技能和知识点</div>' + ((t.task.skillIds || []).length ? '<div style="font-size:12.5px;margin-bottom:6px">' + t.task.skillIds.map(function (id) { return '<span class="tag">' + esc(TK.skillName(id)) + '</span>'; }).join(' ') + '</div>' : '') + TK.kpHTML(t.task.kpIds, t.task) : '') + '</div>';
+      ((t.task.skillIds || []).length || TK.taskKps(t.task).length ? '<div class="blk-t" style="margin-top:12px">本次考查的技能</div><div style="font-size:12.5px;line-height:2">' +
+        ((t.task.skillIds || []).length ? t.task.skillIds.map(function (id) { return '<span class="tag">' + esc(TK.skillName(id)) + '</span>'; }).join(' ') : '<span style="color:var(--muted)">没有考查技能</span>') + '</div>' +
+        '<div class="blk-t" style="margin-top:10px">本次考查的知识点</div><div style="font-size:12.5px;line-height:2">' +
+        (TK.taskKps(t.task).length ? TK.taskKps(t.task).map(function (k) { return '<span class="tag"' + (k.core ? ' title="' + esc(k.core) + '"' : '') + '>' + esc(k.name) + '</span>'; }).join(' ') : '<span style="color:var(--muted)">没有考查知识点</span>') + '</div>' : '') + '</div>';
     // 提交与评价记录
     if (t.task) {
       h += '<div class="card pad"><div class="blk-t">我的提交与评价记录</div>';
@@ -257,30 +279,80 @@
   }
 
   /* ── 提交情景任务 ── */
+  // 提交前自查（2026-12-08）：对照任务要求逐条定位原文，只说明「文中提到/未提到」，由学生自己确认是否写全；不评分、不阻断
+  function reqItems(desc) {   // 任务要求：取描述里「：」后的交付要素清单
+    var m = String(desc || '').match(/[：:](.+)$/);
+    if (!m) return [];
+    return m[1].split(/[、，,；;]|和(?=[^和]{2,})/).map(function (s) { return s.replace(/[。.]$/, '').trim(); }).filter(function (s) { return s.length >= 2; }).slice(0, 5);
+  }
+  function findKw(txt, s) {   // 找最贴边的关键词：先整词，再任意 2 字片段
+    var toks = String(s).split(/[与和、，,。；;：:\s的]+/).filter(function (x) { return x.length >= 2; });
+    if (!toks.length) toks = [String(s)];
+    var i, k;
+    for (k = 0; k < toks.length; k++) { i = txt.indexOf(toks[k]); if (i >= 0) return { kw: toks[k], i: i }; }
+    for (k = 0; k < toks.length; k++) for (var j = 0; j + 2 <= toks[k].length; j++) {
+      var w = toks[k].slice(j, j + 2); i = txt.indexOf(w); if (i >= 0) return { kw: w, i: i };
+    }
+    return null;
+  }
+  function snip(txt, i, len) {
+    var a = Math.max(0, i - 10), b = Math.min(txt.length, i + len + 10);
+    return (a > 0 ? '…' : '') + txt.slice(a, b) + (b < txt.length ? '…' : '');
+  }
+  function selfCheck(t, draft) {
+    var txt = draft['文字'].replace(/\s/g, '');
+    var reqs = reqItems(t.task.desc).map(function (r) {
+      if (!txt) return { t: r, st: 'unknown', tip: '上传文件内容无法读取，请自行核对' };
+      var f = findKw(txt, r);
+      return f ? { t: r, st: 'ok', tip: '文中提到「' + f.kw + '」：' + snip(txt, f.i, f.kw.length) } : { t: r, st: 'todo', tip: '文中未找到相关表述，请确认是否需要补充' };
+    });
+    var checks = [], clen = txt.length;
+    if (clen && clen < 60) checks.push({ t: '内容篇幅', st: 'todo', tip: '文字只有 ' + clen + ' 字，偏简略，建议写清过程和依据' });
+    else if (clen) checks.push({ t: '内容篇幅', st: 'ok', tip: '文字共 ' + clen + ' 字' });
+    checks.push({ t: '提交方式', st: 'ok', tip: '已选择：' + [clen ? '文字' : '', draft['图片'].length ? '图片' : '', draft['语音'].length ? '语音' : '', draft['文档'].length ? '文档' : ''].filter(Boolean).join('、') });
+    return { reqs: reqs, checks: checks };
+  }
   function submitDrawer(t) {
-    var late = SK.overdue(t), modes = t.task.modes, cur = modes[0];
-    var draft = { '文字': '', '图片': [], '语音': [], '文档': [] }, recOn = false;
+    var modes = t.task.modes, cur = modes[0];
+    var draft = { '文字': '', '图片': [], '语音': [], '文档': [] }, recOn = false, chk = null;
     var d = TK.drawer({ title: '提交情景任务', sub: t.status === '已退回' ? '第 ' + (t.submissions.length + 1) + ' 次提交' : '', width: 620, foot: '<button class="btn-s" data-c>取消</button><button class="btn" data-ok style="height:32px">➤ 确认提交</button>' });
     function count() { return (draft['文字'].trim() ? 1 : 0) + draft['图片'].length + draft['语音'].length + draft['文档'].length; }
     function list(k) { return '<div class="flist">' + draft[k].map(function (x, i) { return '<div class="fitem">' + icon(k, x.name) + '<span class="fn">' + esc(x.name) + '<small>' + esc(x.size) + '</small></span><button class="lk del" data-rm="' + k + ':' + i + '">删除</button></div>'; }).join('') + '</div>'; }
     function upl(k, accept, tip, multi) { return '<label class="upl" style="display:block;padding:26px 14px">⤒ 点击或拖拽文件到此区域上传<br><span style="font-size:11px">' + tip + '</span><input type="file" hidden data-up="' + k + '" accept="' + accept + '"' + (multi ? ' multiple' : '') + '></label>'; }
     function paint() {
       var h = '<div class="blk-t" style="font-size:12.5px">情景任务</div><div class="taskbox"><b>' + esc(t.task.name) + '</b><p>' + esc(t.task.desc) + '</p></div>' +
-        (late ? '<div class="warn-bar">该任务已超过截止时间，补交后将标记为超时提交，老师可查看实际提交时间。</div>' : '') +
-        (t.status === '已退回' ? '<div class="retn" style="margin-top:10px"><div class="k">老师退回意见</div>' + esc(t.submissions[t.submissions.length - 1].returned.reason) + '</div>' : '') +
         '<div class="mtabs">' + modes.map(function (k) { var n = k === '文字' ? (draft[k].trim() ? 1 : 0) : draft[k].length; return '<button data-mode="' + k + '" aria-pressed="' + (cur === k) + '">' + MODE_IC[k] + '<span>' + k + '</span>' + (n ? '<em>已添加</em>' : '') + '</button>'; }).join('') + '</div>';
       if (cur === '文字') h += '<div class="ff"><span>文字内容</span><textarea data-text maxlength="3000" style="min-height:180px" placeholder="请输入">' + esc(draft['文字']) + '</textarea><span style="text-align:right;font-size:11px;color:var(--muted)" data-cnt>' + draft['文字'].length + ' / 3000</span></div>';
       if (cur === '图片') h += '<div class="ff"><span>图片上传</span>' + upl('图片', 'image/png,image/jpeg,image/gif', '支持 JPG / PNG / GIF，单张不超过 10MB，最多 20 张', true) + list('图片') + '</div>';
       if (cur === '语音') h += '<div class="ff"><span>语音录制 / 语音上传</span><div class="rec2"><div style="text-align:center"><button class="recbtn' + (recOn ? ' on' : '') + '" data-rec>' + (recOn ? '■' : '◉') + '</button><div style="font-size:12px;color:var(--muted)">' + (recOn ? '录音中，点击结束' : '点击开始实时录音') + '</div></div>' + upl('语音', 'audio/*', '支持 MP3 / WAV / WebM / OGG / M4A') + '</div>' +
         '<span style="font-size:11px;color:var(--muted)">最多可录制或上传 1 个录音，单个不超过 50MB</span>' + list('语音') + '</div>';
       if (cur === '文档') h += '<div class="ff"><span>文档上传</span>' + upl('文档', '.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx', '支持 PDF / Word / PPT / Excel，单个不超过 50MB，最多可上传 1 个文档') + list('文档') + '</div>';
+      // 提交前自查：对照任务要求逐条核对，只提示不评分、不阻断
+      h += '<div class="aidet-wrap"><div class="aidet-bar"><span class="nk">提交前自查</span><span class="nt">对照任务要求检查内容是否完整，结果仅本人可见</span><span class="sp"></span><button type="button" class="btn-s" data-selfcheck' + (count() ? '' : ' disabled style="opacity:.45"') + '>◈ ' + (chk ? '重新自查' : '开始自查') + '</button></div>' +
+        (chk ? (function () {
+          var miss = chk.reqs.filter(function (r) { return r.st === 'todo'; }).length, unk = chk.reqs.filter(function (r) { return r.st === 'unknown'; }).length;
+          return '<div class="aidet-card"><div class="ah"><b>' + (miss ? '有 ' + miss + ' 项要求未在文中找到' : unk ? '上传文件无法读取内容，请自行核对' : '各项要求都已在文中定位到') + '</b><span class="sp"></span><span class="nt">共 ' + (chk.reqs.length + chk.checks.length) + ' 项核对</span></div>' +
+            (chk.reqs.length ? '<div class="sc-g">任务要求</div>' + chk.reqs.map(function (r) {
+              return '<div class="sc-row"><span class="sc-st ' + r.st + '">' + (r.st === 'ok' ? '✓' : r.st === 'todo' ? '！' : '？') + '</span><span class="sc-t">' + esc(r.t) + '</span>' + (r.tip ? '<span class="sc-tip">' + esc(r.tip) + '</span>' : '') + '</div>';
+            }).join('') : '') +
+            '<div class="sc-g">内容完整度</div>' + chk.checks.map(function (c) {
+              return '<div class="sc-row"><span class="sc-st ' + c.st + '">' + (c.st === 'ok' ? '✓' : '！') + '</span><span class="sc-t">' + esc(c.t) + '</span>' + (c.tip ? '<span class="sc-tip">' + esc(c.tip) + '</span>' : '') + '</div>';
+            }).join('') +
+            '<div class="atip">自查结果基于点击时的内容，修改后建议重新自查；仅为提示，不影响老师评分，可直接提交。</div></div>';
+        })() : '') + '</div>';
       d.body.innerHTML = h;
       d.foot.querySelector('[data-ok]').disabled = !count();
     }
     d.body.addEventListener('click', function (e) {
       var x;
       if ((x = e.target.closest('[data-mode]'))) { cur = x.getAttribute('data-mode'); paint(); }
-      else if ((x = e.target.closest('[data-rm]'))) { var p = x.getAttribute('data-rm').split(':'); draft[p[0]].splice(+p[1], 1); paint(); }
+      else if ((x = e.target.closest('[data-rm]'))) { var p = x.getAttribute('data-rm').split(':'); draft[p[0]].splice(+p[1], 1); chk = null; paint(); }
+      else if (e.target.closest('[data-selfcheck]')) {
+        if (recOn) { TK.toast('请先结束录音'); return; }
+        if (!count()) return;
+        chk = selfCheck(t, draft);
+        paint();
+      }
       else if (e.target.closest('[data-rec]')) {
         if (!recOn && draft['语音'].length) { TK.toast('最多 1 个录音，请先删除已有录音'); return; }
         recOn = !recOn;

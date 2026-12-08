@@ -68,8 +68,8 @@
   var TYPES = ['备课', '发布学习内容', '评价学生任务', '学生课程反馈', '教研贡献'];
   var COL = { '备课': '#3b82f6', '发布学习内容': '#10b981', '评价学生任务': '#f59e0b', '学生课程反馈': '#8b5cf6', '教研贡献': '#ea580c' };
   var GT = { '备课': '备课成长', '发布学习内容': '发布成长', '评价学生任务': '评价成长', '学生课程反馈': '反馈成长', '教研贡献': '教研贡献' };
-  var RES_T = ['文档', '图片', '音频', '视频'], RES_C = ['#3b82f6', '#f59e0b', '#10b981', '#ef4444'];   // 类型统一到资料库 4 类（2026-12-03），旧 5 类词归一
-  function ftTxt(s) { return String(s).replace(/课件|教案|情景互动游戏/g, '文档'); }
+  var SRC_TYPES = TYPES.filter(function (t) { return t !== '教研贡献'; });   // 成长来源贡献只展示四类（2026-12-08 去掉教研贡献）
+  var RES_T = ['课件', '教案', '图片', '视频', '情景互动游戏'], RES_C = ['#3b82f6', '#f59e0b', '#10b981', '#ef4444', '#8b5cf6'];
   var DIMS = ['讲授内容', '教学方式', '互动体验', '学习收获'];
   function teacherName() { try { return UI.currentIdentity(DEMO.getState()).account.name; } catch (e) { return '教师'; } }
   function r2(n) { return Math.round(n * 100) / 100; }
@@ -96,16 +96,16 @@
     // 成长值
     h += '<div class="card pad tg-growth" style="margin-bottom:14px"><div class="blk-t">成长值<span class="sp"></span><a class="lk" href="#records">查看成长记录 ›</a></div><div class="gv">' +
       '<div class="big"><div class="k">' + ({ week: '本周', month: '本月', term: '本学期', year: '本学年' }[period]) + '成长星</div><div class="v">' + tot + '<small> 星</small></div><div class="d">' + (tot >= prevTot ? '↗ 较上期 +' : '↘ 较上期 ') + r2(tot - prevTot) + ' 星</div></div><div>' +
-      '<div style="font-size:12px;color:var(--muted);margin-bottom:10px">成长来源贡献</div>' + TYPES.map(function (t) {
+      '<div style="font-size:12px;color:var(--muted);margin-bottom:10px">成长来源贡献</div>' + SRC_TYPES.map(function (t) {
         var p = tot ? Math.round(by[t] / tot * 100) : 0;
         return '<div class="src-row" data-gt="' + t + '"><div class="t"><span class="dot" style="background:' + COL[t] + '"></span>' + t + '<span class="sp"></span><b style="color:' + COL[t] + '">' + by[t] + ' 星</b><small>' + p + '%</small></div><div class="prog"><i style="width:' + p + '%;background:' + COL[t] + '"></i></div></div>';
       }).join('') + '</div></div></div>';
     // 成长趋势
-    h += '<div class="card pad tg-trend" style="margin-bottom:14px"><div class="blk-t">成长趋势</div><div class="chart">' + trend() + '</div><div class="leg">' + TYPES.map(function (t) { return '<span><i style="background:' + COL[t] + '"></i>' + t + '</span>'; }).join('') + '</div></div>';
+    h += '<div class="card pad tg-trend" style="margin-bottom:14px"><div class="blk-t">成长趋势</div><div class="chart">' + trend() + '</div><div class="leg">' + SRC_TYPES.map(function (t) { return '<span><i style="background:' + COL[t] + '"></i>' + t + '</span>'; }).join('') + '</div></div>';
     // 备课资源统计 + 课程反馈
     var resG = gs.filter(function (g) { return g.type === '备课'; });
-    var byRes = RES_T.map(function (t) { return sum(resG.filter(function (g) { return ftTxt(g.target).indexOf(t) >= 0 || ftTxt(g.desc).indexOf(t) >= 0; }).map(function (g) { var n = (ftTxt(g.desc).match(/文档|图片|音频|视频/g) || []).length || 1; return { stars: g.stars / n }; })); });
-    var nFiles = S.resources.filter(function (x) { return TK.inRange(x.createdAt, r); }).reduce(function (s, x) { return s + x.files.length; }, 0);
+    var byRes = RES_T.map(function (t) { return sum(resG.filter(function (g) { return String(g.target).indexOf(t) >= 0 || String(g.desc).indexOf(t) >= 0; }).map(function (g) { var n = (String(g.desc).match(/课件|教案|图片|视频|情景互动游戏/g) || []).length || 1; return { stars: g.stars / n }; })); });
+    var nFiles = Math.round(by['备课']);   // 每成功生成一个资源 +1 星，生成资源数与备课成长值保持一致
     var fb = fbAll().filter(function (x) { return TK.inRange(x.f.at, r); }), avg = function (k) { return fb.length ? fb.reduce(function (s, x) { return s + x.f.scores[k]; }, 0) / fb.length : 0; };
     var all = fb.length ? DIMS.reduce(function (s, k) { return s + avg(k); }, 0) / DIMS.length : 0;
     var weak = fb.length ? DIMS.filter(function (k) { return avg(k) < 3.5; }) : [];
@@ -132,7 +132,7 @@
     var r = TK.periodRange(period), pts = [], cur = new Date(r.a), byDay = period === 'week' || period === 'month';
     while (cur < r.b) { pts.push(new Date(cur)); if (byDay) cur.setDate(cur.getDate() + 1); else cur.setMonth(cur.getMonth() + 1); }
     var key = function (d) { return byDay ? TK.fmt(d, false) : TK.fmt(d, false).slice(0, 7); };
-    var series = TYPES.map(function (t) { return pts.map(function (p) { return sum(S.growth.filter(function (g) { return g.type === t && String(g.at).slice(0, byDay ? 10 : 7) === key(p); })); }); });
+    var series = SRC_TYPES.map(function (t) { return pts.map(function (p) { return sum(S.growth.filter(function (g) { return g.type === t && String(g.at).slice(0, byDay ? 10 : 7) === key(p); })); }); });
     var max = Math.max(5, Math.ceil(Math.max.apply(null, series.map(function (s) { return Math.max.apply(null, s); }))));
     var W = 900, H = 220, L = 34, B = 26, n = pts.length, x = function (i) { return L + (n > 1 ? i * (W - L - 12) / (n - 1) : (W - L) / 2); }, y = function (v) { return H - B - v / max * (H - B - 12); };
     var g = '';
@@ -140,8 +140,8 @@
     var step = Math.ceil(n / 12);
     pts.forEach(function (p, i) { if (i % step === 0) g += '<text x="' + x(i) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10" fill="var(--muted)">' + (byDay ? (p.getMonth() + 1) + '/' + p.getDate() : (p.getMonth() + 1) + '月') + '</text>'; });
     series.forEach(function (s, si) {
-      g += '<polyline fill="none" stroke="' + COL[TYPES[si]] + '" stroke-width="2" points="' + s.map(function (v, i) { return x(i) + ',' + y(v); }).join(' ') + '"/>';
-      s.forEach(function (v, i) { if (v) g += '<circle cx="' + x(i) + '" cy="' + y(v) + '" r="3" fill="' + COL[TYPES[si]] + '"><title>' + TYPES[si] + ' ' + v + ' 星</title></circle>'; });
+      g += '<polyline fill="none" stroke="' + COL[SRC_TYPES[si]] + '" stroke-width="2" points="' + s.map(function (v, i) { return x(i) + ',' + y(v); }).join(' ') + '"/>';
+      s.forEach(function (v, i) { if (v) g += '<circle cx="' + x(i) + '" cy="' + y(v) + '" r="3" fill="' + COL[SRC_TYPES[si]] + '"><title>' + SRC_TYPES[si] + ' ' + v + ' 星</title></circle>'; });
     });
     return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="成长趋势">' + g + '</svg>';
   }

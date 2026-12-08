@@ -420,7 +420,7 @@ a.stat:hover .go{opacity:1}
 <script src="js/common.js"></script>
 <script src="js/proto-notes.js?v=14"></script>
 <script src="js/assess-data.js"></script>
-<script src="js/teacher-kit.js?v=24"></script>
+<script src="js/teacher-kit.js?v=26"></script>
 <script src="js/resource-bridge.js"></script>
 <script>
 (function () {
@@ -688,7 +688,6 @@ a.stat:hover .go{opacity:1}
   // 已驳回（2026-11-27 纯归档）：教务驳回的自建课次，不再是正式课次——只在「已驳回」分类可见，不进任何统计/待办/筛选
   function rejected(c) { return c.status === '已驳回'; }
   function unread(c) { return c.feedbacks.filter(function (f) { return !f.read; }).length; }
-  var TYPES = ['课件', '教案', '图片', '视频', '情景互动游戏'];   // 存量文件实际类型（学生学习统计分列仍按此）
   var FTYPES = ['文档', '图片', '音频', '视频'];                  // 资料库顶部「全部类型」筛选选项（2026-11-25）
   // 筛选用类型归一：课件 / 教案 / 情景互动游戏 → 文档，其余原样；音频当前无存量（mp3/wav 上传后归「教案」，如需细分再迁移数据）
   function normFT(t) { return (t === '课件' || t === '教案' || t === '情景互动游戏') ? '文档' : t; }
@@ -3124,7 +3123,7 @@ a.stat:hover .go{opacity:1}
   /* ═══ 课程详情 ═══ */
   var cur = null;
   function courseDetail(c, tab0) {
-    var dtab = tab0 || 'base', cf = { st: '全部', cl: '', etask: '' }, lcl = '', fcl = '', fbTimer = null;   // etask：多次发布时评价页签选中的发布 id
+    var dtab = tab0 || 'base', cf = { st: '全部', cl: '', etask: '' }, lcl = '', fcl = '', ltk = '', ftk = '', fbTimer = null;   // etask：多次发布时评价页签选中的发布 id；ltk/ftk：资源学习统计 / 学生课程反馈的任务筛选（'' = 全部）
     var d = TK.drawer({ title: '课次详情', sub: planTxt(plan(c.planId)), width: 900, onClose: function () { clearTimeout(fbTimer); cur = null; } });
     cur = { c: c, render: paint };
     function tabs() {
@@ -3133,7 +3132,14 @@ a.stat:hover .go{opacity:1}
       }).join('') + '</div>';
     }
     function paint() {
-      var h = tabs(), pub = c.status === '已发布';
+      var h = tabs(), pub = c.status === '已发布', pbs = pubs(c);
+      // 多次发布时，资源学习统计 / 学生课程反馈与情景任务评价一样提供任务筛选；选项与评价页签同口径（第 N 次 · 任务名）
+      function taskOpts(sel) {
+        return '<option value="">全部任务</option>' + pbs.map(function (p2, i2) { return '<option value="' + p2.id + '"' + (sel === p2.id ? ' selected' : '') + '>第 ' + (i2 + 1) + ' 次 · ' + esc((p2.task && p2.task.on && p2.task.name) || ('发布 ' + p2.at)) + '</option>'; }).join('');
+      }
+      function learnPF() {   // 资源学习统计的已下发文件集合：选中任务时只看该次发布
+        return ltk ? ((pbs.filter(function (p2) { return p2.id === ltk; })[0] || {}).fileIds || []) : pubFileIds(c);
+      }
       if (dtab === 'base') {
         h += '<div class="blk"><div class="blk-t" style="font-size:16px">📖 ' + esc(c.name) + ' <span class="tag ' + (pub ? 'g' : 'w') + '">' + (c.disabled ? '已停用' : c.status) + '</span>' + (c.disabled ? '<span class="tag k">已停用' + (c.replaced ? '（被审核替换）' : '') + ' · 时间已释放 · 不计入教学进度</span>' : '') + (rejected(c) ? '<span class="tag k">已驳回 · 归档只读，不参与任何统计</span>' : overdue(c) ? '<span class="tag r">已过期 · 内容未下发</span>' : '') + '<span class="tag">' + esc(c.source) + '</span><span class="sp"></span>' +
           (rejected(c) ? '<span style="font-size:12px;color:var(--muted)">这条课次已被教务驳回并归档，只读</span>' :
@@ -3169,17 +3175,27 @@ a.stat:hover .go{opacity:1}
           })() : '<div class="empty2">这节课还没有资料</div>') + '</div>';
       } else if (dtab === 'learn') {
         var stus = stuOf(c, lcl ? [lcl] : null);
-        h += '<div class="blk"><div class="blk-t">资源学习统计<span class="sp"></span><label style="font-size:12px;font-weight:400">班级 <select class="sel" data-lcl><option value="">全部班级</option>' + c.classIds.map(function (id) { return '<option value="' + id + '"' + (lcl === id ? ' selected' : '') + '>' + esc(cls(id).name) + '</option>'; }).join('') + '</select></label></div>' +
-          '<div style="font-size:12px;color:var(--muted);margin-bottom:10px">学生打开过该类型资源中的任意一个，即记为已学习。</div>' +
-          (!pub ? '<div class="empty2">课次发布后才有学习数据</div>' : c.resIds.map(function (id) {
-            var r = res(id); if (!r) return '';
-            var types = Object.keys(countTypes(r)).filter(function (t) { return r.files.some(function (f) { return f.type === t && pubFileIds(c).indexOf(f.id) >= 0; }); });
-            return '<div style="margin-bottom:12px"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><b style="font-size:13px">' + esc(r.name) + '</b><span class="sp" style="flex:1"></span><button class="lk" data-stulearn="' + r.id + '">查看学生学习统计</button></div>' +
-              '<table class="tbl2"><thead><tr><th>资源类型</th><th>已学习</th><th style="width:45%">覆盖率</th><th>占比</th></tr></thead><tbody>' + (types.map(function (t) {
-                var n = stus.filter(function (s) { return r.files.some(function (f) { return f.type === t && pubFileIds(c).indexOf(f.id) >= 0 && (c.learn[s] || {})[f.id]; }); }).length, p = stus.length ? Math.round(n / stus.length * 100) : 0;
-                return '<tr><td>' + t + '</td><td class="mono">' + n + '/' + stus.length + '</td><td><div class="prog"><i style="width:' + p + '%;background:var(--brand)"></i></div></td><td class="mono">' + p + '%</td></tr>';
-              }).join('') || '<tr><td colspan="4" style="color:var(--muted)">未下发该资源包中的资源</td></tr>') + '</tbody></table></div>';
-          }).join('')) + '</div>';
+        h += '<div class="blk"><div class="blk-t">资源学习统计<span class="sp"></span>' + (pbs.length > 1 ? '<label style="font-size:12px;font-weight:400">任务 <select class="sel" data-ltk>' + taskOpts(ltk) + '</select></label>' : '') + '<label style="font-size:12px;font-weight:400">班级 <select class="sel" data-lcl><option value="">全部班级</option>' + c.classIds.map(function (id) { return '<option value="' + id + '"' + (lcl === id ? ' selected' : '') + '>' + esc(cls(id).name) + '</option>'; }).join('') + '</select></label></div>' +
+          '<div style="font-size:12px;color:var(--muted);margin-bottom:10px">按文件统计已下发资源（备课资源包 / 自传文件 / 知识库文件），学生打开过该文件即记为已学习。</div>' +
+          (!pub ? '<div class="empty2">课次发布后才有学习数据</div>' : (function () {
+            var PF = learnPF(), rows = [];
+            cResPairs(c).forEach(function (p) {
+              if (PF.indexOf(p.f.id) < 0) return;
+              rows.push({ f: p.f, src: p.r.name ? '备课资源包' : '自传文件', pack: p.r.name || '', rid: p.r.id });
+            });
+            var kbStore = {}; try { kbStore = JSON.parse(localStorage.getItem('kbDocs.v1') || '{}'); } catch (e) {}
+            cKbRefs(c).forEach(function (k) {
+              var id = 'kb:' + k; if (PF.indexOf(id) < 0) return;
+              var pr = k.split('|'), lib = kbStore[pr[0]], d = lib && (lib.docs || []).filter(function (x) { return x.id === pr[1]; })[0];
+              if (d) rows.push({ f: { id: id, name: d.name, type: ({ text: '文档', image: '图片', av: '视频' })[d.cat] || '文档', size: d.size }, src: '知识库文件', pack: lib.name || '', rid: '' });
+            });
+            if (!rows.length) return '<div class="empty2">' + (ltk ? '该次发布未下发资源' : '未下发资源') + '</div>';
+            return '<div style="font-size:12px;margin-bottom:8px"><button class="lk" data-stufiles="1">学生明细 ›</button></div>' +
+              '<table class="tbl2"><thead><tr><th>文件</th><th>来源</th><th>已学习</th><th style="width:38%">覆盖率</th></tr></thead><tbody>' + rows.map(function (r) {
+                var n = stus.filter(function (s) { return (c.learn[s] || {})[r.f.id]; }).length, p = stus.length ? Math.round(n / stus.length * 100) : 0;
+                return '<tr><td>' + esc(r.f.name) + '<div style="font-size:11.5px;color:var(--muted)">' + esc(r.f.type) + (r.pack ? ' · ' + esc(r.pack) : '') + '</div></td><td><span class="tag' + (r.src === '知识库文件' ? '' : r.src === '自传文件' ? ' k' : '') + '">' + r.src + '</span></td><td class="mono">' + n + '/' + stus.length + '</td><td><div style="display:flex;align-items:center;gap:8px"><div class="prog" style="flex:1"><i style="width:' + p + '%;background:var(--brand)"></i></div><span class="mono" style="font-size:11.5px">' + p + '%</span></div></td></tr>';
+              }).join('') + '</tbody></table>';
+          })()) + '</div>';
       } else if (dtab === 'eval') {
         var tps = pubs(c).filter(function (p2) { return p2.task && p2.task.on; });
         var cur = tps.filter(function (p2) { return p2.id === cf.etask; })[0] || tps[tps.length - 1];
@@ -3205,11 +3221,12 @@ a.stat:hover .go{opacity:1}
             }).join('') || '<tr><td colspan="8" class="empty2">暂无记录</td></tr>') + '</tbody></table></div>';
         }
       } else {
-        var fbs = c.feedbacks.filter(function (f) { return !fcl || cls(fcl).students.indexOf(f.student) >= 0; });
+        var fbs = c.feedbacks.filter(function (f) { return (!ftk || f.pid === ftk) && (!fcl || cls(fcl).students.indexOf(f.student) >= 0); });
+        var fbPub = ftk ? pbs.filter(function (p2) { return p2.id === ftk; })[0] : c.publish;   // 选中任务时按该次发布判断是否开启反馈
         var dims = ['讲授内容', '教学方式', '互动体验', '学习收获'], avg = function (k) { return fbs.length ? fbs.reduce(function (s, f) { return s + f.scores[k]; }, 0) / fbs.length : 0; };
         var all = fbs.length ? dims.reduce(function (s, k) { return s + avg(k); }, 0) / dims.length : 0;
-        h += '<div class="blk"><div class="blk-t">学生课程反馈<span class="sp"></span><label style="font-size:12px;font-weight:400">班级 <select class="sel" data-fcl><option value="">全部</option>' + c.classIds.map(function (id) { return '<option value="' + id + '"' + (fcl === id ? ' selected' : '') + '>' + esc(cls(id).name) + '</option>'; }).join('') + '</select></label></div>' +
-          (!pub || !c.publish.feedback ? '<div class="empty2">' + (pub ? '本次发布未开启学生课程反馈' : '课次发布后可收集学生反馈') + '</div>' :
+        h += '<div class="blk"><div class="blk-t">学生课程反馈<span class="sp"></span>' + (pbs.length > 1 ? '<label style="font-size:12px;font-weight:400">任务 <select class="sel" data-ftk>' + taskOpts(ftk) + '</select></label>' : '') + '<label style="font-size:12px;font-weight:400">班级 <select class="sel" data-fcl><option value="">全部</option>' + c.classIds.map(function (id) { return '<option value="' + id + '"' + (fcl === id ? ' selected' : '') + '>' + esc(cls(id).name) + '</option>'; }).join('') + '</select></label></div>' +
+          (!pub || !fbPub || !fbPub.feedback ? '<div class="empty2">' + (pub ? '本次发布未开启学生课程反馈' : '课次发布后可收集学生反馈') + '</div>' :
           '<div style="display:flex;gap:24px;align-items:center;margin-bottom:12px"><div><div style="font-size:12px;color:var(--muted)">平均分</div><div style="font-size:30px;font-weight:700;font-family:var(--mono)">' + all.toFixed(1) + '<small style="font-size:12px"> 分</small></div></div><div style="font-size:12.5px;color:var(--ink-2)">已反馈 ' + fbs.length + '/' + stuOf(c, fcl ? [fcl] : null).length + '</div></div>' +
           '<div class="dims">' + dims.map(function (k) { return '<div>' + k + '<b>' + avg(k).toFixed(1) + '</b></div>'; }).join('') + '</div>' +
           '<div class="blk-t" style="margin-top:14px">学生反馈<span class="sp"></span>' + (fbs.some(function (f) { return !f.read; }) ? '<span style="font-size:11.5px;font-weight:400;color:var(--muted)">停留本页 3 秒后自动标为已读</span><button class="btn-s" data-fbread>全部标已读（' + fbs.filter(function (f) { return !f.read; }).length + '）</button>' : '') + '</div>' + (fbs.length ? fbs.map(function (f) {
@@ -3273,32 +3290,47 @@ a.stat:hover .go{opacity:1}
       }
       if (e.target.closest('[data-dl]')) { TK.toast('已开始下载'); return; }
       if (e.target.closest('[data-pv]')) { TK.toast('预览文件'); return; }
-      if ((t = e.target.closest('[data-stulearn]'))) { stuLearn(c, res(t.getAttribute('data-stulearn')), lcl); return; }
+      if ((t = e.target.closest('[data-stufiles]'))) { stuFiles(c, lcl, ltk ? learnPF() : null); return; }
       if ((t = e.target.closest('[data-est]'))) { cf.st = t.getAttribute('data-est'); paint(); return; }
       if ((t = e.target.closest('[data-eval]'))) { evalDrawer(c, c.submissions[+t.getAttribute('data-eval')], paint); return; }
     });
     d.body.addEventListener('change', function (e) {
       if (e.target.hasAttribute('data-lcl')) { lcl = e.target.value; paint(); }
+      if (e.target.hasAttribute('data-ltk')) { ltk = e.target.value; paint(); }
       if (e.target.hasAttribute('data-ecl')) { cf.cl = e.target.value; paint(); }
       if (e.target.hasAttribute('data-etask')) { cf.etask = e.target.value; paint(); }
       if (e.target.hasAttribute('data-fcl')) { fcl = e.target.value; paint(); }
+      if (e.target.hasAttribute('data-ftk')) { ftk = e.target.value; paint(); }
     });
     paint();
   }
-  function stuLearn(c, r, clId) {
-    var ids = clId ? [clId] : c.classIds, types = TYPES;
-    var d = TK.drawer({ title: '学生学习统计', sub: r.name, width: 820 });
-    var stus = stuOf(c, ids);
-    d.body.innerHTML = '<div class="blk"><table class="tbl2"><thead><tr><th>学生</th>' + types.map(function (t) { return '<th>' + t + '</th>'; }).join('') + '<th style="width:22%">资源学习进度</th></tr></thead><tbody>' +
+  /* 学生学习统计（2026-12-08）：按学生维度，行 = 学生；列按资源来源拆分已学习文件数 + 总进度 */
+  function stuFiles(c, clId, pf) {
+    var ids = clId ? [clId] : c.classIds, stus = stuOf(c, ids), PF = pf || pubFileIds(c), rows = [];
+    cResPairs(c).forEach(function (p) {
+      if (PF.indexOf(p.f.id) < 0) return;
+      rows.push({ f: p.f, src: p.r.name ? '备课资源包' : '自传文件' });
+    });
+    var kbStore = {}; try { kbStore = JSON.parse(localStorage.getItem('kbDocs.v1') || '{}'); } catch (e) {}
+    cKbRefs(c).forEach(function (k) {
+      var id = 'kb:' + k; if (PF.indexOf(id) < 0) return;
+      var pr = k.split('|'), lib = kbStore[pr[0]], d = lib && (lib.docs || []).filter(function (x) { return x.id === pr[1]; })[0];
+      if (d) rows.push({ f: { id: id }, src: '知识库文件' });
+    });
+    var srcs = ['备课资源包', '自传文件', '知识库文件'].filter(function (s) { return rows.some(function (r) { return r.src === s; }); });
+    var multi = srcs.length > 1;   // 只有一种来源时不拆列，避免与「已学习文件」重复
+    var d = TK.drawer({ title: '学生学习统计', sub: '按学生 · ' + (clId ? cls(clId).name : '全部班级'), width: 900 });
+    d.body.innerHTML = rows.length ? '<div class="blk"><table class="tbl2"><thead><tr><th>学生</th>' +
+      (multi ? srcs.map(function (s) { return '<th>' + s + '</th>'; }).join('') : '') + '<th style="width:34%">学习进度</th></tr></thead><tbody>' +
       stus.map(function (s) {
-        var tot = 0, got = 0;
-        var cells = types.map(function (t) {
-          var vis = r.files.filter(function (f) { return f.type === t && pubFileIds(c).indexOf(f.id) >= 0; }), n = vis.length, g = vis.filter(function (f) { return (c.learn[s] || {})[f.id]; }).length;
-          tot += n; got += g; return '<td class="mono">' + g + '/' + n + '</td>';
-        }).join('');
-        var p = tot ? Math.round(got / tot * 100) : 0;
-        return '<tr><td>' + esc(s) + '</td>' + cells + '<td><div style="display:flex;gap:8px;align-items:center"><div class="prog" style="flex:1"><i style="width:' + p + '%;background:var(--brand)"></i></div><span class="mono" style="font-size:11.5px">' + p + '%</span></div></td></tr>';
-      }).join('') + '</tbody></table><div class="pager">共 ' + stus.length + ' 人</div></div>';
+        var got = rows.filter(function (r) { return (c.learn[s] || {})[r.f.id]; }).length;
+        var cells = multi ? srcs.map(function (src) {
+          var fs = rows.filter(function (r) { return r.src === src; }), g = fs.filter(function (r) { return (c.learn[s] || {})[r.f.id]; }).length;
+          return '<td class="mono">' + g + '/' + fs.length + '</td>';
+        }).join('') : '';
+        var p = rows.length ? Math.round(got / rows.length * 100) : 0;
+        return '<tr><td>' + esc(s) + '</td>' + cells + '<td><div style="display:flex;gap:8px;align-items:center"><div class="prog" style="flex:1"><i style="width:' + p + '%;background:var(--brand)"></i></div><span class="mono" style="font-size:11.5px">' + got + '/' + rows.length + ' · ' + p + '%</span></div></td></tr>';
+      }).join('') + '</tbody></table><div style="font-size:12px;color:var(--muted);margin-top:8px">共 ' + stus.length + ' 人 · ' + rows.length + ' 个文件（' + srcs.join(' / ') + '）</div></div>' : '<div class="empty2">未下发资源</div>';
   }
   /* ═══ 学生情景任务评价：AI 按评价标准逐项初评，老师逐项确认；通过后每项生成一条证据 ═══ */
   // 评价落库（抽屉「确认评价 / 采用 AI 初评」与列表「批量采用 AI 初评」共用）：写 teacher、生成证据、同步成长、记审计

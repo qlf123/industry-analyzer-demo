@@ -47,8 +47,17 @@
 .tbl2.tbl-wide th{white-space:nowrap}
 .tbl2.tbl-wide th:first-child,.tbl2.tbl-wide td:first-child{position:sticky;left:0;z-index:1;background:var(--card);box-shadow:1px 0 0 var(--rule)}
 .tbl2.tbl-wide thead th:first-child{z-index:2;background:var(--card-2)}
+/* 教学达成详情 · 课程达成（17 列，2026-12-08）：加宽 + 单元格不换行，避免班级/教师被挤成多行 */
+[data-ds="reachCourses"] .tbl2{min-width:1240px}
+[data-ds="reachCourses"] .tbl2 td{white-space:nowrap}
 .lk{color:var(--brand-ink);background:none;border:0;padding:0;font:inherit;font-size:12.5px;cursor:pointer}
 .lk:hover{text-decoration:underline}
+/* 明细表表头排序按钮（2026-12-08） */
+.tbl2 .th-sort{display:inline-flex;align-items:center;gap:3px;appearance:none;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;white-space:nowrap}
+.tbl2 .th-sort:hover{color:var(--brand-ink)}
+.tbl2 .th-sort i{font-style:normal;font-size:10px;opacity:.4}
+.tbl2 .th-sort.on{color:var(--brand-ink)}
+.tbl2 .th-sort.on i{opacity:1}
 .lk.del{color:var(--crit)}
 /* 抽屉（可叠加、可设宽度） */
 .tdr-scrim{position:fixed;inset:0;background:rgba(20,16,32,.42);z-index:480}
@@ -83,6 +92,8 @@
 .ss{position:relative}
 .ss .ss-in{padding-right:28px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2399a1af' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 10px center}
 .ss .ss-in:disabled{opacity:.6;cursor:not-allowed}
+.ss .ss-in.has-val{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M1 1l8 8M9 1l-8 8' fill='none' stroke='%2399a1af' stroke-width='1.5'/%3E%3C/svg%3E");cursor:default}
+.ss .ss-clear{position:absolute;right:0;top:0;width:28px;height:100%;border:0;background:none;cursor:pointer;z-index:2}
 .ss-dd{position:fixed;z-index:1000;max-height:260px;overflow:auto;background:var(--card);border:1px solid var(--rule);border-radius:8px;box-shadow:var(--pop-shadow);padding:4px 0}
 .ss-dd button{display:block;width:100%;text-align:left;border:0;background:none;padding:7px 12px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ss-dd button small{color:var(--muted);margin-left:8px;font-size:11.5px}

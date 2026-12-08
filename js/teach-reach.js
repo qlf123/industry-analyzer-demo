@@ -293,15 +293,23 @@
   /* 教学覆盖与拓展（2026-11-24）：
    *   标准要求 = 课程关联知识体系（planTasks）的技能 / 知识点全集（stdSkillMap / courseKps）；
    *   老师已教 = 各课次已发布任务的技能 / 知识点（taskKps）；
-   *   覆盖率 = 已教 ∩ 标准 / 标准；拓展 = 已教 − 标准（老师超出标准多教的内容）。 */
-  function teachScope(S, plans) {
+   *   覆盖率 = 已教 ∩ 标准 / 标准；拓展 = 已教 − 标准（老师超出标准多教的内容）。
+   *   rg（可选，2026-12-08）：按发布时间过滤已教范围，用于「教学拓展」按时间范围查看；
+   *     不传 = 全量（课程达成 / 概览第 6 块口径不变）；无 at 的老数据视为在范围内，避免数据凭空消失。 */
+  function teachScope(S, plans, rg) {
     var stdSk = {}, stdKp = {}, taughtSk = {}, taughtKp = {}, skWhere = {}, kpWhere = {};   // skWhere/kpWhere：id → [{planId, course, teacher}] 拓展归属（详情页列表用）
+    var inRg = function (pub) {
+      if (!rg || !rg.a || !rg.b) return true;
+      if (!pub.at) return true;
+      var d = new Date(String(pub.at).replace(' ', 'T'));
+      return isNaN(d.getTime()) ? true : (d >= rg.a && d <= rg.b);
+    };
     plans.forEach(function (p) {
       Object.keys(root.TK.stdSkillMap(S, p)).forEach(function (id) { stdSk[id] = 1; });
       root.TK.courseKps(S, p).forEach(function (k) { stdKp[k.id] = 1; });
       S.courses.filter(function (c) { return c.planId === p.id; }).forEach(function (c) {
         root.TK.pubsOf(c).forEach(function (pub) {
-          if (!pub || !pub.task) return;
+          if (!pub || !pub.task || !inRg(pub)) return;
           (pub.task.skillIds || []).forEach(function (sid) {
             if (!root.TK.kn().skill[sid]) return;
             taughtSk[sid] = 1;

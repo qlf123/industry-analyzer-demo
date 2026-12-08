@@ -70,7 +70,7 @@
 <script src="js/permission.js"></script>
 <script src="js/common.js"></script>
 <script src="js/assess-data.js"></script>
-<script src="js/teacher-kit.js?v=24"></script>
+<script src="js/teacher-kit.js?v=26"></script>
 <script src="js/student-kit.js?v=3"></script>
 <script src="js/proto-notes.js"></script>
 <script>
@@ -78,7 +78,7 @@
   'use strict';
   var esc = TK.esc, S = SK.view();
   var period = 'term', off = 0, page = 1;
-  var RF = { from: '', to: '', type: '' }, EF = { from: '', to: '', grade: '' }, LF = { from: '', to: '', type: '' }, KPF = { st: '' }, SKF = { st: '' };
+  var RF = { from: '', to: '', type: '' }, EF = { from: '', to: '', grade: '' }, LF = { from: '', to: '', type: '' }, KPF = { st: '', course: '' }, SKF = { st: '', course: '' };
   var T4 = SK.GTYPES, COL = SK.GCOL;
   var RES_T = ['文档', '图片', '音频', '视频'], RES_C = ['#6366f1', '#f59e0b', '#10b981', '#ef4444'];   // 类型统一到资料库 4 类（2026-12-03）：下发三类源（备课包/独立文件/知识库）共用一套口径
   function ft(t) { return (t === '课件' || t === '教案' || t === '情景互动游戏') ? '文档' : t; }   // 旧演示数据的 5 类词归一（同 teacher-tasks normFT）
@@ -88,6 +88,26 @@
   function R() { return SK.periodRange(period, off); }
   function inR(at, r) { return TK.inRange(at, r || R()); }
   function pct(a, b) { return b ? Math.round(a / b * 100) : 0; }
+  /* 课程筛选（2026-12-07）：复用全平台统一的搜索下拉（.ss，同教师端资料库顶部），选中后右侧箭头变 ×，点 × 清空 */
+  function courseBox(list, val, attr) {
+    var opts = list.filter(function (x, i) { return x && list.indexOf(x) === i; }).sort();
+    return '<span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)">课程' +
+      '<span class="ss" data-ss style="width:200px">' +
+      '<input type="hidden" data-' + attr + ' value="' + esc(val) + '">' +
+      '<input class="inp ss-in' + (val ? ' has-val' : '') + '" value="' + esc(val) + '" placeholder="全部课程（可搜索）" style="width:200px;height:32px">' +
+      (val ? '<button type="button" class="ss-clear" data-' + attr + '-clear="1" title="清除筛选"></button>' : '') +
+      '<div class="ss-dd" hidden>' +
+        opts.map(function (o) { return '<button type="button" data-ssv="' + esc(o) + '" data-sst="' + esc(o) + '">' + esc(o) + '</button>'; }).join('') +
+        '<div class="ss-empty" hidden>没有匹配的选项</div></div></span></span>';
+  }
+  /* 状态筛选（2026-12-07）：与课程筛选同一行，下拉选择，括号内为当前课程范围下的数量 */
+  function statusBox(stName, cnt, total, val, attr) {
+    var keys = ['', 'ok', 'miss', 'wait', 'todo'];
+    return '<span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)">状态' +
+      '<select class="sel" style="min-width:132px" data-' + attr + '>' +
+      keys.map(function (k) { return '<option value="' + k + '"' + (val === k ? ' selected' : '') + '>' + (k ? stName[k] : '全部') + '（' + (k ? cnt[k] : total) + '）</option>'; }).join('') +
+      '</select></span>';
+  }
   function taskLink(tid) { return UI.link('student-tasks.html') + '&open=' + tid; }
   function allFiles() { var a = []; S.tasks.forEach(function (t) { t.files.forEach(function (f) { a.push({ t: t, f: f }); }); }); return a; }
   // 评价口径：每个任务取期间内最后一次评价；退回按次数计
@@ -188,9 +208,15 @@
         : '<div class="empty2">还没有老师确认的评价，完成情景任务并通过评价后，这里会显示技能达成情况</div>') + '</div>';
   }
   /* 知识点掌握：按最近一次老师确认的评价判断每个知识点是否体现，与老师端学情口径一致，不计入技能达成 */
+  /* 已下发集合（2026-12-07）：老师已发布任务带出的知识点并集（含快照拓展项），未提交 / 未判定的也计入分母 */
+  function issuedKps() {
+    var kd = {};
+    S.tasks.forEach(function (t) { if (t.task) TK.taskKps(t.task).forEach(function (k) { kd[k.id] = 1; }); });
+    return kd;
+  }
   function kpCard() {
     var kv = S.kps;
-    var kd = {}; S.tasks.forEach(function (t) { (t.task ? (t.task.kpIds || []) : []).forEach(function (id) { kd[id] = 1; }); });
+    var kd = issuedKps();
     var total = Object.keys(kd).length || kv.total, rate = total ? Math.round(kv.ok / total * 100) : 0;
     return '<div class="card pad sg-kp"><div class="blk-t">知识点掌握情况<span class="sp"></span><a class="lk" href="#kps">查看详情 ›</a></div>' +
       (total ? '<div class="tiles t3">' +
@@ -201,19 +227,18 @@
   }
   function viewKps() {
     var kv = S.kps;
-    /* 概览口径同首页知识点卡（2026-12-03 拍板）：分母 = 老师已下发的全部知识点（发布任务勾选并集），未评价按未掌握计 */
-    var kd = {}; S.tasks.forEach(function (t) { (t.task ? (t.task.kpIds || []) : []).forEach(function (id) { kd[id] = 1; }); });
+    /* 概览口径同首页知识点卡（2026-12-07）：分母 = 老师已下发的全部知识点（发布任务带出的并集），未提交 / 未评价按未掌握计 */
+    var kd = issuedKps();
     var total = Object.keys(kd).length || kv.total, rate = total ? Math.round(kv.ok / total * 100) : 0;
     var h = '<div class="crumb"><a href="#">返回成长中心</a> / 知识点掌握</div>';
     h += '<div class="card pad sg-kp-detail" style="margin-bottom:14px"><div class="blk-t">知识点掌握概览</div>' +
       (total ? '<div class="tiles t3">' +
         '<div style="background:var(--brand-soft)"><div class="k">已下发知识点</div><div class="v" style="color:var(--brand)">' + total + '<small>个</small></div></div>' +
         '<div style="background:#d1fae5"><div class="k">已掌握</div><div class="v" style="color:#059669">' + kv.ok + '<small>个</small></div></div>' +
-        '<div style="background:#e0e7ff"><div class="k">掌握率</div><div class="v" style="color:#1e40af">' + rate + '<small>%</small></div></div></div>' +
-        '<div style="font-size:11.5px;color:var(--muted);margin-top:8px">按最近一次老师确认的评价判断每个知识点是否掌握（含退回的那次）；掌握率 = 已掌握 / 已下发，未评价按未掌握计，明细按四档展开。</div>'
+        '<div style="background:#e0e7ff"><div class="k">掌握率</div><div class="v" style="color:#1e40af">' + rate + '<small>%</small></div></div></div>'
       : '<div class="empty2">暂无知识点评价。完成情景任务、老师确认评价后，这里会显示每个考查知识点的掌握情况</div>') + '</div>';
     if (total) {
-      // 明细 = 已下发知识点全集（12-03 四档口径）：老师已标注=已掌握/未掌握；已下发未标注=待评价，来源反查发布任务
+      // 明细 = 已下发知识点全集（2026-12-07 五档口径）：老师已标注=已掌握/未掌握；已提交未标注=待评价；未提交/已退回=待提交
       var seen = {}, marked = {};
       kv.list.forEach(function (g) {
         g.kps.forEach(function (k) {
@@ -225,29 +250,38 @@
       Object.keys(marked).forEach(function (id) { if (ids.indexOf(id) < 0) ids.push(id); });  // 快照带出的拓展项也保留
       var rows = ids.map(function (id) {
         if (marked[id]) return marked[id];
-        var k = { id: id, name: id, type: '', core: '', ext: 0 }, src = null, snap = null;
-        for (var i = S.tasks.length - 1; i >= 0; i--) {
-          var t = S.tasks[i], tsk = t.task || {}, kps = TK.taskKps(tsk);
-          var hit = kps.filter(function (x) { return x.id === id; })[0];
-          if (hit && (tsk.kpIds ? tsk.kpIds.indexOf(id) >= 0 : true)) { k = hit; src = t; break; }
-          if (!src && hit) { src = t; snap = hit; }  // kpIds 没勾但快照带出的，也算下发来源
-        }
-        if (!k.name || k.name === id) k = Object.assign({}, k, snap || {});
-        return { k: k, course: src ? (src.plan || '') : '', task: src ? (src.task ? src.task.name : '') : '', at: '', tid: src ? src.id : '', st: 'wait' };
+        // 一个知识点可能由多个任务下发：汇总全部来源，任一来源已提交/已评价即算「待评价」，否则「待提交」
+        var k = { id: id, name: id, type: '', core: '', ext: 0 }, srcs = [];
+        S.tasks.forEach(function (t) {
+          if (!t.task) return;
+          var hit = TK.taskKps(t.task).filter(function (x) { return x.id === id; })[0];
+          if (!hit) return;
+          if (!k.name || k.name === id) k = hit;
+          srcs.push(t);
+        });
+        var waitSrc = srcs.filter(function (t) { return t.status === '已提交' || t.status === '已评价'; })[0];
+        var src = waitSrc || srcs[srcs.length - 1] || null;
+        var todoKind = srcs.some(function (t) { return t.status === '已退回'; }) ? '退回' : '未提交';
+        return { k: k, course: src ? (src.plan || '') : '', task: src ? (src.task ? src.task.name : '') : '', at: '', tid: src ? src.id : '',
+          st: waitSrc ? 'wait' : 'todo', todoKind: todoKind };
       });
-      var cnt = { ok: 0, miss: 0, wait: 0 };
-      rows.forEach(function (r) { cnt[r.st]++; });
-      var stName = { ok: '已掌握', miss: '未掌握', wait: '待评价' };
+      var pool = rows.filter(function (r) { return !KPF.course || (r.course || '').indexOf(KPF.course) >= 0; });
+      var cnt = { ok: 0, miss: 0, wait: 0, todo: 0 };
+      pool.forEach(function (r) { cnt[r.st]++; });
+      var stName = { ok: '已掌握', miss: '未掌握', wait: '待评价', todo: '待提交' };
       var stPill = function (r) {
         return r.st === 'ok' ? '<span class="tag g">✓ 已掌握</span>'
           : r.st === 'miss' ? '<span class="tag w" style="background:#ffedd5;color:#ea580c;border-color:#fdba74">✗ 未掌握</span>'
-          : '<span class="tag k">● 待评价</span><div style="font-size:11.5px;color:var(--muted);margin-top:2px">未提交或老师未确认</div>';
+          : r.st === 'wait' ? '<span class="tag k">● 待评价</span><div style="font-size:11.5px;color:var(--muted);margin-top:2px">已提交，待老师确认</div>'
+          : '<span class="tag w" style="background:#fff7ed;color:#c2410c;border-color:#fed7aa">◷ 待提交</span><div style="font-size:11.5px;color:var(--muted);margin-top:2px">' + (r.todoKind === '退回' ? '已退回·待修改重交' : '尚未提交') + '</div>';
       };
-      var ord = { miss: 0, wait: 1, ok: 2 };
-      var shown = rows.filter(function (r) { return !KPF.st || KPF.st === r.st; })
+      var ord = { miss: 0, todo: 1, wait: 2, ok: 3 };
+      var shown = pool.filter(function (r) { return !KPF.st || KPF.st === r.st; })
         .sort(function (a, b) { return ord[a.st] - ord[b.st] || (a.at < b.at ? 1 : -1); });
-      var chip = function (key, n) { return '<button type="button" class="btn-s" data-kpf="' + key + '"' + (KPF.st === key ? ' style="border-color:var(--brand);color:var(--brand-ink)"' : '') + '>' + (key ? stName[key] : '全部') + ' ' + n + '</button>'; };
-      h += '<div class="card pad"><div class="blk-t">知识点明细<span class="sp"></span><span style="display:flex;gap:6px">' + chip('', rows.length) + chip('ok', cnt.ok) + chip('miss', cnt.miss) + chip('wait', cnt.wait) + '</span></div>' +
+      h += '<div class="card pad"><div class="blk-t">知识点明细</div>' +
+        '<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:0 0 10px">' +
+          courseBox(rows.map(function (r) { return r.course; }), KPF.course, 'kpfc') +
+          statusBox(stName, cnt, pool.length, KPF.st, 'kpfst') + '</div>' +
         '<table class="tbl2"><thead><tr><th style="width:32%">知识点</th><th>掌握情况</th><th>来自任务</th><th>评价时间</th><th>操作</th></tr></thead><tbody>' +
         (shown.map(function (r) {
           return '<tr><td><b style="font-weight:600">' + esc(r.k.name) + '</b>' + (r.k.type ? ' <small style="color:var(--muted)">' + esc(r.k.type) + '</small>' : '') + (r.k.ext ? TK.extTag() : '') +
@@ -269,11 +303,10 @@
       (total ? '<div class="tiles t3">' +
         '<div style="background:var(--card-2)"><div class="k">已下发技能</div><div class="v">' + total + '<small>个</small></div></div>' +
         '<div style="background:#d1fae5"><div class="k">已达成</div><div class="v" style="color:#059669">' + ok + '<small>个</small></div></div>' +
-        '<div style="background:#e0e7ff"><div class="k">达成率</div><div class="v" style="color:#1e40af">' + rate + '<small>%</small></div></div></div>' +
-        '<div style="font-size:11.5px;color:var(--muted);margin-top:8px">同一技能只要有一次老师确认达成即达成，后续判「需改进」不推翻；退回修改的那次不计入；达成率 = 已达成 / 已下发，未评价按未达成计，明细按五档展开。</div>'
+        '<div style="background:#e0e7ff"><div class="k">达成率</div><div class="v" style="color:#1e40af">' + rate + '<small>%</small></div></div></div>'
       : '<div class="empty2">暂无技能评价。完成情景任务、老师确认评价后，这里会显示每个考查技能的达成情况</div>') + '</div>';
     if (total) {
-      // 明细 = 已下发技能全集（12-04 五档口径）：有证据=达成/未达成；无证据按来源任务状态分「待评价（等老师）/待完成（学生待办）」
+      // 明细 = 已下发技能全集（12-04 五档口径）：有证据=达成/未达成；无证据按来源任务状态分「待评价（等老师）/待提交（学生待办）」
       var evById = {}; sv.list.forEach(function (x) { evById[x.sid] = x; });
       var rows = Object.keys(sk).map(function (sid) {
         var x = evById[sid];
@@ -285,20 +318,23 @@
         return { id: sid, name: TK.skillName(sid), st: subSt === '已提交' ? 'wait' : 'todo', todoKind: subSt === '已退回' ? '退回' : '未提交',
           course: src ? (src.plan || '') : '', session: src ? (src.course || '') : '', at: '', tid: src ? src.id : '', times: 0 };
       });
+      var pool = rows.filter(function (r) { return !SKF.course || (r.course || '').indexOf(SKF.course) >= 0; });
       var cnt = { ok: 0, miss: 0, wait: 0, todo: 0 };
-      rows.forEach(function (r) { cnt[r.st]++; });
-      var stName = { ok: '达成', miss: '未达成', wait: '待评价', todo: '待完成' };
+      pool.forEach(function (r) { cnt[r.st]++; });
+      var stName = { ok: '达成', miss: '未达成', wait: '待评价', todo: '待提交' };
       var stPill = function (r) {
         return r.st === 'ok' ? '<span class="tag g">✓ 达成</span>'
           : r.st === 'miss' ? '<span class="tag w" style="background:#ffedd5;color:#ea580c;border-color:#fdba74">✗ 未达成</span>'
           : r.st === 'wait' ? '<span class="tag k">● 待评价</span><div style="font-size:11.5px;color:var(--muted);margin-top:2px">已提交，待老师确认</div>'
-          : '<span class="tag w" style="background:#fff7ed;color:#c2410c;border-color:#fed7aa">◷ 待完成</span><div style="font-size:11.5px;color:var(--muted);margin-top:2px">' + (r.todoKind === '退回' ? '已退回·待修改重交' : '尚未提交') + '</div>';
+          : '<span class="tag w" style="background:#fff7ed;color:#c2410c;border-color:#fed7aa">◷ 待提交</span><div style="font-size:11.5px;color:var(--muted);margin-top:2px">' + (r.todoKind === '退回' ? '已退回·待修改重交' : '尚未提交') + '</div>';
       };
       var ord = { miss: 0, todo: 1, wait: 2, ok: 3 };
-      var shown = rows.filter(function (r) { return !SKF.st || SKF.st === r.st; })
+      var shown = pool.filter(function (r) { return !SKF.st || SKF.st === r.st; })
         .sort(function (a, b) { return ord[a.st] - ord[b.st] || (a.at < b.at ? 1 : -1); });
-      var chip = function (key, n) { return '<button type="button" class="btn-s" data-skf="' + key + '"' + (SKF.st === key ? ' style="border-color:var(--brand);color:var(--brand-ink)"' : '') + '>' + (key ? stName[key] : '全部') + ' ' + n + '</button>'; };
-      h += '<div class="card pad"><div class="blk-t">技能明细<span class="sp"></span><span style="display:flex;gap:6px">' + chip('', rows.length) + chip('ok', cnt.ok) + chip('miss', cnt.miss) + chip('wait', cnt.wait) + chip('todo', cnt.todo) + '</span></div>' +
+      h += '<div class="card pad"><div class="blk-t">技能明细</div>' +
+        '<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:0 0 10px">' +
+          courseBox(rows.map(function (r) { return r.course; }), SKF.course, 'skfc') +
+          statusBox(stName, cnt, pool.length, SKF.st, 'skfst') + '</div>' +
         '<table class="tbl2"><thead><tr><th style="width:32%">技能</th><th>达成情况</th><th>来自任务</th><th>评价时间</th><th>操作</th></tr></thead><tbody>' +
         (shown.map(function (r) {
           return '<tr><td><b style="font-weight:600">' + esc(r.name) + '</b>' + (r.times > 1 ? '<div style="font-size:11.5px;color:var(--muted);margin-top:2px">已评价 ' + r.times + ' 次，任一次达成即达成</div>' : '') + '</td>' +
@@ -383,7 +419,9 @@
 
   function render() {
     var v = location.hash.slice(1);
-    document.getElementById('body').innerHTML = v === 'records' ? viewRecords() : v === 'feedback' ? viewFeedback() : v === 'resources' ? viewResources() : v === 'skills' ? viewSkills() : v === 'kps' ? viewKps() : viewHome();
+    var body = document.getElementById('body');
+    body.innerHTML = v === 'records' ? viewRecords() : v === 'feedback' ? viewFeedback() : v === 'resources' ? viewResources() : v === 'skills' ? viewSkills() : v === 'kps' ? viewKps() : viewHome();
+    if (TK.bindSearchSelect) TK.bindSearchSelect(body);   // 课程搜索下拉与教师端资料库共用同一组件
   }
   var body = document.getElementById('body');
   body.addEventListener('click', function (e) {
@@ -391,10 +429,14 @@
     if ((t = e.target.closest('[data-period]'))) { period = t.getAttribute('data-period'); off = 0; render(); }
     if ((t = e.target.closest('[data-off]')) && !t.disabled) { var o = +t.getAttribute('data-off'); off = o === 0 ? 0 : off + o; render(); }
     if ((t = e.target.closest('[data-page]'))) { page = +t.getAttribute('data-page'); render(); }
-    if ((t = e.target.closest('[data-kpf]'))) { KPF.st = t.getAttribute('data-kpf'); render(); }
-    if ((t = e.target.closest('[data-skf]'))) { SKF.st = t.getAttribute('data-skf'); render(); }
+    if ((t = e.target.closest('[data-skfc-clear]'))) { SKF.course = ''; render(); }
+    if ((t = e.target.closest('[data-kpfc-clear]'))) { KPF.course = ''; render(); }
   });
   body.addEventListener('change', function (e) {
+    if (e.target.hasAttribute('data-skfst')) { SKF.st = e.target.value; page = 1; render(); return; }
+    if (e.target.hasAttribute('data-kpfst')) { KPF.st = e.target.value; page = 1; render(); return; }
+    if (e.target.hasAttribute('data-skfc')) { SKF.course = e.target.value.trim(); page = 1; render(); return; }
+    if (e.target.hasAttribute('data-kpfc')) { KPF.course = e.target.value.trim(); page = 1; render(); return; }
     var m = { rf: RF, ef: EF, lf: LF };
     for (var k in m) { var f = e.target.getAttribute('data-' + k); if (f) { m[k][f] = e.target.value; page = 1; render(); return; } }
   });

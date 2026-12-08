@@ -72,6 +72,18 @@
 .hours .v small{font-size:13px;font-weight:400;margin-left:4px}
 .empty3{font-size:12.5px;color:var(--muted);padding:18px 0;text-align:center}
 svg text{font-family:inherit}
+/* 自定义图表悬浮卡片（2026-12-08）：鼠标移上立即弹出，按系列分列数值、色块对应图例，替代原生 title */
+.chtip{position:fixed;z-index:9998;pointer-events:none;background:var(--card);color:var(--ink);border:1px solid var(--rule);
+  border-radius:10px;padding:9px 12px;min-width:150px;max-width:260px;box-shadow:0 10px 30px -8px rgba(20,16,40,.22);
+  opacity:0;transition:opacity .12s;font-size:12px}
+.chtip.on{opacity:1}
+.chtip .cht{font-weight:700;font-size:12.5px;margin-bottom:5px;color:var(--ink)}
+.chtip .chr{display:flex;align-items:center;gap:6px;line-height:1.9;white-space:nowrap}
+.chtip .chr i{width:9px;height:9px;border-radius:2px;flex:none}
+.chtip .chr .n{color:var(--ink-2)}
+.chtip .chr .v{margin-left:auto;font-weight:700;font-family:var(--mono);padding-left:14px;color:var(--ink)}
+.chtip .chn{font-size:11px;color:var(--muted);margin-top:5px;border-top:1px solid var(--rule);padding-top:5px;white-space:normal}
+[data-tip]{cursor:default}
 @media (max-width:1100px){.kpis,.grid4{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
 </style>
 </head>
@@ -86,10 +98,10 @@ svg text{font-family:inherit}
 <script src="js/mock-data.js?v=4"></script>
 <script src="js/permission.js"></script>
 <script src="js/common.js"></script>
-<script src="js/proto-notes.js?v=2"></script>
+<script src="js/proto-notes.js?v=7"></script>
 <script src="js/assess-data.js"></script>
 <script src="js/teacher-kit.js"></script>
-<script src="js/teach-reach.js?v=4"></script>
+<script src="js/teach-reach.js?v=5"></script>
 <script>
 (function () {
   'use strict';
@@ -97,6 +109,37 @@ svg text{font-family:inherit}
   var esc = TK.esc, S = TK.load(), E = S.edu;
   var C = ['#4f7cff', '#22c55e', '#f59e0b', '#ef4444', '#8b5cf6'];
   var F = { p: 'term', off: 0, scope: '', trend: 0 };
+
+  /* 自定义图表悬浮卡片（2026-12-08）：替代原生 title（黑气泡停留久、不易察觉）。
+     元素带 data-tip="<卡片HTML>"，鼠标移上立即弹出白底卡片、跟随移动。
+     chartTipHTML(title, rows, note) 统一生成卡片内容，rows=[[名称, 数值, 颜色?], ...]。 */
+  function chartTipHTML(title, rows, note) {
+    var h = '<div class="cht">' + esc(title) + '</div>';
+    (rows || []).forEach(function (r) {
+      h += '<div class="chr">' + (r[2] ? '<i style="background:' + esc(r[2]) + '"></i>' : '<i style="background:transparent"></i>') +
+        '<span class="n">' + esc(r[0]) + '</span><span class="v">' + esc(r[1]) + '</span></div>';
+    });
+    if (note) h += '<div class="chn">' + esc(note) + '</div>';
+    return h;
+  }
+  var chTip = null, chTipOn = false;
+  function ensureChartTip() {
+    if (chTip) return chTip;
+    chTip = document.createElement('div'); chTip.className = 'chtip'; document.body.appendChild(chTip);
+    document.addEventListener('mousemove', function (e) {
+      var t = e.target.closest ? e.target.closest('[data-tip]') : null;
+      if (!t) { if (chTipOn) { chTip.classList.remove('on'); chTipOn = false; } return; }
+      var html = t.getAttribute('data-tip');
+      if (chTip.innerHTML !== html) chTip.innerHTML = html;
+      if (!chTipOn) { chTip.classList.add('on'); chTipOn = true; }
+      var x = e.clientX + 16, y = e.clientY + 14, w = chTip.offsetWidth, h = chTip.offsetHeight;
+      if (x + w > window.innerWidth - 8) x = e.clientX - w - 14;
+      if (y + h > window.innerHeight - 8) y = e.clientY - h - 12;
+      chTip.style.left = Math.max(8, x) + 'px'; chTip.style.top = Math.max(8, y) + 'px';
+    });
+    return chTip;
+  }
+  ensureChartTip();
   // 专业负责人（没有教务维护权限）：只看自己负责的专业（含下级），不提供「全校」
   var LEAD = (function () {
     var c = DEMO.getState(), id = UI.currentIdentity(c);
@@ -150,11 +193,14 @@ svg text{font-family:inherit}
     return d10(r.a) + ' ~ ' + d10(new Date(r.b - 864e5));
   }
   var UNIT = { week: '周', month: '月', term: '学期', year: '学年' };
-  // 趋势图的时间刻度：周按天、月按周、学期 / 学年按月
-  function buckets(r) {
+  // 趋势图的时间刻度：周按天、月按周、学期 / 学年按月；monthByDay=true 时「月」也按天（第6模块达成趋势专用）
+  function buckets(r, monthByDay) {
     var out = [], a = new Date(r.a);
-    if (F.p === 'week') { for (var i = 0; i < 7; i++) { var x = new Date(a); x.setDate(a.getDate() + i); var y = new Date(x); y.setDate(x.getDate() + 1); out.push({ a: x, b: y, l: (x.getMonth() + 1) + '/' + x.getDate() }); } }
-    else if (F.p === 'month') { var s = new Date(a), n = 1; while (s < r.b) { var e = new Date(s); e.setDate(s.getDate() + 7); if (e > r.b) e = new Date(r.b); out.push({ a: new Date(s), b: e, l: '第' + (n++) + '周' }); s = e; } }
+    if (F.p === 'week' || (monthByDay && F.p === 'month')) {
+      var s = new Date(a);
+      while (s < r.b) { var e = new Date(s); e.setDate(s.getDate() + 1); if (e > r.b) e = new Date(r.b); out.push({ a: new Date(s), b: e, l: (s.getMonth() + 1) + '/' + s.getDate() }); s = e; }
+    }
+    else if (F.p === 'month') { var s2 = new Date(a), n = 1; while (s2 < r.b) { var e2 = new Date(s2); e2.setDate(s2.getDate() + 7); if (e2 > r.b) e2 = new Date(r.b); out.push({ a: new Date(s2), b: e2, l: '第' + (n++) + '周' }); s2 = e2; } }
     else { var m = new Date(a.getFullYear(), a.getMonth(), 1); while (m < r.b) { var nx = new Date(m.getFullYear(), m.getMonth() + 1, 1); out.push({ a: m < r.a ? r.a : m, b: nx > r.b ? r.b : nx, l: (m.getMonth() + 1) + '月' }); m = nx; } }
     return out;
   }
@@ -227,15 +273,18 @@ svg text{font-family:inherit}
     g += '<polygon points="' + dims.map(function (d, i) { return pt(i, d.v).join(','); }).join(' ') + '" fill="rgba(79,124,255,.18)" stroke="#4f7cff" stroke-width="2"/>';
     return '<svg viewBox="0 0 320 250" width="100%" role="img">' + g + '</svg>';
   }
-  function groupBars(groups, names) {
+  function groupBars(groups, names, fixedMax) {
     var W = 520, H = 210, L = 28, B = 30, T = 16, mx = 1;
     groups.forEach(function (g) { g.v.forEach(function (v) { if (v > mx) mx = v; }); });
-    mx = Math.ceil(mx / 5) * 5;
+    mx = fixedMax || Math.ceil(mx / 5) * 5;
     var gw = (W - L - 10) / Math.max(1, groups.length), bw = Math.min(14, (gw - 16) / names.length), y = function (v) { return T + (H - T - B) * (1 - v / mx); }, g = '';
     for (var k = 0; k <= 5; k++) { var vv = mx * k / 5; g += '<line x1="' + L + '" x2="' + (W - 10) + '" y1="' + y(vv) + '" y2="' + y(vv) + '" stroke="var(--rule)" stroke-dasharray="' + (k ? '3 3' : '') + '"/><text x="' + (L - 6) + '" y="' + (y(vv) + 4) + '" text-anchor="end" font-size="10" fill="var(--muted)">' + vv + '</text>'; }
     groups.forEach(function (gr, i) {
       var x0 = L + gw * i + (gw - bw * names.length - 4 * (names.length - 1)) / 2;
-      gr.v.forEach(function (v, j) { var x = x0 + j * (bw + 4); g += '<rect x="' + x + '" y="' + y(v) + '" width="' + bw + '" height="' + (H - B - y(v)) + '" rx="3" fill="' + C[j] + '"><title>' + esc(gr.l + ' · ' + names[j] + '：' + v) + '</title></rect><text x="' + (x + bw / 2) + '" y="' + (y(v) - 4) + '" text-anchor="middle" font-size="10" fill="var(--ink-2)">' + v + '</text>'; });
+      var tip = chartTipHTML(gr.l, gr.v.map(function (v, j) { return [names[j], v, C[j]]; }));
+      // 透明热区覆盖整组柱子，鼠标移到这一组任意位置都显示同一张卡片（参考各专业教学规模对比的交互）
+      g += '<rect x="' + (L + gw * i) + '" y="' + T + '" width="' + gw + '" height="' + (H - B - T) + '" fill="transparent" data-tip="' + esc(tip) + '"/>';
+      gr.v.forEach(function (v, j) { var x = x0 + j * (bw + 4); g += '<rect x="' + x + '" y="' + y(v) + '" width="' + bw + '" height="' + (H - B - y(v)) + '" rx="3" fill="' + C[j] + '" pointer-events="none"/><text x="' + (x + bw / 2) + '" y="' + (y(v) - 4) + '" text-anchor="middle" font-size="10" fill="var(--ink-2)" pointer-events="none">' + v + '</text>'; });
       g += '<text x="' + (L + gw * i + gw / 2) + '" y="' + (H - 10) + '" text-anchor="middle" font-size="10.5" fill="var(--ink-2)">' + esc(gr.l.length > 7 ? gr.l.slice(0, 7) + '…' : gr.l) + '</text>';
     });
     return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img">' + g + '</svg>';
@@ -245,16 +294,11 @@ svg text{font-family:inherit}
     return '<div class="d ' + (d > 0 ? 'up' : d < 0 ? 'down' : 'flat') + '">较上' + UNIT[F.p] + ' ' + (d > 0 ? '↑ ' + d + (unit || '') : d < 0 ? '↓ ' + (-d) + (unit || '') : '持平') + '</div>';
   }
   function kpi(icon, bg, k, v, unit, dl, hint) { return '<div class="kpi"><span class="ic" style="background:' + bg + '">' + icon + '</span><div><div class="k">' + k + '</div><div class="v">' + v + (unit ? '<small>' + unit + '</small>' : '') + '</div>' + (dl || '') + (hint ? '<div style="font-size:11px;color:var(--muted);margin-top:2px">' + hint + '</div>' : '') + '</div></div>'; }
-  // 达成趋势详情：跳教学达成分析二级页的按周趋势（2026-12-07 起概览同为「本学期按周」，同窗口同刻度，详情为 6 曲线完整版）
+  // 达成趋势详情：跳教学达成详情「达成趋势」tab，粒度与概览联动（2026-12-07）：周→按天、月→按周、学期/学年→按月，6 曲线完整版
   function goTrend() {
-    var q = 'tab=trend&timeTab=semester' + (F.scope ? '&scope=' + encodeURIComponent(F.scope) : '');
+    var tt = F.p === 'week' ? 'week' : F.p === 'month' ? 'month' : 'semester';
+    var q = 'tab=trend&timeTab=' + tt + (F.scope ? '&scope=' + encodeURIComponent(F.scope) : '');
     return '<a class="lk" href="' + esc(UI.link('teachReachDetail.html?' + q, 'admin')) + '">详情 ›</a>';
-  }
-  // 最低课程入口（2026-12-07）：课程达成最低面板移除后保留文字入口，直接落到课程页签的「技能达成率升序 + 最低 2 门」
-  function lowCoursesLink() {
-    var p = F.p === 'week' ? 'week' : F.p === 'month' ? 'month' : F.p === 'year' ? 'year' : 'semester';
-    var q = 'tab=course&sort=rateAsc&top=2&timeTab=' + p + (F.scope ? '&scope=' + encodeURIComponent(F.scope) : '');
-    return '<a class="lk" href="' + esc(UI.link('teachReachDetail.html?' + q, 'admin')) + '">最低课程 ›</a>';
   }
   /* 详情入口（2026-12-06）：对齐上一版原型——跳独立数据明细页，不再本页抽屉。
      映射：key → [明细页, tab]；周期/专业随当前筛选一起带过去 */
@@ -263,7 +307,7 @@ svg text{font-family:inherit}
       activity: ['teacherDataDetail', 'active'], portrait: ['teacherDataDetail', 'portrait'], hours: ['teacherDataDetail', 'duration'], staff: ['teacherDataDetail', 'structure'],
       trend: ['teachingProcessDetail', 'prep'], types: ['teachingProcessDetail', 'prep'], risk: ['teachingRiskDetail', 'inactive'],
       major: ['teacherDataDetail', 'active'], majorFeedback: ['teachingProcessDetail', 'feedback'], majorEval: ['teachingProcessDetail', 'evaluate'], majorScale: ['courseStatisticsDetail', 'all'], lessons: ['courseStatisticsDetail', 'all'],
-      reach: ['teachReachDetail', 'course'], ability: ['teachReachDetail', 'ability'], teacherReach: ['teachReachDetail', 'teacher'], majorReach: ['teachReachDetail', 'course']
+      reach: ['teachReachDetail', 'course'], teacherReach: ['teachReachDetail', 'teacher'], majorReach: ['teachReachDetail', 'course']
     };
     var m = map[key] || ['teacherDataDetail', 'active'];
     var q = 'tab=' + encodeURIComponent(m[1]) + '&timeTab=' + (F.p === 'week' ? 'week' : F.p === 'month' ? 'month' : F.p === 'year' ? 'year' : 'semester') + (F.scope ? '&scope=' + encodeURIComponent(F.scope) : '');
@@ -383,13 +427,11 @@ svg text{font-family:inherit}
       var tq = TR.compute(S, SP, r), tr = tq.std.rate;   // 教学达成率（技能）：已达成人次 / 已提交且已评价人次（「需改进」= 未达成），标准与拓展都计入
       var kpAgg = TR.kpsAgg(S, SP, r.b, r.a), kq = TR.kpRate(kpAgg);   // 知识点漏斗需要 kpAgg 的明细（下发/已评价/掌握）
       var kpMarked = 0; kpAgg.rows.forEach(function (x) { kpMarked += x.c.ok + x.c.miss; });   // 已评价（掌握标注）知识点对数（ok+miss），页面措辞统一为「已评价」
-      var pr = prev(), ptq = TR.compute(S, SP, pr), pkq = TR.kpRate(TR.kpsAgg(S, SP, pr.b, pr.a));   // 上一周期：达成率环比
-      var hasPrev = ptq.std.rate != null || pkq.r != null;   // 上周期无任何评价时不显示环比行
       var ts = TR.teachScope(S, SP);   // 教学覆盖 / 拓展：标准要求（课程知识体系）vs 老师已教（已发布任务）
       // 第 6 块扩展小模块（2026-12-06）：过程漏斗 / 薄弱能力 / AI 质量 / 课程红黑榜 / 教师对比
       var SS = TR.submitStats(S, SP, r);
-      // 任务完成（2026-12-07）：不再用漏斗，改为提交进度 + 状态拆分；已提交含已退回，超时未交单列
-      var tTotal = SS.total || 0, tSub = Math.min(SS.submitted || 0, tTotal), tRet = Math.min(SS.returned || 0, tSub), tOver = Math.min(SS.overdue || 0, Math.max(0, tTotal - tSub)), tOk = Math.max(0, tSub - tRet), tNone = Math.max(0, tTotal - tSub - tOver);
+      // 任务完成情况（2026-12-08）：只分两种状态——已提交（含已退回）、未提交（含超时未交），与顶部「X / 总数 份已提交」同口径
+      var tTotal = SS.total || 0, tSub = Math.min(SS.submitted || 0, tTotal), tNot = Math.max(0, tTotal - tSub);
       // 四级漏斗「已提交」层：与 compute/kpsAgg 同一下发集合，逐「学生×考查项」对判定提交类记录（口径详见 TR.pairSubStats 注释，2026-12-07 抽为共享函数供评价过程明细同源）
       var fsub = TR.pairSubStats(S, SP, r);
       var kpMiss = kpMarked - kpAgg.issuedOk;   // 已评价中「未掌握」对数（ok+miss 之差）
@@ -398,37 +440,46 @@ svg text{font-family:inherit}
       var teachRates = Object.keys(tq.byTeacher).map(function (t) { var b = tq.byTeacher[t]; return { n: t, r: b.issuedRate, none: !b.pairs }; }).sort(function (a, b) { return (a.none ? 201 : a.r == null ? 101 : a.r) - (b.none ? 201 : b.r == null ? 101 : b.r); });
       // 各专业达成对比（复用 majorStats 已算的 achSk/achKp，与第 6 块同源下发口径），低者标红
       var majorAch = MS.slice().filter(function (m) { return m.achSk != null || m.achKp != null; }).sort(function (a, b) { return (a.achSk == null ? 101 : a.achSk) - (b.achSk == null ? 101 : b.achSk); }).slice(0, 4);
-      // 本学期按周达成趋势（2026-12-07 由按月改为按周：与详情页 teach-quality「本学期 · 按周趋势」同窗口同刻度，点「详情」即同一条曲线的完整呈现；旧文案「本学年」系误写，窗口实为本学期）
-      var termRg = (function () { var t = E.terms.filter(function (x) { return x.year + ' ' + x.term === TK.TERM; })[0]; if (!t) return null; var a = new Date(t.start + 'T00:00:00'), b = new Date(t.end + 'T23:59:59'), now = new Date(); return { a: a, b: b < now ? b : now }; })();   // 截至今日，与详情页 termRange 一致
-      var trendM = [], trendSk = [], trendKp = [];
-      if (termRg) for (var ws = new Date(termRg.a), wn = 0; ws < termRg.b; ws.setDate(ws.getDate() + 7)) {
-        var we = new Date(ws.getTime() + 7 * 864e5); if (we > termRg.b) we = new Date(termRg.b.getTime() + 1);
-        var rr = TR.compute(S, SP, { a: termRg.a, b: we }), kk = TR.kpRate(TR.kpsAgg(S, SP, we));
-        wn++; trendM.push(wn === 1 || wn % 2 ? '第' + wn + '周' : ''); trendSk.push(rr.std.rate == null ? 0 : rr.std.rate); trendKp.push(kk.r == null ? 0 : kk.r);   // 迷你图隔周标一个刻度，避免拥挤
-      }
+      // 达成趋势（2026-12-08）：跟随当前范围 r，刻度密度 = 周按天 / 月按天 / 学期、学年按月；月按天约 30 刻度，标签按步长采样避免拥挤
+      var tBk = buckets(r, true), trendM = [], trendSk = [], trendKp = [];
+      tBk.forEach(function (bk, i) {
+        var rr = TR.compute(S, SP, { a: r.a, b: bk.b }), kk = TR.kpRate(TR.kpsAgg(S, SP, bk.b));
+        trendM.push(bk.l); trendSk.push(rr.std.rate == null ? 0 : rr.std.rate); trendKp.push(kk.r == null ? 0 : kk.r);
+      });
       // 紧凑迷你折线（四栏小面板用）
       var miniLine = function (series, labels) {
-        var W = 210, H = 92, L = 22, B = 18, T = 8;
-        var x = function (i) { return L + (W - L - 6) * (labels.length > 1 ? i / (labels.length - 1) : 0.5); }, y = function (v) { return T + (H - T - B) * (1 - v / 100); };
+        var dense = labels.length > 12;   // 按天：全量刻度斜排（同教学趋势图）；viewBox 用实宽，避免被放大导致字号虚胖、刻度重叠
+        var W = dense ? 460 : 240, H = dense ? 150 : 112, L = dense ? 34 : 30, B = dense ? 56 : 22, T = 10;
+        var x = function (i) { return L + (W - L - 8) * (labels.length > 1 ? i / (labels.length - 1) : 0.5); }, y = function (v) { return T + (H - T - B) * (1 - v / 100); };
         var g = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto" role="img" aria-label="达成趋势迷你图">';
-        [0, 50, 100].forEach(function (v) { g += '<line x1="' + L + '" x2="' + (W - 6) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--rule-2)" stroke-dasharray="2 2"/><text x="' + (L - 4) + '" y="' + (y(v) + 3) + '" text-anchor="end" font-size="9" fill="var(--muted)">' + v + '</text>'; });
+        [0, 50, 100].forEach(function (v) { g += '<line x1="' + L + '" x2="' + (W - 8) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--rule-2)" stroke-dasharray="2 2"/><text x="' + (L - 5) + '" y="' + (y(v) + 4) + '" text-anchor="end" font-size="11" fill="var(--muted)">' + v + '</text>'; });
         series.forEach(function (sr) {
-          g += '<polyline fill="none" stroke="' + sr.c + '" stroke-width="2" points="' + sr.v.map(function (v, i) { return x(i) + ',' + y(v); }).join(' ') + '"/>';
-          sr.v.forEach(function (v, i) { g += '<circle cx="' + x(i) + '" cy="' + y(v) + '" r="2.2" fill="' + sr.c + '"><title>' + esc(sr.n + ' · ' + labels[i] + '：' + v + '%') + '</title></circle>'; });
+          g += '<polyline fill="none" stroke="' + sr.c + '" stroke-width="' + (dense ? 2 : 2.4) + '" points="' + sr.v.map(function (v, i) { return x(i) + ',' + y(v); }).join(' ') + '" pointer-events="none"/>';
+          sr.v.forEach(function (v, i) { g += '<circle cx="' + x(i) + '" cy="' + y(v) + '" r="' + (dense ? 2.4 : 3) + '" fill="' + sr.c + '" pointer-events="none"/>'; });
         });
-        labels.forEach(function (l, i) { g += '<text x="' + x(i) + '" y="' + (H - 4) + '" text-anchor="middle" font-size="9" fill="var(--muted)">' + esc(l) + '</text>'; });
+        labels.forEach(function (l, i) {
+          if (!l) return;
+          g += dense
+            ? '<text x="' + x(i) + '" y="' + (H - B + 13) + '" transform="rotate(-45 ' + x(i) + ' ' + (H - B + 13) + ')" text-anchor="end" font-size="9" fill="var(--muted)" pointer-events="none">' + esc(l) + '</text>'
+            : '<text x="' + x(i) + '" y="' + (H - 5) + '" text-anchor="middle" font-size="11" fill="var(--muted)" pointer-events="none">' + esc(l) + '</text>';
+          var tip = chartTipHTML(l, series.map(function (sr) { return [sr.n, sr.v[i] + '%', sr.c]; }));
+          g += '<rect x="' + (x(i) - (dense ? 4 : 9)) + '" y="' + T + '" width="' + (dense ? 8 : 18) + '" height="' + (H - T - B + 4) + '" fill="transparent" data-tip="' + esc(tip) + '"/>';
+        });
         return g + '</svg>';
       };
       /* 漏斗图（2026-12-07 调整）：梯形宽度按「该级 ÷ 下发」的真实比例绘制，不再按层级等距收窄
          技能 / 知识点各一条；任务完成不再使用漏斗 */
-      var funnelSVG = function (vals, den) {
+      var funnelSVG = function (vals, den, name) {
         var W = 150, H = 30, gap = 3, maxW = W, minW = 26;
         var wOf = function (val) { var r = den ? Math.max(0, Math.min(1, val / den)) : 0; return Math.round(minW + (maxW - minW) * r); };
         var out = '<svg viewBox="0 0 ' + (W + 4) + ' ' + (vals.length * (H + gap)) + '" style="width:' + (W + 4) + 'px;height:auto;flex:none" role="img" aria-label="漏斗图">';
         vals.forEach(function (v, i) {
           var topW = wOf(v.val), botW = i + 1 < vals.length ? wOf(vals[i + 1].val) : topW;
           var x1 = (W - topW) / 2, x2 = W - x1, x3 = W - (W - botW) / 2, x4 = (W - botW) / 2, y = i * (H + gap);
-          out += '<polygon points="' + x1 + ',' + y + ' ' + x2 + ',' + y + ' ' + x3 + ',' + (y + H) + ' ' + x4 + ',' + (y + H) + '" fill="' + v.color + '" opacity="' + (0.55 + 0.15 * i) + '"/>';
+          var pct = den ? Math.round(v.val * 100 / den) : 0;
+          var stepConv = i ? (vals[i - 1].val ? Math.round(v.val * 100 / vals[i - 1].val) : 0) + '%' : '—';
+          var tip = chartTipHTML((name || '评价') + ' · ' + v.label, [['本级数值', v.val, v.color], ['占下发', pct + '%'], ['级间转化', stepConv]], '链条：下发 → 已提交 → 已评价 → 达成/掌握');
+          out += '<polygon points="' + x1 + ',' + y + ' ' + x2 + ',' + y + ' ' + x3 + ',' + (y + H) + ' ' + x4 + ',' + (y + H) + '" fill="' + v.color + '" opacity="' + (0.55 + 0.15 * i) + '" data-tip="' + esc(tip) + '"/>';
           out += '<text x="' + (W / 2) + '" y="' + (y + H / 2 + 4) + '" text-anchor="middle" font-size="11" font-weight="600" fill="#1f2937">' + esc(v.val) + '</text>';
         });
         return out + '</svg>';
@@ -452,59 +503,56 @@ svg text{font-family:inherit}
         return '<span style="color:' + c + '">' + (d > 0 ? '↑' : d < 0 ? '↓' : '') + (d ? Math.abs(d) + 'pt' : '持平') + '</span>';
       };
       // 首页第 6 块只放三个总览卡（覆盖率 / 达成率 / 拓展）；达成趋势 6 线与分档分布只在详情页展示（2026-11-25 去重）
-      var TIP_ALL = '教学覆盖率 = 老师已教内容覆盖课程标准要求的比例；教学达成率 = 已达成人次 /（下发技能或知识点 × 接收学生数），未评价按未达成计（标准与拓展都计入）；教学拓展情况 = 老师在标准之外多教的内容。全校汇总按课程计划（老师 × 班级）聚合，与教师端课程卡、学生端成长中心、二级详情页同源口径。';
-      h += '<div class="db-sec"><div class="db-st"><span class="no">6</span>教学效果统计' + qm(TIP_ALL) + '<span class="sp"></span><span style="display:flex;gap:12px;align-items:center">' + lowCoursesLink() + more('reach', '查看详情') + '</span></div>' +
+      h += '<div class="db-sec"><div class="db-st"><span class="no">6</span>教学效果统计<span class="sp"></span>' + more('reach', '查看详情') + '</div>' +
         '<div class="grid2" style="grid-template-columns:repeat(3,1fr);margin-bottom:14px">' +
-          '<div class="panel2"><div class="ph2">教学覆盖率' + qm('口径：老师已教内容覆盖课程标准要求的比例 = |已教 ∩ 标准| ÷ |标准|；标准要求 = 课程关联知识体系的技能 / 知识点全集，已教 = 全部发布任务的考查项。当前覆盖：技能 ' + ts.skCovered + ' / ' + ts.stdSk + ' · 知识点 ' + ts.kpCovered + ' / ' + ts.stdKp) + '</div>' +
+          '<div class="panel2"><div class="ph2">教学覆盖率' + qm('老师有没有把课程标准要求的技能、知识点都教到。百分比 = 已教到的 ÷ 要求教的。当前覆盖：技能 ' + ts.skCovered + ' / ' + ts.stdSk + ' · 知识点 ' + ts.kpCovered + ' / ' + ts.stdKp + '。') + '</div>' +
             '<div style="font-size:19px;font-weight:700;color:var(--ink)"><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:' + CS + ';margin-right:6px"></i>技能 <b style="color:var(--brand-ink)">' + (ts.skCoverRate == null ? '—' : ts.skCoverRate + '%') + '</b><span style="color:var(--muted);font-weight:400;margin:0 10px">·</span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:' + CK + ';margin-right:6px"></i>知识点 <b style="color:var(--brand-ink)">' + (ts.kpCoverRate == null ? '—' : ts.kpCoverRate + '%') + '</b></div>' +
             '</div>' +
-          '<div class="panel2"><div class="ph2">教学达成率' + qm('口径：已达成人次 /（下发技能或知识点 × 接收学生数），未评价按未达成计，标准与拓展都计入；与教师端课程卡、学生端成长中心同源。技能看老师确认通过的证据（合格 = 达成、需改进 = 未达成），知识点看最近一次老师确认评价的掌握标注。右上角为较上一周期的百分点变化，无上周期数据时隐藏') + (hasPrev ? '<span class="sp"></span><span style="font-size:11px;font-weight:400;color:var(--muted)">较上' + UNIT[F.p] + ' 技能 ' + dl(tr, ptq.std.rate) + ' · 知识点 ' + dl(kq.r, pkq.r) + '</span>' : '') + '</div>' +
+          '<div class="panel2"><div class="ph2">教学达成率' + qm('学生学得怎么样。百分比 = 达成的人次 ÷（要求学的项数 × 学生人数），还没评价的按未达成算。技能看老师确认的评价，知识点看老师最近标注的掌握情况。') + '</div>' +
             '<div style="font-size:19px;font-weight:700;color:var(--ink)"><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:' + CS + ';margin-right:6px"></i>技能 <b style="color:var(--brand-ink)">' + (tr == null ? '—' : tr + '%') + '</b><span style="color:var(--muted);font-weight:400;margin:0 10px">·</span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:' + CK + ';margin-right:6px"></i>知识点 <b style="color:var(--brand-ink)">' + (kq.r == null ? '—' : kq.r + '%') + '</b></div>' +
             '</div>' +
-          '<div class="panel2"><div class="ph2">教学拓展情况' + qm('口径：老师在课程标准要求之外多教的内容 = |已教 − 标准|（差集）；拓展内容计入达成率，但不计入覆盖率分母') + '</div>' +
+          '<div class="panel2"><div class="ph2">教学拓展情况' + qm('老师有没有教课程标准之外的内容（如结合行业新变化补充的）。这些算进达成率，但不算进「要求教的总数」。') + '</div>' +
             '<div style="font-size:19px;font-weight:700;color:var(--ink)">技能 <b style="color:' + (ts.extSk ? 'var(--brand-ink)' : 'var(--muted)') + '">' + ts.extSk + '</b> 项<span style="color:var(--muted);font-weight:400;margin:0 10px">·</span>知识点 <b style="color:' + (ts.extKp ? 'var(--brand-ink)' : 'var(--muted)') + '">' + ts.extKp + '</b> 个</div>' +
             '</div>' +
         '</div>' +
-        // ① 评价覆盖（2026-12-07）：技能 / 知识点各一条漏斗；任务改为提交进度与状态拆分，不再用漏斗
-        '<div class="panel2" style="margin-bottom:12px"><div class="ph2">评价覆盖' + qm('技能与知识点各一条漏斗，链条均为「下发 → 已提交 → 已评价 → 达成/掌握」；知识点的已评价 = 老师随提交评价写入的掌握标注（标注即评价），与技能评价同源。任务完成不是漏斗，改用提交进度与状态拆分。两条漏斗量纲不同（学生×技能对 / 下发知识点×学生），分开看、不横向比较宽度；每级右侧百分比 = 该级 ÷ 下发，梯形宽度也按该比例绘制；级别之间另附级间转化率。') + '</div>' +
+        // ① 教学达成过程（2026-12-08 由「评价覆盖」改名，漏斗画的是下发→提交→评价→达成全链，不以中间环节命名）：技能 / 知识点各一条漏斗；任务改为提交进度与状态拆分
+        '<div class="panel2" style="margin-bottom:12px"><div class="ph2">教学达成过程</div>' +
           '<div class="grid2" style="grid-template-columns:repeat(3,1fr)">' +
             '<div style="display:flex;gap:8px;align-items:center">' +
-              funnelSVG([{ label: '下发', val: tq.issuedPairs, color: '#dfe8ff' }, { label: '已提交', val: fsub.skSub, color: '#aac3ff' }, { label: '已评价', val: tq.pairs, color: '#7aa2ff' }, { label: '达成', val: tq.std.ok, color: '#22c55e' }], tq.issuedPairs) +
+              funnelSVG([{ label: '下发', val: tq.issuedPairs, color: '#dfe8ff' }, { label: '已提交', val: fsub.skSub, color: '#aac3ff' }, { label: '已评价', val: tq.pairs, color: '#7aa2ff' }, { label: '达成', val: tq.std.ok, color: '#22c55e' }], tq.issuedPairs, '技能') +
               '<div style="flex:1;min-width:0">' +
-                '<div style="font-size:11.5px;font-weight:600;color:var(--ink-2);margin-bottom:4px">技能评价 <span style="font-weight:400;color:var(--muted)">· 学生×技能对</span></div>' +
+                '<div style="font-size:11.5px;font-weight:600;color:var(--ink-2);margin-bottom:4px">技能 <span style="font-weight:400;color:var(--muted)">· 学生×技能对</span></div>' +
                 funnelLegend([{ label: '下发', val: tq.issuedPairs, color: '#dfe8ff' }, { label: '已提交', val: fsub.skSub, color: '#aac3ff' }, { label: '已评价', val: tq.pairs, color: '#7aa2ff' }, { label: '达成', val: tq.std.ok, color: '#22c55e' }], tq.issuedPairs) +
-                '<div style="font-size:10.5px;color:var(--muted);margin-top:4px;line-height:1.6">已评价中达成 ' + tq.std.ok + ' · 未达成 ' + (tq.pairs - tq.std.ok) + '；未提交 ' + (fsub.skIss - fsub.skSub) + ' · 已提交待评价 ' + (fsub.skSub - tq.pairs) + '<br>级间转化：下发→已提交 ' + conv(fsub.skSub, tq.issuedPairs) + ' · 已提交→已评价 ' + conv(tq.pairs, fsub.skSub) + ' · 已评价→达成 ' + conv(tq.std.ok, tq.pairs) + '</div>' +
               '</div>' +
             '</div>' +
             '<div style="display:flex;gap:8px;align-items:center">' +
-              funnelSVG([{ label: '下发', val: kpAgg.issuedDen, color: '#fde68a' }, { label: '已提交', val: fsub.kpSub, color: '#fbda62' }, { label: '已评价', val: kpMarked, color: '#fbbf24' }, { label: '掌握', val: kpAgg.issuedOk, color: '#f59e0b' }], kpAgg.issuedDen) +
+              funnelSVG([{ label: '下发', val: kpAgg.issuedDen, color: '#fde68a' }, { label: '已提交', val: fsub.kpSub, color: '#fbda62' }, { label: '已评价', val: kpMarked, color: '#fbbf24' }, { label: '掌握', val: kpAgg.issuedOk, color: '#f59e0b' }], kpAgg.issuedDen, '知识点') +
               '<div style="flex:1;min-width:0">' +
-                '<div style="font-size:11.5px;font-weight:600;color:var(--ink-2);margin-bottom:4px">知识点评价 <span style="font-weight:400;color:var(--muted)">· 下发知识点×学生</span></div>' +
+                '<div style="font-size:11.5px;font-weight:600;color:var(--ink-2);margin-bottom:4px">知识点 <span style="font-weight:400;color:var(--muted)">· 下发知识点×学生</span></div>' +
                 funnelLegend([{ label: '下发', val: kpAgg.issuedDen, color: '#fde68a' }, { label: '已提交', val: fsub.kpSub, color: '#fbda62' }, { label: '已评价', val: kpMarked, color: '#fbbf24' }, { label: '掌握', val: kpAgg.issuedOk, color: '#f59e0b' }], kpAgg.issuedDen) +
-                '<div style="font-size:10.5px;color:var(--muted);margin-top:4px;line-height:1.6">已评价中掌握 ' + kpAgg.issuedOk + ' · 未掌握 ' + kpMiss + '；未提交 ' + (kpAgg.issuedDen - fsub.kpSub) + ' · 已提交待评价 ' + (fsub.kpSub - kpMarked) + '<br>级间转化：下发→已提交 ' + conv(fsub.kpSub, kpAgg.issuedDen) + ' · 已提交→已评价 ' + conv(kpMarked, fsub.kpSub) + ' · 已评价→掌握 ' + conv(kpAgg.issuedOk, kpMarked) + '</div>' +
               '</div>' +
             '</div>' +
             '<div style="flex:1;min-width:0">' +
-              '<div style="font-size:11.5px;font-weight:600;color:var(--ink-2);margin-bottom:2px">任务完成 <span style="font-weight:400;color:var(--muted)">· 单位：份</span></div>' +
+              '<div style="font-size:11.5px;font-weight:600;color:var(--ink-2);margin-bottom:2px">任务完成情况 <span style="font-weight:400;color:var(--muted)">· 单位：份</span></div>' +
               '<div style="display:flex;align-items:baseline;gap:6px;margin-bottom:6px"><b style="font-size:20px;color:var(--brand-ink)">' + tSub + '</b><span style="font-size:11.5px;color:var(--muted)">/ ' + tTotal + ' 份已提交</span></div>' +
               '<div style="display:flex;height:14px;border-radius:4px;overflow:hidden;background:#eef2f8">' +
-                '<span style="width:' + (tTotal ? tOk * 100 / tTotal : 0) + '%;background:#22c55e"></span>' +
-                '<span style="width:' + (tTotal ? tRet * 100 / tTotal : 0) + '%;background:#f59e0b"></span>' +
-                '<span style="width:' + (tTotal ? tOver * 100 / tTotal : 0) + '%;background:#ef4444"></span>' +
-                '<span style="width:' + (tTotal ? tNone * 100 / tTotal : 0) + '%;background:#e5e7eb"></span>' +
+                '<span style="width:' + (tTotal ? tSub * 100 / tTotal : 0) + '%;background:#22c55e" data-tip="' + esc(chartTipHTML('已提交', [['份数', tSub + ' 份', '#22c55e'], ['占应提交', (tTotal ? Math.round(tSub * 100 / tTotal) : 0) + '%']], '含已退回的提交')) + '"></span>' +
+                '<span style="width:' + (tTotal ? tNot * 100 / tTotal : 0) + '%;background:#e5e7eb" data-tip="' + esc(chartTipHTML('未提交', [['份数', tNot + ' 份', '#e5e7eb'], ['占应提交', (tTotal ? Math.round(tNot * 100 / tTotal) : 0) + '%']], '含超时未交')) + '"></span>' +
               '</div>' +
-              '<div style="font-size:10.5px;color:var(--muted);line-height:1.7;margin-top:6px">提交率 <b style="color:var(--ink)">' + (tTotal ? Math.round(tSub * 100 / tTotal) : 0) + '%</b> · 已提交未退回 ' + tOk + ' · 已退回 ' + tRet + '<br>超时未交 ' + tOver + ' · 未提交 ' + tNone + '</div>' +
+              '<div style="display:flex;flex-wrap:wrap;gap:3px 10px;font-size:10.5px;color:var(--muted);margin-top:6px">' +
+                '<span><i style="display:inline-block;width:7px;height:7px;border-radius:2px;background:#22c55e;margin-right:3px"></i>已提交 ' + tSub + '</span>' +
+                '<span><i style="display:inline-block;width:7px;height:7px;border-radius:2px;background:#e5e7eb;margin-right:3px"></i>未提交 ' + tNot + '</span>' +
+              '</div>' +
             '</div>' +
           '</div>' +
-          '<div style="font-size:11.5px;color:var(--muted);margin-top:10px;border-top:1px solid var(--rule-2);padding-top:8px">技能评价覆盖 ' + (tq.issuedPairs ? Math.round(tq.pairs * 100 / tq.issuedPairs) : 0) + '%、知识点评价覆盖 ' + (kpAgg.issuedDen ? Math.round(kpMarked * 100 / kpAgg.issuedDen) : 0) + '%；任务提交率 ' + (tTotal ? Math.round(tSub * 100 / tTotal) : 0) + '%。</div>' +
         '</div>' +
         // ② 各专业达成 / ③ 达成趋势（两栏并排；课程达成最低已下沉到课程明细页的排序/最低筛选，2026-12-07 移除）
         '<div class="grid2" style="grid-template-columns:repeat(2,1fr)">' +
-          '<div class="panel2"><div class="ph2">各专业达成对比' + qm('按专业汇总其课程计划的下发口径达成率，技能/知识点双条，低的排前；口径同第 6 块 = 已达成人次 /（下发技能或知识点 × 接收学生数），未评价按未达成计。用于校级横向定位薄弱专业，点详情看课程明细') + '<span class="sp"></span>' + more('majorReach', '详情') + '</div>' +
-            (majorAch.length ? majorAch.map(function (m) { return '<div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px;line-height:2"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(m.name) + '</span><span style="white-space:nowrap"><span style="color:var(--brand-ink)">' + (m.achSk == null ? '—' : m.achSk + '%') + '</span><span style="color:var(--muted);margin:0 4px">·</span><span style="color:' + (m.achKp != null && m.achKp < 60 ? 'var(--crit)' : 'var(--brand-ink)') + '">' + (m.achKp == null ? '—' : m.achKp + '%') + '</span></span></div>'; }).join('') : '<div style="font-size:12px;color:var(--muted)">暂无专业达成数据</div>') +
-            '<div style="font-size:11px;color:var(--muted);margin-top:4px">左：技能 · 右：知识点</div></div>' +
-          '<div class="panel2"><div class="ph2">达成趋势' + qm('本学期按周的累计达成率（与详情页「教学达成分析」趋势同窗口同刻度，迷你图隔周标一个刻度）：每个刻度统计截至当周末的达成情况，分母 = 下发技能或知识点 × 接收学生数（固定全量），分子 = 截至当周的已达成人次，未评价按未达成计。两条线分别为技能与知识点达成率；点「详情」看整体/标准/拓展 6 条曲线的完整版') + '<span class="sp"></span>' + goTrend() + '</div>' +
-            (trendM.length ? miniLine([{ n: '技能', c: CS, v: trendSk }, { n: '知识点', c: CK, v: trendKp }], trendM) : '<div style="font-size:12px;color:var(--muted)">本学年暂无趋势数据</div>') +
+          '<div class="panel2"><div class="ph2">各专业达成对比<span class="sp"></span>' + more('majorReach', '详情') + '</div>' +
+            legend([{ n: '技能', c: C[0] }, { n: '知识点', c: C[1] }]) +
+            (majorAch.length ? groupBars(majorAch.map(function (m) { return { l: m.name, v: [(m.achSk == null ? 0 : m.achSk), (m.achKp == null ? 0 : m.achKp)] }; }), ['技能', '知识点'], 100) : '<div style="font-size:12px;color:var(--muted)">暂无专业达成数据</div>') + '</div>' +
+          '<div class="panel2"><div class="ph2">达成趋势<span class="sp"></span>' + goTrend() + '</div>' +
+            (trendM.length ? miniLine([{ n: '技能', c: CS, v: trendSk }, { n: '知识点', c: CK, v: trendKp }], trendM) : '<div style="font-size:12px;color:var(--muted)">当前范围暂无趋势数据</div>') +
             '<div style="display:flex;gap:12px;font-size:11px;color:var(--muted)"><span><i style="display:inline-block;width:8px;height:8px;background:' + CS + ';border-radius:2px;margin-right:4px"></i>技能</span><span><i style="display:inline-block;width:8px;height:8px;background:' + CK + ';border-radius:2px;margin-right:4px"></i>知识点</span></div></div>' +
         '</div>' +
         '</div>';

@@ -243,8 +243,8 @@ const KINDS = {
   business: { label:'业务关系（排课 / 发布 / 评价 …）', color:'#9B6FB8', dash:'', width:1.4 },
   audit:    { label:'需审核确认才生效（映射 / 实训 / 赛证）', color:'#D9534F', dash:'', width:2.0 },
 };
-const DEF_NODES = /* __NODES_DATA__ */[["COMP","赛项","std","预留：入图后与能力项对应，走审核确认",[["名称","预留入图后完善"],["对应能力项","入图后走审核确认"]],[965,61,0],"结构层"],["CERT","证书","std","预留：入图后与知识点对应，走审核确认",[["名称","预留入图后完善"],["对应知识点","入图后走审核确认"]],[838,184,0],"结构层"],["TC","实训条件","std","技能级实训需求（必需/建议），审核后生效；挂技能下",[["级别","必需 / 建议"],["审核状态","已审核/已调整/待审核（与映射共用）"],["配置理由","—"]],[768,39,0],"结构层"],["MJ","专业大类","system","体系侧顶层",[["所属层次","—"]],[177,511,0],"结构层"],["MAJS","专业（体系）","system","与教务专业为两个不同概念，经对口表连岗位",[["所属专业大类","—"],["对口岗位","专业—岗位对口表（已确认数据）"]],[401,480,0],"结构层"],["CATE","课程分类","system","专业与课程之间（理论认知类 / 职业素养类等）",[["所属专业","—"]],[228,390,0],"结构层"],["CS","课程（体系）","system","与教务课程为两个不同概念，教务课程关联到它",[["所属课程分类","—"],["课程类型","理论认知类 / 职业素养类等"]],[376,370,0],"结构层"],["PROJ","项目","system","课程与任务之间的中间层（项目化课程结构）",[["所属课程","课程下的项目 / 模块"]],[131,362,0],"结构层"],["TASK","任务（体系）","system","描述性教学任务模板，与「任务发布」不建直接关系",[["所属项目","—"],["描述","教学任务模板说明"]],[21,281,0],"结构层"],["FLOW","操作流程","system","技能的父层；部分课程类型无此层，技能直挂任务",[["所属任务","—"]],[204,260,0],"结构层"],["SK","技能","system","教学闭环核心枢纽：备课/发布/评价/证据都挂它",[["定位","教学闭环核心枢纽"],["来源","标准 / 个人补充经审核"]],[474,298,0],"结构层"],["KP","知识点","system","名称/类型/核心内容；判定依据默认取核心内容",[["类型","概念 / 原理 / 方法 / 技能 / 知识 / 规范"],["核心内容","判定依据默认取核心内容"],["来源","谁建立、经谁审核、何时"]],[557,436,0],"结构层"],["STP","操作步骤","system","挂技能下",[["内容","—"],["挂载","技能下"]],[288,209,0],"结构层"],["STD","标准","system","挂技能下",[["内容","—"],["挂载","技能下"]],[383,176,0],"结构层"],["CASE","案例","system","挂技能下",[["内容","—"],["挂载","技能下"]],[301,453,0],"结构层"],["IND","行业","industry","",[["边界描述","—"]],[1619,257,0],"结构层"],["SUB","子行业","industry","",[["所属行业","—"],["描述","—"]],[1471,244,0],"结构层"],["JOB","岗位","industry","岗位 × 能力项 多对多",[["所属子行业","—"],["描述","岗位 × 能力项 多对多"]],[1295,262,0],"结构层"],["ABL","能力项","industry","L1–L3 行为化描述；支持「前置」自关联形成能力链",[["类型","知识 / 技能 / 素养"],["领域","—"],["L1–L3 要求","三级行为化描述 + 建议考核方式"],["核心能力标记","—"],["前置能力项","前置依赖"],["评估方式","—"]],[1163,323,0],"结构层"],["SRC","来源出处","industry","能力项的国家/行业标准依据（链接+原文）",[["标准名称","—"],["来源链接","—"],["原文片段","—"],["所属能力项","—"]],[1382,375,0],"结构层"],["ORG","组织","edu","组织树（校/院系/教研室），自关联",[["组织类型","学校 / 院系 / 教研室"],["上级组织","—"],["排序","—"]],[87,933,0],"结构层"],["ACC","账号","edu","学生/教师/教务/专业负责人/管理员",[["姓名","—"],["手机号","—"],["所属组织","可多个，有主组织"],["账号状态","—"]],[187,1122,0],"结构层"],["ROLE","角色","edu","角色×权限",[["所属端","管理 / 教师 / 学生"],["权限范围","—"]],[55,1165,0],"结构层"],["MAJE","专业（教务）","edu","多层级专业目录，自关联",[["专业编码","—"],["上级专业","树形多层级"]],[234,866,0],"结构层"],["CLS","班级","edu","",[["年级","—"],["所属专业","—"],["人数","—"]],[443,957,0],"结构层"],["STU","学生","edu","含学籍状态",[["学号","—"],["所属班级","—"],["学籍状态","在读 / 休学 / 毕业"],["联系方式","—"],["账号开通","—"]],[736,923,0],"结构层"],["TCH","教师","edu","",[["任教课程计划","—"],["所属组织","—"]],[484,824,0],"结构层"],["TERM","学期","edu","",[["学年","—"],["学期","—"],["起止日期","—"],["启用状态","—"]],[188,1006,0],"结构层"],["EC","教务课程","edu","五类课程；关联知识体系课程节点",[["课程编码","—"],["课程类型","公共基础 / 专业基础 / 专业核心 / 专业拓展 / 其他"],["所属专业","—"],["关联体系课程","专业知识体系 / 课程知识体系 / 预置"],["停用状态","—"]],[365,888,0],"结构层"],["PLAN","课程计划","edu","学期×班级×课程×教师",[["学年学期","—"],["班级","—"],["课程","—"],["授课教师","已排课即锁定（学期 / 班级 / 课程不可改）"]],[352,1034,0],"运行层"],["LES","课次","edu","未发布/待审核/已发布/标记未上；辅导是课次类型，不单独建概念",[["类型","教务排课 / 教师自建 / 辅导"],["上课时间","日期 + 节次（第几节至第几节）；原「节次时间」并入本属性"],["状态","未发布 / 待审核 / 已发布；标记未上 / 被替换不计入进度"]],[602,980,0],"运行层"],["REQ","课次审核单","edu","冲突协调：调时间/允许重叠/替换/驳回",[["冲突描述","—"],["冲突课次","—"],["提交时间","—"],["状态","待审核 / 已通过 / 已驳回 / 已撤回"],["处理方式","调时间 / 允许重叠 / 替换 / 驳回"],["处理时间","—"]],[446,1119,0],"运行层"],["RF","资源文件","res","类型/大小/下发状态/学习人数；下级：章节→子章节→段落；含知识库资料（所有文档不分来源）",[["文件类型","课件 / 教案 / 游戏 / 图片 / 视频"],["文件大小","—"],["下发状态","—"],["学习人数","—"]],[740,691,0],"运行层"],["CH","章节","res","资源文件的下一级",[],[949,637,0],"运行层"],["SCH","子章节","res","章节的下一级",[],[859,729,0],"运行层"],["PARA","段落","res","子章节的下一级（最末级）",[],[835,585,0],"运行层"],["PUB","任务发布","biz","发布即快照：考查技能/知识点/判定依据/AI 评价要求固化",[["发布即快照","考查技能/知识点/判定依据固化，不可改不可撤"]],[994,782,0],"运行层"],["SUBM","提交","biz","第 N 次提交/超时标记/退回重交",[["内容","文字 / 图片 / 语音 / 文档 / 视频"],["提交时间","—"],["超时标记","—"],["第几次提交","退回重交 = 第 N 次"],["状态","已提交 / 已退回"]],[1222,825,0],"运行层"],["FDB","课程反馈","biz","",[["评分维度","—"],["文字建议","—"],["反馈时间","—"],["未读标记","停留 3 秒自动已读"]],[1064,925,0],"运行层"],["TE","老师评价","biz","采用 AI / 逐项确认；通过/退回",[["评价方式","采用 AI / 逐项确认"],["逐技能等级","达成 / 未达成"],["知识点掌握","掌握 / 未掌握"],["整体等级","优秀 / 合格 / 需改进（AI 初评）"],["结果","通过 / 退回"],["评语","—"],["评价时间","—"]],[1310,663,0],"运行层"],["SUG","课程改进建议","out","老师→专业负责人，结果回老师",[["建议类型","—"],["涉及课程 / 技能","—"],["建议内容","—"],["处理结果","采纳 / 暂不处理 + 说明"],["处理人 / 处理时间","—"]],[679,1116,0],"运行层"]]/* __NODES_DATA_END__ */.map(([id,label,d,note,attrs,pos,layer,hidden]) => ({id,label,d,note,attrs:(attrs||[]).map(a=>Array.isArray(a)?{k:a[0],v:a[1]}:a),x:pos?pos[0]:undefined,y:pos?pos[1]:undefined,pinned:!!(pos&&pos[2]),layer:layer||'结构层',hidden:hidden===undefined?undefined:!!hidden}));
-const DEF_EDGES = /* __EDGES_DATA__ */ [["MAJS","MJ","属于","hierarchy","",0],["CATE","MAJS","属于","hierarchy","课程分类已插入主干",0],["CS","CATE","属于","hierarchy","",0],["PROJ","CS","属于","hierarchy","课程 ← 项目 ← 任务（项目化课程结构）",0],["TASK","PROJ","属于","hierarchy","",0],["FLOW","TASK","属于","hierarchy","任务←操作流程←技能为中间层；部分课程无流程层",0],["KP","SK","属于","hierarchy","",0],["STP","SK","属于","hierarchy","",0],["STD","SK","属于","hierarchy","",0],["CASE","SK","属于","hierarchy","",0],["KP","KP","前置","business","知识点→知识点，预留学习路径",1],["SUB","IND","属于","hierarchy","",0],["JOB","SUB","属于","hierarchy","",0],["ABL","JOB","属于","hierarchy","",0],["ABL","ABL","前置","business","能力项→能力项，前置依赖",0],["SRC","ABL","有出处","hierarchy","",0],["ORG","ORG","上级","hierarchy","组织树自关联",0],["ACC","ORG","属于","business","",0],["ACC","ROLE","担任","business","",0],["MAJE","MAJE","上级","hierarchy","专业树多层级自关联",0],["CLS","MAJE","属于","hierarchy","",0],["STU","CLS","在班","business","",0],["EC","MAJE","属于","hierarchy","",0],["PLAN","EC","计划","hierarchy","",0],["PLAN","TERM","在学期","business","",0],["PLAN","CLS","面向班级","hierarchy","一个班一张计划：学期×班级×课程×教师",0],["LES","PLAN","属于","hierarchy","自建课次也挂计划",0],["LES","REQ","冲突提交","business","与教务排课时间冲突",0],["REQ","LES","处理","business","调时间通过/允许重叠/替换/驳回",0],["SK","ABL","支撑 · 已确认映射","audit","能力—技能映射，已审核/已调整才生效；待审核不建边",0],["MAJS","JOB","对口","cross","专业—岗位对口表（已确认数据）",0],["CS","ABL","推导覆盖","cross","课程技能经映射推导支撑能力（可重算）",0],["EC","CS","关联","cross","课程级体系优先；解除后回落到专业体系同名课程",0],["KP","SK","安全约束","cross","预留：安全知识点未达标，实操任务发布被拦截",1],["TC","SK","需要实训条件 · 审核","audit","与映射共用审核状态：已审核/已调整/待审核",0],["COMP","ABL","对应 · 审核","audit","赛项对应能力项，入图后走审核确认",1],["CERT","KP","对应 · 审核","audit","证书对应知识点，入图后走审核确认",1],["LES","PUB","发布","business","一次课一个任务；发布即快照",0],["PUB","SK","考查技能","cross","发布时确认（快照，图谱改不影响）",0],["PUB","KP","考查知识点 · 判定依据","cross","默认全选，判定依据默认取核心内容",0],["PUB","RF","下发","business","",0],["PUB","STU","布置给","business","全班或指定学生",0],["STU","SUBM","提交了","business","退回重交=第 N 次提交",0],["SUBM","SUBM","超时补交","business","",0],["STU","FDB","反馈了","business","",0],["FDB","LES","针对课次","business","",0],["SUBM","TE","老师评价","business","",0],["SUG","EC","提建议","business","老师→专业负责人",0],["SUG","TCH","处理结果回老师","business","采纳/暂不处理+说明",0],["TCH","SK","补充经审核并入","cross","审核后全校可见，保留署名",0],["TE","SK","针对技能","cross","",0],["TE","KP","针对知识点","cross","掌握/未掌握标注，与技能达成两维独立",0],["LES","RF","用资源","business","",0],["TCH","RF","生成 / 上传","business","",0],["SK","FLOW","属于","hierarchy","技能 属于 操作流程；部分课程类型无流程层时直挂任务",0],["CH","RF","属于","hierarchy","资源文件 → 章节 → 子章节 → 段落",0],["SCH","CH","属于","hierarchy","",0],["PARA","SCH","属于","hierarchy","",0],["RF","CS","挂载","cross","资源文件可挂课程/任务/技能",0],["PARA","KP","关联","cross","段落关联知识点（资料片段挂知识点）",0],["TCH","PLAN","任教","business","教师负责的课程计划；教师端范围",0],["STU","SK","掌握","business","学生画像：技能达成状态，只由老师确认通过的证据计算，随评价更新",0],["STU","KP","掌握","business","学生画像：知识点掌握状态（按最近一次老师确认评价，含退回），不进证据",0],["LES","STU","发给","business","可定向发给勾选/未达成学生",0],["RF","SK","关联","cross","资料库文件级标注关联技能（skillIds）",0],["RF","KP","关联","cross","资料库文件级标注关联知识点（kpIds）",0]] /* __EDGES_DATA_END__ */.map(([s,t,r,k,note,pending]) => ({s,t,r,k,note,pending:!!pending}));
+const DEF_NODES = /* __NODES_DATA__ */ [["COMP","赛项","std","预留：入图后与能力项对应，走审核确认",[["名称","预留入图后完善"],["对应能力项","入图后走审核确认"]],[965,61,0],"结构层"],["CERT","证书","std","预留：入图后与知识点对应，走审核确认",[["名称","预留入图后完善"],["对应知识点","入图后走审核确认"]],[838,184,0],"结构层"],["TC","实训条件","std","技能级实训需求（必需/建议），审核后生效；挂技能下。备注：实操类技能可设安全知识点门禁——安全知识点未掌握不得发布实操任务/上实操（第二阶段，硬门禁，非学习顺序建议）",[["级别","必需 / 建议"],["审核状态","已审核/已调整/待审核（与映射共用）"],["配置理由","—"]],[768,39,0],"结构层"],["MJ","专业大类","system","体系侧顶层",[["所属层次","—"]],[177,511,0],"结构层"],["MAJS","专业（体系）","system","与教务专业为两个不同概念；归属行业对标需求，对口岗位按对口表配置（可为空）",[["所属专业大类","—"],["所属行业","专业归属的行业，用于对标行业需求"],["对口岗位","专业—岗位对口表（已确认数据，可为空）"]],[401,480,0],"结构层"],["CATE","课程分类","system","专业与课程之间（理论认知类 / 职业素养类等）",[["所属专业","—"]],[228,390,0],"结构层"],["CS","课程（体系）","system","与教务课程为两个不同概念，教务课程关联到它",[["所属课程分类","—"],["课程类型","理论认知类 / 职业素养类等"]],[376,370,0],"结构层"],["PROJ","项目","system","课程与任务之间的中间层（项目化课程结构）",[["所属课程","课程下的项目 / 模块"]],[131,362,0],"结构层"],["TASK","任务（体系）","system","描述性教学任务模板，与「任务发布」不建直接关系",[["所属项目","—"],["描述","教学任务模板说明"]],[21,281,0],"结构层"],["FLOW","操作流程","system","技能的父层；部分课程类型无此层，技能直挂任务",[["所属任务","—"]],[204,260,0],"结构层"],["SK","技能","system","教学闭环核心枢纽：备课/发布/评价/证据都挂它",[["定位","教学闭环核心枢纽"],["来源","标准 / 个人补充经审核"]],[474,298,0],"结构层"],["KP","知识点","system","名称/类型/核心内容；判定依据默认取核心内容",[["类型","概念 / 原理 / 方法 / 技能 / 知识 / 规范"],["核心内容","判定依据默认取核心内容"],["来源","谁建立、经谁审核、何时"]],[557,436,0],"结构层"],["STP","操作步骤","system","挂技能下",[["内容","—"],["挂载","技能下"]],[288,209,0],"结构层"],["STD","标准","system","挂技能下",[["内容","—"],["挂载","技能下"]],[383,176,0],"结构层"],["CASE","案例","system","挂技能下",[["内容","—"],["挂载","技能下"]],[301,453,0],"结构层"],["IND","行业","industry","",[["边界描述","—"]],[1619,257,0],"结构层"],["SUB","子行业","industry","",[["所属行业","—"],["描述","—"]],[1471,244,0],"结构层"],["JOB","岗位","industry","岗位 × 能力项 多对多",[["所属子行业","—"],["描述","岗位 × 能力项 多对多"]],[1295,262,0],"结构层"],["ABL","能力项","industry","L1–L3 行为化描述；支持「前置」自关联形成能力链",[["类型","知识 / 技能 / 素养"],["领域","—"],["L1–L3 要求","三级行为化描述 + 建议考核方式"],["核心能力标记","—"],["前置能力项","前置依赖"],["评估方式","—"],["来源出处","国家 / 行业标准名称 + 链接 + 原文片段"]],[1163,323,0],"结构层"],["ORG","组织","edu","组织树（校/院系/教研室），自关联",[["组织类型","学校 / 院系 / 教研室"],["上级组织","—"],["排序","—"]],[87,933,0],"结构层"],["ACC","账号","edu","学生/教师/教务/专业负责人/管理员",[["姓名","—"],["手机号","—"],["所属组织","可多个，有主组织"],["账号状态","—"]],[187,1122,0],"结构层"],["ROLE","角色","edu","角色×权限",[["所属端","管理 / 教师 / 学生"],["权限范围","—"]],[55,1165,0],"结构层"],["MAJE","专业（教务）","edu","多层级专业目录，自关联",[["专业编码","—"],["上级专业","树形多层级"]],[234,866,0],"结构层"],["CLS","班级","edu","",[["年级","—"],["所属专业","—"],["人数","—"]],[443,957,0],"结构层"],["STU","学生","edu","含学籍状态",[["学号","—"],["所属班级","—"],["学籍状态","在读 / 休学 / 毕业"],["联系方式","—"],["账号开通","—"]],[736,923,0],"结构层"],["TCH","教师","edu","",[["任教课程计划","—"],["所属组织","—"]],[484,824,0],"结构层"],["EC","教务课程","edu","五类课程；关联知识体系课程节点",[["课程编码","—"],["课程类型","公共基础 / 专业基础 / 专业核心 / 专业拓展 / 其他"],["所属专业","—"],["关联体系课程","专业知识体系 / 课程知识体系 / 预置"],["停用状态","—"]],[365,888,0],"结构层"],["LES","课次","edu","未发布/待审核/已发布/标记未上；辅导是课次类型，不单独建概念",[["类型","教务排课 / 教师自建 / 辅导"],["上课时间","日期 + 节次（第几节至第几节）；原「节次时间」并入本属性"],["状态","未发布 / 待审核 / 已发布；标记未上 / 被替换不计入进度"],["学期","—"]],[602,980,0],"运行层"],["REQ","课次审核单","edu","冲突协调：调时间/允许重叠/替换/驳回",[["冲突描述","—"],["冲突课次","—"],["提交时间","—"],["状态","待审核 / 已通过 / 已驳回 / 已撤回"],["处理方式","调时间 / 允许重叠 / 替换 / 驳回"],["处理时间","—"]],[446,1119,0],"运行层"],["RF","资源文件","res","类型/大小/下发状态/学习人数；下级：章节→子章节→段落；含知识库资料（所有文档不分来源）",[["文件类型","课件 / 教案 / 游戏 / 图片 / 视频"],["文件大小","—"],["下发状态","—"],["学习人数","—"]],[740,691,0],"运行层"],["CH","章节","res","资源文件的下一级",[],[949,637,0],"运行层"],["SCH","子章节","res","章节的下一级",[],[859,729,0],"运行层"],["PARA","段落","res","子章节的下一级（最末级）",[],[835,585,0],"运行层"],["PUB","任务发布","biz","发布即快照：考查技能/知识点/判定依据/AI 评价要求固化",[["发布即快照","考查技能/知识点/判定依据固化，不可改不可撤"]],[994,782,0],"运行层"],["SUG","课程改进建议","out","老师→专业负责人，结果回老师",[["建议类型","—"],["涉及课程 / 技能","—"],["建议内容","—"],["处理结果","采纳 / 暂不处理 + 说明"],["处理人 / 处理时间","—"]],[679,1116,0],"运行层"]] /* __NODES_DATA_END__ */.map(([id,label,d,note,attrs,pos,layer,hidden]) => ({id,label,d,note,attrs:(attrs||[]).map(a=>Array.isArray(a)?{k:a[0],v:a[1]}:a),x:pos?pos[0]:undefined,y:pos?pos[1]:undefined,pinned:!!(pos&&pos[2]),layer:layer||'结构层',hidden:hidden===undefined?undefined:!!hidden}));
+const DEF_EDGES = /* __EDGES_DATA__ */ [["MAJS","MJ","属于","hierarchy","",0],["CATE","MAJS","属于","hierarchy","课程分类已插入主干",0],["CS","CATE","属于","hierarchy","",0],["PROJ","CS","属于","hierarchy","课程 ← 项目 ← 任务（项目化课程结构）",0],["TASK","PROJ","属于","hierarchy","",0],["FLOW","TASK","属于","hierarchy","任务←操作流程←技能为中间层；部分课程无流程层",0],["KP","SK","属于","hierarchy","",0],["STP","SK","属于","hierarchy","",0],["STD","SK","属于","hierarchy","",0],["CASE","SK","属于","hierarchy","",0],["KP","KP","前置","business","知识点→知识点，预留学习路径",1],["SUB","IND","属于","hierarchy","",0],["JOB","SUB","属于","hierarchy","",0],["ABL","JOB","属于","hierarchy","",0],["ABL","ABL","前置","business","能力项→能力项，前置依赖",0],["ORG","ORG","上级","hierarchy","组织树自关联",0],["ACC","ORG","属于","business","",0],["ACC","ROLE","担任","business","",0],["MAJE","MAJE","上级","hierarchy","专业树多层级自关联",0],["CLS","MAJE","属于","hierarchy","",0],["STU","CLS","在班","business","",0],["EC","MAJE","属于","hierarchy","",0],["LES","CLS","面向班级","business","一次课次落在一个班；多班同课拆成多次课次",0],["LES","TCH","教师上课","business","课次的授课教师（自建课次即创建人）",0],["LES","EC","属于教务课程","business","课次直接归属教务课程（原课程计划只是多次课次的集合名，非实体，已删）；学期为课次属性",0],["LES","REQ","冲突提交","business","与教务排课时间冲突",0],["REQ","LES","处理","business","调时间通过/允许重叠/替换/驳回",0],["SK","ABL","支撑 · 已确认映射","audit","能力—技能映射，已审核/已调整才生效；待审核不建边",0],["MAJS","IND","关联","cross","专业归属行业，用于对标行业需求；不依赖对口表",0],["MAJS","JOB","对口","cross","按对口表配置，可为空；专业建设测评不依赖此边",0],["CS","ABL","推导覆盖","cross","派生边（非人工直连）：由课程下技能经「已确认映射」汇总，随时可重算，仅供课程覆盖率统计",0],["EC","CS","关联","cross","课程级体系优先；解除后回落到专业体系同名课程",0],["TC","SK","需要实训条件 · 审核","audit","与映射共用审核状态：已审核/已调整/待审核",0],["COMP","ABL","对应 · 审核","audit","赛项对应能力项，入图后走审核确认",1],["CERT","KP","对应 · 审核","audit","证书对应知识点，入图后走审核确认",1],["LES","PUB","发布","business","一次课一个任务；发布即快照",0],["PUB","SK","考查技能","cross","发布时确认（快照，图谱改不影响）",0],["PUB","KP","考查知识点 · 判定依据","cross","默认全选，判定依据默认取核心内容",0],["PUB","RF","下发","business","",0],["PUB","STU","布置给","business","全班或指定学生",0],["STU","PUB","提交","business","学生向发布的任务提交作答；提交内容数据不入图谱，只保留提交关系",0],["PUB","STU","评价","business","老师评价的结果：任务发布对学生作答的整体判定（通过/退回）；整体等级、评语、评价时间作为该关系的属性，不单设节点",0],["SUG","EC","提建议","business","老师→专业负责人",0],["SUG","TCH","处理结果回老师","business","采纳/暂不处理+说明",0],["TCH","SK","补充经审核并入","cross","审核后全校可见，保留署名",0],["LES","RF","用资源","business","",0],["TCH","RF","生成 / 上传","business","",0],["SK","FLOW","属于","hierarchy","技能 属于 操作流程；部分课程类型无流程层时直挂任务",0],["CH","RF","属于","hierarchy","资源文件 → 章节 → 子章节 → 段落",0],["SCH","CH","属于","hierarchy","",0],["PARA","SCH","属于","hierarchy","",0],["RF","CS","挂载","cross","资源文件可挂课程/任务/技能",0],["PARA","KP","关联","cross","段落关联知识点（资料片段挂知识点）",0],["STU","SK","达成 / 未达成","business","老师评价结果：技能达成或未达成（任一次达成即永久达成）；学生画像的技能状态，只由老师确认通过的证据计算，随评价更新",0],["STU","KP","掌握 / 未掌握","business","老师评价结果：知识点掌握或未掌握（按最近一次老师确认评价，含退回）；学生画像的知识点状态，不进证据",0],["LES","STU","发给","business","可定向发给勾选/未达成学生",0],["RF","SK","关联","cross","资料库文件级标注关联技能（skillIds）",0],["RF","KP","关联","cross","资料库文件级标注关联知识点（kpIds）",0]] /* __EDGES_DATA_END__ */.map(([s,t,r,k,note,pending]) => ({s,t,r,k,note,pending:!!pending}));
 
 const MODEL_NOTES = [
   '<b>标准域</b>：赛项、证书、实训条件同属标准域；知识体系、能力图谱是图的容器，不作为节点；个人补充是节点的来源状态（并入技能/知识点的「来源」属性）。',
@@ -262,50 +262,56 @@ const MODEL_NOTES = [
 /* 业务场景：nodes 为该场景串起来的概念 id；关联关系自动取「两端都在场景内」的现有边，图谱改动后自动适应；
    stages 为分步走查的阶段节点分组（每步只高亮该阶段节点与它们之间的边），无 stages 的场景退回整体高亮 */
 const DEF_SCENARIOS = /* __SCENARIOS_DATA__ */ [
-  { id:'lesson', name:'老师上一堂课', desc:'备课 → 发布 → 学习提交 → 老师评价 → 回流改进', nodes:['TERM','PLAN','EC','TCH','LES','CS','SK','KP','RF','CH','SCH','PARA','PUB','STU','SUBM','FDB','TE','SUG'],
+  { id:'lesson', name:'老师上一堂课', desc:'备课 → 发布 → 学生提交 → 评价结果', nodes:['CLS','EC','TCH','LES','CS','SK','KP','RF','PUB','STU'],
     stages:[
-      { name:'排课备课', nodes:['TERM','PLAN','EC','TCH','LES','CS','RF','CH','SCH','PARA','KP'] },
-      { name:'发布任务', nodes:['LES','PUB','SK','KP','RF','STU'] },
-      { name:'学习提交', nodes:['PUB','STU','RF','SUBM'] },
-      { name:'老师评价', nodes:['SUBM','TE','SK','KP'] },
-      { name:'回流改进', nodes:['TE','SK','TCH','EC','FDB','LES','SUG'] }
+      { name:'排课备课', nodes:['CLS','EC','TCH','LES','CS'], edges:[['LES','CLS'],['LES','TCH'],['LES','EC'],['EC','CS']] },
+      { name:'发布任务', nodes:['LES','PUB','SK','KP','RF','STU'], edges:[['LES','PUB','发布'],['PUB','SK','考查技能'],['PUB','KP','考查知识点 · 判定依据'],['PUB','RF','下发'],['PUB','STU','布置给']] },
+      { name:'学生提交', nodes:['PUB','STU'], edges:[['STU','PUB']] },
+      { name:'评价结果', nodes:['PUB','STU','SK','KP'], edges:[['PUB','STU','评价'],['STU','SK','达成 / 未达成'],['STU','KP','掌握 / 未掌握']] }
     ] },
-  { id:'study', name:'学生完成一次任务', desc:'收到任务 → 学习资源 → 提交 → 反馈 → 老师评价', nodes:['PUB','STU','RF','SUBM','FDB','TE','SK','KP','LES'],
+  { id:'study', name:'学生完成一次任务', desc:'收到任务 → 学习资源 → 提交 → 评价结果', nodes:['PUB','STU','RF','SK','KP','LES'],
     stages:[
       { name:'收到任务', nodes:['LES','PUB','STU'] },
       { name:'学习资源', nodes:['PUB','RF','STU'] },
-      { name:'提交作业', nodes:['PUB','STU','SUBM'] },
-      { name:'课程反馈', nodes:['STU','FDB','LES'] },
-      { name:'老师评价', nodes:['SUBM','TE','SK','KP'] }
+      { name:'提交作业', nodes:['PUB','STU'] },
+      { name:'评价结果', nodes:['PUB','STU','SK','KP'], edges:[['PUB','STU','评价'],['STU','SK','达成 / 未达成'],['STU','KP','掌握 / 未掌握']] }
     ] },
-  { id:'schedule', name:'教务排课与冲突', desc:'排课生成课次 → 时间冲突 → 提交审核单 → 处理 / 标记未上', nodes:['TERM','MAJE','CLS','EC','PLAN','LES','REQ','TCH','CS'],
+  { id:'schedule', name:'教务排课与冲突', desc:'排课准备（班级 / 教师 / 教务课程挂课次；课程计划只是多次课次的集合名，非实体） → 时间冲突 → 提交审核单 → 协调处理', nodes:['MAJE','CLS','EC','LES','REQ','TCH','CS'],
     stages:[
-      { name:'制定计划', nodes:['TERM','MAJE','CLS','EC','PLAN','TCH','CS'] },
-      { name:'生成课次', nodes:['PLAN','LES'] },
+      { name:'排课准备', nodes:['MAJE','CLS','EC','TCH','LES','CS'] },
       { name:'冲突提审', nodes:['LES','REQ'] },
       { name:'协调处理', nodes:['REQ','LES'] }
     ] },
-  { id:'standard', name:'建标准与能力映射', desc:'行业→岗位→能力项，专业→课程→技能→知识点，映射 / 实训 / 赛证走审核', nodes:['IND','SUB','JOB','ABL','SRC','MAJS','MJ','CATE','CS','PROJ','TASK','FLOW','SK','KP','TC','COMP','CERT'],
+  { id:'standard', hidden:true, name:'建标准与能力映射', desc:'行业→岗位→能力项，专业→课程→技能→知识点，映射 / 实训 / 赛证走审核', nodes:['IND','SUB','JOB','ABL','MAJS','MJ','CATE','CS','PROJ','TASK','FLOW','SK','KP','TC','COMP','CERT'],
     stages:[
-      { name:'行业岗位链', nodes:['IND','SUB','JOB','ABL','SRC'] },
+      { name:'行业岗位链', nodes:['IND','SUB','JOB','ABL'] },
       { name:'专业课程链', nodes:['MAJS','MJ','CATE','CS','PROJ','TASK','FLOW'] },
       { name:'技能知识点', nodes:['CS','PROJ','TASK','FLOW','SK','KP'] },
       { name:'映射与审核', nodes:['SK','KP','ABL','TC','COMP','CERT'] }
     ] },
-  { id:'retrain', name:'学情与辅导回流', desc:'评价 → 学情（薄弱技能）→ 辅导课次 → 重新发布 → 达成更新', nodes:['TE','SK','KP','STU','SUBM','LES','PUB','SUG','EC'],
+  { id:'retrain', hidden:true, name:'学情与辅导回流', desc:'评价结果 → 学情（薄弱技能）→ 辅导课次 → 重新发布 → 达成更新', nodes:['SK','KP','STU','LES','PUB'],
     stages:[
-      { name:'评价产生', nodes:['SUBM','TE','SK','KP'] },
-      { name:'学情定位', nodes:['TE','SK','STU'] },
+      { name:'评价结果', nodes:['PUB','STU','SK','KP'], edges:[['PUB','STU','评价'],['STU','SK','达成 / 未达成'],['STU','KP','掌握 / 未掌握']] },
+      { name:'学情定位', nodes:['STU','SK','KP'], edges:[['STU','SK','达成 / 未达成'],['STU','KP','掌握 / 未掌握']] },
       { name:'辅导课次', nodes:['LES','PUB','SK','KP','STU'] },
-      { name:'结果回流', nodes:['TE','SK','EC','LES','PUB','SUG'] }
+      { name:'结果回流', nodes:['STU','SK','LES','PUB'] }
     ] },
-  { id:'assess', name:'学生能力测评', desc:'岗位能力 → 技能支撑 → 任务考查 → 评价判定 → 能力达成', nodes:['JOB','ABL','SK','KP','PUB','STU','SUBM','TE'],
+  { id:'assess', name:'学生能力测评', desc:'岗位能力 → 技能支撑 → 任务考查 → 评价判定 → 能力达成 → 查漏补缺（学资源 / 重交任务）', nodes:['JOB','ABL','SK','KP','PUB','STU','RF'],
     stages:[
       { name:'能力与技能', nodes:['JOB','ABL','SK'] },
       { name:'任务考查', nodes:['PUB','SK','KP'] },
-      { name:'学生作答', nodes:['PUB','STU','SUBM'] },
-      { name:'评价判定', nodes:['SUBM','TE','SK','KP'] },
-      { name:'能力达成', nodes:['STU','SK','ABL'] }
+      { name:'学生作答', nodes:['PUB','STU'] },
+      { name:'评价判定', nodes:['PUB','STU','SK','KP'], edges:[['PUB','STU','评价'],['STU','SK','达成 / 未达成'],['STU','KP','掌握 / 未掌握']] },
+      { name:'能力达成', nodes:['STU','SK','ABL'] },
+      { name:'查漏补缺', nodes:['STU','SK','KP','RF','PUB'] }
+    ] },
+  { id:'major', name:'专业建设测评', desc:'岗位需求 → 专业与课程 → 能力支撑 → 培养达成 → 建设结论（补课程 / 补实训 / 调标准）', nodes:['IND','SUB','JOB','ABL','MJ','MAJS','CATE','CS','EC','SK','KP','TC','STU'],
+    stages:[
+      { name:'岗位需求', nodes:['IND','SUB','JOB','ABL'] },
+      { name:'专业与课程', nodes:['MJ','MAJS','CATE','CS','IND'] },
+      { name:'能力支撑', nodes:['SK','ABL','KP','TC'] },
+      { name:'培养达成', nodes:['STU','SK','KP','ABL'] },
+      { name:'建设结论', nodes:['ABL','SK','KP','TC','CS','EC'] }
     ] }
 ] /* __SCENARIOS_DATA_END__ */;
 /* ═══════════════ 数据区结束 ═══════════════ */
@@ -318,19 +324,27 @@ function applyHiddenDefaults(){
   NODES.forEach(n=>{ if (n.hidden === undefined) n.hidden = DEFAULT_HIDDEN_IDS.includes(n.id); });
 }
 let NODES = [], EDGES = [], SCENARIOS = [];
-/* 节点属性回填：旧本机数据里属性为空的内置节点，从内置定义补齐（不覆盖用户已填内容） */
+/* 节点属性回填：属性项统一为 {k,v}；旧本机数据缺项时追加内置定义里的新属性，不覆盖已填值 */
 function patchBuiltinNodeAttrs(){
+  const keyOf = a => Array.isArray(a) ? a[0] : a.k;
+  const valOf = a => Array.isArray(a) ? a[1] : a.v;
   DEF_NODES.forEach(def=>{
     if (!def.attrs || !def.attrs.length) return;
     const n = NODES.find(x=>x.id===def.id);
-    if (n && (!n.attrs || !n.attrs.length)) n.attrs = JSON.parse(JSON.stringify(def.attrs));
+    if (!n) return;
+    if (!n.attrs || !n.attrs.length){ n.attrs = def.attrs.map(a=>({k:keyOf(a), v:valOf(a)})); return; }
+    const has = new Set(n.attrs.map(keyOf));
+    def.attrs.forEach(a=>{
+      const k = keyOf(a);
+      if (!has.has(k)){ n.attrs.push({k, v:valOf(a)}); has.add(k); }
+    });
   });
 }
 /* 内置关系补齐：模型升级后新增的内置边，若本机旧数据缺失则自动补入（端点节点不存在的跳过），保留用户已有编辑 */
 function patchBuiltinEdges(){
   const ids = new Set(NODES.map(n=>n.id));
   /* 已从内置模型删除的边：旧本机数据（localStorage）里也要清掉，避免残留 */
-  const REMOVED = new Set(['LES\u0001LES\u0001替换','LES\u0001LES\u0001标记未上','LES\u0001SK\u0001补训目标']);
+  const REMOVED = new Set(['LES\u0001LES\u0001替换','LES\u0001LES\u0001标记未上','LES\u0001SK\u0001补训目标','KP\u0001SK\u0001安全约束','SRC\u0001ABL\u0001有出处','STU\u0001SUBM\u0001提交了','SUBM\u0001SUBM\u0001超时补交','SUBM\u0001TE\u0001老师评价','STU\u0001SK\u0001掌握','STU\u0001KP\u0001掌握']);
   EDGES = EDGES.filter(e=>!REMOVED.has(e.s+'\u0001'+e.t+'\u0001'+e.r));
   const have = new Set(EDGES.map(e=>e.s+'\u0001'+e.t+'\u0001'+e.r));
   DEF_EDGES.forEach(e=>{
@@ -341,14 +355,28 @@ function patchBuiltinEdges(){
     }
   });
 }
+/* 已从内置模型删除的节点：旧本机数据（localStorage）里连同挂在它身上的关系、场景引用一并清除 */
+const REMOVED_NODES = ['SRC','TERM','PLAN','SUBM','TE','FDB'];
+function pruneRemovedNodes(){
+  const gone = new Set(NODES.filter(n=>REMOVED_NODES.includes(n.id)).map(n=>n.id));
+  if (!gone.size) return;
+  NODES = NODES.filter(n=>!gone.has(n.id));
+  EDGES = EDGES.filter(e=>!gone.has(e.s) && !gone.has(e.t));
+  SCENARIOS.forEach(sc=>{
+    if (Array.isArray(sc.nodes)) sc.nodes = sc.nodes.filter(id=>!gone.has(id));
+    (sc.stages||[]).forEach(st=>{ if (Array.isArray(st.nodes)) st.nodes = st.nodes.filter(id=>!gone.has(id)); });
+  });
+}
 /* 场景阶段分组同步：内置场景无编辑 UI，旧本机数据的 stages 按内置版本刷新，保证走查分组始终最新 */
 function patchBuiltinScenarios(){
   DEF_SCENARIOS.forEach(def=>{
     const sc = SCENARIOS.find(x=>x.id===def.id);
     if (!sc) { SCENARIOS.push(JSON.parse(JSON.stringify(def))); return; }
     sc.stages = JSON.parse(JSON.stringify(def.stages));
+    sc.nodes = def.nodes.slice();
     sc.name = def.name;
     sc.desc = def.desc;
+    if (def.hidden) sc.hidden = true; else delete sc.hidden;
   });
   /* 已从内置模型删除的场景：旧本机数据里也移除 */
   const REMOVED_SC = ['contribute'];
@@ -377,6 +405,7 @@ function patchBuiltinScenarios(){
   patchBuiltinEdges();
   patchBuiltinNodeAttrs();
   patchBuiltinScenarios();
+  pruneRemovedNodes();
   applyHiddenDefaults();
 })();
 function save(){
@@ -633,14 +662,23 @@ function render(){
   viewport.setAttribute('transform',`translate(${view.tx},${view.ty}) scale(${view.k})`);
 }
 /* 统一高亮：给定节点 id 集合，高亮这些节点及两端都在集合内的关系，其余淡化；空集合 = 清除。
+   hideKeys = 需要屏蔽的边键集合（'s\u0001t'），用于分步走查里「节点在场但某条关系本步不亮」；
+   allowKeys = 本步关系白名单（'s\u0001t'），有值时只亮这些边——避免「两端节点都在场、但该关系属于别的步骤」被连带点亮；
    mode 'scene' = 业务场景聚光灯：节点深色填充白字、关系深蓝加流动动画、域虚线框压暗；
    mode 'hover' / 缺省 = 单节点邻域：保持域配色只加粗 */
-function paintHighlight(nodeIds, mode){
+function paintHighlight(nodeIds, mode, hideKeys, allowKeys){
   const on = nodeIds && nodeIds.size > 0;
   const ns = on ? nodeIds : new Set();
   const scene = mode === 'scene';
   const rel = new Set();
-  if (on) EDGES.forEach(e=>{ if (ns.has(e.s) && ns.has(e.t)) rel.add(e); });
+  if (on) EDGES.forEach(e=>{
+    if (!(ns.has(e.s) && ns.has(e.t))) return;
+    const key = e.s+'\u0001'+e.t;
+    /* 白名单第三项 = 关系名：同一对节点有多条关系时只亮指定的那条 */
+    if (allowKeys){ if (allowKeys.has(key) || allowKeys.has(key+'\u0001'+e.r)) rel.add(e); return; }
+    if (hideKeys && hideKeys.has(key)) return;
+    rel.add(e);
+  });
   edgeEls.forEach(item=>{ const y = on && rel.has(item.e); item.g.classList.toggle('hl',y); item.g.classList.toggle('sc',scene && y); item.g.classList.toggle('dim',on && !y); });
   for (const nid of nodeEls.keys()){ const y = on && ns.has(nid); const g = nodeEls.get(nid).g; g.classList.toggle('hl',y); g.classList.toggle('sc',scene && y); g.classList.toggle('dim',on && !y); }
   clusterEls.forEach(it=>{ it.r.classList.toggle('dim',on); it.t.classList.toggle('dim',on); });
@@ -653,7 +691,9 @@ function setHighlight(id){
   }
   const ns = new Set([id]);
   EDGES.forEach(e=>{ if (e.s===id) ns.add(e.t); if (e.t===id) ns.add(e.s); });
-  paintHighlight(ns);
+  let hid = null;
+  if (activeScene && sceneStep >= 0){ const sc = SCENARIOS.find(s=>s.id===activeScene && !s.hidden); if (sc) hid = stageHideKeys(sc, sceneStep); }
+  paintHighlight(ns, null, hid);
 }
 /* ---------- 业务场景高亮 ---------- */
 let activeScene = null, sceneStep = -1; /* sceneStep: -1 = 整体高亮，>=0 = 分步走查当前阶段下标 */
@@ -663,16 +703,29 @@ function sceneStats(sc){
   let ec = 0; EDGES.forEach(e=>{ if (ns.has(e.s) && ns.has(e.t)) ec++; });
   return { n:ns.size, e:ec };
 }
+/* 分步走查的边屏蔽：st.hideE = [[s,t],...]，这些边在该步不高亮（节点仍高亮、全图数据不变） */
+function stageHideKeys(sc, i){
+  const st = (sc.stages||[])[i];
+  if (!st || !st.hideE || !st.hideE.length) return null;
+  return new Set(st.hideE.map(p=>p[0]+'\u0001'+p[1]));
+}
+/* 分步走查的边白名单：st.edges = [[s,t] 或 [s,t,关系名],...] 本步真正发生的关系；
+   有值时只亮这些，杜绝「节点在场就被连带点亮」；带关系名的用于同端点多条关系的精确区分 */
+function stageEdgeAllow(sc, i){
+  const st = (sc.stages||[])[i];
+  if (!st || !Array.isArray(st.edges)) return null;
+  return new Set(st.edges.map(p=>p.length>2 ? p[0]+'\u0001'+p[1]+'\u0001'+p[2] : p[0]+'\u0001'+p[1]));
+}
 function sceneStageNodes(sc, i){
   const st = (sc.stages||[])[i];
   return st ? new Set((st.nodes||[]).filter(id=>nodeEls.has(id))) : null;
 }
 function applyScene(){
   if (!activeScene){ paintHighlight(null); renderSceneUI(); return; }
-  const sc = SCENARIOS.find(s=>s.id===activeScene);
+  const sc = SCENARIOS.find(s=>s.id===activeScene && !s.hidden);
   if (!sc){ activeScene = null; sceneStep = -1; paintHighlight(null); renderSceneUI(); return; }
   const stg = sceneStep >= 0 ? sceneStageNodes(sc, sceneStep) : null;
-  if (stg && stg.size){ paintHighlight(stg, 'scene'); }
+  if (stg && stg.size){ paintHighlight(stg, 'scene', stageHideKeys(sc, sceneStep), stageEdgeAllow(sc, sceneStep)); }
   else { sceneStep = -1; paintHighlight(new Set(scenarioNodes(sc)), 'scene'); }
   renderSceneUI();
 }
@@ -682,13 +735,13 @@ function toggleScene(id){
   closeCard(); clearSel();
   applyScene();
   if (activeScene){
-    const sc = SCENARIOS.find(s=>s.id===activeScene);
+    const sc = SCENARIOS.find(s=>s.id===activeScene && !s.hidden);
     const st = sceneStats(sc);
     toast('场景「'+sc.name+'」：高亮 '+st.n+' 个概念 / '+st.e+' 条关系');
   }
 }
 window.setSceneStep = function(i){
-  const sc = SCENARIOS.find(s=>s.id===activeScene);
+  const sc = SCENARIOS.find(s=>s.id===activeScene && !s.hidden);
   if (!sc || !sc.stages || !sc.stages.length) return;
   sceneStep = Math.max(0, Math.min(sc.stages.length - 1, i));
   closeCard(); clearSel();
@@ -696,12 +749,12 @@ window.setSceneStep = function(i){
 };
 function renderSceneUI(){
   const list = document.getElementById('sceneList');
-  list.innerHTML = SCENARIOS.map(sc=>{
+  list.innerHTML = SCENARIOS.filter(sc=>!sc.hidden).map(sc=>{
     const st = sceneStats(sc);
     return '<button class="scene-btn'+(activeScene===sc.id?' on':'')+'" data-sc="'+sc.id+'">'+esc(sc.name)+'<span class="sc-num">'+st.n+'概念 · '+st.e+'关系</span></button>';
   }).join('');
   const bar = document.getElementById('sceneBar');
-  const sc = SCENARIOS.find(s=>s.id===activeScene);
+  const sc = SCENARIOS.find(s=>s.id===activeScene && !s.hidden);
   if (!sc){ bar.style.display='none'; bar.innerHTML=''; document.getElementById('sceneInfo').innerHTML=''; return; }
   const colorOf = {}; Object.values(DOMAINS).forEach(d=>colorOf[d.label]=d.color);
   function infoHTML(title, ns){
@@ -713,7 +766,15 @@ function renderSceneUI(){
   if (sceneStep >= 0 && sc.stages && sc.stages[sceneStep]){
     const stg = sc.stages[sceneStep];
     const stgSet = sceneStageNodes(sc, sceneStep);
-    let ec = 0; EDGES.forEach(e=>{ if (stgSet.has(e.s) && stgSet.has(e.t)) ec++; });
+    const hid = stageHideKeys(sc, sceneStep);
+    const allow = stageEdgeAllow(sc, sceneStep);
+    let ec = 0; EDGES.forEach(e=>{
+      if (!(stgSet.has(e.s) && stgSet.has(e.t))) return;
+      const key = e.s+'\u0001'+e.t;
+      if (allow){ if (allow.has(key) || allow.has(key+'\u0001'+e.r)) ec++; return; }
+      if (hid && hid.has(key)) return;
+      ec++;
+    });
     const warn = ec === 0 ? '⚠ 本阶段在图中没有直接关联（可能相关概念被隐藏，或图谱缺边）' : '';
     document.getElementById('sceneInfo').innerHTML = infoHTML('步骤 '+(sceneStep+1)+'/'+sc.stages.length+' · '+stg.name, stgSet) + (warn ? '<div class="q" style="margin-top:6px;color:#A32D2D">'+warn+'；可到侧栏「隐藏概念」恢复后重看</div>' : '');
     bar.style.display='flex';
@@ -958,7 +1019,7 @@ document.getElementById('btnSaveFile').onclick = async function(){
     const raw = await (await fetch(location.href)).text();
     const n = JSON.stringify(NODES.map(x=>[x.id,x.label,x.d,x.note||'',(x.attrs||[]).map(a=>[a.k,a.v]),[Math.round(x.x),Math.round(x.y),x.pinned?1:0],x.layer||'结构层',x.hidden?1:0]));
     const e = JSON.stringify(EDGES.map(x=>[x.s,x.t,x.r,x.k,x.note||'',x.pending?1:0]));
-    const sc = JSON.stringify(SCENARIOS.map(x=>({id:x.id,name:x.name,desc:x.desc||'',nodes:x.nodes||[],stages:x.stages||[]})));
+    const sc = JSON.stringify(SCENARIOS.map(x=>({id:x.id,hidden:!!x.hidden,name:x.name,desc:x.desc||'',nodes:x.nodes||[],stages:x.stages||[]})));
     const domSrc = 'const DOMAINS = {\n' + Object.entries(DOMAINS).map(([k,d])=>'  '+k+': { label:\''+d.label+'\', color:\''+d.color+'\', fill:\''+d.fill+'\', cx:'+d.cx+', cy:'+d.cy+' }').join(',\n') + '\n};';
     const src = raw
       .replace(/\/\* __DOMAINS_DATA__ \*\/[\s\S]*?\/\* __DOMAINS_DATA_END__ \*\//, '/* __DOMAINS_DATA__ */\n' + domSrc + '\n/* __DOMAINS_DATA_END__ */')

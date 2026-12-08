@@ -158,7 +158,7 @@
   }
   function feedback(cid, v) {
     edit(cid, function (S, c, who) {
-      c.feedbacks.push({ student: who, at: TK.fmt(new Date()), overall: v.overall, scores: v.scores, tags: v.tags, text: v.text, read: false });
+      c.feedbacks.push({ student: who, at: TK.fmt(new Date()), pid: c.publish && c.publish.id, overall: v.overall, scores: v.scores, tags: v.tags, text: v.text, read: false });   // pid：归属本次发布，教师端按任务筛选反馈用
       TK.addStuGrowth(S, who, { type: '课程反馈', target: c.name, desc: '提交课程反馈', stars: STAR.feedback, tid: cid });
     });
   }

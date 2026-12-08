@@ -107,7 +107,7 @@
 <script src="js/common.js"></script>
 <script src="js/proto-notes.js?v=1"></script>
 <script src="js/assess-data.js"></script>
-<script src="js/teacher-kit.js?v=24"></script>
+<script src="js/teacher-kit.js?v=26"></script>
 <script>
 (function () {
   'use strict';
@@ -421,6 +421,20 @@
       }); return; }
       var on2 = e.target.closest('[data-on]');
       if (on2) { var sl2 = p.slots.filter(function (s) { return s.id === on2.dataset.on; })[0], l2 = sl2 && lessonOf(p, sl2);
+        // 启用前查冲突（2026-12-07）：停用课次的时间已释放，启用等于重新排课，必须与现有启用课次/老师自建课次核对
+        if (sl2) { var cp = conflict(p, sl2.start, sl2, sl2.end);
+          if (cp) {
+            // 冲突对象尽量落到具体课次名：老师自建课次占时间时 conflict 返回其所属计划，这里补查课次名让提示更精确
+            var pIds2 = TK.planClassIds(S, p), hitName = '';
+            (S.courses || []).forEach(function (c) {
+              if (hitName || c === l2 || c.disabled || !c.start || !c.end) return;
+              if (String(c.start).slice(0, 10) !== sl2.start.slice(0, 10) || !(c.start < sl2.end && c.end > sl2.start)) return;
+              var q = S.plans.filter(function (x) { return x.id === c.planId; })[0];
+              if (q && (TK.planClassIds(S, q).some(function (id) { return pIds2.indexOf(id) >= 0; }) || q.teacher === p.teacher)) hitName = c.name;
+            });
+            TK.toast('无法启用：与「' + (hitName || cp.course + '（' + cp.teacher + '）') + '」的课次时间冲突（' + sl2.start.slice(5) + '–' + sl2.end.slice(11) + '）。请先调整时间或停用冲突课次。');
+            return;
+          } }
         if (sl2) sl2.disabled = false; if (l2) { l2.disabled = false; l2.replaced = false; }
         save(); paint(); TK.toast('已启用，课次恢复正常排课'); return; }
       // 重新编号（2026-11-18 方案A 纠偏出口）：已发布 / 老师改过名称的课次编号保留占号，其余按时间顺序补空缺
@@ -557,7 +571,7 @@
       '<span style="flex:1"></span><button class="btn-s" data-wk="-1">‹ 上一周</button><span class="wk">' + from.slice(5).replace('-', '月') + '日 – ' + to.slice(5).replace('-', '月') + '日</span><button class="btn-s" data-wk="1">下一周 ›</button><button class="btn-s" data-wk="0">本周</button></div>';
     html += '<div class="tt-wrap">' + TK.ttGrid(S, days, today, items.map(function (it) {
       var l = it.x || lessonOf(it.p, it.s), sp = TK.periodSpan(S, it.s.start, it.s.end), dis = !!it.s.disabled || !!(l && l.disabled);
-      return { start: it.s.start, end: it.s.end, html: '<div class="lsn"' + (dis ? ' style="border-left-style:dashed;opacity:.55"' : it.x ? ' style="border-left-style:dashed"' : '') + '><b>' + esc(it.p.course) + (dis ? ' <span class="t wait">已停用 · 时间已释放</span>' : it.x ? ' <span class="t wait">额外课次 · 老师自建</span>' : '') + '</b>' + esc(T.mode === 'class' ? it.p.teacher : TK.planClsTxt(S, it.p)) + '<div class="m">' + TK.periodText(sp[0], sp[1]) + ' · ' + it.s.start.slice(11) + '–' + it.s.end.slice(11) + '</div>' +
+      return { start: it.s.start, end: it.s.end, html: '<div class="lsn"' + (dis ? ' style="border-left-style:dashed;opacity:.55"' : it.x ? ' style="border-left-style:dashed"' : '') + '><b>' + esc(it.p.course) + (dis ? ' <span class="t wait">已停用 · 时间已释放</span>' : it.x && it.x.status === '待审核' ? ' <span class="t wait">待审核 · 老师自建</span>' : it.x ? ' <span class="t wait">额外课次 · 老师自建</span>' : '') + '</b>' + esc(T.mode === 'class' ? it.p.teacher : TK.planClsTxt(S, it.p)) + '<div class="m">' + TK.periodText(sp[0], sp[1]) + ' · ' + it.s.start.slice(11) + '–' + it.s.end.slice(11) + '</div>' +
         (l && !dis ? '<span class="t ' + (l.status === '已发布' ? 'ok' : 'wait') + '">' + esc(l.name) + ' · ' + esc(l.status) + '</span>' : '') + '</div>' };
     }));
     html += '</div><div style="font-size:12px;color:var(--muted);margin-top:10px">本周 ' + items.length + ' 次课，其中已发布 ' + items.filter(function (it) { var l = it.x || lessonOf(it.p, it.s); return l && l.status === '已发布'; }).length + ' 次。排课在课程计划列表的「排课」中维护。</div>';
