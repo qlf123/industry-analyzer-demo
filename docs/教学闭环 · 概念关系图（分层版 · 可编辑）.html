@@ -289,23 +289,21 @@ const DEF_SCENARIOS = /* __SCENARIOS_DATA__ */ [
       { name:'技能知识点', nodes:['CS','PROJ','TASK','FLOW','SK','KP'] },
       { name:'映射与审核', nodes:['SK','KP','ABL','TC','COMP','CERT'] }
     ] },
-  { id:'retrain', hidden:true, name:'学情与辅导回流', desc:'评价结果 → 学情（薄弱技能）→ 辅导课次 → 重新发布 → 达成更新', nodes:['SK','KP','STU','LES','PUB'],
+  { id:'retrain', name:'老师看学情定辅导', desc:'看学情（谁没达标）→ 开辅导课 → 定向补学 → 学生再交 → 再看结果', nodes:['STU','SK','KP','LES','CLS','TCH','EC','RF','PUB'],
     stages:[
-      { name:'评价结果', nodes:['PUB','STU','SK','KP'], edges:[['PUB','STU','评价'],['STU','SK','达成 / 未达成'],['STU','KP','掌握 / 未掌握']] },
-      { name:'学情定位', nodes:['STU','SK','KP'], edges:[['STU','SK','达成 / 未达成'],['STU','KP','掌握 / 未掌握']] },
-      { name:'辅导课次', nodes:['LES','PUB','SK','KP','STU'] },
-      { name:'结果回流', nodes:['STU','SK','LES','PUB'] }
+      { name:'看学情', nodes:['STU','SK','KP'], edges:[['STU','SK','达成 / 未达成'],['STU','KP','掌握 / 未掌握']] },
+      { name:'开辅导课', nodes:['LES','CLS','TCH','EC'], edges:[['LES','CLS','面向班级'],['LES','TCH','教师上课'],['LES','EC','属于教务课程']] },
+      { name:'定向补学', nodes:['LES','STU','RF','SK'], edges:[['LES','STU','发给'],['LES','RF','用资源'],['RF','SK','关联']] },
+      { name:'学生再交', nodes:['LES','PUB','STU'], edges:[['LES','PUB','发布'],['STU','PUB','提交']] },
+      { name:'再看结果', nodes:['PUB','STU','SK','KP'], edges:[['PUB','STU','评价'],['STU','SK','达成 / 未达成'],['STU','KP','掌握 / 未掌握']] }
     ] },
-  { id:'assess', name:'学生能力测评', desc:'岗位能力 → 技能支撑 → 任务考查 → 评价判定 → 能力达成 → 查漏补缺（学资源 / 重交任务）', nodes:['JOB','ABL','SK','KP','PUB','STU','RF'],
+  { id:'assess', name:'学生能力测评', desc:'看目标岗位（能力项 → 技能要求）→ 查漏补缺（技能未达标）→ 补充技能（知识点 / 学习资源）', nodes:['JOB','ABL','SK','STU','KP','RF'],
     stages:[
-      { name:'能力与技能', nodes:['JOB','ABL','SK'] },
-      { name:'任务考查', nodes:['PUB','SK','KP'] },
-      { name:'学生作答', nodes:['PUB','STU'] },
-      { name:'评价判定', nodes:['PUB','STU','SK','KP'], edges:[['PUB','STU','评价'],['STU','SK','达成 / 未达成'],['STU','KP','掌握 / 未掌握']] },
-      { name:'能力达成', nodes:['STU','SK','ABL'] },
-      { name:'查漏补缺', nodes:['STU','SK','KP','RF','PUB'] }
+      { name:'查看目标岗位', nodes:['JOB','ABL','SK'], edges:[['ABL','JOB','属于'],['SK','ABL','支撑 · 已确认映射']] },
+      { name:'查漏补缺', nodes:['STU','SK'], edges:[['STU','SK','达成 / 未达成']] },
+      { name:'补充技能', nodes:['SK','KP','RF'], edges:[['KP','SK','属于'],['RF','SK','关联'],['RF','KP','关联']] }
     ] },
-  { id:'major', name:'专业建设测评', desc:'岗位需求 → 专业与课程 → 能力支撑 → 培养达成 → 建设结论（补课程 / 补实训 / 调标准）', nodes:['IND','SUB','JOB','ABL','MJ','MAJS','CATE','CS','EC','SK','KP','TC','STU'],
+  { id:'major', hidden:true, name:'专业建设测评', desc:'岗位需求 → 专业与课程 → 能力支撑 → 培养达成 → 建设结论（补课程 / 补实训 / 调标准）', nodes:['IND','SUB','JOB','ABL','MJ','MAJS','CATE','CS','EC','SK','KP','TC','STU'],
     stages:[
       { name:'岗位需求', nodes:['IND','SUB','JOB','ABL'] },
       { name:'专业与课程', nodes:['MJ','MAJS','CATE','CS','IND'] },
