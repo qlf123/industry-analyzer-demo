@@ -99,6 +99,8 @@
   .node.sel rect{stroke-width:2.6;stroke:#1E293B}
   .node.pending rect{stroke-dasharray:4 3}
   .cluster{fill:rgba(15,23,42,.015);stroke-width:1.2;stroke-dasharray:5 6;rx:22;ry:22;cursor:move}
+  .cluster.group{fill:rgba(109,40,217,.028);stroke-width:1.8;stroke-dasharray:9 7;rx:30;ry:30;cursor:default;pointer-events:none}
+  .cluster.empty{fill:rgba(190,24,93,.035);stroke-width:1.6;stroke-dasharray:3 5;cursor:default}
   .pal{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
   .pal button{width:22px;height:22px;border-radius:50%;padding:0;border:2px solid transparent;cursor:pointer}
   .clusterLabel{font-size:12px;font-weight:700;font-family:"Microsoft YaHei",sans-serif;opacity:.55}
@@ -107,6 +109,8 @@
   .scene-btn:hover{border-color:var(--accent);color:var(--accent)}
   .scene-btn.on{background:#EEF1FF;border-color:#BFC8F5;color:var(--accent);font-weight:600}
   .scene-btn .sc-num{float:right;color:#9aa3b2;font-size:10px;font-weight:400}
+  .role-btn.on{background:#E7F6F0;border-color:#9CCFBC;color:#1B7A5A}
+  .role-btn:hover{border-color:#2B9779;color:#1B7A5A}
   .sc-grp{margin-top:6px;font-size:11px;line-height:1.7}
   .sc-chip{display:inline-block;background:#F1F5F9;border:1px solid var(--line);border-radius:4px;padding:0 5px;margin:1px 3px 1px 0;color:#475569}
   .scenebar{display:none;position:absolute;left:14px;bottom:44px;right:14px;z-index:6;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 12px;background:#EEF1FF;border:1px solid #BFC8F5;border-radius:8px;font-size:12px;color:#312e81;box-shadow:0 2px 10px rgba(30,41,59,.08)}
@@ -116,7 +120,67 @@
   .scenebar button{margin-left:auto;padding:3px 9px;font-size:11px}
   .scenebar button#btnSceneDemo{background:var(--accent);color:#fff;border:1px solid var(--accent);border-radius:5px;font-weight:600;padding:3px 11px}
   .scenebar button#btnSceneDemo:hover{background:#3F51B5;border-color:#3F51B5}
-  .scenebar button#btnSceneDemo::after{content:'↗';margin-left:4px;font-size:10px}
+  .scenebar button#btnSceneDemo::after{content:'▶';margin-left:5px;font-size:9px}
+  /* ── 实例数据：独立页面 · 左子图 / 右数据 ── */
+  #demoPage{position:fixed;inset:0;z-index:100;background:#fff;display:none;flex-direction:column}
+  #demoPage.show{display:flex}
+  .dp-head{flex:none;display:flex;align-items:center;gap:14px;padding:11px 20px;border-bottom:1px solid var(--line);background:#FBFCFE}
+  .dp-back{flex:none;display:flex;align-items:center;gap:5px;border:1px solid var(--line);background:#fff;border-radius:7px;padding:5px 11px;font-size:12px;color:#475569;cursor:pointer}
+  .dp-back:hover{border-color:#BFC8F5;color:var(--accent)}
+  .dp-tt{min-width:0}
+  .dp-tt h3{margin:0;font-size:15px;color:var(--text);display:flex;align-items:center;gap:8px}
+  .dp-tt .who{font-size:10px;font-weight:600;padding:1px 7px;border-radius:4px;background:#EEF1FF;color:#4F63C6}
+  .dp-tt .sm{font-size:11.5px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dp-tabs{margin-left:auto;display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+  .dp-tab{display:flex;align-items:center;gap:7px;padding:5px 11px;font-size:12px;border:1px solid var(--line);background:#fff;border-radius:18px;color:#475569;cursor:pointer}
+  .dp-tab:hover{border-color:#BFC8F5;color:var(--accent)}
+  .dp-tab .n{width:16px;height:16px;border-radius:50%;background:#E2E8F0;color:#475569;font-size:10px;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+  .dp-tab.on{border-color:#BFC8F5;background:#EEF1FF;color:var(--accent);font-weight:600}
+  .dp-tab.on .n{background:var(--accent);color:#fff}
+  .dp-tab.done .n{background:#DCFCE7;color:#15803D}
+  .dp-main{flex:1;display:grid;grid-template-columns:minmax(300px,0.72fr) minmax(520px,1fr);min-height:0}
+  .dp-left{position:relative;background:#FCFDFF;overflow:hidden;border-right:1px solid var(--line);min-height:0}
+  .dp-left svg{display:block;width:100%;height:100%}
+  .dp-legend{position:absolute;left:14px;bottom:12px;display:flex;gap:14px;font-size:11px;color:#64748B;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:7px;padding:5px 10px}
+  .dp-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:middle}
+  .dp-right{position:relative;display:flex;flex-direction:column;overflow:hidden;padding:14px 16px 10px;background:#FBFCFE;min-height:0}
+  .dp-step{flex:none;font-size:12px;color:#475569;background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 11px;line-height:1.75;margin-bottom:12px}
+  .dp-step b{color:var(--text)}
+  .dp-sec{flex:none;display:flex;align-items:center;gap:6px;font-size:11px;color:#94A3B8;margin:0 0 8px 2px;letter-spacing:.4px;flex-wrap:wrap}
+  .dp-sec .num{background:#E2E8F0;color:#475569;border-radius:9px;padding:0 6px;font-weight:600;letter-spacing:0}
+  .dp-rscroll{flex:1;min-height:0;overflow:auto;margin:0 -5px;padding:0 5px}
+  .dp-rsvg{display:block;width:100%}
+  .dp-rnode{cursor:pointer}
+  .dp-rnode text{pointer-events:none}
+  .dp-rnode .body{transition:stroke-width .12s, stroke-opacity .12s}
+  .dp-rnode:hover .body{stroke-width:2.2;stroke-opacity:.95}
+  .dp-rnode.hot .body{stroke:#4F63C6;stroke-width:2.6;stroke-opacity:1}
+  .dp-rlink{fill:none;stroke:#A9B7C7;stroke-width:1.25}
+  .dp-rlink.hot{stroke:#4F63C6;stroke-width:2.4}
+  .dp-rhit{fill:none;stroke:transparent;stroke-width:9;cursor:pointer}
+  .dp-rlab{font-size:9.4px;fill:#78869A;paint-order:stroke;stroke:#FBFCFE;stroke-width:3.6px;stroke-linejoin:round;pointer-events:none}
+  .dp-detail{position:absolute;left:12px;right:12px;bottom:10px;background:#fff;border:1px solid #C7D2FE;border-radius:10px;box-shadow:0 12px 30px rgba(15,23,42,.16);padding:11px 13px;display:none;max-height:56%;overflow:auto;z-index:6}
+  .dp-detail.show{display:block}
+  .dp-detail .x{position:absolute;right:8px;top:6px;border:none;background:none;font-size:15px;color:#94A3B8;cursor:pointer;line-height:1;padding:2px 4px}
+  .dp-detail .x:hover{color:#475569}
+  .dp-detail .dt{font-size:12.5px;font-weight:600;color:var(--text);line-height:1.6;padding-right:18px}
+  .dp-detail .tg{display:inline-block;font-size:9.5px;font-weight:700;border:1px solid;border-radius:4px;padding:0 5px;line-height:1.7;margin-right:6px;vertical-align:1px}
+  .dp-detail .dm{font-size:11px;color:#94A3B8;line-height:1.65;margin-top:3px}
+  .dp-detail .dl{font-size:10px;color:#94A3B8;margin:9px 0 2px;letter-spacing:.5px}
+  .dp-detail .dr{font-size:11.5px;color:#334155;line-height:1.6;padding:4px 0;border-top:1px dashed #EEF2F7}
+  .dp-detail .dr .rl{font-size:10px;color:#4F63C6;background:#EEF1FF;border-radius:4px;padding:0 5px;margin-left:6px}
+  .dp-detail .dr .rm{font-size:10.5px;color:#94A3B8;line-height:1.6}
+  .dp-tag{display:inline-block;font-size:10px;padding:1px 6px;border-radius:4px;background:#EEF1FF;color:#4F63C6;font-weight:600;line-height:1.7;white-space:nowrap}
+  .dp-tag.grey{background:#F1F5F9;color:#64748B;font-weight:400}
+  .dp-tag.ok{background:#E7F6F0;color:#1B7F5F}
+  .dp-tag.no{background:#FDECEA;color:#B03A36}
+  .dp-tag.wait{background:#FEF3C7;color:#B45309}
+  .dp-foot{margin-top:14px;font-size:11px;color:#94A3B8;line-height:1.7}
+  .dp-gnode{cursor:pointer}
+  .dp-gnode text{pointer-events:none}
+  .dp-gnode rect{transition:stroke-width .12s}
+  .dp-gnode:hover rect{stroke-width:2.6}
+  .dp-gnode.hot rect{stroke-width:3.4}
   .hid-item{display:flex;align-items:center;gap:8px;font-size:12px;padding:3px 0;color:#64748B}
   .hid-item button{font-size:11px;padding:2px 9px;flex:none}
 </style>
@@ -158,6 +222,12 @@
       <div class="q" style="margin-bottom:6px">点一个场景，高亮它串起来的全部概念与关系（其余淡化）；再点一次取消。用来核对场景是否完整、图谱是否缺节点。</div>
       <div id="sceneList"></div>
       <div id="sceneInfo" class="q" style="margin-top:8px"></div>
+    </div>
+    <div class="sec">
+      <h3>角色视角 · 快捷高亮</h3>
+      <div class="q" style="margin-bottom:6px">点一个角色，高亮这个角色日常关心的概念、以及这些概念之间的关系。与上面的业务场景互斥（点一个会取消另一个）。</div>
+      <div id="roleList"></div>
+      <div id="roleInfo" class="q" style="margin-top:8px"></div>
     </div>
     <div class="sec" id="hidSec" style="display:none">
       <h3>隐藏概念</h3>
@@ -231,23 +301,41 @@
 /* ═══════════════ 默认数据区（编辑后以本机保存为准，可用「恢复默认数据」还原） ═══════════════ */
 /* __DOMAINS_DATA__ */
 const DOMAINS = {
-  std: { label:'标准域', color:'#B45309', fill:'#FEF3C7', cx:850.0, cy:150.0 },
-  system: { label:'知识体系内容', color:'#4F63C6', fill:'#EEF1FF', cx:240.0, cy:380.0 },
-  industry: { label:'能力图谱内容', color:'#D98032', fill:'#FFF2E5', cx:1450.0, cy:320.0 },
-  res: { label:'资源库', color:'#2B9779', fill:'#E7F6F0', cx:850.0, cy:680.0 },
-  edu: { label:'教务与组织', color:'#1F8FA6', fill:'#E6F5F8', cx:240.0, cy:950.0 },
-  biz: { label:'任务 · 学习 · 评价', color:'#9B6FB8', fill:'#F3EDFB', cx:1450.0, cy:720.0 },
-  out: { label:'结果与干预', color:'#D9534F', fill:'#FDECEA', cx:850.0, cy:1180.0 }
+  std: { label:'标准域', color:'#B45309', fill:'#FEF3C7', cx:1510.0, cy:165.0 },
+  system: { label:'知识体系内容', color:'#4F63C6', fill:'#EEF1FF', cx:380.0, cy:335.0 },
+  industry: { label:'能力图谱内容', color:'#D98032', fill:'#FFF2E5', cx:1020.0, cy:305.0 },
+  res: { label:'资源域', color:'#2B9779', fill:'#E7F6F0', cx:590.0, cy:795.0 },
+  edu: { label:'教务教学域', color:'#1F8FA6', fill:'#E6F5F8', cx:1090.0, cy:790.0 },
+  staff: { label:'人员域', color:'#2563EB', fill:'#EFF6FF', cx:220.0, cy:780.0 },
+  eval: { label:'评价域', color:'#BE185D', fill:'#FDF2F8', cx:210.0, cy:1070.0 }
 };
 /* __DOMAINS_DATA_END__ */
+/* 域的分区尺寸：每个域占一块固定大小的地，中心取该域的 cx/cy（跟着域一起移动）。
+   节点被约束在自己的分区内，域与域之间留出空隙，避免框叠框看不清。
+   这里只存宽高，位置全部来自 DOMAINS，所以拖动域、保存、恢复都自动生效。 */
+const DOMAIN_SLOTS = {
+  std:      { w:340, h:250 },
+  system:   { w:640, h:450 },
+  industry: { w:520, h:250 },
+  res:      { w:340, h:270 },
+  edu:      { w:540, h:280 },
+  staff:    { w:260, h:200 },
+  eval:     { w:240, h:120 }
+};
+function slotRect(key){
+  const s = DOMAIN_SLOTS[key], d = DOMAINS[key];
+  if (!s || !d) return null;
+  return { x:(d.cx||0) - s.w/2, y:(d.cy||0) - s.h/2, w:s.w, h:s.h };
+}
+const DEF_DOMAINS = JSON.parse(JSON.stringify(DOMAINS));
 const KINDS = {
   hierarchy:{ label:'层级「属于」（图谱内主干）', color:'#64748B', dash:'', width:1.7 },
   cross:    { label:'跨图谱「关联 / 支撑 / 引用」', color:'#E07B39', dash:'6 4', width:1.4 },
-  business: { label:'业务关系（排课 / 发布 / 评价 …）', color:'#9B6FB8', dash:'', width:1.4 },
+  business: { label:'业务关系（排课 / 关联 / 评价 …）', color:'#9B6FB8', dash:'', width:1.4 },
   audit:    { label:'需审核确认才生效（映射 / 实训 / 赛证）', color:'#D9534F', dash:'', width:2.0 },
 };
-const DEF_NODES = /* __NODES_DATA__ */ [["COMP","赛项","std","预留：入图后与能力项对应，走审核确认",[["名称","预留入图后完善"],["对应能力项","入图后走审核确认"]],[965,61,0],"结构层"],["CERT","证书","std","预留：入图后与知识点对应，走审核确认",[["名称","预留入图后完善"],["对应知识点","入图后走审核确认"]],[838,184,0],"结构层"],["TC","实训条件","std","技能级实训需求（必需/建议），审核后生效；挂技能下。备注：实操类技能可设安全知识点门禁——安全知识点未掌握不得发布实操任务/上实操（第二阶段，硬门禁，非学习顺序建议）",[["级别","必需 / 建议"],["审核状态","已审核/已调整/待审核（与映射共用）"],["配置理由","—"]],[768,39,0],"结构层"],["MJ","专业大类","system","体系侧顶层",[["所属层次","—"]],[177,511,0],"结构层"],["MAJS","专业（体系）","system","与教务专业为两个不同概念；归属行业对标需求，对口岗位按对口表配置（可为空）",[["所属专业大类","—"],["所属行业","专业归属的行业，用于对标行业需求"],["对口岗位","专业—岗位对口表（已确认数据，可为空）"]],[401,480,0],"结构层"],["CATE","课程分类","system","专业与课程之间（理论认知类 / 职业素养类等）",[["所属专业","—"]],[228,390,0],"结构层"],["CS","课程（体系）","system","与教务课程为两个不同概念，教务课程关联到它",[["所属课程分类","—"],["课程类型","理论认知类 / 职业素养类等"]],[376,370,0],"结构层"],["PROJ","项目","system","课程与任务之间的中间层（项目化课程结构）",[["所属课程","课程下的项目 / 模块"]],[131,362,0],"结构层"],["TASK","任务（体系）","system","描述性教学任务模板，与「任务发布」不建直接关系",[["所属项目","—"],["描述","教学任务模板说明"]],[21,281,0],"结构层"],["FLOW","操作流程","system","技能的父层；部分课程类型无此层，技能直挂任务",[["所属任务","—"]],[204,260,0],"结构层"],["SK","技能","system","教学闭环核心枢纽：备课/发布/评价/证据都挂它",[["定位","教学闭环核心枢纽"],["来源","标准 / 个人补充经审核"]],[474,298,0],"结构层"],["KP","知识点","system","名称/类型/核心内容；判定依据默认取核心内容",[["类型","概念 / 原理 / 方法 / 技能 / 知识 / 规范"],["核心内容","判定依据默认取核心内容"],["来源","谁建立、经谁审核、何时"]],[557,436,0],"结构层"],["STP","操作步骤","system","挂技能下",[["内容","—"],["挂载","技能下"]],[288,209,0],"结构层"],["STD","标准","system","挂技能下",[["内容","—"],["挂载","技能下"]],[383,176,0],"结构层"],["CASE","案例","system","挂技能下",[["内容","—"],["挂载","技能下"]],[301,453,0],"结构层"],["IND","行业","industry","",[["边界描述","—"]],[1619,257,0],"结构层"],["SUB","子行业","industry","",[["所属行业","—"],["描述","—"]],[1471,244,0],"结构层"],["JOB","岗位","industry","岗位 × 能力项 多对多",[["所属子行业","—"],["描述","岗位 × 能力项 多对多"]],[1295,262,0],"结构层"],["ABL","能力项","industry","L1–L3 行为化描述；支持「前置」自关联形成能力链",[["类型","知识 / 技能 / 素养"],["领域","—"],["L1–L3 要求","三级行为化描述 + 建议考核方式"],["核心能力标记","—"],["前置能力项","前置依赖"],["评估方式","—"],["来源出处","国家 / 行业标准名称 + 链接 + 原文片段"]],[1163,323,0],"结构层"],["ORG","组织","edu","组织树（校/院系/教研室），自关联",[["组织类型","学校 / 院系 / 教研室"],["上级组织","—"],["排序","—"]],[87,933,0],"结构层"],["ACC","账号","edu","学生/教师/教务/专业负责人/管理员",[["姓名","—"],["手机号","—"],["所属组织","可多个，有主组织"],["账号状态","—"]],[187,1122,0],"结构层"],["ROLE","角色","edu","角色×权限",[["所属端","管理 / 教师 / 学生"],["权限范围","—"]],[55,1165,0],"结构层"],["MAJE","专业（教务）","edu","多层级专业目录，自关联",[["专业编码","—"],["上级专业","树形多层级"]],[234,866,0],"结构层"],["CLS","班级","edu","",[["年级","—"],["所属专业","—"],["人数","—"]],[443,957,0],"结构层"],["STU","学生","edu","含学籍状态",[["学号","—"],["所属班级","—"],["学籍状态","在读 / 休学 / 毕业"],["联系方式","—"],["账号开通","—"]],[736,923,0],"结构层"],["TCH","教师","edu","",[["任教课程计划","—"],["所属组织","—"]],[484,824,0],"结构层"],["EC","教务课程","edu","五类课程；关联知识体系课程节点",[["课程编码","—"],["课程类型","公共基础 / 专业基础 / 专业核心 / 专业拓展 / 其他"],["所属专业","—"],["关联体系课程","专业知识体系 / 课程知识体系 / 预置"],["停用状态","—"]],[365,888,0],"结构层"],["LES","课次","edu","未发布/待审核/已发布/标记未上；辅导是课次类型，不单独建概念",[["类型","教务排课 / 教师自建 / 辅导"],["上课时间","日期 + 节次（第几节至第几节）；原「节次时间」并入本属性"],["状态","未发布 / 待审核 / 已发布；标记未上 / 被替换不计入进度"],["学期","—"]],[602,980,0],"运行层"],["REQ","课次审核单","edu","冲突协调：调时间/允许重叠/替换/驳回",[["冲突描述","—"],["冲突课次","—"],["提交时间","—"],["状态","待审核 / 已通过 / 已驳回 / 已撤回"],["处理方式","调时间 / 允许重叠 / 替换 / 驳回"],["处理时间","—"]],[446,1119,0],"运行层"],["RF","资源文件","res","类型/大小/下发状态/学习人数；下级：章节→子章节→段落；含知识库资料（所有文档不分来源）",[["文件类型","课件 / 教案 / 游戏 / 图片 / 视频"],["文件大小","—"],["下发状态","—"],["学习人数","—"]],[740,691,0],"运行层"],["CH","章节","res","资源文件的下一级",[],[949,637,0],"运行层"],["SCH","子章节","res","章节的下一级",[],[859,729,0],"运行层"],["PARA","段落","res","子章节的下一级（最末级）",[],[835,585,0],"运行层"],["PUB","任务发布","biz","发布即快照：考查技能/知识点/判定依据/AI 评价要求固化",[["发布即快照","考查技能/知识点/判定依据固化，不可改不可撤"]],[994,782,0],"运行层"],["SUG","课程改进建议","out","老师→专业负责人，结果回老师",[["建议类型","—"],["涉及课程 / 技能","—"],["建议内容","—"],["处理结果","采纳 / 暂不处理 + 说明"],["处理人 / 处理时间","—"]],[679,1116,0],"运行层"]] /* __NODES_DATA_END__ */.map(([id,label,d,note,attrs,pos,layer,hidden]) => ({id,label,d,note,attrs:(attrs||[]).map(a=>Array.isArray(a)?{k:a[0],v:a[1]}:a),x:pos?pos[0]:undefined,y:pos?pos[1]:undefined,pinned:!!(pos&&pos[2]),layer:layer||'结构层',hidden:hidden===undefined?undefined:!!hidden}));
-const DEF_EDGES = /* __EDGES_DATA__ */ [["MAJS","MJ","属于","hierarchy","",0],["CATE","MAJS","属于","hierarchy","课程分类已插入主干",0],["CS","CATE","属于","hierarchy","",0],["PROJ","CS","属于","hierarchy","课程 ← 项目 ← 任务（项目化课程结构）",0],["TASK","PROJ","属于","hierarchy","",0],["FLOW","TASK","属于","hierarchy","任务←操作流程←技能为中间层；部分课程无流程层",0],["KP","SK","属于","hierarchy","",0],["STP","SK","属于","hierarchy","",0],["STD","SK","属于","hierarchy","",0],["CASE","SK","属于","hierarchy","",0],["KP","KP","前置","business","知识点→知识点，预留学习路径",1],["SUB","IND","属于","hierarchy","",0],["JOB","SUB","属于","hierarchy","",0],["ABL","JOB","属于","hierarchy","",0],["ABL","ABL","前置","business","能力项→能力项，前置依赖",0],["ORG","ORG","上级","hierarchy","组织树自关联",0],["ACC","ORG","属于","business","",0],["ACC","ROLE","担任","business","",0],["MAJE","MAJE","上级","hierarchy","专业树多层级自关联",0],["CLS","MAJE","属于","hierarchy","",0],["STU","CLS","在班","business","",0],["EC","MAJE","属于","hierarchy","",0],["LES","CLS","面向班级","business","一次课次落在一个班；多班同课拆成多次课次",0],["LES","TCH","教师上课","business","课次的授课教师（自建课次即创建人）",0],["LES","EC","属于教务课程","business","课次直接归属教务课程（原课程计划只是多次课次的集合名，非实体，已删）；学期为课次属性",0],["LES","REQ","冲突提交","business","与教务排课时间冲突",0],["REQ","LES","处理","business","调时间通过/允许重叠/替换/驳回",0],["SK","ABL","支撑 · 已确认映射","audit","能力—技能映射，已审核/已调整才生效；待审核不建边",0],["MAJS","IND","关联","cross","专业归属行业，用于对标行业需求；不依赖对口表",0],["MAJS","JOB","对口","cross","按对口表配置，可为空；专业建设测评不依赖此边",0],["CS","ABL","推导覆盖","cross","派生边（非人工直连）：由课程下技能经「已确认映射」汇总，随时可重算，仅供课程覆盖率统计",0],["EC","CS","关联","cross","课程级体系优先；解除后回落到专业体系同名课程",0],["TC","SK","需要实训条件 · 审核","audit","与映射共用审核状态：已审核/已调整/待审核",0],["COMP","ABL","对应 · 审核","audit","赛项对应能力项，入图后走审核确认",1],["CERT","KP","对应 · 审核","audit","证书对应知识点，入图后走审核确认",1],["LES","PUB","发布","business","一次课一个任务；发布即快照",0],["PUB","SK","考查技能","cross","发布时确认（快照，图谱改不影响）",0],["PUB","KP","考查知识点 · 判定依据","cross","默认全选，判定依据默认取核心内容",0],["PUB","RF","下发","business","",0],["PUB","STU","布置给","business","全班或指定学生",0],["STU","PUB","提交","business","学生向发布的任务提交作答；提交内容数据不入图谱，只保留提交关系",0],["PUB","STU","评价","business","老师评价的结果：任务发布对学生作答的整体判定（通过/退回）；整体等级、评语、评价时间作为该关系的属性，不单设节点",0],["SUG","EC","提建议","business","老师→专业负责人",0],["SUG","TCH","处理结果回老师","business","采纳/暂不处理+说明",0],["TCH","SK","补充经审核并入","cross","审核后全校可见，保留署名",0],["LES","RF","用资源","business","",0],["TCH","RF","生成 / 上传","business","",0],["SK","FLOW","属于","hierarchy","技能 属于 操作流程；部分课程类型无流程层时直挂任务",0],["CH","RF","属于","hierarchy","资源文件 → 章节 → 子章节 → 段落",0],["SCH","CH","属于","hierarchy","",0],["PARA","SCH","属于","hierarchy","",0],["RF","CS","挂载","cross","资源文件可挂课程/任务/技能",0],["PARA","KP","关联","cross","段落关联知识点（资料片段挂知识点）",0],["STU","SK","达成 / 未达成","business","老师评价结果：技能达成或未达成（任一次达成即永久达成）；学生画像的技能状态，只由老师确认通过的证据计算，随评价更新",0],["STU","KP","掌握 / 未掌握","business","老师评价结果：知识点掌握或未掌握（按最近一次老师确认评价，含退回）；学生画像的知识点状态，不进证据",0],["LES","STU","发给","business","可定向发给勾选/未达成学生",0],["RF","SK","关联","cross","资料库文件级标注关联技能（skillIds）",0],["RF","KP","关联","cross","资料库文件级标注关联知识点（kpIds）",0]] /* __EDGES_DATA_END__ */.map(([s,t,r,k,note,pending]) => ({s,t,r,k,note,pending:!!pending}));
+const DEF_NODES = /* __NODES_DATA__ */ [["COMP","赛项","std","预留：入图后与能力项对应，走审核确认",[["名称","预留入图后完善"],["对应能力项","入图后走审核确认"]],[965,61,0],"结构层"],["CERT","证书","std","预留：入图后与知识点对应，走审核确认",[["名称","预留入图后完善"],["对应知识点","入图后走审核确认"]],[838,184,0],"结构层"],["TC","实训条件","std","技能级实训需求（必需/建议），审核后生效；挂技能下。备注：实操类技能可设安全知识点门禁——安全知识点未掌握不得发布实操任务/上实操（第二阶段，硬门禁，非学习顺序建议）",[["级别","必需 / 建议"],["审核状态","已审核/已调整/待审核（与映射共用）"],["配置理由","—"]],[768,39,0],"结构层"],["MJ","专业大类","system","体系侧顶层",[["所属层次","—"]],[177,511,0],"结构层"],["MAJS","专业（体系）","system","与教务专业为两个不同概念；归属行业对标需求，对口岗位按对口表配置（可为空）",[["所属专业大类","—"],["所属行业","专业归属的行业，用于对标行业需求"],["对口岗位","专业—岗位对口表（已确认数据，可为空）"]],[401,480,0],"结构层"],["CATE","课程分类","system","专业与课程之间（理论认知类 / 职业素养类等）",[["所属专业","—"]],[228,390,0],"结构层"],["CS","课程（体系）","system","与教务课程为两个不同概念，教务课程关联到它",[["所属课程分类","—"],["课程类型","理论认知类 / 职业素养类等"]],[376,370,0],"结构层"],["PROJ","项目","system","课程与任务之间的中间层（项目化课程结构）",[["所属课程","课程下的项目 / 模块"]],[131,362,0],"结构层"],["TASK","任务（体系）","system","描述性教学任务模板，与「任务发布」不建直接关系",[["所属项目","—"],["描述","教学任务模板说明"]],[21,281,0],"结构层"],["FLOW","操作流程","system","技能的父层；部分课程类型无此层，技能直挂任务",[["所属任务","—"]],[204,260,0],"结构层"],["SK","技能","system","教学闭环核心枢纽：备课/发布/评价/证据都挂它",[["定位","教学闭环核心枢纽"],["来源","标准 / 个人补充经审核"]],[474,298,0],"结构层"],["KP","知识点","system","名称/类型/核心内容；判定依据默认取核心内容",[["类型","概念 / 原理 / 方法 / 技能 / 知识 / 规范"],["核心内容","判定依据默认取核心内容"],["来源","谁建立、经谁审核、何时"]],[557,436,0],"结构层"],["STP","操作步骤","system","挂技能下",[["内容","—"],["挂载","技能下"]],[288,209,0],"结构层"],["STD","标准","system","挂技能下",[["内容","—"],["挂载","技能下"]],[383,176,0],"结构层"],["CASE","案例","system","挂技能下",[["内容","—"],["挂载","技能下"]],[301,453,0],"结构层"],["IND","行业","industry","",[["边界描述","—"]],[1619,257,0],"结构层"],["SUB","子行业","industry","",[["所属行业","—"],["描述","—"]],[1471,244,0],"结构层"],["JOB","岗位","industry","岗位 × 能力项 多对多",[["所属子行业","—"],["描述","岗位 × 能力项 多对多"]],[1295,262,0],"结构层"],["ABL","能力项","industry","L1–L3 行为化描述；支持「前置」自关联形成能力链",[["类型","知识 / 技能 / 素养"],["领域","—"],["L1–L3 要求","三级行为化描述 + 建议考核方式"],["核心能力标记","—"],["前置能力项","前置依赖"],["评估方式","—"],["来源出处","国家 / 行业标准名称 + 链接 + 原文片段"]],[1163,323,0],"结构层"],["MAJE","专业（教务）","edu","多层级专业目录，自关联",[["专业编码","—"],["上级专业","树形多层级"]],[234,866,0],"结构层"],["CLS","班级","edu","",[["年级","—"],["所属专业","—"],["人数","—"]],[443,957,0],"结构层"],["STU","学生","staff","含学籍状态",[["学号","—"],["所属班级","—"],["学籍状态","在读 / 休学 / 毕业"],["联系方式","—"],["账号开通","—"]],[736,923,0],"结构层"],["TCH","教师","staff","",[["任教课程计划","—"],["所属组织","—"]],[484,824,0],"结构层"],["EC","教务课程","edu","五类课程；关联知识体系课程节点",[["课程编码","—"],["课程类型","公共基础 / 专业基础 / 专业核心 / 专业拓展 / 其他"],["所属专业","—"],["关联体系课程","专业知识体系 / 课程知识体系 / 预置"],["停用状态","—"]],[365,888,0],"结构层"],["LES","课次","edu","未发布/待审核/已发布/标记未上；辅导是课次类型，不单独建概念",[["类型","教务排课 / 教师自建 / 辅导"],["上课时间","日期 + 节次（第几节至第几节）；原「节次时间」并入本属性"],["状态","未发布 / 待审核 / 已发布；标记未上 / 被替换不计入进度"],["学期","—"]],[602,980,0],"运行层"],["RF","资源文件","res","类型/大小/下发状态/学习人数；下级：章节→子章节→段落；含知识库资料（所有文档不分来源）",[["文件类型","课件 / 教案 / 游戏 / 图片 / 视频"],["文件大小","—"],["下发状态","—"],["学习人数","—"]],[740,691,0],"运行层"],["CH","章节","res","资源文件的下一级",[],[949,637,0],"运行层"],["SCH","子章节","res","章节的下一级",[],[859,729,0],"运行层"],["PARA","段落","res","子章节的下一级（最末级）",[],[835,585,0],"运行层"],["PUB","任务发布","edu","发布即快照：考查技能/知识点/判定依据/AI 评价要求固化",[["发布即快照","考查技能/知识点/判定依据固化，不可改不可撤"]],[994,782,0],"运行层"]] /* __NODES_DATA_END__ */.map(([id,label,d,note,attrs,pos,layer,hidden]) => ({id,label,d,note,attrs:(attrs||[]).map(a=>Array.isArray(a)?{k:a[0],v:a[1]}:a),x:pos?pos[0]:undefined,y:pos?pos[1]:undefined,pinned:!!(pos&&pos[2]),layer:layer||'结构层',hidden:hidden===undefined?undefined:!!hidden}));
+const DEF_EDGES = /* __EDGES_DATA__ */ [["MAJS","MJ","属于","hierarchy","",0],["CATE","MAJS","属于","hierarchy","课程分类已插入主干",0],["CS","CATE","属于","hierarchy","",0],["PROJ","CS","属于","hierarchy","课程 ← 项目 ← 任务（项目化课程结构）",0],["TASK","PROJ","属于","hierarchy","",0],["FLOW","TASK","属于","hierarchy","任务←操作流程←技能为中间层；部分课程无流程层",0],["KP","SK","属于","hierarchy","",0],["STP","SK","属于","hierarchy","",0],["STD","SK","属于","hierarchy","",0],["CASE","SK","属于","hierarchy","",0],["KP","KP","前置","business","知识点→知识点，预留学习路径",1],["SUB","IND","属于","hierarchy","",0],["JOB","SUB","属于","hierarchy","",0],["ABL","JOB","属于","hierarchy","",0],["ABL","ABL","前置","business","能力项→能力项，前置依赖",0],["MAJE","MAJE","上级","hierarchy","专业树多层级自关联",0],["CLS","MAJE","属于","hierarchy","",0],["STU","CLS","在班","business","",0],["EC","MAJE","属于","hierarchy","",0],["LES","CLS","面向班级","business","一次课次落在一个班；多班同课拆成多次课次",0],["LES","TCH","教师上课","business","课次的授课教师（自建课次即创建人）",0],["LES","EC","属于教务课程","business","课次直接归属教务课程（原课程计划只是多次课次的集合名，非实体，已删）；学期为课次属性",0],["SK","ABL","支撑 · 已确认映射","audit","能力—技能映射，已审核/已调整才生效；待审核不建边",0],["MAJS","IND","关联","cross","专业归属行业，用于对标行业需求；不依赖对口表",0],["MAJS","JOB","对口","cross","按对口表配置，可为空；专业建设测评不依赖此边",0],["CS","ABL","推导覆盖","cross","派生边（非人工直连）：由课程下技能经「已确认映射」汇总，随时可重算，仅供课程覆盖率统计",0],["EC","CS","关联","cross","课程级体系优先；解除后回落到专业体系同名课程",0],["TC","SK","需要实训条件 · 审核","audit","与映射共用审核状态：已审核/已调整/待审核",0],["COMP","ABL","对应 · 审核","audit","赛项对应能力项，入图后走审核确认",1],["CERT","KP","对应 · 审核","audit","证书对应知识点，入图后走审核确认",1],["LES","PUB","关联","business","一次课关联一个任务；发布即快照",0],["PUB","SK","考查技能","cross","发布时确认（快照，图谱改不影响）",0],["PUB","KP","考查知识点 · 判定依据","cross","默认全选，判定依据默认取核心内容",0],["PUB","RF","下发","business","",0],["PUB","STU","布置给","business","全班或指定学生",0],["STU","PUB","提交","business","学生向发布的任务提交作答；提交内容数据不入图谱，只保留提交关系",0],["PUB","STU","评价","business","老师评价的结果：任务发布对学生作答的整体判定（通过/退回）；整体等级、评语、评价时间作为该关系的属性，不单设节点",0],["TCH","SK","补充经审核并入","cross","审核后全校可见，保留署名",0],["LES","RF","用资源","business","",0],["TCH","RF","生成 / 上传","business","",0],["SK","FLOW","属于","hierarchy","技能 属于 操作流程；部分课程类型无流程层时直挂任务",0],["CH","RF","属于","hierarchy","资源文件 → 章节 → 子章节 → 段落",0],["SCH","CH","属于","hierarchy","",0],["PARA","SCH","属于","hierarchy","",0],["RF","CS","挂载","cross","资源文件可挂课程/任务/技能",0],["PARA","KP","关联","cross","段落关联知识点（资料片段挂知识点）",0],["STU","SK","达成 / 未达成","business","老师评价结果：技能达成或未达成（任一次达成即永久达成）；学生画像的技能状态，只由老师确认通过的证据计算，随评价更新",0],["STU","KP","掌握 / 未掌握","business","老师评价结果：知识点掌握或未掌握（按最近一次老师确认评价，含退回）；学生画像的知识点状态，不进证据",0],["LES","STU","发给","business","可定向发给勾选/未达成学生",0],["RF","SK","关联","cross","资料库文件级标注关联技能（skillIds）",0],["RF","KP","关联","cross","资料库文件级标注关联知识点（kpIds）",0]] /* __EDGES_DATA_END__ */.map(([s,t,r,k,note,pending]) => ({s,t,r,k,note,pending:!!pending}));
 
 const MODEL_NOTES = [
   '<b>标准域</b>：赛项、证书、实训条件同属标准域；知识体系、能力图谱是图的容器，不作为节点；个人补充是节点的来源状态（并入技能/知识点的「来源」属性）。',
@@ -265,25 +353,52 @@ const MODEL_NOTES = [
 /* 业务场景：nodes 为该场景串起来的概念 id；关联关系自动取「两端都在场景内」的现有边，图谱改动后自动适应；
    stages 为分步走查的阶段节点分组（每步只高亮该阶段节点与它们之间的边），无 stages 的场景退回整体高亮 */
 const DEF_SCENARIOS = /* __SCENARIOS_DATA__ */ [
-  { id:'lesson', name:'老师上一堂课', desc:'备课 → 发布 → 学生提交 → 评价结果', nodes:['CLS','EC','TCH','LES','CS','SK','KP','RF','PUB','STU'],
+  { id:'prep', name:'教师备一节课', role:'老师', demo:true, desc:'定这节课属于哪门课、上给哪个班 → 挑资料 → 定考查的技能与知识点',
+    nodes:['TCH','LES','EC','MAJE','CLS','RF','CS','SK','KP'],
+    edges:[['LES','TCH','教师上课'],['LES','EC','属于教务课程'],['LES','CLS','面向班级'],['EC','MAJE','属于'],['CLS','MAJE','属于'],['TCH','RF','生成 / 上传'],['LES','RF','用资源'],['RF','CS','挂载'],['EC','CS','关联'],['RF','SK','关联'],['RF','KP','关联'],['KP','SK','属于']],
     stages:[
-      { name:'排课备课', nodes:['CLS','EC','TCH','LES','CS'], edges:[['LES','CLS'],['LES','TCH'],['LES','EC'],['EC','CS']] },
-      { name:'发布任务', nodes:['LES','PUB','SK','KP','RF','STU'], edges:[['LES','PUB','发布'],['PUB','SK','考查技能'],['PUB','KP','考查知识点 · 判定依据'],['PUB','RF','下发'],['PUB','STU','布置给']] },
-      { name:'学生提交', nodes:['PUB','STU'], edges:[['STU','PUB']] },
-      { name:'评价结果', nodes:['PUB','STU','SK','KP'], edges:[['PUB','STU','评价'],['STU','SK','达成 / 未达成'],['STU','KP','掌握 / 未掌握']] }
+      { name:'定课次', nodes:['TCH','LES','EC','MAJE','CLS'], edges:[['LES','TCH','教师上课'],['LES','EC','属于教务课程'],['LES','CLS','面向班级'],['EC','MAJE','属于'],['CLS','MAJE','属于']] },
+      { name:'挑资料', nodes:['TCH','LES','RF','CS','EC'], edges:[['TCH','RF','生成 / 上传'],['LES','RF','用资源'],['RF','CS','挂载'],['EC','CS','关联']] },
+      { name:'定考查点', nodes:['RF','SK','KP'], edges:[['RF','SK','关联'],['RF','KP','关联'],['KP','SK','属于']] }
     ] },
-  { id:'study', name:'学生完成一次任务', desc:'收到任务 → 学习资源 → 提交 → 评价结果', nodes:['PUB','STU','RF','SK','KP','LES'],
+  { id:'publish', name:'教师发一次任务', role:'老师', demo:true, desc:'打开这节课 → 发布任务（配资料、定考查点）→ 学生收到',
+    nodes:['TCH','LES','EC','CLS','PUB','RF','SK','KP','STU'],
+    edges:[['LES','TCH','教师上课'],['LES','EC','属于教务课程'],['LES','CLS','面向班级'],['LES','PUB','关联'],['PUB','RF','下发'],['PUB','SK','考查技能'],['PUB','KP','考查知识点 · 判定依据'],['PUB','STU','布置给'],['STU','CLS','在班']],
     stages:[
-      { name:'收到任务', nodes:['LES','PUB','STU'] },
-      { name:'学习资源', nodes:['PUB','RF','STU'] },
-      { name:'提交作业', nodes:['PUB','STU'] },
-      { name:'评价结果', nodes:['PUB','STU','SK','KP'], edges:[['PUB','STU','评价'],['STU','SK','达成 / 未达成'],['STU','KP','掌握 / 未掌握']] }
+      { name:'打开课次', nodes:['TCH','LES','EC','CLS'], edges:[['LES','TCH','教师上课'],['LES','EC','属于教务课程'],['LES','CLS','面向班级']] },
+      { name:'发布任务', nodes:['LES','PUB','RF','SK','KP'], edges:[['LES','PUB','关联'],['PUB','RF','下发'],['PUB','SK','考查技能'],['PUB','KP','考查知识点 · 判定依据']] },
+      { name:'学生收到', nodes:['PUB','STU','CLS'], edges:[['PUB','STU','布置给'],['STU','CLS','在班']] }
     ] },
-  { id:'schedule', name:'教务排课与冲突', desc:'排课准备（班级 / 教师 / 教务课程挂课次；课程计划只是多次课次的集合名，非实体） → 时间冲突 → 提交审核单 → 协调处理', nodes:['MAJE','CLS','EC','LES','REQ','TCH','CS'],
+  { id:'grade', name:'教师评一次作业', role:'老师', demo:true, desc:'找到待评任务 → 判技能达成 → 判知识点掌握，结果回到学生身上',
+    nodes:['TCH','LES','PUB','STU','SK','KP'],
+    edges:[['LES','TCH','教师上课'],['LES','PUB','关联'],['PUB','STU','评价'],['STU','SK','达成 / 未达成'],['STU','KP','掌握 / 未掌握'],['KP','SK','属于']],
     stages:[
-      { name:'排课准备', nodes:['MAJE','CLS','EC','TCH','LES','CS'] },
-      { name:'冲突提审', nodes:['LES','REQ'] },
-      { name:'协调处理', nodes:['REQ','LES'] }
+      { name:'打开待评', nodes:['TCH','LES','PUB','STU'], edges:[['LES','TCH','教师上课'],['LES','PUB','关联'],['PUB','STU','评价']] },
+      { name:'判技能', nodes:['STU','SK'], edges:[['STU','SK','达成 / 未达成']] },
+      { name:'判知识点', nodes:['STU','KP','SK'], edges:[['STU','KP','掌握 / 未掌握'],['KP','SK','属于']] }
+    ] },
+  { id:'learn', name:'学生学一份资料', role:'学生', demo:true, desc:'打开一份资料 → 一层层往下读到段落 → 对上它讲的知识点与技能',
+    nodes:['RF','CH','SCH','PARA','KP','SK'],
+    edges:[['CH','RF','属于'],['SCH','CH','属于'],['PARA','SCH','属于'],['PARA','KP','关联'],['KP','SK','属于'],['RF','SK','关联']],
+    stages:[
+      { name:'打开资料', nodes:['RF','CH'], edges:[['CH','RF','属于']] },
+      { name:'往下读', nodes:['CH','SCH','PARA'], edges:[['SCH','CH','属于'],['PARA','SCH','属于']] },
+      { name:'对上知识点', nodes:['PARA','KP','SK','RF'], edges:[['PARA','KP','关联'],['KP','SK','属于'],['RF','SK','关联']] }
+    ] },
+  { id:'submit', name:'学生交一次作业', role:'学生', demo:true, desc:'在班级里找到这节课的任务 → 提交，等老师评',
+    nodes:['STU','PUB','LES','CLS'],
+    edges:[['PUB','STU','布置给'],['STU','PUB','提交'],['LES','PUB','关联'],['STU','CLS','在班']],
+    stages:[
+      { name:'找到任务', nodes:['STU','PUB','LES','CLS'], edges:[['PUB','STU','布置给'],['LES','PUB','关联'],['STU','CLS','在班']] },
+      { name:'提交', nodes:['STU','PUB'], edges:[['STU','PUB','提交']] }
+    ] },
+  { id:'selfassess', name:'学生做一次能力自测', role:'学生', demo:true, desc:'看目标岗位要求哪些能力 → 看自己差在哪几项技能 → 去哪儿补',
+    nodes:['JOB','ABL','SK','STU','KP','RF'],
+    edges:[['ABL','JOB','属于'],['SK','ABL','支撑 · 已确认映射'],['STU','SK','达成 / 未达成'],['KP','SK','属于'],['RF','SK','关联'],['RF','KP','关联']],
+    stages:[
+      { name:'看目标岗位', nodes:['JOB','ABL','SK'], edges:[['ABL','JOB','属于'],['SK','ABL','支撑 · 已确认映射']] },
+      { name:'看差在哪', nodes:['STU','SK'], edges:[['STU','SK','达成 / 未达成']] },
+      { name:'去哪儿补', nodes:['SK','KP','RF'], edges:[['KP','SK','属于'],['RF','SK','关联'],['RF','KP','关联']] }
     ] },
   { id:'standard', hidden:true, name:'建标准与能力映射', desc:'行业→岗位→能力项，专业→课程→技能→知识点，映射 / 实训 / 赛证走审核', nodes:['IND','SUB','JOB','ABL','MAJS','MJ','CATE','CS','PROJ','TASK','FLOW','SK','KP','TC','COMP','CERT'],
     stages:[
@@ -292,19 +407,13 @@ const DEF_SCENARIOS = /* __SCENARIOS_DATA__ */ [
       { name:'技能知识点', nodes:['CS','PROJ','TASK','FLOW','SK','KP'] },
       { name:'映射与审核', nodes:['SK','KP','ABL','TC','COMP','CERT'] }
     ] },
-  { id:'retrain', name:'老师看教学内容看学情', desc:'看这堂课是谁上的、教了什么（任务 / 资源 / 考查的技能与知识点）→ 再看学生达成得怎么样', nodes:['LES','TCH','PUB','RF','SK','KP','STU'],
-    edges:[['LES','TCH','教师上课'],['LES','PUB','发布'],['PUB','RF','下发'],['PUB','SK','考查技能'],['PUB','KP','考查知识点 · 判定依据'],['STU','SK','达成 / 未达成'],['STU','KP','掌握 / 未掌握']],
+  { id:'retrain', name:'教师看教学内容看学情', desc:'看这堂课是哪门课、面向哪个班、谁上的、教了什么（任务 / 资源 / 考查的技能与知识点）→ 再看学生达成得怎么样', nodes:['LES','TCH','EC','CLS','PUB','RF','SK','KP','STU'],
+    demo:true,
+    edges:[['LES','TCH','教师上课'],['LES','EC','属于教务课程'],['LES','CLS','面向班级'],['LES','PUB','关联'],['PUB','RF','下发'],['PUB','SK','考查技能'],['PUB','KP','考查知识点 · 判定依据'],['STU','SK','达成 / 未达成'],['STU','KP','掌握 / 未掌握']],
     stages:[
-      { name:'看课次', nodes:['LES','TCH','PUB','RF'], edges:[['LES','TCH','教师上课'],['LES','PUB','发布'],['PUB','RF','下发']] },
+      { name:'看课次', nodes:['TCH','LES','EC','CLS','PUB','RF'], edges:[['LES','TCH','教师上课'],['LES','EC','属于教务课程'],['LES','CLS','面向班级'],['LES','PUB','关联'],['PUB','RF','下发']] },
       { name:'看考查点', nodes:['PUB','SK','KP'], edges:[['PUB','SK','考查技能'],['PUB','KP','考查知识点 · 判定依据']] },
       { name:'看学情', nodes:['STU','SK','KP'], edges:[['STU','SK','达成 / 未达成'],['STU','KP','掌握 / 未掌握']] }
-    ] },
-  { id:'assess', name:'学生能力测评', desc:'看目标岗位（能力项 → 技能要求）→ 查漏补缺（技能未达标）→ 补充技能（知识点 / 学习资源）', nodes:['JOB','ABL','SK','STU','KP','RF'],
-    demo:{ url:'../student-assess.html?u=ACC-STU', note:'林同学 · 导游 2024 级 1 班 · 打开他的能力测评页看实例数据' },
-    stages:[
-      { name:'查看目标岗位', nodes:['JOB','ABL','SK'], edges:[['ABL','JOB','属于'],['SK','ABL','支撑 · 已确认映射']] },
-      { name:'查漏补缺', nodes:['STU','SK'], edges:[['STU','SK','达成 / 未达成']] },
-      { name:'补充技能', nodes:['SK','KP','RF'], edges:[['KP','SK','属于'],['RF','SK','关联'],['RF','KP','关联']] }
     ] },
   { id:'major', hidden:true, name:'专业建设测评', desc:'岗位需求 → 专业与课程 → 能力支撑 → 培养达成 → 建设结论（补课程 / 补实训 / 调标准）', nodes:['IND','SUB','JOB','ABL','MJ','MAJS','CATE','CS','EC','SK','KP','TC','STU'],
     stages:[
@@ -319,8 +428,8 @@ const DEF_SCENARIOS = /* __SCENARIOS_DATA__ */ [
 
 /* ---------- 数据装载与持久化 ---------- */
 const SKEY = 'tjcConcept.v3';
-/* 默认隐藏的概念：节点保留在模型与数据里，只是不在画布显示、不参与布局受力与统计；可随时恢复 */
-const DEFAULT_HIDDEN_IDS = ['ORG','ACC','ROLE','SUG'];
+/* 默认隐藏的概念：节点保留在模型与数据里，只是不在画布显示、不参与布局受力与统计；可随时恢复。当前无（原组织 / 账号 / 角色 / 课程改进建议已按需求删除） */
+const DEFAULT_HIDDEN_IDS = [];
 function applyHiddenDefaults(){
   NODES.forEach(n=>{ if (n.hidden === undefined) n.hidden = DEFAULT_HIDDEN_IDS.includes(n.id); });
 }
@@ -345,7 +454,7 @@ function patchBuiltinNodeAttrs(){
 function patchBuiltinEdges(){
   const ids = new Set(NODES.map(n=>n.id));
   /* 已从内置模型删除的边：旧本机数据（localStorage）里也要清掉，避免残留 */
-  const REMOVED = new Set(['LES\u0001LES\u0001替换','LES\u0001LES\u0001标记未上','LES\u0001SK\u0001补训目标','KP\u0001SK\u0001安全约束','SRC\u0001ABL\u0001有出处','STU\u0001SUBM\u0001提交了','SUBM\u0001SUBM\u0001超时补交','SUBM\u0001TE\u0001老师评价','STU\u0001SK\u0001掌握','STU\u0001KP\u0001掌握']);
+  const REMOVED = new Set(['LES\u0001LES\u0001替换','LES\u0001LES\u0001标记未上','LES\u0001SK\u0001补训目标','KP\u0001SK\u0001安全约束','SRC\u0001ABL\u0001有出处','STU\u0001SUBM\u0001提交了','SUBM\u0001SUBM\u0001超时补交','SUBM\u0001TE\u0001老师评价','STU\u0001SK\u0001掌握','STU\u0001KP\u0001掌握','LES\u0001PUB\u0001发布']);
   EDGES = EDGES.filter(e=>!REMOVED.has(e.s+'\u0001'+e.t+'\u0001'+e.r));
   const have = new Set(EDGES.map(e=>e.s+'\u0001'+e.t+'\u0001'+e.r));
   DEF_EDGES.forEach(e=>{
@@ -357,7 +466,7 @@ function patchBuiltinEdges(){
   });
 }
 /* 已从内置模型删除的节点：旧本机数据（localStorage）里连同挂在它身上的关系、场景引用一并清除 */
-const REMOVED_NODES = ['SRC','TERM','PLAN','SUBM','TE','FDB'];
+const REMOVED_NODES = ['SRC','TERM','PLAN','SUBM','TE','FDB','ORG','ACC','ROLE','REQ','SUG'];
 function pruneRemovedNodes(){
   const gone = new Set(NODES.filter(n=>REMOVED_NODES.includes(n.id)).map(n=>n.id));
   if (!gone.size) return;
@@ -377,14 +486,46 @@ function patchBuiltinScenarios(){
     sc.nodes = def.nodes.slice();
     if (Array.isArray(def.edges)) sc.edges = JSON.parse(JSON.stringify(def.edges)); else delete sc.edges;
     if (def.demo) sc.demo = JSON.parse(JSON.stringify(def.demo)); else delete sc.demo;
+    if (def.role) sc.role = def.role; else delete sc.role;
     sc.name = def.name;
     sc.desc = def.desc;
     if (def.hidden) sc.hidden = true; else delete sc.hidden;
   });
-  /* 已从内置模型删除的场景：旧本机数据里也移除 */
-  const REMOVED_SC = ['contribute'];
+  /* 已从内置模型删除的场景：旧本机数据里也移除（业务拆分后旧的四条端到端场景不再保留） */
+  const REMOVED_SC = ['contribute','schedule','lesson','study','assess'];
   SCENARIOS = SCENARIOS.filter(s=>!REMOVED_SC.includes(s.id));
 }
+/* 内置图谱域改名：旧本机缓存里若仍是旧名，同步成新名；用户自定义过的名字不动 */
+function patchBuiltinDomainLabels(){
+  const RENAMES = { '教务与组织':'教务教学域', '教务':'教务教学域', '任务 · 学习 · 评价':'教务教学域', '任务·学习·评价':'教务教学域', '资源库':'资源域' };
+  Object.values(DOMAINS).forEach(d=>{ if (RENAMES[d.label]) d.label = RENAMES[d.label]; });
+}
+/* 图谱域结构升级：① 补齐新增域（人员域 / 评价域）② 学生、教师归属从教务迁到人员域
+   ③ 布局重排：知识体系、能力图谱挪到相邻；仅当域仍停在旧默认坐标时才更新，尊重用户拖动过的域 */
+function patchDomainStructure(){
+  /* 补齐内置域：旧缓存里没有的新域，用默认定义补上（含位置/颜色/名称） */
+  Object.entries(DEF_DOMAINS).forEach(([k,d])=>{ if (!DOMAINS[k]) DOMAINS[k] = JSON.parse(JSON.stringify(d)); });
+  /* 移除已删除的内置域：旧缓存里仍存着「结果与干预」「教学」的，清掉，避免加载后复活 */
+  delete DOMAINS.out;
+  delete DOMAINS.biz;
+  /* 教务 + 教学 合并为教务教学域：旧缓存里仍在「教学」域的节点并入教务域 */
+  NODES.forEach(n=>{ if (n.d==='biz') n.d = 'edu'; });
+  /* 学生、教师：旧缓存里仍在教务域的，迁到人员域 */
+  const toStaff = new Set(['STU','TCH']);
+  NODES.forEach(n=>{ if (toStaff.has(n.id) && n.d==='edu') n.d = 'staff'; });
+  /* 布局重排：域坐标仍是旧默认值的，更新到新默认位置（两代旧坐标都要认，用户拖过的不动） */
+  const OLD_POS = [
+    { std:[850,150], system:[240,380], industry:[1450,320], res:[850,680], edu:[240,950] },
+    { std:[1380,200], system:[280,360], industry:[740,360], res:[280,760], edu:[760,760], staff:[1320,640], eval:[820,1120] }
+  ];
+  OLD_POS.forEach(set=>Object.entries(set).forEach(([k,old])=>{
+    const d = DOMAINS[k], def = DEF_DOMAINS[k];
+    if (d && def && Math.abs(d.cx-old[0])<1 && Math.abs(d.cy-old[1])<1){ d.cx = def.cx; d.cy = def.cy; }
+  }));
+}
+/* 分区布局版本：老本机缓存里的坐标是散开的（域框会叠），版本不匹配时重排一次节点 */
+const LAYOUT_V = 2;
+let needRelayout = false, savedLayoutV = 0;
 (function loadData(){
   let useSaved = false;
   try {
@@ -393,6 +534,7 @@ function patchBuiltinScenarios(){
       const d = JSON.parse(raw);
       if (Array.isArray(d.nodes) && d.nodes.length) {
         NODES = d.nodes.map(n=>({...n, attrs:n.attrs||[], layer:n.layer||'结构层'})); EDGES = d.edges || []; useSaved = true;
+        savedLayoutV = (typeof d.lv === 'number') ? d.lv : 0;
         SCENARIOS = Array.isArray(d.scenarios) ? d.scenarios : JSON.parse(JSON.stringify(DEF_SCENARIOS));
         /* 旧本机数据可能没有 stages：从内置场景按 id 补齐，保证分步走查可用 */
         SCENARIOS.forEach(sc=>{ if (!sc.stages){ const def = DEF_SCENARIOS.find(x=>x.id===sc.id); if (def) sc.stages = def.stages; } });
@@ -404,23 +546,34 @@ function patchBuiltinScenarios(){
       }
     }
   } catch(e) {}
-  if (!useSaved) { NODES = JSON.parse(JSON.stringify(DEF_NODES)); EDGES = JSON.parse(JSON.stringify(DEF_EDGES)); SCENARIOS = JSON.parse(JSON.stringify(DEF_SCENARIOS)); }
+  if (!useSaved) {
+    NODES = JSON.parse(JSON.stringify(DEF_NODES));
+    /* 默认数据自带的是老布局坐标（域与域会叠），置空后交给分区布局重排 */
+    NODES.forEach(n=>{ n.x = null; n.y = null; });
+    EDGES = JSON.parse(JSON.stringify(DEF_EDGES)); SCENARIOS = JSON.parse(JSON.stringify(DEF_SCENARIOS));
+  } else if (savedLayoutV !== LAYOUT_V) {
+    /* 老本机数据的布局是散开的（域框会叠）：重排一次节点到各自分区，域位置保留用户拖过的 */
+    needRelayout = true;
+  }
   patchBuiltinEdges();
   patchBuiltinNodeAttrs();
   patchBuiltinScenarios();
+  patchBuiltinDomainLabels();
+  patchDomainStructure();
   pruneRemovedNodes();
   applyHiddenDefaults();
 })();
-function save(){
+function save(quiet){
   try {
     localStorage.setItem(SKEY, JSON.stringify({
       nodes: NODES.map(n => ({ id:n.id, label:n.label, d:n.d, layer:n.layer||'结构层', note:n.note || '', attrs:(n.attrs||[]), x:Math.round(n.x), y:Math.round(n.y), pinned:!!n.pinned, hidden:!!n.hidden })),
       edges: EDGES.map(e => ({ s:e.s, t:e.t, r:e.r, k:e.k, note:e.note || '', pending: !!e.pending })),
       domains: Object.entries(DOMAINS).map(([k,d]) => ({ k, label:d.label, color:d.color, fill:d.fill, cx:d.cx, cy:d.cy })),
-      scenarios: SCENARIOS
+      scenarios: SCENARIOS,
+      lv: LAYOUT_V
     }));
   } catch(e) {}
-  toast('已保存到本机');
+  if (!quiet) toast('已保存到本机');
 }
 function newId(){ return 'N' + Date.now().toString(36) + Math.floor(Math.random()*46656).toString(36); }
 
@@ -439,26 +592,85 @@ let selectedNodeId = null, selectedEdgeIdx = null;
 const visibleDomains = new Set(Object.keys(DOMAINS));
 const visibleKinds = new Set(Object.keys(KINDS));
 
+/* ---------- 标准域的跨域关系：暂时不展示 ----------
+   标准域（赛项 / 证书 / 实训条件）与其他域之间的连线先藏起来：
+   概念节点、域框都保留，只是不画这些关系，也不计入关系统计、悬浮高亮与节点详情。
+   数据本身不动，把 HIDE_STD_CROSS 改回 false 即整体恢复。 */
+const HIDE_STD_CROSS = true;
+function isStdCrossEdge(e, map){
+  const m = map || byId();
+  const a = m[e.s], b = m[e.t];
+  if (!a || !b) return false;
+  return (a.d === 'std') !== (b.d === 'std');
+}
+/* ---------- 单条关系：暂时不展示 ----------
+   教师 → 技能「补充经审核并入」先藏起来：概念与数据都保留，只是不画这条线，
+   也不计入关系统计、悬浮高亮与节点详情。要恢复就直接从表里删掉这一项。 */
+const HIDDEN_EDGES = [ { s:'TCH', t:'SK', r:'补充经审核并入' } ];
+function isHiddenEdge(e){
+  return HIDDEN_EDGES.some(h=>h.s===e.s && h.t===e.t && (!h.r || h.r===e.r));
+}
+function edgeShown(e, map){
+  if (isHiddenEdge(e)) return false;
+  return !(HIDE_STD_CROSS && isStdCrossEdge(e, map));
+}
+
 function measure(label){
   let w = 0;
   for (const ch of label) w += /[\u4e00-\u9fa5]/.test(ch) ? 13.5 : 7.6;
   return Math.max(66, w + 26);
 }
 function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
-function initPositions(force){
-  NODES.forEach((n,i)=>{
-    if (force || n.x == null || n.y == null) {
-      const c = DOMAINS[n.d] || DOMAINS.std;
-      const a = i*2.39996, r = 26 + (i%9)*22;
-      n.x = c.cx + Math.cos(a)*r;
-      n.y = c.cy + Math.sin(a)*r;
+function initPositions(force, resetDomains){
+  /* 重新布局：域回到默认位置（拖过的域也复位），避免分区跟着旧位置跑偏 */
+  if (resetDomains) Object.entries(DEF_DOMAINS).forEach(([k,d])=>{ if (DOMAINS[k]){ DOMAINS[k].cx = d.cx; DOMAINS[k].cy = d.cy; } });
+  /* 按域分区铺开：域内按网格排，域与域之间留空隙 */
+  const groups = {};
+  NODES.forEach(n=>{ (groups[n.d] = groups[n.d] || []).push(n); });
+  Object.entries(groups).forEach(([k,list])=>{
+    const r = slotRect(k);
+    list.forEach((n,idx)=>{
+      n.w = measure(n.label); n.h = 30;
+      if (!(force || n.x == null || n.y == null)) return;
+      if (!r){                       /* 没有分区的自定义域：围绕域心螺旋散开 */
+        const c = DOMAINS[k] || DOMAINS.std;
+        const a = idx*2.39996, rad = 26 + (idx%9)*22;
+        n.x = c.cx + Math.cos(a)*rad; n.y = c.cy + Math.sin(a)*rad;
+        n.pinned = false; return;
+      }
+      /* 分区内网格：列数按分区宽高比与节点数自适应 */
+      const padX = 62, padY = 34;
+      const iw = Math.max(60, r.w - padX*2), ih = Math.max(40, r.h - padY*2);
+      const cols = Math.max(1, Math.min(list.length, Math.round(Math.sqrt(list.length * iw / ih)) || 1));
+      const rows = Math.ceil(list.length / cols);
+      const cw = cols > 1 ? iw/(cols-1) : 0, ch = rows > 1 ? ih/(rows-1) : 0;
+      const col = idx % cols, row = Math.floor(idx / cols);
+      n.x = r.x + padX + (cols > 1 ? cw*col : iw/2);
+      n.y = r.y + padY + (rows > 1 ? ch*row : ih/2);
       n.pinned = false;
-    }
-    n.vx = 0; n.vy = 0; n.w = measure(n.label); n.h = 30;
+    });
   });
+  NODES.forEach(n=>{ n.vx = 0; n.vy = 0; n.w = measure(n.label); n.h = 30; });
   alpha = 1; running = true;
 }
-initPositions();
+/* 把节点收在自己的分区里：域框就不会越界、互相叠在一起 */
+function clampToSlots(){
+  NODES.forEach(n=>{
+    if (n.hidden) return;
+    const r = slotRect(n.d);
+    if (!r) return;
+    const hw = Math.min(n.w/2 + 14, r.w/2), hh = n.h/2 + 12;
+    const loX = r.x + hw, hiX = r.x + r.w - hw;
+    const loY = r.y + hh, hiY = r.y + r.h - hh;
+    if (n.x < loX){ n.x = loX; if (n.vx < 0) n.vx = 0; }
+    else if (n.x > hiX){ n.x = hiX; if (n.vx > 0) n.vx = 0; }
+    if (n.y < loY){ n.y = loY; if (n.vy < 0) n.vy = 0; }
+    else if (n.y > hiY){ n.y = hiY; if (n.vy > 0) n.vy = 0; }
+  });
+}
+initPositions(needRelayout);
+/* 老布局重排一次后，等力导向收敛再静默记下布局版本，下次打开不再重排 */
+if (needRelayout) setTimeout(()=>save(true), 4000);
 
 /* ---------- 力导向 ---------- */
 const REP = 28000, DAMP = 0.80, DECAY = 0.988, MAXV = 14;
@@ -493,6 +705,7 @@ function step(){
   }
   for (const e of EDGES){
     if (e.s === e.t) continue;
+    if (!edgeShown(e, map)) continue;
     const a = map[e.s], b = map[e.t];
     if (!a || !b || a.hidden || b.hidden) continue;
     const dx = b.x-a.x, dy = b.y-a.y, d = Math.max(1,Math.hypot(dx,dy));
@@ -532,10 +745,19 @@ function rebuildLabels(){
   const c = labelCount(); const s = {};
   edgeEls.forEach(item=>{
     const e = item.e;
-    if (e.pending){ item.label.textContent = e.r + ' ?'; return; }
+    if (e.pending){ item.label.textContent = e.r + ' ?'; item.baseText = item.label.textContent; return; }
     const k = e.s+'|'+e.r; s[k]=(s[k]||0)+1;
     item.label.textContent = s[k]===1 ? e.r + (c[k]>1?' ×'+c[k]:'') : '';
+    item.baseText = item.label.textContent;
   });
+}
+/* 业务对同一对概念的自有说法（当前各业务关系名已与图谱统一，此表基本恒等）；没有业务时返回 null，标签用图谱原本的关系名 */
+function sceneRelLabels(){
+  const sc = activeScene ? SCENARIOS.find(s=>s.id===activeScene && !s.hidden) : null;
+  if (!sc || !Array.isArray(sc.edges)) return null;
+  const out = {};
+  sc.edges.forEach(p=>{ if (p && p.length>2 && p[2]) out[p[0]+'\u0001'+p[1]] = p[2]; });
+  return out;
 }
 function buildEdge(e, idx){
   const st = styleOf(e), g = el('g',{class:'edge','data-idx':idx});
@@ -568,13 +790,16 @@ function rebuildAll(){
   edgeLayer.innerHTML = ''; nodeLayer.innerHTML = '';
   edgeEls.length = 0; nodeEls.clear();
   const hid = new Set(NODES.filter(n=>n.hidden).map(n=>n.id));
-  EDGES.forEach((e,i)=>{ if (!hid.has(e.s) && !hid.has(e.t)) buildEdge(e,i); });
+  EDGES.forEach((e,i)=>{ if (!hid.has(e.s) && !hid.has(e.t) && edgeShown(e)) buildEdge(e,i); });
   NODES.forEach(n=>{ if (!n.hidden) buildNode(n); });
   rebuildLabels(); updateStats(); renderHiddenUI();
   /* 图谱结构变化后刷新业务场景计数与高亮；首次构建时场景状态尚未初始化，忽略 */
   try { applyScene(); } catch(e) {}
 }
 const clusterEls = [];
+/* 当前是否处于高亮态（业务场景 / 角色视角 / 邻域）。render 每帧会重设域框的 class，
+   用这个标记把「压暗」带到重绘里，否则一拖动域框就又亮回来 */
+let hlOn = false;
 function addCluster(key, d){
   const r = el('rect',{class:'cluster',stroke:d.color});
   const t = el('text',{class:'clusterLabel',fill:d.color});
@@ -589,15 +814,16 @@ function addCluster(key, d){
     const starts = members.map(n=>({n, x:n.x, y:n.y}));
     members.forEach(n=>{ n.pinned = true; });
     let dx = 0, dy = 0;
+    const cx0 = d.cx, cy0 = d.cy;
     function mv(e){
       const q = toWorld(e);
       dx = q.x - p0.x; dy = q.y - p0.y;
+      d.cx = cx0 + dx; d.cy = cy0 + dy;      /* 分区跟着域一起移动，节点才不会被拉回原位 */
       starts.forEach(s=>{ s.n.x = s.x + dx; s.n.y = s.y + dy; });
       render();
     }
     function up(){
       window.removeEventListener('mousemove',mv); window.removeEventListener('mouseup',up);
-      d.cx += dx; d.cy += dy;
       members.forEach(n=>{ n.pinned = false; });
       save();
       running = true; alpha = 1;
@@ -609,6 +835,16 @@ function addCluster(key, d){
   [r,t].forEach(x=>x.addEventListener('dblclick', ()=>{ editDomain(key); }));
   return item;
 }
+/* 图谱域父级分组：纯展示层，把若干图谱域圈进一个外层大框；不进数据区、不可挂载节点、不随快照导出 */
+const DOMAIN_GROUPS = [ { label:'图谱域', members:['system','industry'], color:'#6D28D9' } ];
+const groupEls = [];
+DOMAIN_GROUPS.forEach(g=>{
+  const r = el('rect',{class:'cluster group',stroke:g.color});
+  const t = el('text',{class:'clusterLabel groupLabel',fill:g.color});
+  t.textContent = g.label;
+  clusterLayer.appendChild(r); clusterLayer.appendChild(t);   /* 先画：位于子域框底层 */
+  groupEls.push({g,r,t});
+});
 for (const [key,d] of Object.entries(DOMAINS)) addCluster(key, d);
 rebuildAll();
 
@@ -620,9 +856,11 @@ function boundary(n,tx,ty){
   return {x:n.x+dx*s, y:n.y+dy*s};
 }
 function render(){
+  clampToSlots();
   const map = byId();
   for (const {e,g,p,label} of edgeEls){
     if (!visibleKinds.has(e.k) && !e.pending){ g.style.display='none'; continue; }
+    if (!edgeShown(e, map)){ g.style.display='none'; continue; }
     const a = map[e.s], b = map[e.t];
     if (!a || !b || !visibleDomains.has(a.d) || !visibleDomains.has(b.d)){ g.style.display='none'; continue; }
     g.style.display='';
@@ -658,9 +896,27 @@ function render(){
     r.style.display=''; t.style.display='';
     let mnx=1e9,mny=1e9,mxx=-1e9,mxy=-1e9, any=false;
     NODES.forEach(n=>{ if(n.d!==key || n.hidden) return; any=true; mnx=Math.min(mnx,n.x-n.w/2); mny=Math.min(mny,n.y-n.h/2); mxx=Math.max(mxx,n.x+n.w/2); mxy=Math.max(mxy,n.y+n.h/2); });
-    if (!any){ r.style.display='none'; t.style.display='none'; continue; }
+    if (!any){
+      /* 空域（如评价域）：画一个固定占位框，直观看到这块预留位置 */
+      const w=190,h=86, cx=(d.cx||850), cy=(d.cy||700);
+      r.setAttribute('class','cluster empty'+(hlOn?' dim':'')); r.setAttribute('x',cx-w/2); r.setAttribute('y',cy-h/2); r.setAttribute('width',w); r.setAttribute('height',h);
+      t.setAttribute('x',cx-w/2+8); t.setAttribute('y',cy-h/2-6);
+      continue;
+    }
+    r.setAttribute('class','cluster'+(hlOn?' dim':''));
     r.setAttribute('x',mnx-20); r.setAttribute('y',mny-30); r.setAttribute('width',mxx-mnx+40); r.setAttribute('height',mxy-mny+52);
     t.setAttribute('x',mnx+8); t.setAttribute('y',mny-8);
+  }
+  /* 图谱域外层大框：按成员域的节点包围盒并集绘制，包住所有子域 */
+  for (const {g,r,t} of groupEls){
+    let mnx=1e9,mny=1e9,mxx=-1e9,mxy=-1e9, any=false;
+    g.members.forEach(k=>{ if(!visibleDomains.has(k)) return; NODES.forEach(n=>{ if(n.d!==k||n.hidden) return; any=true; mnx=Math.min(mnx,n.x-n.w/2); mny=Math.min(mny,n.y-n.h/2); mxx=Math.max(mxx,n.x+n.w/2); mxy=Math.max(mxy,n.y+n.h/2); }); });
+    if (!any){ r.style.display='none'; t.style.display='none'; continue; }
+    r.style.display=''; t.style.display='';
+    r.setAttribute('class','cluster group'+(hlOn?' dim':''));
+    t.setAttribute('class','clusterLabel groupLabel'+(hlOn?' dim':''));
+    r.setAttribute('x',mnx-46); r.setAttribute('y',mny-66); r.setAttribute('width',mxx-mnx+92); r.setAttribute('height',mxy-mny+104);
+    t.setAttribute('x',mnx-38); t.setAttribute('y',mny-46);
   }
   viewport.setAttribute('transform',`translate(${view.tx},${view.ty}) scale(${view.k})`);
 }
@@ -682,30 +938,59 @@ function paintHighlight(nodeIds, mode, hideKeys, allowKeys){
     if (hideKeys && hideKeys.has(key)) return;
     rel.add(e);
   });
-  edgeEls.forEach(item=>{ const y = on && rel.has(item.e); item.g.classList.toggle('hl',y); item.g.classList.toggle('sc',scene && y); item.g.classList.toggle('dim',on && !y); });
+  /* 业务高亮时，标签用这条业务自己的说法（如「关联」）；其余情况回到图表原本的关系名 */
+  const aliasMap = sceneRelLabels();
+  edgeEls.forEach(item=>{
+    const y = on && rel.has(item.e);
+    item.g.classList.toggle('hl',y); item.g.classList.toggle('sc',scene && y); item.g.classList.toggle('dim',on && !y);
+    const ak = item.e.s+'\u0001'+item.e.t;
+    const at = aliasMap && aliasMap[ak];
+    item.label.textContent = at ? at : (item.baseText || '');
+  });
   for (const nid of nodeEls.keys()){ const y = on && ns.has(nid); const g = nodeEls.get(nid).g; g.classList.toggle('hl',y); g.classList.toggle('sc',scene && y); g.classList.toggle('dim',on && !y); }
+  hlOn = !!on;
   clusterEls.forEach(it=>{ it.r.classList.toggle('dim',on); it.t.classList.toggle('dim',on); });
+  /* 「图谱域」外层大框也跟着暗下去，不然每条业务都只有它亮着 */
+  groupEls.forEach(it=>{ it.r.classList.toggle('dim',on); it.t.classList.toggle('dim',on); });
 }
-/* 单节点邻域高亮（悬停）：节点本身 + 直接相邻节点；移开时恢复到当前业务场景（含分步状态） */
+/* 单节点邻域高亮（悬停）：节点本身 + 直接相邻节点；移开时恢复到当前业务场景 / 角色视角（含分步状态） */
 function setHighlight(id){
   if (!id){
-    if (activeScene) applyScene(); else paintHighlight(null);
+    if (activeRole) applyRole(); else if (activeScene) applyScene(); else paintHighlight(null);
     return;
   }
   const ns = new Set([id]);
-  EDGES.forEach(e=>{ if (e.s===id) ns.add(e.t); if (e.t===id) ns.add(e.s); });
+  EDGES.forEach(e=>{ if (!edgeShown(e)) return; if (e.s===id) ns.add(e.t); if (e.t===id) ns.add(e.s); });
   let hid = null;
   if (activeScene && sceneStep >= 0){ const sc = SCENARIOS.find(s=>s.id===activeScene && !s.hidden); if (sc) hid = stageHideKeys(sc, sceneStep); }
   paintHighlight(ns, null, hid);
 }
+/* ---------- 角色视角高亮（子图类型之一：按「谁在这张图里做什么」切）----------
+   内置配置，不写进可编辑数据区（与 DEMO_DATA 同属演示配置）。
+   与业务场景互斥：点角色会取消当前业务高亮，反之亦然。 */
+const ROLE_VIEWS = {
+  student: { name:'学生视角', desc:'收任务、学资源、交作业、看结果：这节课的任务、学习资料，以及考查我的技能与知识点',
+    nodes:['STU','CLS','LES','PUB','RF','CH','SCH','PARA','SK','KP'] },
+  teacher: { name:'教师视角', desc:'备课、上课、发任务、评价、看学情：我的课次与课程、用的资料、发布的考查点与班级学生',
+    nodes:['TCH','LES','EC','CLS','CS','SK','KP','RF','CH','SCH','PARA','PUB','STU'] }
+};
+let activeRole = null;
 /* ---------- 业务场景高亮 ---------- */
 let activeScene = null, sceneStep = -1; /* sceneStep: -1 = 整体高亮，>=0 = 分步走查当前阶段下标 */
 function scenarioNodes(sc){ return (sc.nodes||[]).filter(id=>nodeEls.has(id)); }
+/* 保留为「业务侧写法 → 图谱侧关系名」的通用映射点；课次 → 任务已全局统一叫「关联」，故当前为空，edgeAliasOf 恒等 */
+const EDGE_ALIAS = {};
+function edgeAliasOf(s, t, r){ return EDGE_ALIAS[s+'|'+t+'|'+r] || r; }
+function allowKeyOf(p){
+  if (!Array.isArray(p) || p.length < 2) return '';
+  if (p.length < 3 || !p[2]) return p[0]+'\u0001'+p[1];
+  return p[0]+'\u0001'+p[1]+'\u0001'+edgeAliasOf(p[0],p[1],p[2]);
+}
 /* 场景整体的边白名单：sc.edges 同 stages.edges 格式；有值时整体高亮只亮这些，
    避免「概念在场就被连带的边」把未实现的业务动作也画亮 */
 function sceneEdgeAllow(sc){
   if (!sc || !Array.isArray(sc.edges)) return null;
-  return new Set(sc.edges.map(p=>p.length>2 ? p[0]+'\u0001'+p[1]+'\u0001'+p[2] : p[0]+'\u0001'+p[1]));
+  return new Set(sc.edges.map(allowKeyOf));
 }
 function sceneStats(sc){
   const ns = new Set(scenarioNodes(sc));
@@ -713,6 +998,7 @@ function sceneStats(sc){
   let ec = 0;
   EDGES.forEach(e=>{
     if (!(ns.has(e.s) && ns.has(e.t))) return;
+    if (!edgeShown(e)) return;
     if (allow){ const k = e.s+'\u0001'+e.t; if (allow.has(k) || allow.has(k+'\u0001'+e.r)) ec++; return; }
     ec++;
   });
@@ -729,7 +1015,7 @@ function stageHideKeys(sc, i){
 function stageEdgeAllow(sc, i){
   const st = (sc.stages||[])[i];
   if (!st || !Array.isArray(st.edges)) return null;
-  return new Set(st.edges.map(p=>p.length>2 ? p[0]+'\u0001'+p[1]+'\u0001'+p[2] : p[0]+'\u0001'+p[1]));
+  return new Set(st.edges.map(allowKeyOf));
 }
 function sceneStageNodes(sc, i){
   const st = (sc.stages||[])[i];
@@ -746,6 +1032,7 @@ function applyScene(){
 }
 function toggleScene(id){
   activeScene = (activeScene === id) ? null : id;
+  activeRole = null;              /* 与角色视角互斥 */
   sceneStep = -1;
   closeCard(); clearSel();
   applyScene();
@@ -762,24 +1049,834 @@ window.setSceneStep = function(i){
   closeCard(); clearSel();
   applyScene();
 };
-/* 「查看实例数据」：场景若配了 demo（对应业务详情页），在场景栏给出直达入口；
-   演示演示用，跳转后在新标签打开，图谱保持不变 */
+/* ---------- 角色视角高亮：高亮该角色关心的概念 + 两端都在其中的关系 ---------- */
+function roleNodes(r){ return (r.nodes||[]).filter(id=>nodeEls.has(id)); }
+function roleStats(r){
+  const ns = new Set(roleNodes(r));
+  let ec = 0;
+  EDGES.forEach(e=>{ if (!edgeShown(e)) return; if (ns.has(e.s) && ns.has(e.t)) ec++; });
+  return { n:ns.size, e:ec };
+}
+function applyRole(){
+  if (!activeRole){ paintHighlight(null); renderSceneUI(); return; }
+  const r = ROLE_VIEWS[activeRole];
+  if (!r){ activeRole = null; paintHighlight(null); renderSceneUI(); return; }
+  paintHighlight(new Set(roleNodes(r)), 'scene');
+  renderSceneUI();
+}
+function toggleRole(id){
+  activeRole = (activeRole === id) ? null : id;
+  activeScene = null;             /* 与业务场景互斥 */
+  sceneStep = -1;
+  closeCard(); clearSel();
+  applyRole();
+  if (activeRole){
+    const r = ROLE_VIEWS[activeRole], st = roleStats(r);
+    toast('角色「'+r.name+'」：高亮 '+st.n+' 个概念 / '+st.e+' 条关系');
+  }
+}
+/* ═══════════ 实例数据：独立页面（左子图 / 右数据） ═══════════
+   一份配置对应一条业务：nodes / edges 与图谱一一对应 ——
+   业务高亮几个概念，这里就有几条概念数据；高亮几条关系，这里就有几条关系数据。
+   nodes[id] = {t,m,badge,more:[{t,m}]}；edges['s>t>关系名'] = {m}。只读演示数据，不写回。 */
+const DEMO_DATA = {
+prep: {
+  title:'教师备一节课', who:'教师', sub:'演示教师 李老师 · 2024 级导游 1 班 · 第 3 次课（11-27 周四 第 3-4 节）',
+  steps:[
+    { name:'定课次', desc:'这堂课由<b>我</b>上，属于「旅行社计调实务」这门教务课程，面向 2024 级导游 1 班 —— 先把这节课挂到正确的位置上。' },
+    { name:'挑资料', desc:'从资源域把要用的 3 份资料挂到这节课上：清单我自制、示范视频我录、执行单模板改自企业模板。' },
+    { name:'定考查点', desc:'资料关联到 2 项技能、3 个知识点：这份资料讲什么、考什么，就在这里定下来，下节课发布任务时直接引用。' }
+  ],
+  nodes:{
+    TCH:{ t:'教师 · 李老师', m:'讲师 · 旅行社计调实务 · 本班带 3 门课', badge:{txt:'备课人',kind:''} },
+    LES:{ t:'课次 · 华东五日游 行前计调与执行单审核', m:'第 3 次课 · 11-27（周四）第 3-4 节 · 90 分钟 · 待发布', badge:{txt:'草稿',kind:'grey'} },
+    EC:{ t:'教务课程 · 旅行社计调实务', m:'专业核心课 · 72 学时 · 本学期第 3 次课' },
+    MAJE:{ t:'专业（教务）· 旅游管理（导游方向）', m:'2024 级 · 下辖 3 个班' },
+    CLS:{ t:'班级 · 2024 级导游 1 班', m:'32 人 · 班主任 王老师' },
+    RF:{ t:'资源文件 · 3 份', m:'本节课要用的全部资料', more:[
+      { t:'接待计划审核清单', m:'PDF 8 页 · 李老师自制' },
+      { t:'执行单填写示范', m:'视频 12 分钟 · 李老师录制' },
+      { t:'执行单模板', m:'Excel · 改自旅行社真实模板' }
+    ] },
+    CS:{ t:'课程（体系）· 旅行社计调实务', m:'专业核心课 · 下挂 2 个操作流程' },
+    SK:{ t:'技能 · 2 项', m:'这节课要练的技能', more:[
+      { t:'接待计划审核与执行单编制', m:'主考查 · 40% 权重' },
+      { t:'行程要素核对', m:'辅考查 · 20% 权重' }
+    ] },
+    KP:{ t:'知识点 · 3 个', m:'作为技能判定依据', more:[
+      { t:'接待计划要素', m:'概念' },
+      { t:'执行单编制规范', m:'方法' },
+      { t:'变更与确认流程', m:'方法' }
+    ] }
+  },
+  edges:{
+    'LES>TCH>教师上课':{ m:'李老师 · 本班 3 门课之一' },
+    'LES>EC>属于教务课程':{ m:'旅行社计调实务 · 第 3 次课' },
+    'LES>CLS>面向班级':{ m:'2024 级导游 1 班 · 32 人' },
+    'EC>MAJE>属于':{ m:'旅游管理（导游方向）· 2024 级' },
+    'CLS>MAJE>属于':{ m:'同专业 3 个班之一' },
+    'TCH>RF>生成 / 上传':{ m:'3 份全部由李老师准备' },
+    'LES>RF>用资源':{ m:'这节课用这 3 份，别的不挂' },
+    'RF>CS>挂载':{ m:'3 份都挂在「旅行社计调实务」下' },
+    'EC>CS>关联':{ m:'教务课程与体系课程一一对应' },
+    'RF>SK>关联':{ m:'清单 + 视频关联主考查技能，模板关联辅考查' },
+    'RF>KP>关联':{ m:'3 份资料分别指向 3 个知识点' },
+    'KP>SK>属于':{ m:'3 个知识点是这 2 项技能的判定依据' }
+  }
+},
+publish: {
+  title:'教师发一次任务', who:'教师', sub:'演示教师 李老师 · 2024 级导游 1 班 · 11-27 发布任务',
+  steps:[
+    { name:'打开课次', desc:'从我的课表进入这节课：属于「旅行社计调实务」、面向 2024 级导游 1 班。' },
+    { name:'发布任务', desc:'用这节课的版本发任务：<b>发布即快照</b> —— 资料、考查点、截止时间定下来后不能再改，要改只能重新发一次。' },
+    { name:'学生收到', desc:'任务推到班里每个学生手上：谁收到、谁还没看，一清二楚。' }
+  ],
+  nodes:{
+    TCH:{ t:'教师 · 李老师', m:'讲师 · 旅行社计调实务 · 发布人', badge:{txt:'发布人',kind:''} },
+    LES:{ t:'课次 · 华东五日游 行前计调与执行单审核', m:'第 3 次课 · 11-27（周四）第 3-4 节' },
+    EC:{ t:'教务课程 · 旅行社计调实务', m:'专业核心课 · 72 学时' },
+    CLS:{ t:'班级 · 2024 级导游 1 班', m:'32 人 · 任务发给这个班' },
+    PUB:{ t:'任务发布 · 华东五日游接待计划审核', m:'11-27 08:00 发布 · 18:00 截止 · 个人任务', badge:{txt:'发布即快照',kind:'grey'} },
+    RF:{ t:'资源文件 · 3 份', m:'随任务下发', more:[
+      { t:'接待计划审核清单', m:'PDF 8 页' },
+      { t:'执行单填写示范', m:'视频 12 分钟' },
+      { t:'执行单模板', m:'Excel 可填写' }
+    ] },
+    SK:{ t:'技能 · 2 项', m:'本次任务要考的', more:[
+      { t:'接待计划审核与执行单编制', m:'主考查 · 40%' },
+      { t:'行程要素核对', m:'辅考查 · 20%' }
+    ] },
+    KP:{ t:'知识点 · 3 个', m:'判定依据', more:[
+      { t:'接待计划要素', m:'概念' },
+      { t:'执行单编制规范', m:'方法' },
+      { t:'变更与确认流程', m:'方法' }
+    ] },
+    STU:{ t:'学生 · 全班 32 人', m:'已收到 32 / 未读 0 · 11-26 20:10 全部送达', badge:{txt:'32/32 收到',kind:'ok'} }
+  },
+  edges:{
+    'LES>TCH>教师上课':{ m:'李老师 · 本班 3 门课之一' },
+    'LES>EC>属于教务课程':{ m:'旅行社计调实务 · 第 3 次课' },
+    'LES>CLS>面向班级':{ m:'2024 级导游 1 班 · 32 人' },
+    'LES>PUB>关联':{ m:'11-27 08:00 从这节课发布' },
+    'PUB>RF>下发':{ m:'3 份资料随任务一起下发' },
+    'PUB>SK>考查技能':{ m:'2 项：主考查 40% / 辅考查 20%' },
+    'PUB>KP>考查知识点 · 判定依据':{ m:'3 个知识点作为判定依据' },
+    'PUB>STU>布置给':{ m:'布置给全班 32 人，11-26 20:10 全部收到' },
+    'STU>CLS>在班':{ m:'32 人都在 2024 级导游 1 班' }
+  }
+},
+grade: {
+  title:'教师评一次作业', who:'教师', sub:'演示教师 李老师 · 2024 级导游 1 班 · 11-30 完成评价',
+  steps:[
+    { name:'打开待评', desc:'这节课发布的任务已收齐：32 人全部提交，等我一个个评。' },
+    { name:'判技能', desc:'按任务考查的 2 项技能判「达成 / 未达成」，判定结果直接记到每个学生身上。' },
+    { name:'判知识点', desc:'技能判完再落到知识点「掌握 / 未掌握」—— 知识点是技能判定的依据，学生一眼知道自己差在哪。' }
+  ],
+  nodes:{
+    TCH:{ t:'教师 · 李老师', m:'讲师 · 旅行社计调实务 · 评价人', badge:{txt:'评价人',kind:''} },
+    LES:{ t:'课次 · 华东五日游 行前计调与执行单审核', m:'第 3 次课 · 11-27 已上完' },
+    PUB:{ t:'任务发布 · 华东五日游接待计划审核', m:'32/32 已提交 · 11-30 完成评价', badge:{txt:'32/32 已评',kind:'ok'} },
+    STU:{ t:'学生 · 全班 32 人', m:'评价结果落在每个学生身上', more:[
+      { t:'林小雨', m:'主考查需改进 · 辅考查达成' },
+      { t:'张一鸣', m:'两项均达成（迟交，已标注）' },
+      { t:'黄嘉豪', m:'两项均达成（迟交，已标注）' }
+    ] },
+    SK:{ t:'技能 · 2 项', m:'本次判定结果', more:[
+      { t:'接待计划审核与执行单编制', m:'达成 21 / 需改进 9 · 达成率 66%' },
+      { t:'行程要素核对', m:'达成 27 / 需改进 3 · 达成率 84%' }
+    ] },
+    KP:{ t:'知识点 · 3 个', m:'按全班 32 人统计', more:[
+      { t:'接待计划要素', m:'掌握 19 / 未掌握 13' },
+      { t:'执行单编制规范', m:'掌握 22 / 未掌握 10' },
+      { t:'变更与确认流程', m:'掌握 16 / 未掌握 16' }
+    ] }
+  },
+  edges:{
+    'LES>TCH>教师上课':{ m:'李老师 · 本班 3 门课之一' },
+    'LES>PUB>关联':{ m:'这节课发布的任务' },
+    'PUB>STU>评价':{ m:'11-30 完成 32 人评价，结果落在学生身上' },
+    'STU>SK>达成 / 未达成':{ m:'主考查 21 达成 / 9 需改进；辅考查 27 / 3' },
+    'STU>KP>掌握 / 未掌握':{ m:'3 个知识点分别 19 / 22 / 16 人掌握' },
+    'KP>SK>属于':{ m:'知识点判定是技能判定的依据' }
+  }
+},
+learn: {
+  title:'学生学一份资料', who:'学生', sub:'学生视角 · 《接待计划审核清单》PDF 8 页',
+  steps:[
+    { name:'打开资料', desc:'这份资料里分了 3 章，先看到目录；每章下面是更细的子章节。' },
+    { name:'往下读', desc:'一章拆成几节、一节拆成几段 —— 我可以按段落读到哪停到哪，进度自己掌握。' },
+    { name:'对上知识点', desc:'读的这几段，最后都落到 <b>3 个知识点</b>上；这些知识点又是 2 项技能的判定依据，学完就知道自己在补哪项技能。' }
+  ],
+  nodes:{
+    RF:{ t:'《接待计划审核清单》', m:'PDF 8 页 · 资源域 / 旅行社计调实务' },
+    CH:{ t:'章节 · 3 章', m:'这份资料的一级目录', more:[
+      { t:'第一章 行前准备', m:'2 节' },
+      { t:'第二章 计划要素核对', m:'3 节' },
+      { t:'第三章 常见错误与变更', m:'3 节' }
+    ] },
+    SCH:{ t:'子章节 · 8 节', m:'二级目录', more:[
+      { t:'1.1 团队基本信息', m:'3 段' },
+      { t:'2.2 行程要素逐项核对', m:'4 段' },
+      { t:'3.1 变更与确认流程', m:'3 段' }
+    ] },
+    PARA:{ t:'段落 · 24 段', m:'最小阅读单元', more:[
+      { t:'「集合时间地点必须双确认」', m:'对应知识点：变更与确认流程' },
+      { t:'「执行单 7 项必填要素」', m:'对应知识点：执行单编制规范' },
+      { t:'「行前 24 小时复核清单」', m:'对应知识点：接待计划要素' }
+    ] },
+    KP:{ t:'知识点 · 3 个', m:'这份资料讲的内容', more:[
+      { t:'接待计划要素', m:'概念' },
+      { t:'执行单编制规范', m:'方法' },
+      { t:'变更与确认流程', m:'方法' }
+    ] },
+    SK:{ t:'技能 · 2 项', m:'学这份资料最终指向的技能', more:[
+      { t:'接待计划审核与执行单编制', m:'主考查' },
+      { t:'行程要素核对', m:'辅考查' }
+    ] }
+  },
+  edges:{
+    'CH>RF>属于':{ m:'3 章都在这份 PDF 里' },
+    'SCH>CH>属于':{ m:'8 节分属 3 章' },
+    'PARA>SCH>属于':{ m:'24 段分属 8 节' },
+    'PARA>KP>关联':{ m:'3 个核心段落各对应 1 个知识点' },
+    'KP>SK>属于':{ m:'3 个知识点是 2 项技能的判定依据' },
+    'RF>SK>关联':{ m:'整份资料关联这 2 项技能' }
+  }
+},
+submit: {
+  title:'学生交一次作业', who:'学生', sub:'演示学生 林小雨 · 2024 级导游 1 班 · 学号 20240317',
+  steps:[
+    { name:'找到任务', desc:'这节课给我推了一个任务，11-27 18:00 截止 —— 从班级的课表里进来就能看到。' },
+    { name:'提交', desc:'交了一次被打回：执行单漏了集合时间地点；补齐后重交 v2，等老师评。' }
+  ],
+  nodes:{
+    STU:{ t:'学生 · 林小雨', m:'2024 级导游 1 班 · 学号 20240317 · 目标岗位：导游' },
+    PUB:{ t:'任务发布 · 华东五日游接待计划审核', m:'11-27 18:00 截止 · 个人任务 · 11-26 20:10 收到', badge:{txt:'待我完成',kind:'grey'} },
+    LES:{ t:'课次 · 华东五日游 行前计调与执行单审核', m:'第 3 次课 · 11-27 第 3-4 节 · 李老师' },
+    CLS:{ t:'班级 · 2024 级导游 1 班', m:'32 人 · 我在这个班' }
+  },
+  edges:{
+    'LES>PUB>关联':{ m:'这节课关联的任务 · 11-27 08:00 下发到这节课' },
+    'PUB>STU>布置给':{ m:'布置给我 · 11-26 20:10 收到' },
+    'STU>CLS>在班':{ m:'学号 20240317 · 2024 级导游 1 班' },
+    'STU>PUB>提交':{ m:'v1 11-26 22:10 被退回 → v2 11-27 17:40 重交，待评价' }
+  }
+},
+selfassess: {
+  title:'学生做一次能力自测', who:'学生', sub:'演示学生 林小雨 · 目标岗位：导游',
+  steps:[
+    { name:'看目标岗位', desc:'我想做导游，这个岗位要求 4 项能力，背后是 6 项技能 —— 先看清要求。' },
+    { name:'看差在哪', desc:'对照任务评价记录：6 项技能里我 4 项达成、2 项还没达成。' },
+    { name:'去哪儿补', desc:'未达成的 2 项技能对应 3 个知识点，其中 2 个有现成资源可以直接去学。补完不改判定，要等下一次任务评价。' }
+  ],
+  nodes:{
+    JOB:{ t:'岗位 · 导游', m:'旅行社 · 初级 · 我给自己定的目标岗位' },
+    ABL:{ t:'能力项 · 4 项', m:'这个岗位要求的能力', more:[
+      { t:'接待计划审核', m:'要求：能独立审核' },
+      { t:'行程执行', m:'要求：能独立执行' },
+      { t:'突发情况处理', m:'要求：能按流程处理' },
+      { t:'客户沟通', m:'要求：能顺畅沟通' }
+    ] },
+    SK:{ t:'技能 · 6 项', m:'支撑上面 4 项能力', more:[
+      { t:'接待计划审核与执行单编制', m:'未达成 · 需改进' },
+      { t:'行程要素核对', m:'已达成' },
+      { t:'其余 4 项', m:'已达成' }
+    ] },
+    STU:{ t:'学生 · 林小雨', m:'2024 级导游 1 班 · 学号 20240317' },
+    KP:{ t:'知识点 · 3 个', m:'未达成技能背后的知识点', more:[
+      { t:'接待计划要素', m:'已掌握' },
+      { t:'执行单编制规范', m:'未掌握' },
+      { t:'变更与确认流程', m:'未掌握' }
+    ] },
+    RF:{ t:'资源文件 · 2 份', m:'能直接去学的', more:[
+      { t:'执行单填写示范', m:'视频 12 分钟 · 对应执行单编制规范' },
+      { t:'变更与确认流程微课', m:'视频 6 分钟 · 对应变更与确认流程' }
+    ] }
+  },
+  edges:{
+    'ABL>JOB>属于':{ m:'4 项能力都属于「导游」这个岗位' },
+    'SK>ABL>支撑 · 已确认映射':{ m:'6 项技能支撑 4 项能力（已确认映射）' },
+    'STU>SK>达成 / 未达成':{ m:'我：4 项达成 / 2 项未达成' },
+    'KP>SK>属于':{ m:'3 个知识点是未达成技能的判定依据' },
+    'RF>SK>关联':{ m:'2 份资源对应未达成的技能' },
+    'RF>KP>关联':{ m:'2 份资源可补 3 个知识点里的 2 个' }
+  }
+},
+retrain: {
+  title:'教师看教学内容看学情', who:'教师', sub:'演示教师 李老师 · 2024 级导游 1 班 · 课后回看',
+  steps:[
+    { name:'看课次', desc:'这节课是我上的、属于哪门教务课程、面向哪个班、发布了什么任务 —— 先把这堂课的全貌看全。' },
+    { name:'看考查点', desc:'这次任务到底考了什么：随任务下发了哪些资料、考 2 项技能、3 个知识点。' },
+    { name:'看学情', desc:'再看结果：每个考查点下面学生达成多少、未达成多少 —— 哪项要补、补给谁，一目了然。' }
+  ],
+  nodes:{
+    TCH:{ t:'教师 · 李老师', m:'讲师 · 旅行社计调实务 · 本班 3 门课' },
+    LES:{ t:'课次 · 华东五日游 行前计调与执行单审核', m:'第 3 次课 · 11-27（周四）第 3-4 节 · 90 分钟 · 已上完' },
+    EC:{ t:'教务课程 · 旅行社计调实务', m:'专业核心课 · 72 学时' },
+    CLS:{ t:'班级 · 2024 级导游 1 班', m:'32 人 · 旅游管理（导游方向）' },
+    PUB:{ t:'任务发布 · 华东五日游接待计划审核', m:'32/32 已提交 · 11-30 已评价', badge:{txt:'32/32 已提交',kind:'grey'} },
+    RF:{ t:'资源文件 · 3 份', m:'随任务下发的资料', more:[
+      { t:'接待计划审核清单', m:'PDF 8 页' },
+      { t:'执行单填写示范', m:'视频 12 分钟' },
+      { t:'执行单模板', m:'Excel 可填写' }
+    ] },
+    SK:{ t:'技能 · 2 项', m:'学情：达成 / 需改进', more:[
+      { t:'接待计划审核与执行单编制', m:'达成 21 / 需改进 9 · 66%' },
+      { t:'行程要素核对', m:'达成 27 / 需改进 3 · 84%' }
+    ] },
+    KP:{ t:'知识点 · 3 个', m:'学情：掌握 / 未掌握', more:[
+      { t:'接待计划要素', m:'掌握 19 / 未掌握 13' },
+      { t:'执行单编制规范', m:'掌握 22 / 未掌握 10' },
+      { t:'变更与确认流程', m:'掌握 16 / 未掌握 16' }
+    ] },
+    STU:{ t:'学生 · 全班 32 人', m:'谁达成了、谁要补', more:[
+      { t:'需改进 9 人', m:'主考查未达成，建议补「执行单编制规范」' },
+      { t:'重点跟进 1 人', m:'林小雨 · 两次都卡在集合时间地点' },
+      { t:'达成 23 人', m:'两项均达成' }
+    ] }
+  },
+  edges:{
+    'LES>TCH>教师上课':{ m:'李老师 · 本班 3 门课之一' },
+    'LES>EC>属于教务课程':{ m:'旅行社计调实务 · 第 3 次课' },
+    'LES>CLS>面向班级':{ m:'2024 级导游 1 班 · 32 人' },
+    'LES>PUB>关联':{ m:'11-27 08:00 从这节课发布' },
+    'PUB>RF>下发':{ m:'随任务下发 3 份资料' },
+    'PUB>SK>考查技能':{ m:'2 项：主 40% / 辅 20%' },
+    'PUB>KP>考查知识点 · 判定依据':{ m:'3 个知识点作为判定依据' },
+    'STU>SK>达成 / 未达成':{ m:'主考查 21 / 9；辅考查 27 / 3' },
+    'STU>KP>掌握 / 未掌握':{ m:'3 个知识点分别 19 / 22 / 16 人掌握' }
+  }
+}
+};
+
+/* ---------- 页面骨架 ---------- */
+let dpScene = null, dpStep = 0, DP = null;
+function dpBuild(){
+  if (document.getElementById('demoPage')) return;
+  const page = document.createElement('div');
+  page.id = 'demoPage';
+  page.innerHTML =
+    '<div class="dp-head">'+
+      '<button class="dp-back" onclick="closeSceneDemo()">← 返回图谱</button>'+
+      '<div class="dp-tt"><h3 id="dpTitle"></h3><div class="sm" id="dpSub"></div></div>'+
+      '<div class="dp-tabs" id="dpTabs"></div>'+
+    '</div>'+
+    '<div class="dp-main">'+
+      '<div class="dp-left" id="dpLeft">'+
+        '<svg id="dpSvg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg>'+
+        '<div class="dp-legend"><span><i style="background:#EEF1FF;border:1px solid #4F63C6"></i>已走到</span><span><i style="background:#F8FAFC;border:1px dashed #CBD5E1"></i>还没到</span></div>'+
+      '</div>'+
+      '<div class="dp-right" id="dpRight"></div>'+
+    '</div>';
+  document.body.appendChild(page);
+  document.addEventListener('keydown', function(ev){
+    const p = document.getElementById('demoPage');
+    if (ev.key === 'Escape' && p && p.classList.contains('show')) window.closeSceneDemo();
+  });
+  window.addEventListener('resize', function(){
+    const p = document.getElementById('demoPage');
+    if (!p || !p.classList.contains('show') || !DP) return;
+    /* 面板宽高比变了要重排（竖排 / 横排两套），不只是重画 */
+    clearTimeout(window.__dpRS);
+    window.__dpRS = setTimeout(()=>{
+      const sc = SCENARIOS.find(s=>s.id === dpScene);
+      if (!sc) return;
+      DP = dpCompute(sc); DPD = dpBuildData(); dpRender();
+    }, 180);
+  });
+}
+/* ---------- 布局：按域分簇 + 力导向，算一次（同一业务各步骤共用同一张图） ---------- */
+function dpCompute(sc){
+  const nodeStep = {}, edgeStep = {}, nOrder = [], eOrder = [];
+  (sc.stages||[]).forEach((st,i)=>{
+    (st.nodes||[]).forEach(id=>{ if (nodeStep[id]===undefined){ nodeStep[id]=i; nOrder.push(id); } });
+    (st.edges||[]).forEach(p=>{ const k=p[0]+'>'+p[1]+'>'+(p[2]||''); if (edgeStep[k]===undefined){ edgeStep[k]=i; eOrder.push(k); } });
+  });
+  (sc.nodes||[]).forEach(id=>{ if (nodeStep[id]===undefined){ nodeStep[id]=0; nOrder.push(id); } });
+  const ids = nOrder.filter(id=>byId()[id]);
+  const pos = {};
+  const dks = [...new Set(ids.map(id=>byId()[id].d))];
+  /* 按左侧面板的宽高比摆：面板窄高时域环竖着排（不然横向铺太开，缩得字很小） */
+  const host = document.getElementById('dpLeft');
+  const ar = (host && host.clientHeight) ? host.clientWidth / host.clientHeight : 1.6;
+  const RX = ar < 1.05 ? 205 : 345;
+  const RY = ar < 1.05 ? 265 : 165;
+  const IX = RX*0.24, IY = RY*0.36;
+  dks.forEach((d,i)=>{
+    const ang = i/Math.max(1,dks.length)*Math.PI*2 - Math.PI/2;
+    const cx = Math.cos(ang)*RX, cy = Math.sin(ang)*RY;
+    const mem = ids.filter(id=>byId()[id].d===d);
+    mem.forEach((id,j)=>{
+      const a = j/Math.max(1,mem.length)*Math.PI*2;
+      pos[id] = { x:cx+Math.cos(a)*IX, y:cy+Math.sin(a)*IY };
+    });
+  });
+  const els = eOrder.map(k=>{ const q=k.split('>'); return { s:q[0], t:q[1], r:q[2]||'', k:k }; })
+                    .filter(e=>pos[e.s] && pos[e.t]);
+  for (let it=0; it<340; it++){
+    ids.forEach(a=>{
+      let fx=0, fy=0;
+      ids.forEach(b=>{
+        if (a===b) return;
+        const dx=pos[a].x-pos[b].x, dy=pos[a].y-pos[b].y;
+        let d2=dx*dx+dy*dy; if (d2<1) d2=1;
+        const dd=Math.sqrt(d2), f=5200/d2;
+        fx += dx/dd*f; fy += dy/dd*f;
+      });
+      pos[a].x += Math.max(-26, Math.min(26, fx));
+      pos[a].y += Math.max(-26, Math.min(26, fy));
+    });
+    els.forEach(e=>{
+      const a=pos[e.s], b=pos[e.t];
+      const dx=b.x-a.x, dy=b.y-a.y, dd=Math.sqrt(dx*dx+dy*dy)||1;
+      const f=(dd-(ar<1.05?150:165))*0.075;
+      a.x += dx/dd*f; a.y += dy/dd*f; b.x -= dx/dd*f; b.y -= dy/dd*f;
+    });
+    ids.forEach(id=>{ pos[id].x *= 0.997; pos[id].y *= 0.990; });
+  }
+  const size = {};
+  ids.forEach(id=>{
+    const n=byId()[id], dl=(DOMAINS[n.d]||DOMAINS.std).label;
+    /* 卡片要能放下两行：概念名（12.5px）和域名（9.5px），取两者较宽的那个 */
+    size[id] = { w: Math.max(n.label.length*13+24, dl.length*9.6+20), h:36 };
+  });
+  for (let it=0; it<140; it++){
+    for (let i=0; i<ids.length; i++) for (let j=i+1; j<ids.length; j++){
+      const A=ids[i], B=ids[j], a=pos[A], b=pos[B];
+      const ox=(size[A].w+size[B].w)/2+20-Math.abs(a.x-b.x);
+      const oy=(size[A].h+size[B].h)/2+18-Math.abs(a.y-b.y);
+      if (ox>0 && oy>0){
+        if (ox < oy){ const s=(a.x<b.x?-1:1)*ox/2; a.x+=s; b.x-=s; }
+        else { const s=(a.y<b.y?-1:1)*oy/2; a.y+=s; b.y-=s; }
+      }
+    }
+  }
+  /* 左侧面板是竖的：把内容纵向拉开到接近面板比例（只拉伸 y，不会新增重叠，也不影响横向取景） */
+  if (ar < 1.05){
+    let w0=1e9, h0=1e9, w1=-1e9, h1=-1e9;
+    ids.forEach(id=>{ const p=pos[id], z=size[id];
+      w0=Math.min(w0,p.x-z.w/2); w1=Math.max(w1,p.x+z.w/2);
+      h0=Math.min(h0,p.y-z.h/2); h1=Math.max(h1,p.y+z.h/2);
+    });
+    const cw = w1-w0, chh = h1-h0, target = cw/0.80;
+    if (chh > 1 && chh < target){
+      const k = Math.min(2.3, target/chh), cyc = (h0+h1)/2;
+      ids.forEach(id=>{ pos[id].y = cyc + (pos[id].y-cyc)*k; });
+    }
+  }
+  let minX=1e9, minY=1e9, maxX=-1e9, maxY=-1e9;
+  ids.forEach(id=>{
+    const p=pos[id], z=size[id];
+    minX=Math.min(minX,p.x-z.w/2); maxX=Math.max(maxX,p.x+z.w/2);
+    minY=Math.min(minY,p.y-z.h/2); maxY=Math.max(maxY,p.y+z.h/2);
+  });
+  return { pos, size, els, ids, nodeStep, edgeStep, box:{ minX, minY, maxX, maxY } };
+}
+/* ---------- 左侧子图 ---------- */
+function dpEdgeGeom(a, b, za, zb){
+  const dx=b.x-a.x, dy=b.y-a.y, L=Math.sqrt(dx*dx+dy*dy)||1;
+  const ux=dx/L, uy=dy/L;
+  const hit = z => Math.min(z.w/2/Math.max(Math.abs(ux),1e-6), z.h/2/Math.max(Math.abs(uy),1e-6));
+  const d1=hit(za), d2=hit(zb);
+  return { x1:a.x+ux*d1, y1:a.y+uy*d1, x2:b.x-ux*d2, y2:b.y-uy*d2 };
+}
+function dpDrawGraph(){
+  const svg = document.getElementById('dpSvg');
+  const pad = 44, B = DP.box;
+  const W = Math.max(300, B.maxX-B.minX+pad*2), H = Math.max(220, B.maxY-B.minY+pad*2);
+  const host = document.getElementById('dpLeft');
+  const ar = Math.max(0.45, (host.clientWidth||720) / Math.max(1,(host.clientHeight||520)));
+  let VW = W, VH = H;
+  if (W/H < ar) VW = H*ar; else VH = W/ar;
+  const vx = (B.minX+B.maxX)/2 - VW/2, vy = (B.minY+B.maxY)/2 - VH/2;
+  svg.setAttribute('viewBox', vx.toFixed(1)+' '+vy.toFixed(1)+' '+VW.toFixed(1)+' '+VH.toFixed(1));
+  let out = '<defs>'+
+    '<marker id="dpArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#94A3B8"/></marker>'+
+    '<marker id="dpArrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#DDE3EA"/></marker>'+
+    '</defs>';
+  const placedLabel = [];
+  DP.ids.forEach(id=>{
+    const p=DP.pos[id], z=DP.size[id];
+    placedLabel.push({ x:p.x-z.w/2-4, y:p.y-z.h/2-4, w:z.w+8, h:z.h+8 });
+  });
+  DP.els.forEach(e=>{
+    const on = DP.edgeStep[e.k] <= dpStep;
+    let g = dpEdgeGeom(DP.pos[e.s], DP.pos[e.t], DP.size[e.s], DP.size[e.t]);
+    /* 同一对概念有反向关系时（如 任务发布↔学生：布置给 / 提交），两条线各偏一侧，避免完全重合 */
+    if (DP.els.some(o=>o.s===e.t && o.t===e.s)){
+      const bdx=g.x2-g.x1, bdy=g.y2-g.y1, blen=Math.sqrt(bdx*bdx+bdy*bdy)||1;
+      const ox=-bdy/blen*7, oy=bdx/blen*7;
+      g = { x1:g.x1+ox, y1:g.y1+oy, x2:g.x2+ox, y2:g.y2+oy };
+    }
+    const mx=(g.x1+g.x2)/2, my=(g.y1+g.y2)/2;
+    out += '<line class="dp-elink" data-rel="'+esc(e.k)+'" x1="'+g.x1.toFixed(1)+'" y1="'+g.y1.toFixed(1)+'" x2="'+g.x2.toFixed(1)+'" y2="'+g.y2.toFixed(1)+'" '+
+      'stroke="'+(on?'#94A3B8':'#DDE3EA')+'" stroke-width="'+(on?1.2:1)+'"'+(on?'':' stroke-dasharray="4 4"')+
+      ' marker-end="url(#'+(on?'dpArr':'dpArrG')+')"/>';
+    if (!on) return;
+    const shortR = e.r.split(' · ')[0];
+    const dxx=g.x2-g.x1, dyy=g.y2-g.y1, LL=Math.sqrt(dxx*dxx+dyy*dyy)||1;
+    const lx = mx + (-dyy/LL)*13, ly = my + (dxx/LL)*13;
+    const lw = shortR.length*10.5+4, lh = 13;
+    const box = { x:lx-lw/2, y:ly-lh/2, w:lw, h:lh };
+    const clash = placedLabel.some(p => box.x < p.x+p.w && box.x+box.w > p.x && box.y < p.y+p.h && box.y+box.h > p.y);
+    if (clash) return;
+    placedLabel.push(box);
+    out += '<text x="'+lx.toFixed(1)+'" y="'+(ly+3.5).toFixed(1)+'" text-anchor="middle" font-size="10" fill="#7C8794" '+
+      'style="paint-order:stroke;stroke:#FCFDFF;stroke-width:4px;stroke-linejoin:round">'+esc(shortR)+'</text>';
+  });
+  DP.ids.forEach(id=>{
+    const n = byId()[id], dm = DOMAINS[n.d] || DOMAINS.std, p = DP.pos[id], z = DP.size[id];
+    const on = DP.nodeStep[id] <= dpStep;
+    out += '<g class="dp-gnode" data-id="'+id+'" onclick="dpPickNode(\''+id+'\',true)">'+
+      '<rect x="'+(p.x-z.w/2).toFixed(1)+'" y="'+(p.y-z.h/2).toFixed(1)+'" width="'+z.w.toFixed(1)+'" height="'+z.h+'" rx="9" '+
+        'fill="'+(on?dm.fill:'#F8FAFC')+'" stroke="'+(on?dm.color:'#DDE3EA')+'" stroke-width="'+(on?1.2:1)+'"'+(on?'':' stroke-dasharray="4 3"')+'/>'+
+      '<text x="'+p.x.toFixed(1)+'" y="'+(p.y-3).toFixed(1)+'" text-anchor="middle" font-size="12.5" font-weight="600" fill="'+(on?'#1E293B':'#9AA6B2')+'">'+esc(n.label)+'</text>'+
+      '<text x="'+p.x.toFixed(1)+'" y="'+(p.y+11).toFixed(1)+'" text-anchor="middle" font-size="9.5" fill="'+(on?dm.color:'#C0C9D2')+'">'+esc(dm.label)+'</text>'+
+    '</g>';
+  });
+  svg.innerHTML = out;
+}
+
+/* ---------- 右侧：数据关系图（概念 → 一条或多条 mock 数据，关系 → 数据之间的连线） ---------- */
+let dpRSel = null, DPD = null;
+const DP_RW = 148, DP_GAP = 12;
+
+function dpWrapText(s, maxChars, maxLines){
+  s = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  const out = []; let i = 0;
+  while (i < s.length && out.length < maxLines){ out.push(s.slice(i, i + maxChars)); i += maxChars; }
+  if (i < s.length && out.length === maxLines){
+    out[maxLines-1] = out[maxLines-1].slice(0, Math.max(1, maxChars-1)) + '…';
+  }
+  return out;
+}
+
+/* 一个概念可能对应多条数据：有 more 的展开成多条，没有的用自身作为一条 */
+function dpBuildData(){
+  const d = DEMO_DATA[dpScene];
+  const groups = {}, items = [], byKey = {};
+  DP.ids.forEach(cid=>{
+    const n = byId()[cid], dm = DOMAINS[n.d] || DOMAINS.std, dd = (d.nodes||{})[cid] || {};
+    const raw = dd.t || n.label, pre = n.label + ' · ';
+    const main = raw.indexOf(pre) === 0 ? raw.slice(pre.length) : raw;
+    let arr;
+    if (dd.more && dd.more.length){
+      arr = dd.more.map((x,i)=>({ key:cid+'#'+i, cid:cid, title:x.t, meta:x.m||'', badge:'' }));
+    } else {
+      arr = [{ key:cid+'#0', cid:cid, title:main, meta:dd.m||'', badge:(dd.badge?dd.badge.txt:'') }];
+    }
+    arr.forEach(it=>{ it.cname = n.label; it.color = dm.color; it.fill = dm.fill; it.step = DP.nodeStep[cid] || 0; });
+    groups[cid] = arr;
+    arr.forEach(it=>{ items.push(it); byKey[it.key] = it; });
+  });
+  /* 数据级关系：由概念关系展开；两边都多条时用「主干」连法，避免 n×m 条线糊成一团 */
+  const pairs = [];
+  DP.els.forEach(e=>{
+    const A = groups[e.s], B = groups[e.t];
+    if (!A || !B) return;
+    let ps;
+    if (A.length * B.length <= 6){
+      ps = [];
+      A.forEach(a=>B.forEach(b=>ps.push([a,b])));
+    } else {
+      ps = A.map(a=>[a, B[0]]);
+      B.slice(1).forEach(b=>ps.push([A[0], b]));
+    }
+    ps.forEach(p=>pairs.push({
+      s:p[0].key, t:p[1].key, k:e.k, r:e.r,
+      step: DP.edgeStep[e.k] || 0,
+      m: ((d.edges||{})[e.s+'>'+e.t+'>'+edgeAliasOf(e.s,e.t,e.r)] || (d.edges||{})[e.k] || {}).m || ''
+    }));
+  });
+  return { items, byKey, groups, pairs };
+}
+
+/* 按步骤分层排布：同一排＝同一步长出的一批数据 */
+function dpLayoutData(W){
+  const rows = {}, ord = {};
+  DP.ids.forEach((id,i)=>ord[id]=i);
+  DPD.items.forEach(it=>{ if (it.step > dpStep) return; (rows[it.step] = rows[it.step]||[]).push(it); });
+  const ranks = Object.keys(rows).map(Number).sort((a,b)=>a-b);
+  const perLine = Math.max(1, Math.floor((W + DP_GAP) / (DP_RW + DP_GAP)));
+  let y = 16;
+  ranks.forEach(r=>{
+    const arr = rows[r].sort((a,b)=> (ord[a.cid]-ord[b.cid]) || (a.key < b.key ? -1 : 1));
+    let top = y;
+    for (let i=0; i<arr.length; i+=perLine){
+      const line = arr.slice(i, i+perLine);
+      let hMax = 0;
+      line.forEach(it=>{
+        it.lines = dpWrapText(it.title, 12, 2);
+        it.mlines = it.meta ? dpWrapText(it.meta, 15, 1) : [];
+        it.h = 25 + it.lines.length*13 + (it.mlines.length ? 12 : 0) + 6;
+        it.w = DP_RW;
+        hMax = Math.max(hMax, it.h);
+      });
+      const totalW = line.length*DP_RW + (line.length-1)*DP_GAP;
+      const x0 = Math.max(2, (W - totalW)/2);
+      line.forEach((it,j)=>{ it.x = x0 + j*(DP_RW+DP_GAP) + DP_RW/2; it.y = top + hMax/2; });
+      top += hMax + 12;
+    }
+    y = top + 44;
+  });
+  return Math.max(220, y - 44 + 16);
+}
+
+function dpDrawData(){
+  const host = document.getElementById('dpRScroll'), svg = document.getElementById('dpRSvg');
+  if (!host || !svg || !DPD) return;
+  const W = Math.max(280, Math.floor(host.clientWidth) - 4);
+  const H = dpLayoutData(W);
+  svg.setAttribute('viewBox', '0 0 '+W+' '+H);
+  svg.style.height = H + 'px';
+
+  let out = '<defs>'+
+    '<marker id="dpRA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">'+
+      '<path d="M0 0L10 5L0 10z" fill="#9AA8B8"/></marker>'+
+    '</defs>';
+
+  const boxes = [];
+  DPD.items.forEach(it=>{ if (it.step <= dpStep) boxes.push({ x:it.x-it.w/2, y:it.y-it.h/2, w:it.w, h:it.h }); });
+
+  const seen = {}, placed = [];
+  DPD.pairs.forEach(p=>{
+    if (p.step > dpStep) return;
+    const a = DPD.byKey[p.s], b = DPD.byKey[p.t];
+    if (!a || !b) return;
+    const g = dpEdgeGeom({x:a.x,y:a.y}, {x:b.x,y:b.y}, {w:a.w,h:a.h}, {w:b.w,h:b.h});
+    const dy = g.y2 - g.y1;
+    let cx1, cy1, cx2, cy2;
+    if (Math.abs(dy) < 26){ cx1 = g.x1+22; cy1 = g.y1+58; cx2 = g.x2-22; cy2 = g.y2+58; }
+    else { cx1 = g.x1; cy1 = g.y1 + dy*0.45; cx2 = g.x2; cy2 = g.y2 - dy*0.45; }
+    const d = 'M'+g.x1.toFixed(1)+' '+g.y1.toFixed(1)+' C'+cx1.toFixed(1)+' '+cy1.toFixed(1)+' '+
+      cx2.toFixed(1)+' '+cy2.toFixed(1)+' '+g.x2.toFixed(1)+' '+g.y2.toFixed(1);
+    out += '<path class="dp-rlink" data-s="'+esc(p.s)+'" data-t="'+esc(p.t)+'" data-k="'+esc(p.k)+'" d="'+d+'" marker-end="url(#dpRA)"/>';
+    out += '<path class="dp-rhit" d="'+d+'" onclick="dpPickRel(\''+esc(p.k)+'\')"/>';
+    if (!seen[p.k]){
+      seen[p.k] = 1;
+      const lr = p.r.split(' · ')[0];
+      const lw = lr.length*9.4+10, lh = 13;
+      [0.32, 0.5, 0.68].some(t=>{
+        const mt = 1-t;
+        const x = mt*mt*mt*g.x1 + 3*mt*mt*t*cx1 + 3*mt*t*t*cx2 + t*t*t*g.x2;
+        const y = mt*mt*mt*g.y1 + 3*mt*mt*t*cy1 + 3*mt*t*t*cy2 + t*t*t*g.y2;
+        const box = { x:x-lw/2, y:y-lh/2, w:lw, h:lh };
+        const hit = boxes.concat(placed).some(bx=> box.x < bx.x+bx.w && box.x+box.w > bx.x && box.y < bx.y+bx.h && box.y+box.h > bx.y);
+        if (hit) return false;
+        placed.push(box);
+        out += '<rect x="'+box.x.toFixed(1)+'" y="'+box.y.toFixed(1)+'" width="'+lw.toFixed(1)+'" height="'+lh+'" rx="3" fill="#FBFCFE" fill-opacity=".93"/>'+
+               '<text class="dp-rlab" x="'+x.toFixed(1)+'" y="'+(y+3.1).toFixed(1)+'" text-anchor="middle">'+esc(lr)+'</text>';
+        return true;
+      });
+    }
+  });
+
+  DPD.items.forEach(it=>{
+    if (it.step > dpStep) return;
+    const isNew = it.step === dpStep;
+    const left = it.x - it.w/2, top = it.y - it.h/2;
+    out += '<g class="dp-rnode" data-key="'+esc(it.key)+'" data-cid="'+it.cid+'" onclick="dpPickData(\''+esc(it.key)+'\',true)">';
+    out += '<rect class="body" x="'+left.toFixed(1)+'" y="'+top.toFixed(1)+'" width="'+it.w+'" height="'+it.h.toFixed(1)+'" rx="8" '+
+      'fill="'+(isNew ? it.fill : '#FFFFFF')+'" stroke="'+it.color+'" stroke-opacity="'+(isNew?0.62:0.34)+'" stroke-width="'+(isNew?1.4:1)+'"/>';
+    out += '<rect x="'+left.toFixed(1)+'" y="'+(top+8).toFixed(1)+'" width="3" height="'+(it.h-16).toFixed(1)+'" rx="1.5" fill="'+it.color+'"/>';
+    out += '<text x="'+(left+10).toFixed(1)+'" y="'+(top+13.5).toFixed(1)+'" font-size="8.6" font-weight="700" fill="'+it.color+'">'+esc(it.cname)+'</text>';
+    if (it.badge){
+      out += '<text x="'+(left+it.w-9).toFixed(1)+'" y="'+(top+13.5).toFixed(1)+'" text-anchor="end" font-size="8.4" fill="#94A3B8">'+esc(it.badge)+'</text>';
+    }
+    let ty = top + 29;
+    it.lines.forEach(ln=>{
+      out += '<text x="'+(left+10).toFixed(1)+'" y="'+ty.toFixed(1)+'" font-size="10.6" font-weight="600" fill="#1E293B">'+esc(ln)+'</text>';
+      ty += 13;
+    });
+    if (it.mlines.length){
+      out += '<text x="'+(left+10).toFixed(1)+'" y="'+(ty+1).toFixed(1)+'" font-size="9.2" fill="#8A97A6">'+esc(it.mlines[0])+'</text>';
+    }
+    out += '</g>';
+  });
+
+  svg.innerHTML = out;
+}
+
+function dpRenderSide(){
+  const d = DEMO_DATA[dpScene];
+  const st = d.steps[dpStep] || {};
+  const right = document.getElementById('dpRight');
+  const shownConcepts = DP.ids.filter(id=>DP.nodeStep[id] <= dpStep);
+  const shownData = DPD.items.filter(it=>it.step <= dpStep).length;
+  const shownRel = DP.els.filter(e=>DP.edgeStep[e.k] <= dpStep).length;
+  const shownLinks = DPD.pairs.filter(p=>p.step <= dpStep).length;
+  right.innerHTML =
+    '<div class="dp-step"><b>步骤 '+(dpStep+1)+'/'+d.steps.length+' · '+esc(st.name||'')+'</b>　'+(st.desc||'')+'</div>'+
+    '<div class="dp-sec"><span class="num">'+shownConcepts.length+'</span>个概念　<span class="num">'+shownData+'</span>条数据　'+
+      '<span class="num">'+shownRel+'</span>条关系（'+shownLinks+' 条数据连线）</div>'+
+    '<div class="dp-rscroll" id="dpRScroll"><svg class="dp-rsvg" id="dpRSvg" xmlns="http://www.w3.org/2000/svg"></svg></div>'+
+    '<div class="dp-foot">每张卡是一条真实数据 —— 同一概念有多条数据时并列（如 3 份资源文件）。连线＝数据之间的关系，点卡片看详情。</div>'+
+    '<div class="dp-detail" id="dpRDetail"></div>';
+  dpDrawData();
+}
+
+/* ---------- 渲染 / 交互 ---------- */
+function dpRender(){
+  const d = DEMO_DATA[dpScene];
+  /* 业务名已带主语（如「教师备一节课」），标题里已有的角色不再重复挂角标 */
+  const whoChip = (d.who && d.title.indexOf(d.who) < 0) ? ' <span class="who">'+esc(d.who)+'</span>' : '';
+  document.getElementById('dpTitle').innerHTML = esc(d.title) + whoChip;
+  document.getElementById('dpSub').textContent = d.sub || '';
+  document.getElementById('dpTabs').innerHTML = d.steps.map((s,i)=>
+    '<button class="dp-tab'+(i===dpStep?' on':'')+(i<dpStep?' done':'')+'" onclick="dpGoStep('+i+')"><span class="n">'+(i+1)+'</span>'+esc(s.name)+'</button>').join('');
+  dpDrawGraph();
+  dpRenderSide();
+}
+window.dpGoStep = function(i){
+  const d = DEMO_DATA[dpScene]; if (!d) return;
+  dpStep = Math.max(0, Math.min(d.steps.length-1, i));
+  dpRender();
+  const sc = document.getElementById('dpRScroll'); if (sc) sc.scrollTop = 0;
+};
+
+function dpDetail(html){
+  const b = document.getElementById('dpRDetail');
+  if (!b) return;
+  b.innerHTML = '<button class="x" onclick="dpHideDetail()">×</button>' + html;
+  b.classList.add('show');
+}
+window.dpHideDetail = function(){
+  const b = document.getElementById('dpRDetail');
+  if (b){ b.classList.remove('show'); b.innerHTML = ''; }
+  dpRSel = null;
+  document.querySelectorAll('.dp-rnode.hot,.dp-rlink.hot').forEach(el=>el.classList.remove('hot'));
+  document.querySelectorAll('.dp-gnode.hot').forEach(el=>el.classList.remove('hot'));
+  if (DP) dpDrawGraph();
+};
+
+window.dpPickData = function(key, fromGraph){
+  const it = DPD && DPD.byKey[key];
+  if (!it) return;
+  dpRSel = key;
+  document.querySelectorAll('.dp-rnode').forEach(n=>n.classList.toggle('hot', n.getAttribute('data-key')===key));
+  document.querySelectorAll('.dp-rlink').forEach(l=>l.classList.toggle('hot', l.getAttribute('data-s')===key || l.getAttribute('data-t')===key));
+  document.querySelectorAll('.dp-gnode').forEach(g=>g.classList.toggle('hot', g.getAttribute('data-id')===it.cid));
+  /* 关系按概念归并：同一概念关系只列一行，后面跟上具体的数据 */
+  const rmap = {}, rorder = [];
+  DPD.pairs.filter(p=>p.step <= dpStep && (p.s===key || p.t===key)).forEach(p=>{
+    const out = p.s===key;
+    const k2 = (out?'o|':'i|') + p.k;
+    if (!rmap[k2]){ rmap[k2] = { out:out, r:p.r, m:p.m, other:[] }; rorder.push(k2); }
+    const o = DPD.byKey[out ? p.t : p.s];
+    if (o && rmap[k2].other.indexOf(o.title) < 0) rmap[k2].other.push(o.title);
+  });
+  const rels = rorder.map(k=>{
+    const g = rmap[k];
+    return '<div class="dr"><b>'+(g.out?'→ ':'← ')+esc(g.other.join('、'))+'</b>'+
+      '<span class="rl">'+esc(g.r.split(' · ')[0])+'</span>'+
+      (g.m ? '<div class="rm">'+esc(g.m)+'</div>' : '')+'</div>';
+  }).join('');
+  dpDetail(
+    '<div class="dt"><span class="tg" style="color:'+it.color+';border-color:'+it.color+'55">'+esc(it.cname)+'</span>'+esc(it.title)+'</div>'+
+    (it.meta ? '<div class="dm">'+esc(it.meta)+'</div>' : '')+
+    (it.badge ? '<div class="dm">标记：'+esc(it.badge)+'</div>' : '')+
+    (rels ? '<div class="dl">数据关系</div>'+rels : '')
+  );
+  if (fromGraph){
+    const el = document.querySelector('.dp-rnode[data-key="'+key+'"]');
+    if (el && el.scrollIntoView) el.scrollIntoView({ block:'nearest', behavior:'smooth' });
+  }
+};
+
+window.dpPickNode = function(id, fromGraph){
+  const d = DEMO_DATA[dpScene]; if (!d) return;
+  if (DP.nodeStep[id] > dpStep){ dpStep = DP.nodeStep[id]; dpRender(); }
+  document.querySelectorAll('.dp-gnode').forEach(g=>g.classList.toggle('hot', g.getAttribute('data-id')===id));
+  document.querySelectorAll('.dp-rnode').forEach(n=>n.classList.toggle('hot', n.getAttribute('data-cid')===id));
+  if (fromGraph){
+    const first = document.querySelector('.dp-rnode[data-cid="'+id+'"]');
+    if (first && first.scrollIntoView) first.scrollIntoView({ block:'nearest', behavior:'smooth' });
+  }
+  clearTimeout(window.__dpHot);
+  window.__dpHot = setTimeout(()=>{
+    document.querySelectorAll('.dp-gnode.hot,.dp-rnode.hot').forEach(el=>el.classList.remove('hot'));
+  }, 2400);
+};
+
+window.dpPickRel = function(k){
+  const p = DPD.pairs.find(x=>x.k===k && x.step <= dpStep);
+  if (p) dpDrawGraph();
+  document.querySelectorAll('.dp-rlink').forEach(l=>l.classList.toggle('hot', l.getAttribute('data-k')===k));
+  document.querySelectorAll('.dp-elink').forEach(l=>{
+    if (l.getAttribute('data-rel')===k){ l.setAttribute('stroke','#4F63C6'); l.setAttribute('stroke-width','2.4'); }
+  });
+  if (!p) return;
+  const a = DPD.byKey[p.s], b = DPD.byKey[p.t];
+  dpDetail(
+    '<div class="dt"><span class="tg" style="color:#4F63C6;border-color:#4F63C655">'+esc(p.r.split(' · ')[0])+'</span>'+
+      esc(a?a.title:'?')+' → '+esc(b?b.title:'?')+'</div>'+
+    (p.m ? '<div class="dm">'+esc(p.m)+'</div>' : '')+
+    '<div class="dl">这是数据之间的一条实际关系</div>'
+  );
+};
+
 function demoBtnHTML(sc){
-  if (!sc || !sc.demo || !sc.demo.url) return '';
-  return '<button id="btnSceneDemo" title="'+esc(sc.demo.note||'打开对应业务的详情页，看这条业务里的真实实例数据')+'">查看实例数据</button>';
+  if (!sc || !sc.demo || !DEMO_DATA[sc.id]) return '';
+  return '<button id="btnSceneDemo" title="打开独立页面：左边是这条业务的子图（高亮的概念与关系），右边是它们的实例数据">查看实例数据</button>';
 }
 function openSceneDemo(){
   const sc = SCENARIOS.find(s=>s.id===activeScene && !s.hidden);
-  if (!sc || !sc.demo || !sc.demo.url) return;
-  window.open(sc.demo.url, '_blank', 'noopener');
+  if (!sc || !DEMO_DATA[sc.id]) return;
+  dpScene = sc.id; dpStep = 0; dpRSel = null;
+  dpBuild();
+  /* 先让页面显示出来，再算布局：子图按左侧面板实际的宽高比排布 */
+  document.getElementById('demoPage').classList.add('show');
+  document.body.style.overflow = 'hidden';
+  DP = dpCompute(sc);
+  DPD = dpBuildData();
+  dpRender();
+  try { history.replaceState(null, '', '#demo='+dpScene); } catch(e){}
 }
+window.closeSceneDemo = function(){
+  const p = document.getElementById('demoPage');
+  if (p) p.classList.remove('show');
+  document.body.style.overflow = '';
+  dpScene = null;
+  try { history.replaceState(null, '', location.pathname + location.search); } catch(e){}
+};
+/* 直接打开 / 刷新带 #demo=xxx 时，等数据装载完再进详情页 */
+function openDemoFromHash(){
+  const m = /^#demo=([\w-]+)$/.exec(location.hash || '');
+  if (!m) return false;
+  const sc = SCENARIOS.find(s=>s.id===m[1] && !s.hidden);
+  if (!sc || !DEMO_DATA[sc.id]) return false;
+  activeScene = sc.id; sceneStep = -1; applyScene();
+  openSceneDemo();
+  return true;
+}
+
 function renderSceneUI(){
   const list = document.getElementById('sceneList');
   list.innerHTML = SCENARIOS.filter(sc=>!sc.hidden).map(sc=>{
     const st = sceneStats(sc);
     return '<button class="scene-btn'+(activeScene===sc.id?' on':'')+'" data-sc="'+sc.id+'">'+esc(sc.name)+'<span class="sc-num">'+st.n+'概念 · '+st.e+'关系</span></button>';
   }).join('');
+  /* 角色视角列表 */
+  const rlist = document.getElementById('roleList');
+  if (rlist) rlist.innerHTML = Object.entries(ROLE_VIEWS).map(([id,r])=>{
+    const st = roleStats(r);
+    return '<button class="scene-btn role-btn'+(activeRole===id?' on':'')+'" data-role="'+id+'">'+esc(r.name)+'<span class="sc-num">'+st.n+'概念 · '+st.e+'关系</span></button>';
+  }).join('');
   const bar = document.getElementById('sceneBar');
+  /* 角色视角激活时：底部状态条 + 侧栏说明走角色分支 */
+  if (activeRole && !activeScene){
+    const r = ROLE_VIEWS[activeRole], st = roleStats(r);
+    const colorOf = {}; Object.values(DOMAINS).forEach(d=>colorOf[d.label]=d.color);
+    const byDomain = {};
+    roleNodes(r).forEach(id=>{ const n = byId()[id]; if (!n) return; const d = DOMAINS[n.d]||DOMAINS.std; (byDomain[d.label] = byDomain[d.label]||[]).push(n.label); });
+    const groups = Object.entries(byDomain).map(([d,labels])=>'<div class="sc-grp"><span style="color:'+(colorOf[d]||'#64748B')+'">'+d+'</span>：'+labels.map(esc).join('、')+'</div>').join('');
+    document.getElementById('sceneInfo').innerHTML='';
+    document.getElementById('roleInfo').innerHTML = '<b>'+esc(r.name)+'</b><div class="q" style="margin:4px 0 0">'+esc(r.desc)+'</div>'+groups;
+    bar.style.display='flex';
+    bar.innerHTML = '<span class="sb-tag">角色视角</span><b>'+esc(r.name)+'</b><span class="sb-count">'+st.n+' 概念 · '+st.e+' 关系（已高亮）</span><button id="btnRoleClear">取消高亮</button>';
+    return;
+  }
+  document.getElementById('roleInfo').innerHTML='';
   const sc = SCENARIOS.find(s=>s.id===activeScene && !s.hidden);
   if (!sc){ bar.style.display='none'; bar.innerHTML=''; document.getElementById('sceneInfo').innerHTML=''; return; }
   const colorOf = {}; Object.values(DOMAINS).forEach(d=>colorOf[d.label]=d.color);
@@ -795,6 +1892,7 @@ function renderSceneUI(){
     const hid = stageHideKeys(sc, sceneStep);
     const allow = stageEdgeAllow(sc, sceneStep);
     let ec = 0; EDGES.forEach(e=>{
+      if (!edgeShown(e)) return;
       if (!(stgSet.has(e.s) && stgSet.has(e.t))) return;
       const key = e.s+'\u0001'+e.t;
       if (allow){ if (allow.has(key) || allow.has(key+'\u0001'+e.r)) ec++; return; }
@@ -829,8 +1927,9 @@ function showCard(n){
   document.querySelectorAll('.node').forEach(g=>g.classList.toggle('sel',g===nodeEls.get(n.id).g));
   document.querySelectorAll('.edge.sel').forEach(g=>g.classList.remove('sel'));
   const d = DOMAINS[n.d] || DOMAINS.std;
-  const out = EDGES.filter(e=>e.s===n.id).map(e=>'→ <span class="arrow">'+e.r+(e.pending?' ?':'')+'</span> → '+(byId()[e.t]?byId()[e.t].label:'?'));
-  const inn = EDGES.filter(e=>e.t===n.id && e.s!==n.id).map(e=>(byId()[e.s]?byId()[e.s].label:'?')+' <span class="arrow">'+e.r+(e.pending?' ?':'')+'</span> →');
+  const relOf = e=>{ const m = sceneRelLabels(); const v = m && m[e.s+'\u0001'+e.t]; return v || e.r; };
+  const out = EDGES.filter(e=>e.s===n.id && edgeShown(e)).map(e=>'→ <span class="arrow">'+relOf(e)+(e.pending?' ?':'')+'</span> → '+(byId()[e.t]?byId()[e.t].label:'?'));
+  const inn = EDGES.filter(e=>e.t===n.id && e.s!==n.id && edgeShown(e)).map(e=>(byId()[e.s]?byId()[e.s].label:'?')+' <span class="arrow">'+relOf(e)+(e.pending?' ?':'')+'</span> →');
   const attrs = (n.attrs||[]).map((a,i)=>'<tr><td class="ak">'+esc(a.k)+'</td><td>'+esc(a.v)+'</td><td style="width:26px"><button class="mini" onclick="editAttr(\''+n.id+'\','+i+')" title="编辑/删除这个属性">✎</button></td></tr>').join('');
   card.innerHTML = '<button class="x" onclick="closeCard()">×</button>'+
     '<h4>'+n.label+'</h4><span class="dm" style="background:'+d.color+'">'+d.label+'</span>'+
@@ -1079,6 +2178,8 @@ document.getElementById('btnImport').onclick = function(){  openDlg('导入 / �
         patchBuiltinEdges();
         patchBuiltinNodeAttrs();
         patchBuiltinScenarios();
+        patchBuiltinDomainLabels();
+        patchDomainStructure();
         applyHiddenDefaults();
         dlg.close(); save(); rebuildAll(); applyScene(); render();
         running = true; alpha = 1;
@@ -1227,9 +2328,27 @@ svg.addEventListener('click',ev=>{
   if (ev.target === svg || ev.target.id==='bgRect' || ev.target.id==='viewport' || ev.target.id==='nodeLayer') { closeCard(); clearSel(); }
 });
 function fitView(){
-  const W = 1700, H = 1400, vw = svg.clientWidth, vh = svg.clientHeight;
-  view.k = Math.max(0.25, Math.min(vw/W, vh/H));
-  view.tx = (vw-W*view.k)/2; view.ty = (vh-H*view.k)/2;
+  /* 按实际内容（节点 + 域分区）取包围盒，避免固定 1700×1400 留白把图压得太小 */
+  const vw = svg.clientWidth, vh = svg.clientHeight;
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  NODES.forEach(n=>{
+    const w = n.w || 110, h = n.h || 36;
+    minX = Math.min(minX, n.x - w/2); maxX = Math.max(maxX, n.x + w/2);
+    minY = Math.min(minY, n.y - h/2); maxY = Math.max(maxY, n.y + h/2);
+  });
+  Object.keys(DOMAIN_SLOTS).forEach(k=>{
+    const r = slotRect(k); if (!r) return;
+    if (!NODES.some(n=>n.d===k)) return;      /* 空域（如预留的评价域）不参与取景 */
+    minX = Math.min(minX, r.x); maxX = Math.max(maxX, r.x + r.w);
+    minY = Math.min(minY, r.y); maxY = Math.max(maxY, r.y + r.h);
+  });
+  if (!isFinite(minX)){ minX = 0; minY = 0; maxX = 1700; maxY = 1400; }
+  const pad = 48;
+  const cw = Math.max(240, maxX - minX), ch = Math.max(180, maxY - minY);
+  const W = cw + pad*2, H = ch + pad*2;
+  view.k = Math.max(0.25, Math.min(1, Math.min(vw/W, vh/H)));
+  view.tx = (vw - cw*view.k)/2 - minX*view.k;
+  view.ty = (vh - ch*view.k)/2 - minY*view.k;
   render();
 }
 
@@ -1237,15 +2356,20 @@ function fitView(){
 
 /* ---------- 工具栏 ---------- */
 document.getElementById('btnFit').onclick = fitView;
-document.getElementById('btnReset').onclick = ()=>{ initPositions(true); };
+document.getElementById('btnReset').onclick = ()=>{ initPositions(true, true); };
 document.getElementById('btnLabels').onclick = function(){ showLabels=!showLabels; this.classList.toggle('on',showLabels); render(); };
 document.getElementById('btnSide').onclick = function(){ document.getElementById('aside').classList.toggle('collapsed'); this.classList.toggle('on',!document.getElementById('aside').classList.contains('collapsed')); };
 document.getElementById('sceneList').addEventListener('click',ev=>{
   const b = ev.target.closest('.scene-btn');
   if (b) toggleScene(b.dataset.sc);
 });
+document.getElementById('roleList').addEventListener('click',ev=>{
+  const b = ev.target.closest('.role-btn');
+  if (b) toggleRole(b.dataset.role);
+});
 document.getElementById('sceneBar').addEventListener('click',ev=>{
-  if (ev.target.id==='btnSceneClear' && activeScene) toggleScene(activeScene);
+  if (ev.target.id==='btnRoleClear' && activeRole) toggleRole(activeRole);
+  else if (ev.target.id==='btnSceneClear' && activeScene) toggleScene(activeScene);
   else if (ev.target.id==='btnSceneStep'){ sceneStep = 0; applyScene(); }
   else if (ev.target.id==='btnSceneAll'){ sceneStep = -1; applyScene(); }
   else if (ev.target.id==='btnScenePrev') setSceneStep(sceneStep - 1);
@@ -1302,10 +2426,11 @@ document.getElementById('questions').innerHTML = MODEL_NOTES.map(x=>'<div class=
 /* ---------- 统计 / toast / 启动 ---------- */
 function updateStats(){
   const hid = new Set(NODES.filter(n=>n.hidden).map(n=>n.id));
+  const vis = EDGES.filter(e=>!hid.has(e.s) && !hid.has(e.t) && edgeShown(e));
   document.getElementById('stNodes').textContent = NODES.filter(n=>!n.hidden).length;
-  document.getElementById('stEdges').textContent = EDGES.filter(e=>!hid.has(e.s)&&!hid.has(e.t)).length;
+  document.getElementById('stEdges').textContent = vis.length;
   document.getElementById('stDomains').textContent = Object.keys(DOMAINS).length;
-  document.getElementById('stRels').textContent = [...new Set(EDGES.filter(e=>!hid.has(e.s)&&!hid.has(e.t)).map(e=>e.r))].length;
+  document.getElementById('stRels').textContent = [...new Set(vis.map(e=>e.r))].length;
 }
 let toastTimer = null;
 function toast(msg){
@@ -1321,6 +2446,8 @@ renderSceneUI();
   requestAnimationFrame(loop);
 })();
 fitView();
+/* 带 #demo=业务id 直接进实例数据页（分享 / 刷新用） */
+openDemoFromHash();
 </script>
 </body>
 </html>

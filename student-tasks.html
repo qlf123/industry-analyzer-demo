@@ -13,6 +13,7 @@
 .stat.on{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-soft)}
 .stat{cursor:pointer}
 .ccard{cursor:pointer}
+.ccard.hit{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-soft)}
 .ccard .bar.s-待提交{background:linear-gradient(90deg,#f59e0b,#f97316)}
 .ccard .bar.s-已提交{background:linear-gradient(90deg,#3b82f6,#6366f1)}
 .ccard .bar.s-已退回{background:linear-gradient(90deg,#ef4444,#f43f5e)}
@@ -98,6 +99,23 @@
 .crit th{background:var(--card-2);font-weight:600;white-space:nowrap}
 .crit .sn{font-weight:600}
 .items{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:12.5px}
+.items .skill-pill{display:inline-flex;align-items:center;gap:6px;background:var(--card-2);border:1px solid var(--rule-2);border-radius:999px;padding:3px 8px 3px 11px}
+.items .skill-pill .sp-nm{font-size:12px;color:var(--ink)}
+.items .kp-row{flex:0 0 100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
+
+/* 详情页：情景任务 左列表 + 右详情（2026-12-09） */
+.td-split{display:flex;gap:14px;align-items:flex-start}
+.td-list{flex:0 0 208px;display:flex;flex-direction:column;gap:8px;position:sticky;top:12px}
+.td-main{flex:1;min-width:0}
+.tsel{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--rule);border-radius:11px;padding:11px 13px;cursor:pointer;font:inherit;transition:border-color .15s,background .15s}
+.tsel:hover{border-color:var(--brand)}
+.tsel.active{border-color:var(--brand);background:var(--brand-soft);box-shadow:0 0 0 2px var(--brand-soft)}
+.tsel .th{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.tsel .th b{font-size:13px}
+.tsel .th .sp{flex:1}
+.tsel .tm{font-size:11px;color:var(--muted);line-height:1.6}
+.tsel .tag{font-size:10px;padding:0 6px;border-radius:8px;line-height:16px}
+@media(max-width:760px){.td-split{flex-direction:column}.td-list{flex-direction:row;overflow-x:auto;position:static;flex:0 0 auto}.tsel{flex:0 0 auto;min-width:160px}}
 </style>
 </head>
 <body>
@@ -110,8 +128,8 @@
 <script src="js/common.js"></script>
 <script src="js/proto-notes.js?v=1"></script>
 <script src="js/assess-data.js"></script>
-<script src="js/teacher-kit.js?v=26"></script>
-<script src="js/student-kit.js?v=3"></script>
+<script src="js/teacher-kit.js?v=28"></script>
+<script src="js/student-kit.js?v=5"></script>
 <script>
 (function () {
   'use strict';
@@ -124,6 +142,14 @@
   var DIMS = ['讲授内容', '教学方式', '互动体验', '学习收获'];
   var FB_TAGS = ['内容清楚易懂', '重点讲解到位', '学习资源有帮助', '案例贴近实际', '情景任务有代入感', '互动参与感强', '学习收获明显', '希望多讲真实案例', '希望增加实操演示', '任务要求再明确些', '学习资源还可优化', '讲解节奏可以慢一点', '专业术语希望能多解释', '希望增加练习巩固'];
   function byId(id) { return S.tasks.find(function (t) { return t.id === id; }); }
+  function byPub(cid, pid) {
+    var t = byId(cid), p = t && (t.pubs || []).find(function (x) { return x.pubId === pid; });
+    if (!p) return pid ? SK.pubView(cid, pid) : null;
+    p.files = t.files; p.pubs = t.pubs;   // 详情里的学习资源按课次并集展示
+    return p;
+  }
+  function allPubs() { var a = []; S.tasks.forEach(function (t) { (t.pubs && t.pubs.length ? t.pubs : [t]).forEach(function (p) { a.push(p); }); }); return a; }
+  function filesAll(t) { var m = {}, out = []; (t.pubs && t.pubs.length ? t.pubs : [t]).forEach(function (p) { p.files.forEach(function (f) { if (!m[f.id]) { m[f.id] = 1; out.push(f); } }); }); return out; }
   function refresh() { S = SK.view(); }
   function stTxt(t) { return t.status || '学习资源'; }
   function textLen(it) { return it.text ? it.text.length : parseInt(it.size, 10) || 0; }
@@ -132,13 +158,14 @@
 
   /* ═══ 列表 ═══ */
   function stats() {
-    var unl = S.tasks.reduce(function (s, t) { return s + t.files.length - SK.learned(t); }, 0);
+    var all = allPubs();
+    var unl = S.tasks.reduce(function (s, t) { return s + filesAll(t).filter(function (f) { return !f.learnedAt; }).length; }, 0);
     return [
-      ['todo', '待提交任务', S.tasks.filter(function (t) { return t.status === '待提交'; }).length, '#f97316', '▤'],
-      ['soon', '即将超时', S.tasks.filter(function (t) { return SK.canSubmit(t) && SK.soon(t); }).length, '#ef4444', '◷'],
-      ['late', '已超时', S.tasks.filter(function (t) { return t.status === '待提交' && SK.overdue(t); }).length, '#e11d48', '!'],
-      ['eval', '待查看评价', S.tasks.filter(function (t) { return t.status === '已评价' && !t.evalSeen; }).length, '#6366f1', '★'],
-      ['ret', '已退回任务', S.tasks.filter(function (t) { return t.status === '已退回'; }).length, '#f59e0b', '↺'],
+      ['todo', '待提交任务', all.filter(function (t) { return t.status === '待提交'; }).length, '#f97316', '▤'],
+      ['soon', '即将超时', all.filter(function (t) { return SK.canSubmit(t) && SK.soon(t); }).length, '#ef4444', '◷'],
+      ['late', '已超时', all.filter(function (t) { return t.status === '待提交' && SK.overdue(t); }).length, '#e11d48', '!'],
+      ['eval', '待查看评价', all.filter(function (t) { return t.status === '已评价' && !t.evalSeen; }).length, '#6366f1', '★'],
+      ['ret', '已退回任务', all.filter(function (t) { return t.status === '已退回'; }).length, '#f59e0b', '↺'],
       ['unl', '未学习资源', unl, '#8b5cf6', '▶']
     ];
   }
@@ -155,12 +182,14 @@
     if (t.status === '已提交') return 5;
     return 7;
   }
+  function matchPub(p) {
+    return (!F.q || (p.course + (p.task ? p.task.name : '')).indexOf(F.q) >= 0) && (!F.status || p.status === F.status) && (!F.major || p.major === F.major) &&
+      (!F.from || p.publishAt.slice(0, 10) >= F.from) && (!F.to || p.publishAt.slice(0, 10) <= F.to) && (!F.stat || STAT_FN[F.stat](p));
+  }
+  function gprio(t) { return Math.min.apply(null, (t.pubs && t.pubs.length ? t.pubs : [t]).map(prio).concat([9])); }
   function filtered() {
-    return S.tasks.filter(function (t) {
-      return (!F.q || (t.course + (t.task ? t.task.name : '')).indexOf(F.q) >= 0) && (!F.status || t.status === F.status) && (!F.major || t.major === F.major) &&
-        (!F.from || t.publishAt.slice(0, 10) >= F.from) && (!F.to || t.publishAt.slice(0, 10) <= F.to) && (!F.stat || STAT_FN[F.stat](t));
-    }).sort(function (a, b) {
-      var d = prio(a) - prio(b);
+    return S.tasks.filter(function (t) { return (t.pubs && t.pubs.length ? t.pubs : [t]).some(matchPub); }).sort(function (a, b) {
+      var d = gprio(a) - gprio(b);
       return d !== 0 ? d : (a.publishAt < b.publishAt ? 1 : -1);
     });
   }
@@ -176,89 +205,177 @@
       (F.stat ? '<button class="lk" data-clearstat>清除「' + stats().find(function (s) { return s[0] === F.stat; })[1] + '」筛选</button>' : '') + '</div>';
     var list = filtered(), per = 9, pages = Math.max(1, Math.ceil(list.length / per)); page = Math.min(page, pages);
     h += list.length ? '<div class="cgrid">' + list.slice((page - 1) * per, page * per).map(card).join('') + '</div>' : '<div class="card empty2">没有符合条件的任务</div>';
-    h += '<div class="pager">共 ' + list.length + ' 条 · 每页 ' + per + ' 条　' + (pages > 1 ? Array.apply(null, Array(pages)).map(function (_, i) { return '<button class="btn-s" data-page="' + (i + 1) + '"' + (page === i + 1 ? ' style="border-color:var(--brand);color:var(--brand-ink)"' : '') + '>' + (i + 1) + '</button>'; }).join('') : '') + '</div>';
+    var taskN = list.reduce(function (n, t) { return n + (t.pubs && t.pubs.length ? t.pubs.length : 1); }, 0);
+    h += '<div class="pager">共 ' + list.length + ' 节课 · ' + taskN + ' 个任务 · 每页 ' + per + ' 节　' + (pages > 1 ? Array.apply(null, Array(pages)).map(function (_, i) { return '<button class="btn-s" data-page="' + (i + 1) + '"' + (page === i + 1 ? ' style="border-color:var(--brand);color:var(--brand-ink)"' : '') + '>' + (i + 1) + '</button>'; }).join('') : '') + '</div>';
     return h;
   }
   function card(t) {
-    var late = SK.overdue(t), btn = '';
-    if (t.status === '已退回') btn = '<button class="btn-pp" data-submit="' + t.id + '">重新提交</button>';
-    else if (t.status === '待提交' && t.task) btn = '<button class="btn-pp" data-submit="' + t.id + '">' + (late ? '补交任务' : '提交任务') + '</button>';
-    return '<div class="ccard"><div class="bar s-' + t.status + '"></div><div class="cb">' +
-      '<div class="ct"><span class="tag ' + TAGC[t.status] + '">' + stTxt(t) + '</span>' + (t.status === '已评价' && !t.evalSeen ? '<span class="tag r">新评价</span>' : '') +
-      (SK.canSubmit(t) && SK.soon(t) ? '<span class="tag r">即将超时</span>' : '') + '<span class="sp" style="flex:1"></span><span class="star">★ +' + SK.maxStars(t) + '</span></div>' +
+    var pubs = (t.pubs && t.pubs.length ? t.pubs.slice() : [t]).sort(function (a, b) { return a.publishAt > b.publishAt ? 1 : -1; });
+    var hit = pubs.filter(matchPub), top = (hit.length ? hit : pubs).slice().sort(function (a, b) { return prio(a) - prio(b); })[0];
+    var fs = filesAll(t), learned = fs.filter(function (f) { return f.learnedAt; }).length, star = 0;
+    pubs.forEach(function (p) { star += SK.maxStars(p); });
+    // 摘要统一显示：有任务给「N 个任务：x 待提交 · y 已评价」，没任务显示「仅学习资源」——有无任务卡片结构一致
+    var taskPubs = pubs.filter(function (p) { return p.task; });
+    var filtering = !!(F.q || F.status || F.major || F.from || F.to || F.stat);
+    var hitIds = {}; hit.forEach(function (p) { hitIds[p.pubId] = 1; });
+    var hitTaskN = taskPubs.filter(function (p) { return hitIds[p.pubId]; }).length;
+    var isHit = filtering && hitTaskN > 0;
+    var summary;
+    if (!taskPubs.length) summary = '仅学习资源';
+    else if (isHit) {
+      // 筛选命中态：命中任务高亮列出，未命中的置灰附后（分子分母均为任务口径）
+      var hc = {}, mc = {};
+      taskPubs.forEach(function (p) { (hitIds[p.pubId] ? hc : mc)[p.status] = ((hitIds[p.pubId] ? hc : mc)[p.status] || 0) + 1; });
+      var hp = ['待提交', '已退回', '已提交', '已评价'].filter(function (s) { return hc[s]; }).map(function (s) { return hc[s] + ' ' + s; });
+      var mp = ['待提交', '已退回', '已提交', '已评价'].filter(function (s) { return mc[s]; }).map(function (s) { return mc[s] + ' ' + s; });
+      summary = '命中 ' + hitTaskN + '/' + taskPubs.length + '：' + hp.join(' · ') + (mp.length ? '<span style="color:var(--muted)"> · 另有 ' + mp.join(' · ') + '</span>' : '');
+    }
+    else {
+      var cnt = {}; taskPubs.forEach(function (p) { cnt[p.status] = (cnt[p.status] || 0) + 1; });
+      var parts = ['待提交', '已退回', '已提交', '已评价'].filter(function (s) { return cnt[s]; }).map(function (s) { return cnt[s] + ' ' + s; });
+      summary = taskPubs.length + ' 个任务' + (parts.length ? '：' + parts.join(' · ') : '');
+    }
+    // 课次级徽标：任一任务命中即显示；左上角不再展示单任务状态，状态由卡片小结汇总承担
+    var hasNewEval = pubs.some(function (p) { return p.status === '已评价' && !p.evalSeen; });
+    var hasSoon = pubs.some(function (p) { return SK.canSubmit(p) && SK.soon(p); });
+    var badges = (hasNewEval ? '<span class="tag r">新评价</span>' : '') + (hasSoon ? '<span class="tag r">即将超时</span>' : '');
+    return '<div class="ccard' + (isHit ? ' hit' : '') + '"><div class="bar s-' + top.status + '"></div><div class="cb">' +
+      '<div class="ct">' + badges + '<span class="sp" style="flex:1"></span><span class="star">★ +' + star + '</span></div>' +
       '<div class="ct"><b title="' + esc(t.course) + '">' + esc(t.course) + '</b></div>' +
-      '<div class="ln"><span class="mk">' + esc(t.teacher) + (t.due ? ' · 截止时间：</span><span class="' + (late && SK.canSubmit(t) ? 'due-late' : '') + '">' + esc(t.due) + '</span>' : ' · 仅下发学习资源</span>') + '</div>' +
-      '<div class="ln"><span class="tag k">' + esc(t.plan || t.major) + '</span></div>' +
-      '<div class="ln"><span class="mk">学习资源：</span>已学 ' + SK.learned(t) + '/' + t.files.length + '</div>' +
-      (t.task ? '<div class="ln"><span class="mk">情景任务：</span>' + esc(t.task.name) + '</div>' : '') +
-      '<div class="ln"><span class="mk">发布时间：</span>' + esc(t.publishAt) + '</div>' +
-      '</div><div class="cf"><button class="btn-s" data-open="' + t.id + '">查看</button>' + btn + '</div></div>';
+      '<div class="ln">' + esc(t.teacher) + ' · ' + esc(t.plan || t.major) + '</div>' +
+      '<div class="ln">' + esc(summary) + '</div>' +
+      '<div class="ln"><span class="mk">学习资源：</span>已学 ' + learned + '/' + fs.length + '</div>' +
+      '</div><div class="cf"><button class="btn-s" data-open="' + t.id + '/' + top.pubId + '">查看任务</button></div></div>';
   }
 
   /* ═══ 详情 ═══ */
-  function viewDetail(t) {
-    if (t.status === '已评价' && !t.evalSeen) { SK.seen(t.id); t.evalSeen = true; }
-    var late = SK.overdue(t), sb = '';
-    if (t.status === '已退回') sb = '<button class="btn" data-submit="' + t.id + '" style="height:32px">重新提交</button>';
-    else if (t.status === '待提交' && t.task) sb = '<button class="btn" data-submit="' + t.id + '" style="height:32px">' + (late ? '补交任务' : '提交任务') + '</button>';
+  // 详情是「课次任务总览」：顶部课次概览，下面「情景任务」用左列表 + 右详情切换；学习资源跟随任务（每次发布下发的资源），不再按课次统一展示（2026-12-09）
+  function viewDetail(c) {
+    var pubs = (c.pubs && c.pubs.length ? c.pubs.slice() : [c]).sort(function (a, b) { return a.publishAt > b.publishAt ? 1 : -1; });
+    // 从指定任务进入时，标记该次评价已读；其余任务保持未读徽标
+    if (c._selPub) { var sp = pubs.find(function (p) { return p.pubId === c._selPub; }); if (sp && sp.status === '已评价' && !sp.evalSeen) { SK.seen(c.id, sp.pubId); sp.evalSeen = true; } }
+    var fs = c.files || [], learned = fs.filter(function (f) { return f.learnedAt; }).length;
+    var star = pubs.reduce(function (s, p) { return s + SK.maxStars(p); }, 0);
+    var got = S.growth.filter(function (g) { return g.tid === c.id; }).reduce(function (s, g) { return s + g.stars; }, 0);
+    var taskPubs = pubs.filter(function (p) { return p.task; });
     var h = '<div class="back"><button data-back aria-label="返回任务列表">‹</button>任务详情</div>';
-    h += '<div class="card pad" style="margin-bottom:14px"><div class="hd"><span class="ic">▶</span><div class="tt"><b>' + esc(t.course) + '</b> <span class="tag ' + TAGC[t.status] + '">' + stTxt(t) + '</span>' +
-      '<div class="meta">授课老师：' + esc(t.teacher) + ' · 课程：' + esc(t.plan || t.major) + ' · 发布时间：' + esc(t.publishAt) + (t.due ? '<br>截止时间：<span class="' + (late && SK.canSubmit(t) ? 'due-late' : '') + '">' + esc(t.due) + '</span>' : '') + '</div>' +
-      '<div class="mini"><div><div class="k">资源学习进度</div><div class="v">' + SK.learned(t) + '/' + t.files.length + '</div></div><div><div class="k">可获成长值</div><div class="v" style="color:#d97706">+' + SK.maxStars(t) + '</div></div>' +
-      '<div><div class="k">已获成长值</div><div class="v" style="color:var(--good)">+' + S.growth.filter(function (g) { return g.tid === t.id; }).reduce(function (s, g) { return s + g.stars; }, 0) + '</div></div></div></div>' +
-      '<div class="acts">' + (t.feedbackOn ? '<button class="btn-s" data-fb="' + t.id + '">' + (t.feedback ? '已反馈 · 查看' : '课程反馈') + '</button>' : '') + sb + '</div></div></div>';
-    // 学习资源
-    h += '<div class="card pad" style="margin-bottom:14px"><div class="blk-t">学习资源<span class="sp"></span><button class="lk" data-dlall>⤓ 全部下载</button></div>' +
-      '<div style="font-size:11.5px;color:var(--muted)">预览即记为已学习，每个资源 +' + SK.STAR.learn + ' 星</div>' +
-      (t.files.length ? '' : '<div class="empty2">本次没有下发学习资源</div>') +
-      t.files.map(function (f, i) {
-        // 按资源包分组
-        return (i === 0 || t.files[i - 1].pack !== f.pack ? '<div class="pack"><span>' + esc(f.pack) + '</span></div>' : '') + '<div class="fx">' + icon(f.type, f.name) + '<div class="fn">' + esc(f.name) + (f.addedAt ? '<span style="display:inline-block;margin-left:6px;font-size:10.5px;padding:0 6px;border-radius:8px;background:#fff1e6;color:#c2410c">新增 · ' + esc(f.addedAt.slice(5, 16)) + '</span>' : '') + '<small>' + esc(f.size) + ' · ' + (f.learnedAt ? '<span class="ok">已学习 ' + esc(f.learnedAt) + '</span>' : '未学习') + '</small></div>' +
-          (String(f.id).indexOf('kb:') === 0 ? '<span class="note" style="font-size:11px;color:var(--muted)">知识库 · 只读</span>' : '<button class="lk" data-dl="' + f.id + '" title="下载">⤓</button>') + '<button class="btn-s" data-pv="' + f.id + '">' + (f.type === '视频' ? '▶ 播放' : '◉ 预览') + '</button></div>';
-      }).join('') + '</div>';
-    // 情景任务
-    if (t.task) h += '<div class="card pad" style="margin-bottom:14px"><div class="blk-t">情景任务</div><div class="taskbox"><b>' + esc(t.task.name) + '</b><p>' + esc(t.task.desc) + '</p><div class="m">提交方式：' + t.task.modes.join('、') + '　·　截止时间：' + esc(t.due) + '</div></div>' +
-      ((t.task.skillIds || []).length || TK.taskKps(t.task).length ? '<div class="blk-t" style="margin-top:12px">本次考查的技能</div><div style="font-size:12.5px;line-height:2">' +
-        ((t.task.skillIds || []).length ? t.task.skillIds.map(function (id) { return '<span class="tag">' + esc(TK.skillName(id)) + '</span>'; }).join(' ') : '<span style="color:var(--muted)">没有考查技能</span>') + '</div>' +
-        '<div class="blk-t" style="margin-top:10px">本次考查的知识点</div><div style="font-size:12.5px;line-height:2">' +
-        (TK.taskKps(t.task).length ? TK.taskKps(t.task).map(function (k) { return '<span class="tag"' + (k.core ? ' title="' + esc(k.core) + '"' : '') + '>' + esc(k.name) + '</span>'; }).join(' ') : '<span style="color:var(--muted)">没有考查知识点</span>') + '</div>' : '') + '</div>';
-    // 提交与评价记录
-    if (t.task) {
-      h += '<div class="card pad"><div class="blk-t">我的提交与评价记录</div>';
-      if (!t.submissions.length) h += '<div class="empty2">还没有提交。' + (sb ? '点右上角「' + (late ? '补交任务' : '提交任务') + '」提交情景任务。' : '') + '</div>';
-      t.submissions.slice().reverse().forEach(function (s, i) {
-        var latest = i === 0;
-        h += '<div class="subm"><div class="subm-h" data-fold><b>第' + s.n + '次提交</b>' + (s.late ? '<span class="tag r">超时提交</span>' : '') + '<span>提交时间：' + esc(s.at) + '</span><span class="sp"></span><span>' + (latest ? '收起 ▴' : '展开 ▾') + '</span></div><div' + (latest ? '' : ' hidden') + '>' +
-          s.items.map(function (it, k) {
-            var sz = it.type === '文字' ? '共 ' + textLen(it) + ' 字' : it.size;
-            return '<div class="fitem">' + icon(it.type, it.name) + '<span class="fn">' + esc(it.type === '文字' ? '文字提交_' + textLen(it) + '字' : it.name) + '<small>' + esc(sz) + '</small></span><button class="lk" data-item="' + s.n + ':' + k + '">' + (it.type === '语音' ? '▶ 播放' : '预览') + '</button></div>';
-          }).join('') +
-          (s.returned ? '<div class="retn"><div class="k">退回记录 · ' + esc(s.returned.at) + '</div>' + esc(s.returned.reason) + itemsHTML(t, s.grades, s.kpMarks) + '</div>' : '') +
-          (s.eval ? '<div class="evbox"><div class="k">评价记录</div><div><span style="font-size:12.5px">整体等级 </span><span class="tag ' + GRADEC[s.eval.grade] + '">' + s.eval.grade + '</span><span style="font-size:11.5px;color:var(--muted);margin-left:10px">' + esc(s.eval.at) + '</span></div>' + itemsHTML(t, s.eval.items, s.eval.kpMarks) + (s.eval.comment ? '<div style="margin-top:8px;line-height:1.75;color:var(--ink-2)"><b style="color:var(--ink)">老师评语：</b>' + esc(s.eval.comment) + '</div>' : '') + '</div>'
-            : !s.returned ? '<div class="evbox"><div class="k">当前评价记录</div><span class="tag w">待评价</span>　<span style="color:var(--muted)">暂无评价记录，等待老师评价</span></div>' : '') +
-          '</div></div>';
-      });
-      h += '</div>';
+    // 课次概览（不再展示课次级资源进度，资源归任务）
+    h += '<div class="card pad" style="margin-bottom:14px"><div class="hd"><span class="ic">▶</span><div class="tt"><b>' + esc(c.course) + '</b>' +
+      '<div class="meta">授课老师：' + esc(c.teacher) + ' · 课程：' + esc(c.plan || c.major) + ' · 共 ' + taskPubs.length + ' 个任务</div>' +
+      '<div class="mini"><div><div class="k">可获成长值</div><div class="v" style="color:#d97706">+' + star + '</div></div>' +
+      '<div><div class="k">已获成长值</div><div class="v" style="color:var(--good)">+' + got + '</div></div></div></div>' +
+      '<div class="acts">' + (c.feedbackOn ? '<button class="btn-s" data-fb="' + c.id + '">' + (c.feedback ? '已反馈 · 查看' : '课程反馈') + '</button>' : '') + '</div></div></div>';
+    // 情景任务：多任务用「左列表 + 右详情」切换，单任务直接全宽展示
+    h += '<div class="blk-t" style="margin:4px 2px 10px">情景任务（共 ' + taskPubs.length + ' 个）</div>';
+    if (!taskPubs.length) {
+      // 没有任务时，兜底展示课次资源（仅学习资源的课次）
+      h += '<div class="card pad" style="margin-bottom:14px"><div class="blk-t">学习资源<span class="sp"></span><button class="lk" data-dlall>⤓ 全部下载</button></div>' +
+        '<div style="font-size:11.5px;color:var(--muted)">预览即记为已学习，每个资源 +' + SK.STAR.learn + ' 星</div>' +
+        (fs.length ? '' : '<div class="empty2">本堂课没有下发学习资源</div>') +
+        fs.map(function (f, i) {
+          return (i === 0 || fs[i - 1].pack !== f.pack ? '<div class="pack"><span>' + esc(f.pack) + '</span></div>' : '') + '<div class="fx">' + icon(f.type, f.name) + '<div class="fn">' + esc(f.name) + (f.addedAt ? '<span style="display:inline-block;margin-left:6px;font-size:10.5px;padding:0 6px;border-radius:8px;background:#fff1e6;color:#c2410c">新增 · ' + esc(f.addedAt.slice(5, 16)) + '</span>' : '') + '<small>' + esc(f.size) + ' · ' + (f.learnedAt ? '<span class="ok">已学习 ' + esc(f.learnedAt) + '</span>' : '未学习') + '</small></div>' +
+            (String(f.id).indexOf('kb:') === 0 ? '<span class="note" style="font-size:11px;color:var(--muted)">知识库 · 只读</span>' : '<button class="lk" data-dl="' + f.id + '" title="下载">⤓</button>') + '<button class="btn-s" data-pv="' + f.id + '">' + (f.type === '视频' ? '▶ 播放' : '◉ 预览') + '</button></div>';
+        }).join('') + '</div>';
+    }
+    else {
+      var activeId = c._selPub && taskPubs.some(function (p) { return p.pubId === c._selPub; }) ? c._selPub : taskPubs[0].pubId;
+      if (taskPubs.length > 1) {
+        // 多任务：左列表 + 右详情
+        h += '<div class="td-split"><div class="td-list">' + taskPubs.map(function (p, i) {
+          return '<button class="tsel' + (p.pubId === activeId ? ' active' : '') + '" data-selpub="' + p.pubId + '">' +
+            '<div class="th"><b>第 ' + (i + 1) + ' 次</b>' +
+            (p.status === '已评价' && !p.evalSeen ? '<span class="tag r new-eval">新</span>' : '') +
+            '<span class="sp"></span><span class="tag ' + TAGC[p.status] + '">' + stTxt(p) + '</span></div>' +
+            '<div class="tm">' + esc(p.publishAt.slice(5, 16)) + (p.due ? ' · 截止 ' + esc(p.due.slice(5, 16)) : '') + '</div></button>';
+        }).join('') + '</div><div class="td-main">' +
+          taskPubs.map(function (p, i) { return pubDetail(p, c, i + 1, p.pubId === activeId); }).join('') +
+        '</div></div>';
+      } else {
+        // 单任务：全宽展示，不列左列表
+        h += taskPubs.map(function (p, i) { return pubDetail(p, c, i + 1, true); }).join('');
+      }
     }
     return h;
   }
+  // 单个任务的学习资源（该次发布下发的文件）
+  function pubFiles(p) {
+    var fs = p.files || [];
+    if (!fs.length) return '<div class="empty2" style="margin:8px 0">本次没有下发学习资源</div>';
+    return '<div class="blk-t">学习资源<span class="sp"></span><button class="lk" data-dlall>⤓ 全部下载</button></div>' +
+      '<div style="font-size:11.5px;color:var(--muted)">预览即记为已学习，每个资源 +' + SK.STAR.learn + ' 星</div>' +
+      fs.map(function (f, i) {
+        return (i === 0 || fs[i - 1].pack !== f.pack ? '<div class="pack"><span>' + esc(f.pack) + '</span></div>' : '') + '<div class="fx">' + icon(f.type, f.name) + '<div class="fn">' + esc(f.name) + (f.addedAt ? '<span style="display:inline-block;margin-left:6px;font-size:10.5px;padding:0 6px;border-radius:8px;background:#fff1e6;color:#c2410c">新增 · ' + esc(f.addedAt.slice(5, 16)) + '</span>' : '') + '<small>' + esc(f.size) + ' · ' + (f.learnedAt ? '<span class="ok">已学习 ' + esc(f.learnedAt) + '</span>' : '未学习') + '</small></div>' +
+          (String(f.id).indexOf('kb:') === 0 ? '<span class="note" style="font-size:11px;color:var(--muted)">知识库 · 只读</span>' : '<button class="lk" data-dl="' + f.id + '" title="下载">⤓</button>') + '<button class="btn-s" data-pv="' + f.id + '">' + (f.type === '视频' ? '▶ 播放' : '◉ 预览') + '</button></div>';
+      }).join('');
+  }
+  // 单个发布任务的详情块（非选中块加 hidden，由左列表切换控制显示）
+  function pubDetail(p, c, i, active) {
+    var late = SK.overdue(p), sb = '';
+    if (p.status === '已退回') sb = '<button class="btn" data-submit="' + c.id + ':' + p.pubId + '" style="height:32px">重新提交</button>';
+    else if (p.status === '待提交' && p.task) sb = '<button class="btn" data-submit="' + c.id + ':' + p.pubId + '" style="height:32px">' + (late ? '补交任务' : '提交任务') + '</button>';
+    var h = '<div class="card pad" style="margin-bottom:14px" data-pubblock="' + p.pubId + '" data-tabpanel' + (active ? '' : ' hidden') + '>';
+    h += '<div class="blk-t"><span style="font-size:13px">第 ' + i + ' 次任务</span> <span class="tag ' + TAGC[p.status] + '">' + stTxt(p) + '</span>' +
+      (p.status === '已评价' && !p.evalSeen ? '<span class="tag r">新评价</span>' : '') +
+      (SK.canSubmit(p) && SK.soon(p) ? '<span class="tag r">即将超时</span>' : '') +
+      '<span class="sp"></span> ' + sb + '</div>';
+    h += '<div class="taskbox"><b>' + esc(p.task.name) + '</b><p>' + esc(p.task.desc) + '</p>' +
+      '<div class="m">提交方式：' + p.task.modes.join('、') + '</div>' +
+      '<div class="m" style="margin-top:4px">发布时间：' + esc(p.publishAt) + (p.due ? '　·　截止时间：<span class="' + (late && SK.canSubmit(p) ? 'due-late' : '') + '">' + esc(p.due) + '</span>' : '') + '</div>' +
+      '</div>';
+    h += '<div style="margin-top:12px">' + pubFiles(p) + '</div>';
+    if ((p.task.skillIds || []).length || TK.taskKps(p.task).length) {
+      h += '<div class="blk-t" style="margin-top:12px">本次考查的技能</div><div style="font-size:12.5px;line-height:2">' +
+        ((p.task.skillIds || []).length ? p.task.skillIds.map(function (id) { return '<span class="tag">' + esc(TK.skillName(id)) + '</span>'; }).join(' ') : '<span style="color:var(--muted)">没有考查技能</span>') + '</div>' +
+        '<div class="blk-t" style="margin-top:10px">本次考查的知识点</div><div style="font-size:12.5px;line-height:2">' +
+        (TK.taskKps(p.task).length ? TK.taskKps(p.task).map(function (k) { return '<span class="tag"' + (k.core ? ' title="' + esc(k.core) + '"' : '') + '>' + esc(k.name) + '</span>'; }).join(' ') : '<span style="color:var(--muted)">没有考查知识点</span>') + '</div>';
+    }
+    h += '<div class="blk-t" style="margin-top:12px">我的提交与评价记录</div>';
+    if (!p.submissions.length) h += '<div class="empty2">还没有提交。' + (sb ? '点右上角「' + (late ? '补交任务' : '提交任务') + '」提交情景任务。' : '') + '</div>';
+    p.submissions.slice().reverse().forEach(function (s, idx) {
+      var latest = idx === 0;
+      h += '<div class="subm"><div class="subm-h" data-fold><b>第' + s.n + '次提交</b>' + (s.late ? '<span class="tag r">超时提交</span>' : '') + '<span>提交时间：' + esc(s.at) + '</span><span class="sp"></span><span>' + (latest ? '收起 ▴' : '展开 ▾') + '</span></div><div' + (latest ? '' : ' hidden') + '>' +
+        s.items.map(function (it, k) {
+          var sz = it.type === '文字' ? '共 ' + textLen(it) + ' 字' : it.size;
+          return '<div class="fitem">' + icon(it.type, it.name) + '<span class="fn">' + esc(it.type === '文字' ? '文字提交_' + textLen(it) + '字' : it.name) + '<small>' + esc(sz) + '</small></span><button class="lk" data-item="' + p.pubId + ':' + s.n + ':' + k + '">' + (it.type === '语音' ? '▶ 播放' : '预览') + '</button></div>';
+        }).join('') +
+        (s.returned ? '<div class="retn"><div class="k">退回记录 · ' + esc(s.returned.at) + '</div>' + esc(s.returned.reason) + itemsHTML(p, s.grades, s.kpMarks) + '</div>' : '') +
+        (s.eval ? '<div class="evbox"><div class="k">评价记录</div><div><span style="font-size:12.5px">整体等级 </span><span class="tag ' + GRADEC[s.eval.grade] + '">' + s.eval.grade + '</span><span style="font-size:11.5px;color:var(--muted);margin-left:10px">' + esc(s.eval.at) + '</span></div>' + itemsHTML(p, s.eval.items, s.eval.kpMarks) + (s.eval.comment ? '<div style="margin-top:8px;line-height:1.75;color:var(--ink-2)"><b style="color:var(--ink)">老师评语：</b>' + esc(s.eval.comment) + '</div>' : '') + '</div>'
+          : !s.returned ? '<div class="evbox"><div class="k">当前评价记录</div><span class="tag w">待评价</span>　<span style="color:var(--muted)">暂无评价记录，等待老师评价</span></div>' : '') +
+        '</div></div>';
+    });
+    h += '</div>';
+    return h;
+  }
 
-  // 逐项评价结果：评价项（技能）→ 等级；知识点未掌握的（两维独立，任务级标注）单独列一行
+  // 逐项评价结果：技能、知识点各自胶囊化展示，标注达成/掌握状态（2026-12-09）
   function itemsHTML(t, items, kpMarks) {
     if (!items || !items.length) return '';
     var nm = {}; t.task.criteria.forEach(function (x) { nm[x.sid] = x.name; });
     var allow = (t.task.kpIds && t.task.kpIds.length) ? t.task.kpIds : null;
-    var ks = TK.taskKps(t.task), miss = [];
-    if (kpMarks) {
-      miss = ks.filter(function (k) { return (!allow || allow.indexOf(k.id) >= 0) && kpMarks[k.id] === 'miss'; }).map(function (k) { return k.name + (k.ext ? '（拓展）' : ''); });
-    } else {   // 存量评价只有逐技能 items[].kps，按知识点 id 并集兼容读取
-      var seen = {};
-      (items || []).forEach(function (x) { Object.keys(x.kps || {}).forEach(function (id) { if (x.kps[id] === 'miss' && !seen[id] && (!allow || allow.indexOf(id) >= 0)) { seen[id] = 1; var k = ks.filter(function (y) { return y.id === id; })[0]; if (k) miss.push(k.name + (k.ext ? '（拓展）' : '')); } }); });
+    var ks = TK.taskKps(t.task);
+    // 归一化知识点掌握状态 {kpId: 'master'|'miss'}：优先提交级 kpMarks，存量从逐技能 items[].kps 合并
+    var marks = {};
+    if (kpMarks && Object.keys(kpMarks).length) {
+      Object.keys(kpMarks).forEach(function (id) { if (!allow || allow.indexOf(id) >= 0) marks[id] = kpMarks[id]; });
+    } else {
+      (items || []).forEach(function (x) { Object.keys(x.kps || {}).forEach(function (id) { if (marks[id] == null && (!allow || allow.indexOf(id) >= 0)) marks[id] = x.kps[id]; }); });
     }
-    return '<div class="items">' + items.map(function (x) {
+    var kpList = ks.filter(function (k) { return !allow || allow.indexOf(k.id) >= 0; });
+    var skillPills = items.map(function (x) {
       var ok = x.grade !== '需改进';   // 技能级两档：达成（含 legacy 优秀/合格）/ 未达成；任务整体等级仍三档（2026-12-03）
-      return '<span>' + esc(nm[x.sid] || TK.skillName(x.sid)) + ' <span class="tag ' + (ok ? 'g' : GRADEC['需改进']) + '">' + (ok ? '达成' : '未达成') + '</span></span>';
-    }).join('') + (miss.length ? '<div style="margin-top:6px;font-size:12px;color:var(--crit)">未掌握知识点：' + esc(miss.join('、')) + '</div>' : '') + '</div>';
+      return '<span class="skill-pill"><span class="sp-nm">' + esc(nm[x.sid] || TK.skillName(x.sid)) + '</span>' +
+        '<span class="tag ' + (ok ? 'g' : GRADEC['需改进']) + '">' + (ok ? '✓ 达成' : '✗ 未达成') + '</span></span>';
+    }).join('');
+    // 知识点和技能同样式：全部列出，标注 已掌握 / 未掌握 / 未考核
+    var kpPills = kpList.map(function (k) {
+      var st = marks[k.id], ok = st === 'ok' || st === 'master', known = ok || st === 'miss';
+      var label = ok ? '已掌握' : (st === 'miss' ? '未掌握' : '未考核');
+      var cls = ok ? 'g' : (st === 'miss' ? GRADEC['需改进'] : 'k');
+      return '<span class="skill-pill"><span class="sp-nm">' + esc(k.name + (k.ext ? '（拓展）' : '')) + '</span>' +
+        '<span class="tag ' + cls + '">' + (known ? (ok ? '✓ ' : '✗ ') : '') + label + '</span></span>';
+    }).join('');
+    return '<div class="items">' + skillPills +
+      (kpList.length && Object.keys(marks).length ? '<div class="kp-row">' + kpPills + '</div>' : '') + '</div>';
   }
 
   /* ── 预览 ── */
@@ -374,7 +491,7 @@
       var items = [];
       if (draft['文字'].trim()) items.push({ type: '文字', name: '文字提交', size: draft['文字'].trim().length + ' 字', text: draft['文字'].trim() });
       ['图片', '语音', '文档'].forEach(function (k) { draft[k].forEach(function (x) { items.push({ type: k, name: x.name, size: x.size }); }); });
-      var r = SK.submit(t.id, items);
+      var r = SK.submit(t.id, items, t.pubId);
       refresh(); d.close();
       TK.toast(r.first ? '提交成功，成长星 +' + r.stars : '已重新提交，等待老师评价');
       render();
@@ -409,10 +526,18 @@
   }
 
   /* ═══ 路由与事件 ═══ */
-  function cur() { var m = location.hash.match(/^#task\/(\w+)/); return m ? byId(m[1]) : null; }
+  function cur() {
+    var m = location.hash.match(/^#task\/([\w-]+)(?:\/([\w-]+))?/);
+    if (!m) return null;
+    var c = byId(m[1]);
+    if (c) c._selPub = m[2] || '';   // 详情总是按课次展示全部任务，_selPub 用于定位到指定那次
+    return c;
+  }
   function render() {
     var t = cur();
     document.getElementById('body').innerHTML = t ? viewDetail(t) : viewList();
+    // 从指定任务进入时，滚动并高亮到对应任务块（在 hashchange 的 scrollTo(0,0) 之后执行）
+    if (t && t._selPub) setTimeout(function () { var b = document.querySelector('[data-pubblock="' + t._selPub + '"]'); if (b) b.scrollIntoView({ block: 'start' }); }, 0);
   }
   var body = document.getElementById('body');
   body.addEventListener('click', function (e) {
@@ -420,17 +545,21 @@
     if ((x = e.target.closest('[data-stat]'))) { var k = x.getAttribute('data-stat'); F.stat = F.stat === k ? '' : k; page = 1; render(); return; }
     if (e.target.closest('[data-clearstat]')) { F.stat = ''; render(); return; }
     if ((x = e.target.closest('[data-page]'))) { page = +x.getAttribute('data-page'); render(); return; }
+    if ((x = e.target.closest('[data-submit]'))) { var sp = x.getAttribute('data-submit').split(':'); submitDrawer(byPub(sp[0], sp[1]) || byId(sp[0])); return; }
     if ((x = e.target.closest('[data-open]'))) { location.hash = 'task/' + x.getAttribute('data-open'); return; }
     if (e.target.closest('[data-back]')) { location.hash = ''; return; }
-    if ((x = e.target.closest('[data-submit]'))) { submitDrawer(byId(x.getAttribute('data-submit'))); return; }
     if ((x = e.target.closest('[data-fb]'))) { feedbackModal(byId(x.getAttribute('data-fb'))); return; }
     if ((x = e.target.closest('[data-pv]'))) { previewFile(t, t.files.find(function (f) { return f.id === x.getAttribute('data-pv'); })); return; }
     if ((x = e.target.closest('[data-dl]'))) { TK.toast('已开始下载'); return; }
     if (e.target.closest('[data-dlall]')) { TK.toast('已开始打包下载'); return; }
-    if ((x = e.target.closest('[data-item]'))) { var p = x.getAttribute('data-item').split(':'); previewItem(t.submissions.find(function (s) { return s.n === +p[0]; }).items[+p[1]]); return; }
+    if ((x = e.target.closest('[data-item]'))) { var p = x.getAttribute('data-item').split(':'), pub = (t.pubs || []).find(function (z) { return z.pubId === p[0]; }) || t; previewItem(pub.submissions.find(function (s) { return s.n === +p[1]; }).items[+p[2]]); return; }
+    if ((x = e.target.closest('[data-selpub]'))) {
+      location.hash = 'task/' + t.id + '/' + x.getAttribute('data-selpub');
+      return;
+    }
     if ((x = e.target.closest('[data-fold]'))) { var c = x.nextElementSibling; c.hidden = !c.hidden; x.lastElementChild.textContent = c.hidden ? '展开 ▾' : '收起 ▴'; return; }
     // 整卡可点：点卡片空白区等同「查看」（按钮类操作已在上面分支处理并 return）
-    if ((x = e.target.closest('.ccard'))) { var b = x.querySelector('[data-open]'); if (b) location.hash = 'task/' + b.getAttribute('data-open'); }
+    if ((x = e.target.closest('.ccard'))) { var b = x.querySelector('.cf [data-open]') || x.querySelector('[data-open]'); if (b) location.hash = 'task/' + b.getAttribute('data-open'); }
   });
   body.addEventListener('input', function (e) { if (e.target.getAttribute('data-f') === 'q') { F.q = e.target.value.trim(); page = 1; var pos = e.target.selectionStart; render(); var i = body.querySelector('[data-f="q"]'); i.focus(); i.setSelectionRange(pos, pos); } });
   body.addEventListener('change', function (e) { var k = e.target.getAttribute('data-f'); if (k && k !== 'q') { F[k] = e.target.value; page = 1; render(); } });

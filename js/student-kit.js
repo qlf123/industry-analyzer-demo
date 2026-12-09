@@ -19,37 +19,64 @@
       eval: te && !back ? { grade: te.grade, comment: te.comment, at: te.at || '', items: te.items || [], kpMarks: te.kpMarks || null } : null,
       grades: te ? te.items || [] : [], kpMarks: te ? (te.kpMarks || null) : null };
   }
-  function taskView(S, c, who) {
-    var p = c.publish, sub = p.task && p.task.on ? c.submissions.find(function (x) { return x.student === who; }) : null, learn = (c.learn || {})[who] || {};
-    var files = [];
-    c.resIds.forEach(function (rid) {
-      var r = S.resources.find(function (x) { return x.id === rid; }); if (!r) return;
-      r.files.forEach(function (f) { if (p.fileIds.indexOf(f.id) >= 0) { var ad = (p.adds || []).filter(function (x) { return x.fileIds.indexOf(f.id) >= 0; })[0]; files.push({ id: f.id, type: f.type, name: f.name, size: f.size, pack: r.name || '独立文件', learnedAt: learn[f.id] || '', addedAt: ad ? ad.at : '' }); } });   // addedAt：发布后追加下发的
-    });
-    /* 下发三类源统一（2026-12-03）：包内文件 + 单文件（resFileIds）+ 知识库文档（pub.fileIds 的 kb: 前缀）。
-       单文件与知识库此前不进学生端列表，导致「已下发但学生看不到」、不计入成长统计 */
-    var seen = {}; files.forEach(function (f) { seen[f.id] = 1; });
-    var PF = TK.pubFileIds(c);   // 多次发布的文件并集（含 'kb:kbId|docId'）
-    (c.resFileIds || []).forEach(function (k) {   // 单文件：'资源ID|文件ID'（独立文件也是资源，r.name 为空）
-      var pr = k.split('|'), r = S.resources.find(function (x) { return x.id === pr[0]; });
-      var f = r && (r.files || []).find(function (x) { return x.id === pr[1]; });
-      if (f && !seen[f.id] && PF.indexOf(f.id) >= 0) { seen[f.id] = 1; files.push({ id: f.id, type: f.type, name: f.name, size: f.size, pack: r.name || '独立文件', learnedAt: learn[f.id] || '', addedAt: '' }); }
-    });
-    var kbStore = {}; try { kbStore = JSON.parse(localStorage.getItem('kbDocs.v1') || '{}'); } catch (e) {}
-    PF.forEach(function (id) {   // 知识库文档：只读引用，预览即已学习
-      if (String(id).indexOf('kb:') !== 0 || seen[id]) return;
-      var pr = id.slice(3).split('|'), lib = kbStore[pr[0]], d = lib && (lib.docs || []).find(function (x) { return x.id === pr[1]; });
-      if (d) { seen[id] = 1; files.push({ id: id, type: ({ text: '文档', image: '图片', av: '视频' })[d.cat] || '文档', name: d.name, size: d.size, pack: '知识库 · ' + (lib.name || pr[0]), learnedAt: learn[id] || '', addedAt: '' }); }
-    });
-    var subs = [];
-    if (sub) { (sub.history || []).forEach(function (h, i) { subs.push(attempt(h, i + 1)); }); if (sub.at) subs.push(attempt(sub, subs.length + 1)); }
-    var st = !sub ? '' : sub.status === '已提交' ? '已提交' : sub.status === '已退回' ? '已退回' : sub.status === '已评分' ? '已评价' : '待提交';
-    var fb = c.feedbacks.find(function (f) { return f.student === who; });
-    if (fb && !fb.overall) fb = Object.assign({ overall: Math.round((fb.scores['讲授内容'] + fb.scores['教学方式'] + fb.scores['互动体验'] + fb.scores['学习收获']) / 4), tags: [] }, fb);
+  /* 一课次多次发布：每次发布各自一个任务视图；学生端列表按课次分组、卡内按发布顺序列出（2026-12-09）
+     onlyPub 传入时只构建该次发布（详情页打开历史任务用）；不传时构建全部，最近一次作为 t 本身，其余挂在 t.pubs */
+  function taskView(S, c, who, onlyPub) {
     var pl = (S.plans || []).find(function (x) { return x.id === c.planId; });
-    return { id: c.id, course: c.name, plan: pl ? pl.course : '', major: c.major, teacher: (pl && pl.teacher) || S.teacher || '老师', publishAt: p.at, due: sub ? p.task.due : '', status: st,
-      task: sub ? { name: p.task.name, desc: p.task.desc, modes: p.task.modes, criteria: p.task.criteria || [], skillIds: p.task.skillIds || [], kpIds: p.task.kpIds || [], kpSnap: p.task.kpSnap || null, kpCrit: p.task.kpCrit || null, aiReq: p.task.aiReq || '' } : null, files: files, submissions: subs,
-      evalSeen: !sub || sub.evalSeen !== false, feedbackOn: !!p.feedback, feedback: fb || null };
+    var learn = (c.learn || {})[who] || {};
+    var raws = onlyPub ? [onlyPub] : TK.pubsOf(c);
+    var kbStore = {}; try { kbStore = JSON.parse(localStorage.getItem('kbDocs.v1') || '{}'); } catch (e) {}
+    function filesOf(p) {   // 该次发布下发的文件：包内文件 + 单文件 + 知识库文档 + 发布后追加
+      var ids = (p.fileIds || []).slice();
+      (p.adds || []).forEach(function (a) { (a.fileIds || []).forEach(function (id) { if (ids.indexOf(id) < 0) ids.push(id); }); });
+      var out = [], seen = {};
+      c.resIds.forEach(function (rid) {
+        var r = S.resources.find(function (x) { return x.id === rid; }); if (!r) return;
+        r.files.forEach(function (f) {
+          if (ids.indexOf(f.id) < 0 || seen[f.id]) return; seen[f.id] = 1;
+          var ad = (p.adds || []).filter(function (x) { return x.fileIds.indexOf(f.id) >= 0; })[0];
+          out.push({ id: f.id, type: f.type, name: f.name, size: f.size, pack: r.name || '独立文件', learnedAt: learn[f.id] || '', addedAt: ad ? ad.at : '' });
+        });
+      });
+      (c.resFileIds || []).forEach(function (k) {   // 单文件：'资源ID|文件ID'
+        var pr = k.split('|'), r = S.resources.find(function (x) { return x.id === pr[0]; });
+        var f = r && (r.files || []).find(function (x) { return x.id === pr[1]; });
+        if (f && !seen[f.id] && ids.indexOf(f.id) >= 0) { seen[f.id] = 1; out.push({ id: f.id, type: f.type, name: f.name, size: f.size, pack: r.name || '独立文件', learnedAt: learn[f.id] || '', addedAt: '' }); }
+      });
+      ids.forEach(function (id) {   // 知识库文档：只读引用，预览即已学习
+        if (String(id).indexOf('kb:') !== 0 || seen[id]) return;
+        var pr = id.slice(3).split('|'), lib = kbStore[pr[0]], d = lib && (lib.docs || []).find(function (x) { return x.id === pr[1]; });
+        if (d) { seen[id] = 1; out.push({ id: id, type: ({ text: '文档', image: '图片', av: '视频' })[d.cat] || '文档', name: d.name, size: d.size, pack: '知识库 · ' + (lib.name || pr[0]), learnedAt: learn[id] || '', addedAt: '' }); }
+      });
+      return out;
+    }
+    var firstId = (TK.pubsOf(c)[0] || {}).id;   // 迁移前的提交记录没有 taskId，统一归属第一次发布
+    function mk(p) {
+      var sub = p.task && p.task.on ? c.submissions.find(function (x) {
+        return x.student === who && (x.taskId ? x.taskId === p.id : p.id === firstId);
+      }) : null;
+      var subs = [];
+      if (sub) { (sub.history || []).forEach(function (h, i) { subs.push(attempt(h, i + 1)); }); if (sub.at) subs.push(attempt(sub, subs.length + 1)); }
+      // 没有提交记录、但有下发任务：视为待提交（第二次及以后发布的正常状态）
+      var st = !sub ? ((p.task && p.task.on) ? '待提交' : '') : sub.status === '已提交' ? '已提交' : sub.status === '已退回' ? '已退回' : sub.status === '已评分' ? '已评价' : '待提交';
+      var fb = c.feedbacks.find(function (f) { return f.student === who; });
+      if (fb && !fb.overall) fb = Object.assign({ overall: Math.round((fb.scores['讲授内容'] + fb.scores['教学方式'] + fb.scores['互动体验'] + fb.scores['学习收获']) / 4), tags: [] }, fb);
+      return { id: c.id, courseId: c.id, pubId: p.id, course: c.name, plan: pl ? pl.course : '', major: c.major, teacher: (pl && pl.teacher) || S.teacher || '老师', publishAt: p.at,
+        due: (p.task && p.task.on) ? p.task.due : '', status: st,
+        task: (p.task && p.task.on) ? { name: p.task.name, desc: p.task.desc, modes: p.task.modes, criteria: p.task.criteria || [], skillIds: p.task.skillIds || [], kpIds: p.task.kpIds || [], kpSnap: p.task.kpSnap || null, kpCrit: p.task.kpCrit || null, aiReq: p.task.aiReq || '' } : null,
+        files: filesOf(p), submissions: subs,
+        evalSeen: !sub || sub.evalSeen !== false, feedbackOn: !!p.feedback, feedback: fb || null };
+    }
+    var list = raws.map(mk);
+    // 课次级汇总对象用副本：避免把并集写回某一次发布的视图（详情页按发布查看时提交记录会被串）
+    var t = Object.assign({}, list[list.length - 1] || mk({ id: '', at: '', fileIds: [], adds: [] }));
+    t.pubs = list;
+    // 课次级文件并集：学习资源是课次的资源，多次发布共用（详情、成长统计均按这个口径）
+    var seenF = {}, all = [];
+    list.forEach(function (v) { v.files.forEach(function (f) { if (!seenF[f.id]) { seenF[f.id] = 1; all.push(f); } }); });
+    t.files = all;
+    t.submissions = [].concat.apply([], list.map(function (v) { return v.submissions; }));   // 课次级提交记录（成长中心等按课次统计）
+    return t;
   }
   /* 当前学生的视图：{ name, klass, tasks, growth } */
   function view() {
@@ -143,10 +170,11 @@
       problems: full ? '部分分析缺少数据来源。' : '内容较少，缺少分析过程' + (modes.length > types.length ? '，未使用' + modes.filter(function (m) { return types.indexOf(m) < 0; }).join('、') + '等形式补充' : '') + '。',
       advice: full ? '补充关键数据的来源，结论部分再精炼一些。' : '对照任务说明补充分析过程与依据。' };
   }
-  function submit(cid, items) {
+  function submit(cid, items, pid) {
     return edit(cid, function (S, c, who) {
-      var pub = c.publish || (c.publishes || [])[0];   // 学生端 P0 仍看最近一次发布（镜像）；提交挂 taskId 便于教师端按任务聚合
+      var pubs = TK.pubsOf(c), pub = (pid && pubs.find(function (p) { return p.id === pid; })) || c.publish || pubs[0];
       var sub = c.submissions.find(function (x) { return x.student === who && x.taskId === pub.id; }), t = pub.task, late = t.due < TK.fmt(new Date());
+      if (!sub) { sub = { student: who, taskId: pub.id, status: '待提交', at: '', history: [], files: [] }; c.submissions.push(sub); }   // 新一次发布还没有提交记录
       var first = !sub.at;
       if (!first) { sub.history = sub.history || []; sub.history.push({ at: sub.at, late: !!sub.late, files: sub.files, teacher: sub.teacher }); }
       Object.assign(sub, { status: '已提交', at: TK.fmt(new Date()), late: late, files: items, modes: items.map(function (x) { return x.type; }).filter(function (m, i, a) { return a.indexOf(m) === i; }), teacher: null, ai: t.ai ? mockAi(items, t.modes, t.criteria, who, t) : null, evalSeen: true });
@@ -162,7 +190,17 @@
       TK.addStuGrowth(S, who, { type: '课程反馈', target: c.name, desc: '提交课程反馈', stars: STAR.feedback, tid: cid });
     });
   }
-  function seen(cid) { edit(cid, function (S, c, who) { var s = c.submissions.find(function (x) { return x.student === who; }); if (s) s.evalSeen = true; }); }
+  function seen(cid, pid) { edit(cid, function (S, c, who) { var s = c.submissions.find(function (x) { return x.student === who && (!pid || x.taskId === pid); }); if (s) s.evalSeen = true; }); }
+  /* 指定某一次发布的视图（学生端打开历史任务详情用） */
+  function pubView(cid, pid) {
+    var S = TK.load(), who = me(), c = (S.courses || []).find(function (x) { return x.id === cid; });
+    if (!c) return null;
+    var p = TK.pubsOf(c).find(function (x) { return x.id === pid; });
+    if (!p) return null;
+    var v = taskView(S, c, who, p);
+    v.files = taskView(S, c, who).files;   // 学习资源按课次展示（多次发布共用）
+    return v;
+  }
 
   /* ── 期间（可前后翻：off=-1 上一期） ── */
   var PNAME = { week: '周', month: '月', term: '学期', year: '学年' };
@@ -190,7 +228,7 @@
   function learned(t) { return t.files.filter(function (f) { return f.learnedAt; }).length; }
   function maxStars(t) { return t.files.length * STAR.learn + (t.task ? STAR.submit + STAR.grade['优秀'] : 0) + (t.feedbackOn ? STAR.feedback : 0); }
 
-  root.SK = { view: view, learn: learn, submit: submit, feedback: feedback, seen: seen, periodRange: periodRange, kpView: kpView,
+  root.SK = { view: view, pubView: pubView, learn: learn, submit: submit, feedback: feedback, seen: seen, periodRange: periodRange, kpView: kpView,
     STAR: STAR, GTYPES: GTYPES, maxStars: maxStars, overdue: overdue, soon: soon, canSubmit: canSubmit, learned: learned,
     GCOL: { '学习资源': '#6366f1', '提交任务': '#10b981', '老师评价': '#f59e0b', '课程反馈': '#8b5cf6' } };
 })(window);

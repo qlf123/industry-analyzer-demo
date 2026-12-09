@@ -253,6 +253,19 @@
     });
   }
 
+  // 演示「一个课次发布多次任务」：给「客户咨询与接待」追加第二次发布（学生端按课次分组、卡内逐条列出）
+  function seedSecondPub(st) {
+    var c = (st.courses || []).find(function (x) { return x.id === 'CRS2'; });
+    if (!c || !c.publish || !c.publish.task) return false;
+    var pubs = (c.publishes && c.publishes.length) ? c.publishes : [Object.assign({}, c.publish, { id: 'PB01' })], added = false;
+    if (!pubs.some(function (p) { return p.id === 'PB02'; })) {
+      var t2 = Object.assign({}, pubs[0].task, { name: '客户异议处理与回访记录', desc: '针对一位对行程报价有异议的客户，完成一次异议处理与回访沟通演练，提交处理记录：异议点、处理思路和回访要点。', due: daysAgo(-2, 18, 0) });
+      pubs.push({ id: 'PB02', at: today(15, 30), classIds: pubs[0].classIds, fileIds: [], adds: [], task: t2, feedback: true });
+      added = true;
+    }
+    if (added || !c.publishes) { c.publishes = pubs; c.publish = Object.assign({}, pubs[pubs.length - 1]); }
+    return added;
+  }
   /* ── mock 数据 ── */
   var TERM = '2026-2027 第一学期';
   // 每个成功生成的资源文件 = 1 星：补齐演示数据里漏记的备课成长值，保证「生成资源数 = 备课成长值」
@@ -462,7 +475,7 @@
       c.feedbacks.push({ student: '王思琪', at: daysAgo(9, 18, 5), scores: { '讲授内容': 4, '教学方式': 4, '互动体验': 3, '学习收获': 4 }, text: '应急案例很实用，想再练一次。', read: true });
     }
   }
-  var DATA_V = 26;   // 当前演示数据版本（load 迁移链的终点）
+  var DATA_V = 27;   // 当前演示数据版本（load 迁移链的终点）
   function load() {
     // 演示数据去重：清掉 seed 误生成的「同老师/同班同时间」排课空壳（含其 slot），保证课表不再出现冲突课次；幂等
     // 技能级评价归一为两档（合格=达成/需改进=未达成）：存量 items/evidence 里的「优秀」改「合格」，任务整体 grade 三档不动；幂等
@@ -477,9 +490,9 @@
     }
     function finish(s) {
       registerCustomNodes(s);
-      var c = seedDisabledConflict(s), a = seedAuditReqs(s), d = dedupeLessonConflicts(s), n = normSkillGrades(s);
+      var c = seedDisabledConflict(s), a = seedAuditReqs(s), d = dedupeLessonConflicts(s), n = normSkillGrades(s), p = seedSecondPub(s);
       var bump = (s.v || 0) < DATA_V; if (bump) s.v = DATA_V;
-      if (c || a || d || n || bump) save(s);
+      if (c || a || d || n || p || bump) save(s);
       return s;
     }
     try {
@@ -490,7 +503,8 @@
         migratePubs(st); seedKpSnap(st); seedKpMarks(st); seedExtEvals(st); seedExtSkills(st); seedFbDemo(st); fillResKpIds(st);
         st.v = 23; save(st); return finish(st);
       };
-      if (s && s.v === 26) { Object.keys(s.gks || {}).forEach(function (k) { registerGks(s.gks[k]); }); return finish(s); }   // 已是最新版：直接用，切勿走到下面重置演示数据（否则管理端新增的计划/资源被抹掉）
+      if (s && s.v === 27) { Object.keys(s.gks || {}).forEach(function (k) { registerGks(s.gks[k]); }); return finish(s); }   // 已是最新版：直接用，切勿走到下面重置演示数据
+      if (s && s.v === 26) { Object.keys(s.gks || {}).forEach(function (k) { registerGks(s.gks[k]); }); seedSecondPub(s); s.v = 27; save(s); return finish(s); }   // v27：演示一课次多次发布
       if (s && s.v === 25) { Object.keys(s.gks || {}).forEach(function (k) { registerGks(s.gks[k]); }); seedResGrowthAlign(s); s.v = 26; save(s); return finish(s); }   // v26：补齐漏记的备课成长值，保证「生成资源数 = 备课成长值」
       if (s && s.v === 24) { Object.keys(s.gks || {}).forEach(function (k) { registerGks(s.gks[k]); }); seedAuditReqs(s); s.v = 25; save(s); return finish(s); }   // v25：演示「老师自建课次与教务排课冲突 → 课次审核」
       if (s && s.v === 23) { Object.keys(s.gks || {}).forEach(function (k) { registerGks(s.gks[k]); }); seedDisabledConflict(s); s.v = 24; save(s); return finish(s); }   // v24：演示「启用停用课次冲突提示」
