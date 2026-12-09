@@ -213,7 +213,7 @@
     var plans = scopedPlans(B, scope);
     var R = root.TR.compute(B.S, plans, rg);
     // 2026-12-09：技能、知识点两组并列（结构与课程达成页一致，单位都是「人次」，分母 = 项 × 学生，未评价按未达成）。
-    // 第三个数「评价完成率」只看老师评得全不全，不代表教得好不好；原「达成率（已评价）82%」易被误读为已达标，已去掉。
+    // 评价相关（已评价人次 / 评价完成率）已去掉：本页只看教得怎么样，评价进度不在此页体现。
     var asOf = (rg && rg.b) || null, from = (rg && rg.a) || null;
     var kpAll = root.TR.kpsAgg(B.S, plans, asOf, from), kpOf = {};
     Object.keys(R.byTeacher).forEach(function (t) {
@@ -223,12 +223,11 @@
       var b = R.byTeacher[t], k = kpOf[t] || { issuedDen: 0, issuedOk: 0 };
       var kr = k.issuedDen ? Math.round(k.issuedOk * 100 / k.issuedDen) : null;
       return [t, b.courses, b.issuedDen, b.issuedOk, b.issuedRate == null ? '—' : b.issuedRate + '%',
-        k.issuedDen, k.issuedOk, kr == null ? '—' : kr + '%',
-        b.pairs, b.issuedDen ? Math.round(b.pairs * 100 / b.issuedDen) + '%' : '—'];
+        k.issuedDen, k.issuedOk, kr == null ? '—' : kr + '%'];
     });
     var kpRate0 = kpAll.issuedDen ? Math.round(kpAll.issuedOk * 100 / kpAll.issuedDen) : null;
-    return { cols: ['教师', '课程计划数', '技能应达成人次', '技能达成人次', '技能达成率', '知识点应掌握人次', '知识点掌握人次', '知识点掌握率', '技能已评价人次', '技能评价完成率'], rows: rows,
-      stats: [['教师数', rows.length, '人'], ['技能达成率', R.std.rate == null ? '—' : R.std.rate + '%', ''], ['知识点掌握率', kpRate0 == null ? '—' : kpRate0 + '%', ''], ['技能评价完成率', R.std.den ? Math.round(R.pairs * 100 / R.std.den) + '%' : '—', '']], filters: ['time'] };   // 2026-12-08：去掉「专业」筛选项；2026-12-09：表上说明文字已去掉
+    return { cols: ['教师', '课程计划数', '技能应达成人次', '技能达成人次', '技能达成率', '知识点应掌握人次', '知识点掌握人次', '知识点掌握率'], rows: rows,
+      stats: [['教师数', rows.length, '人'], ['技能达成率', R.std.rate == null ? '—' : R.std.rate + '%', ''], ['知识点掌握率', kpRate0 == null ? '—' : kpRate0 + '%', '']], filters: ['time'] };   // 2026-12-08：去掉「专业」筛选项；2026-12-09：去掉表上说明文字与评价相关列/卡
   }
   /* 达成趋势（2026-12-07 合并自「教学达成分析」页）：本学期按周累计，6 条线与概览「达成趋势」同口径 */
   function lineSVG(ws, series, dense) {

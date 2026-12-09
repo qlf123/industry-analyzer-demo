@@ -114,6 +114,9 @@
   .scenebar .sb-tag{background:var(--accent);color:#fff;border-radius:4px;padding:1px 6px;font-size:11px}
   .scenebar .sb-count{color:#6B7688}
   .scenebar button{margin-left:auto;padding:3px 9px;font-size:11px}
+  .scenebar button#btnSceneDemo{background:var(--accent);color:#fff;border:1px solid var(--accent);border-radius:5px;font-weight:600;padding:3px 11px}
+  .scenebar button#btnSceneDemo:hover{background:#3F51B5;border-color:#3F51B5}
+  .scenebar button#btnSceneDemo::after{content:'↗';margin-left:4px;font-size:10px}
   .hid-item{display:flex;align-items:center;gap:8px;font-size:12px;padding:3px 0;color:#64748B}
   .hid-item button{font-size:11px;padding:2px 9px;flex:none}
 </style>
@@ -289,15 +292,15 @@ const DEF_SCENARIOS = /* __SCENARIOS_DATA__ */ [
       { name:'技能知识点', nodes:['CS','PROJ','TASK','FLOW','SK','KP'] },
       { name:'映射与审核', nodes:['SK','KP','ABL','TC','COMP','CERT'] }
     ] },
-  { id:'retrain', name:'老师看学情定辅导', desc:'看学情（谁没达标）→ 开辅导课 → 定向补学 → 学生再交 → 再看结果', nodes:['STU','SK','KP','LES','CLS','TCH','EC','RF','PUB'],
+  { id:'retrain', name:'老师看教学内容看学情', desc:'看这堂课是谁上的、教了什么（任务 / 资源 / 考查的技能与知识点）→ 再看学生达成得怎么样', nodes:['LES','TCH','PUB','RF','SK','KP','STU'],
+    edges:[['LES','TCH','教师上课'],['LES','PUB','发布'],['PUB','RF','下发'],['PUB','SK','考查技能'],['PUB','KP','考查知识点 · 判定依据'],['STU','SK','达成 / 未达成'],['STU','KP','掌握 / 未掌握']],
     stages:[
-      { name:'看学情', nodes:['STU','SK','KP'], edges:[['STU','SK','达成 / 未达成'],['STU','KP','掌握 / 未掌握']] },
-      { name:'开辅导课', nodes:['LES','CLS','TCH','EC'], edges:[['LES','CLS','面向班级'],['LES','TCH','教师上课'],['LES','EC','属于教务课程']] },
-      { name:'定向补学', nodes:['LES','STU','RF','SK'], edges:[['LES','STU','发给'],['LES','RF','用资源'],['RF','SK','关联']] },
-      { name:'学生再交', nodes:['LES','PUB','STU'], edges:[['LES','PUB','发布'],['STU','PUB','提交']] },
-      { name:'再看结果', nodes:['PUB','STU','SK','KP'], edges:[['PUB','STU','评价'],['STU','SK','达成 / 未达成'],['STU','KP','掌握 / 未掌握']] }
+      { name:'看课次', nodes:['LES','TCH','PUB','RF'], edges:[['LES','TCH','教师上课'],['LES','PUB','发布'],['PUB','RF','下发']] },
+      { name:'看考查点', nodes:['PUB','SK','KP'], edges:[['PUB','SK','考查技能'],['PUB','KP','考查知识点 · 判定依据']] },
+      { name:'看学情', nodes:['STU','SK','KP'], edges:[['STU','SK','达成 / 未达成'],['STU','KP','掌握 / 未掌握']] }
     ] },
   { id:'assess', name:'学生能力测评', desc:'看目标岗位（能力项 → 技能要求）→ 查漏补缺（技能未达标）→ 补充技能（知识点 / 学习资源）', nodes:['JOB','ABL','SK','STU','KP','RF'],
+    demo:{ url:'../student-assess.html?u=ACC-STU', note:'林同学 · 导游 2024 级 1 班 · 打开他的能力测评页看实例数据' },
     stages:[
       { name:'查看目标岗位', nodes:['JOB','ABL','SK'], edges:[['ABL','JOB','属于'],['SK','ABL','支撑 · 已确认映射']] },
       { name:'查漏补缺', nodes:['STU','SK'], edges:[['STU','SK','达成 / 未达成']] },
@@ -372,6 +375,8 @@ function patchBuiltinScenarios(){
     if (!sc) { SCENARIOS.push(JSON.parse(JSON.stringify(def))); return; }
     sc.stages = JSON.parse(JSON.stringify(def.stages));
     sc.nodes = def.nodes.slice();
+    if (Array.isArray(def.edges)) sc.edges = JSON.parse(JSON.stringify(def.edges)); else delete sc.edges;
+    if (def.demo) sc.demo = JSON.parse(JSON.stringify(def.demo)); else delete sc.demo;
     sc.name = def.name;
     sc.desc = def.desc;
     if (def.hidden) sc.hidden = true; else delete sc.hidden;
@@ -696,9 +701,21 @@ function setHighlight(id){
 /* ---------- 业务场景高亮 ---------- */
 let activeScene = null, sceneStep = -1; /* sceneStep: -1 = 整体高亮，>=0 = 分步走查当前阶段下标 */
 function scenarioNodes(sc){ return (sc.nodes||[]).filter(id=>nodeEls.has(id)); }
+/* 场景整体的边白名单：sc.edges 同 stages.edges 格式；有值时整体高亮只亮这些，
+   避免「概念在场就被连带的边」把未实现的业务动作也画亮 */
+function sceneEdgeAllow(sc){
+  if (!sc || !Array.isArray(sc.edges)) return null;
+  return new Set(sc.edges.map(p=>p.length>2 ? p[0]+'\u0001'+p[1]+'\u0001'+p[2] : p[0]+'\u0001'+p[1]));
+}
 function sceneStats(sc){
   const ns = new Set(scenarioNodes(sc));
-  let ec = 0; EDGES.forEach(e=>{ if (ns.has(e.s) && ns.has(e.t)) ec++; });
+  const allow = sceneEdgeAllow(sc);
+  let ec = 0;
+  EDGES.forEach(e=>{
+    if (!(ns.has(e.s) && ns.has(e.t))) return;
+    if (allow){ const k = e.s+'\u0001'+e.t; if (allow.has(k) || allow.has(k+'\u0001'+e.r)) ec++; return; }
+    ec++;
+  });
   return { n:ns.size, e:ec };
 }
 /* 分步走查的边屏蔽：st.hideE = [[s,t],...]，这些边在该步不高亮（节点仍高亮、全图数据不变） */
@@ -724,7 +741,7 @@ function applyScene(){
   if (!sc){ activeScene = null; sceneStep = -1; paintHighlight(null); renderSceneUI(); return; }
   const stg = sceneStep >= 0 ? sceneStageNodes(sc, sceneStep) : null;
   if (stg && stg.size){ paintHighlight(stg, 'scene', stageHideKeys(sc, sceneStep), stageEdgeAllow(sc, sceneStep)); }
-  else { sceneStep = -1; paintHighlight(new Set(scenarioNodes(sc)), 'scene'); }
+  else { sceneStep = -1; paintHighlight(new Set(scenarioNodes(sc)), 'scene', null, sceneEdgeAllow(sc)); }
   renderSceneUI();
 }
 function toggleScene(id){
@@ -745,6 +762,17 @@ window.setSceneStep = function(i){
   closeCard(); clearSel();
   applyScene();
 };
+/* 「查看实例数据」：场景若配了 demo（对应业务详情页），在场景栏给出直达入口；
+   演示演示用，跳转后在新标签打开，图谱保持不变 */
+function demoBtnHTML(sc){
+  if (!sc || !sc.demo || !sc.demo.url) return '';
+  return '<button id="btnSceneDemo" title="'+esc(sc.demo.note||'打开对应业务的详情页，看这条业务里的真实实例数据')+'">查看实例数据</button>';
+}
+function openSceneDemo(){
+  const sc = SCENARIOS.find(s=>s.id===activeScene && !s.hidden);
+  if (!sc || !sc.demo || !sc.demo.url) return;
+  window.open(sc.demo.url, '_blank', 'noopener');
+}
 function renderSceneUI(){
   const list = document.getElementById('sceneList');
   list.innerHTML = SCENARIOS.filter(sc=>!sc.hidden).map(sc=>{
@@ -779,14 +807,14 @@ function renderSceneUI(){
     bar.innerHTML = '<span class="sb-tag">分步走查</span><b>'+esc(sc.name)+'</b>'+
       '<span class="sb-step"><button id="btnScenePrev" title="上一阶段">‹ 上一步</button><b>阶段 '+(sceneStep+1)+'/'+sc.stages.length+' · '+esc(stg.name)+'</b><button id="btnSceneNext" title="下一阶段">下一步 ›</button></span>'+
       '<span class="sb-count">'+stgSet.size+' 概念 · '+ec+' 关系（已高亮）</span>'+(warn?'<span class="sb-count" style="color:#A32D2D">'+warn+'</span>':'')+
-      '<button id="btnSceneAll">整体高亮</button><button id="btnSceneClear">取消</button>';
+      '<button id="btnSceneAll">整体高亮</button>'+demoBtnHTML(sc)+'<button id="btnSceneClear">取消</button>';
   } else {
     const ns = new Set(scenarioNodes(sc));
     document.getElementById('sceneInfo').innerHTML = infoHTML(sc.desc, ns);
     bar.style.display='flex';
     const hasStages = sc.stages && sc.stages.length > 1;
     bar.innerHTML = '<span class="sb-tag">业务场景</span><b>'+esc(sc.name)+'</b><span>'+esc(sc.desc)+'</span><span class="sb-count">'+ns.size+' 概念 · '+sceneStats(sc).e+' 关系（已高亮）</span>'+
-      (hasStages?'<button id="btnSceneStep" title="按阶段逐步高亮，看业务每一步串了哪些概念">▶ 分步走查</button>':'')+'<button id="btnSceneClear">取消高亮</button>';
+      (hasStages?'<button id="btnSceneStep" title="按阶段逐步高亮，看业务每一步串了哪些概念">▶ 分步走查</button>':'')+demoBtnHTML(sc)+'<button id="btnSceneClear">取消高亮</button>';
   }
 }
 function clearSel(){
@@ -1222,6 +1250,7 @@ document.getElementById('sceneBar').addEventListener('click',ev=>{
   else if (ev.target.id==='btnSceneAll'){ sceneStep = -1; applyScene(); }
   else if (ev.target.id==='btnScenePrev') setSceneStep(sceneStep - 1);
   else if (ev.target.id==='btnSceneNext') setSceneStep(sceneStep + 1);
+  else if (ev.target.id==='btnSceneDemo') openSceneDemo();
 });
 document.getElementById('btnExport').onclick = function(){
   const clone = svg.cloneNode(true);

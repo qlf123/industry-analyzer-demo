@@ -176,10 +176,20 @@
   }
 
   /* ── 自评结果持久化（按学生隔离） ── */
+  /* 演示种子：演示学生（林同学）首次打开时给一份自评结果，便于从概念图跳进来直接看到完整实例；
+     一旦自己改过或点「重新测评」，就以本机记录为准（重置会写入空对象，不再回填种子） */
+  var SEED_SELF = {
+    'ABL-08': 2, 'ABL-04': 2, 'ABL-35': 2, 'ABL-16': 2, 'ABL-52': 2, 'ABL-14': 2, 'ABL-57': 2, 'ABL-07': 2,
+    'ABL-11': 1, 'ABL-38': 1, 'ABL-13': 1, 'ABL-03': 1
+  };
   function storeKey(studentId) { return 'student-assess:' + studentId; }
   function loadScores(studentId) {
-    try { return JSON.parse(localStorage.getItem(storeKey(studentId)) || '{}'); }
-    catch (e) { return {}; }
+    try {
+      var raw = localStorage.getItem(storeKey(studentId));
+      if (raw) return JSON.parse(raw);
+      if (studentId === 'STU-G24-1-01') return Object.assign({}, SEED_SELF);
+    } catch (e) { return {}; }
+    return {};
   }
   function saveScore(studentId, ablId, lv) {
     var s = loadScores(studentId);
@@ -187,7 +197,7 @@
     try { localStorage.setItem(storeKey(studentId), JSON.stringify(s)); } catch (e) {}
   }
   function resetScores(studentId) {
-    try { localStorage.removeItem(storeKey(studentId)); } catch (e) {}
+    try { localStorage.setItem(storeKey(studentId), '{}'); } catch (e) {}
   }
 
   /* ── 学生 → 专业 → 对口岗位 → 能力项 ── */
