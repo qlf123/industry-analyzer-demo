@@ -134,7 +134,7 @@
 (function () {
   'use strict';
   var esc = TK.esc, S = SK.view();
-  var F = { q: '', status: '', major: '', from: '', to: '', stat: '' }, page = 1;
+  var F = { q: '', course: '', status: '', major: '', stat: '' }, page = 1;
   var STATUS = ['待提交', '已提交', '已退回', '已评价'];
   var TAGC = { '待提交': 'w', '已提交': '', '已退回': 'r', '已评价': 'g', '': 'k' };
   var GRADEC = { '优秀': 'g', '合格': '', '需改进': 'w' };
@@ -182,9 +182,17 @@
     if (t.status === '已提交') return 5;
     return 7;
   }
+  // 卡片小结展示状态：待提交拆成 已超时/即将超时/待提交，与统计卡 soon/overdue 口径一致
+  function dispStatus(p) {
+    if (p.status === '待提交') {
+      if (SK.overdue(p)) return '已超时';
+      if (SK.soon(p)) return '即将超时';
+      return '待提交';
+    }
+    return p.status;
+  }
   function matchPub(p) {
-    return (!F.q || p.course.indexOf(F.q) >= 0) && (!F.status || p.status === F.status) && (!F.major || p.major === F.major) &&
-      (!F.from || (p.due && p.due.slice(0, 10) >= F.from)) && (!F.to || (p.due && p.due.slice(0, 10) <= F.to)) && (!F.stat || STAT_FN[F.stat](p));
+    return (!F.q || p.course.indexOf(F.q) >= 0) && (!F.course || (p.plan || '').indexOf(F.course) >= 0) && (!F.status || p.status === F.status) && (!F.major || p.major === F.major) && (!F.stat || STAT_FN[F.stat](p));
   }
   function gprio(t) { return Math.min.apply(null, (t.pubs && t.pubs.length ? t.pubs : [t]).map(prio).concat([9])); }
   function filtered() {
@@ -195,13 +203,15 @@
   }
   function viewList() {
     var majors = S.tasks.map(function (t) { return t.major; }).filter(function (m, i, a) { return a.indexOf(m) === i; });
+    var courses = S.tasks.map(function (t) { return t.plan; }).filter(function (m, i, a) { return m && a.indexOf(m) === i; });
     var h = '<div class="tk-h"><h2>我的任务</h2><span style="font-size:11.5px;color:var(--muted);margin-left:10px">已按待办优先排序：退回、待交、新评价在前</span></div><div class="stats6">' + stats().map(function (s) {
       return '<div class="stat' + (F.stat === s[0] ? ' on' : '') + '" data-stat="' + s[0] + '" title="点击筛选"><div class="k">' + s[1] + '</div><div class="v" style="color:' + s[3] + '">' + s[2] + '</div><span class="ic" style="background:' + s[3] + '">' + s[4] + '</span></div>';
     }).join('') + '</div>';
-    h += '<div class="card filters"><input class="inp search" data-f="q" placeholder="搜索课程名称" value="' + esc(F.q) + '">' +
+    h += '<div class="card filters">' +
+      '<input class="inp search" data-f="q" placeholder="搜索课次名称" value="' + esc(F.q) + '">' +
       '<label>任务状态<select class="sel" data-f="status"><option value="">全部</option>' + STATUS.map(function (s) { return '<option' + (F.status === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></label>' +
       '<label>所属专业<select class="sel" data-f="major"><option value="">全部</option>' + majors.map(function (s) { return '<option' + (F.major === s ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') + '</select></label>' +
-      '<label>截止时间<input type="date" class="inp" data-f="from" value="' + F.from + '"> — <input type="date" class="inp" data-f="to" value="' + F.to + '"></label>' +
+      '<label>课程<input class="inp" list="courseList" data-f="course" placeholder="全部课程" value="' + esc(F.course) + '"><datalist id="courseList">' + courses.map(function (s) { return '<option value="' + esc(s) + '">'; }).join('') + '</datalist></label>' +
       (F.stat ? '<button class="lk" data-clearstat>清除「' + stats().find(function (s) { return s[0] === F.stat; })[1] + '」筛选</button>' : '') + '</div>';
     var list = filtered(), per = 9, pages = Math.max(1, Math.ceil(list.length / per)); page = Math.min(page, pages);
     h += list.length ? '<div class="cgrid">' + list.slice((page - 1) * per, page * per).map(card).join('') + '</div>' : '<div class="card empty2">没有符合条件的任务</div>';
@@ -216,23 +226,23 @@
     pubs.forEach(function (p) { star += SK.maxStars(p); });
     // 摘要统一显示：有任务给「N 个任务：x 待提交 · y 已评价」，没任务显示「仅学习资源」——有无任务卡片结构一致
     var taskPubs = pubs.filter(function (p) { return p.task; });
-    var filtering = !!(F.q || F.status || F.major || F.from || F.to || F.stat);
+    var filtering = !!(F.q || F.course || F.status || F.major || F.stat);
     var hitIds = {}; hit.forEach(function (p) { hitIds[p.pubId] = 1; });
     var hitTaskN = taskPubs.filter(function (p) { return hitIds[p.pubId]; }).length;
     var isHit = filtering && hitTaskN > 0;
-    var summary;
+    var summary, order = ['已超时', '即将超时', '待提交', '已退回', '已提交', '已评价'];
     if (!taskPubs.length) summary = '仅学习资源';
     else if (isHit) {
-      // 筛选命中态：命中任务高亮列出，未命中的置灰附后（分子分母均为任务口径）
+      // 筛选命中态：命中任务高亮列出，未命中的置灰附后（均按展示状态拆分，待提交细分为已超时/即将超时/待提交）
       var hc = {}, mc = {};
-      taskPubs.forEach(function (p) { (hitIds[p.pubId] ? hc : mc)[p.status] = ((hitIds[p.pubId] ? hc : mc)[p.status] || 0) + 1; });
-      var hp = ['待提交', '已退回', '已提交', '已评价'].filter(function (s) { return hc[s]; }).map(function (s) { return hc[s] + ' ' + s; });
-      var mp = ['待提交', '已退回', '已提交', '已评价'].filter(function (s) { return mc[s]; }).map(function (s) { return mc[s] + ' ' + s; });
+      taskPubs.forEach(function (p) { var st = dispStatus(p); (hitIds[p.pubId] ? hc : mc)[st] = ((hitIds[p.pubId] ? hc : mc)[st] || 0) + 1; });
+      var hp = order.filter(function (s) { return hc[s]; }).map(function (s) { return hc[s] + ' ' + s; });
+      var mp = order.filter(function (s) { return mc[s]; }).map(function (s) { return mc[s] + ' ' + s; });
       summary = '命中 ' + hitTaskN + '/' + taskPubs.length + '：' + hp.join(' · ') + (mp.length ? '<span style="color:var(--muted)"> · 另有 ' + mp.join(' · ') + '</span>' : '');
     }
     else {
-      var cnt = {}; taskPubs.forEach(function (p) { cnt[p.status] = (cnt[p.status] || 0) + 1; });
-      var parts = ['待提交', '已退回', '已提交', '已评价'].filter(function (s) { return cnt[s]; }).map(function (s) { return cnt[s] + ' ' + s; });
+      var cnt = {}; taskPubs.forEach(function (p) { var st = dispStatus(p); cnt[st] = (cnt[st] || 0) + 1; });
+      var parts = order.filter(function (s) { return cnt[s]; }).map(function (s) { return cnt[s] + ' ' + s; });
       summary = taskPubs.length + ' 个任务' + (parts.length ? '：' + parts.join(' · ') : '');
     }
     // 课次级徽标：任一任务命中即显示；左上角不再展示单任务状态，状态由卡片小结汇总承担
