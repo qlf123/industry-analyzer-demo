@@ -420,7 +420,7 @@ a.stat:hover .go{opacity:1}
 <script src="js/common.js"></script>
 <script src="js/proto-notes.js?v=14"></script>
 <script src="js/assess-data.js"></script>
-<script src="js/teacher-kit.js?v=28"></script>
+<script src="js/teacher-kit.js?v=32"></script>
 <script src="js/resource-bridge.js"></script>
 <script>
 (function () {
@@ -2209,17 +2209,63 @@ a.stat:hover .go{opacity:1}
     };
   }
 
-  /* ═══ 去备课：按「带入备课」格式把课次的任务和技能带到工作台，生成后资源包自动关联回课次 ═══ */
+  /* ═══ 去备课：把课次的技能/知识点带到工作台，生成后资源包自动关联回课次 ═══
+   * 带入来源规则：
+   *   补训/辅导课次 → 带该课次针对的技能（原逻辑）
+   *   普通课次 → 资源优先：取关联备课资源上的 skillIds+kpIds 并集；
+   *              没关联资源 → 兜底用课次自身 skillIds，知识点取这些技能自带的 kps。 */
   function goPrep(c) {
     var K = TK.kn(), t = K.task[c.ktask] || {}, kc = K.course[t.courseId] || {}, pl = plan(c.planId);
     var kname = kc.ksName || (((window.ASSESS_DATA || {}).knowledge || {})['MAJOR-GUIDE'] ? ASSESS_DATA.knowledge['MAJOR-GUIDE'].name : '导游');
-    // 课次不选任务：去备课一律走工作台的「备课范围」建议（建议里会带上这节课已有资源的任务）；补训 / 辅导课次仍带着针对的技能
-    var tree = (c.remedy || c.targets ? (c.skillIds || []) : []).map(function (id) { return { id: id, type: '技能', name: TK.skillName(id), children: [] }; });
+
+    // 1) 汇总技能 id 与知识点 id
+    var skillIds = [], kpIds = [], fromRes = false;
+    if (c.remedy || c.targets) {
+      // 补训/辅导：只带针对技能，知识点按这些技能取
+      skillIds = (c.skillIds || []).slice();
+      skillIds.forEach(function (sid) { ((K.skill[sid] || {}).kps || []).forEach(function (k) { if (kpIds.indexOf(k.id) < 0) kpIds.push(k.id); }); });
+    } else {
+      // 普通课次：资源优先——关联资源（整包/单文件）上的标注并集
+      var pairs = typeof cResPairs === 'function' ? cResPairs(c) : [];
+      pairs.forEach(function (p) {
+        ((p.f && p.f.skillIds) || []).forEach(function (id) { if (skillIds.indexOf(id) < 0) skillIds.push(id); });
+        ((p.f && p.f.kpIds) || []).forEach(function (id) { if (kpIds.indexOf(id) < 0) kpIds.push(id); });
+      });
+      fromRes = pairs.length > 0;
+      if (!pairs.length) {
+        // 没关联资源：兜底用课次自身技能，知识点取这些技能自带的 kps
+        skillIds = (c.skillIds || []).slice();
+        skillIds.forEach(function (sid) { ((K.skill[sid] || {}).kps || []).forEach(function (k) { if (kpIds.indexOf(k.id) < 0) kpIds.push(k.id); }); });
+      }
+    }
+    // 过滤掉数据里已不存在的 id
+    skillIds = skillIds.filter(function (id) { return !!K.skill[id]; });
+    var kpObj = function (id) {
+      if (K.customKp && K.customKp[id]) return K.customKp[id];
+      for (var sid in K.skill) { var hit = ((K.skill[sid].kps) || []).filter(function (k) { return k.id === id; })[0]; if (hit) return hit; }
+      return null;
+    };
+
+    // 2) 构建带入树：技能节点 + 归属它的知识点子节点；归不到技能的知识点单列
+    var kpLeft = kpIds.slice(), tree = skillIds.map(function (sid) {
+      var own = [];
+      kpLeft = kpLeft.filter(function (kid) {
+        var kp = kpObj(kid), s = K.skill[sid];
+        if (kp && s && ((s.kps || []).some(function (x) { return x.id === kid; }))) { own.push({ id: kid, type: '知识点', name: kp.name, children: [] }); return false; }
+        return true;
+      });
+      return { id: sid, type: '技能', name: TK.skillName(sid), children: own };
+    });
+    kpLeft.forEach(function (kid) { var kp = kpObj(kid); if (kp) tree.push({ id: kid, type: '知识点', name: kp.name, children: [] }); });
+
+    var counts = { '技能': skillIds.length, '知识点': tree.reduce(function (a, n) { return a + (n.type === '知识点' ? 1 : n.children.length); }, 0) };
+    var total = counts['技能'] + counts['知识点'];
     var payload = {
       current: { type: '课次', name: c.name, id: c.id }, chain: [{ type: '专业', name: '导游' }, { type: '课程', name: pl ? pl.course : '' }, { type: '课次', name: c.name }],
-      tree: tree, total: tree.length, counts: { '技能': tree.length }, children: tree.map(function (n) { return { type: n.type, name: n.name }; }), theme: c.name,
-      ks: tree.length ? { tree: { id: 'M', type: '专业', name: kname, children: [{ id: kc.id, type: '课程', name: kc.name, children: [] }] }, skillCount: tree.length, otherMajors: [], parents: [[kname, (kc.category || '') + '课程', kc.name, t.name].join(' › ')] } : null,
-      session: { id: c.id, name: c.name, plan: planTxt(pl) }
+      tree: tree, total: total, counts: counts, children: tree.map(function (n) { return { type: n.type, name: n.name }; }), theme: c.name,
+      ks: tree.length ? { tree: { id: 'M', type: '专业', name: kname, children: [{ id: kc.id, type: '课程', name: kc.name, children: [] }] }, skillCount: skillIds.length, otherMajors: [], parents: [[kname, (kc.category || '') + '课程', kc.name, t.name].join(' › ')] } : null,
+      prepFrom: c.remedy || c.targets ? '课次技能' : (fromRes ? '备课资源' : '课次技能兜底'),
+      session: { id: c.id, name: c.name, plan: planTxt(pl), when: (+c.start.slice(5, 7)) + '月' + (+c.start.slice(8, 10)) + '日 ' + c.start.slice(11, 16) + '–' + c.end.slice(11, 16) }
     };
     try { localStorage.setItem('kmapToWorkbench', JSON.stringify(payload)); } catch (e) { TK.toast('带入失败：浏览器不允许本地存储'); return; }
     location.href = UI.link('workbench.html');
@@ -2856,7 +2902,7 @@ a.stat:hover .go{opacity:1}
           ? '<div class="ff full"><span class="lh"><span>考查技能</span></span><div style="font-size:12px;color:var(--muted);padding:6px 0">不挂技能：任务按整体等级评价，不记学习证据</div></div>'
           : '<div class="rs-pickers">' + pkPickerHTML('sk') + pkPickerHTML('kp') + '</div>') +
       '</div></div>' +
-      '<div class="blk"><div class="blk-t">情景任务配置<span class="sp"></span><button type="button" class="sw" data-taskon aria-pressed="true"></button></div><div data-taskbox>' +
+      '<div class="blk"><div class="blk-t">情景任务配置<span class="sp"></span><button type="button" class="ai-btn" data-aione title="按课程、考察项与下发资源一键生成情景任务">✦ AI一键生成</button><button type="button" class="sw" data-taskon aria-pressed="true"></button></div><div data-taskbox>' +
         '<div class="ff full" style="margin-bottom:12px"><span class="lh"><span>套用模板</span><span class="sp"></span><button type="button" class="lk" data-tplclear hidden>清除模板</button></span>' +
           '<div class="chips2" data-tpls>' + PUB_TPLS.map(function (t) { return '<button type="button" data-tpl="' + t.id + '" aria-pressed="false">' + esc(t.label) + '</button>'; }).join('') + '</div>' +
           '<div style="font-size:11.5px;color:var(--muted);margin-top:3px">选择模板自动填入下方内容（名称与说明按当前考察项替换），填入后仍可修改</div></div>' +
@@ -2984,6 +3030,33 @@ a.stat:hover .go{opacity:1}
         d.body.querySelector('[data-taskbox] [data-f="desc"]').value = genDesc();
         aiReqEdited = false; paintReq(true);
         TK.toast('已按考察项和下发资源生成任务说明与 AI 评价要求');
+      }
+      if (e.target.closest('[data-aione]')) {   // AI一键生成：名称/说明/提交方式/AI评价要求/截止时间；考察项沿用老师已选，不自动改
+        var ab1 = e.target.closest('[data-aione]');
+        if (ab1.getAttribute('data-busy') === '1') return;
+        ab1.setAttribute('data-busy', '1'); ab1.textContent = '生成中…';
+        setTimeout(function () {
+          ab1.removeAttribute('data-busy'); ab1.textContent = '✦ AI一键生成';
+          var box = d.body.querySelector('[data-taskbox]'); if (!box) return;
+          var skNames = on.map(function (id) { return TK.skillName(id); });
+          var nmEl3 = box.querySelector('[data-f="name"]');
+          var nmDft = ((nmEl3 && nmEl3.value) || '').trim();
+          if (nmEl3 && (!nmDft || nmDft === c.name)) nmEl3.value = c.name + (skNames.length ? '：' + skNames[0] : '：情景任务');
+          box.querySelector('[data-f="desc"]').value = genDesc();
+          // 提交方式：沟通/讲解/接待/对话/服务类技能 → 语音+视频；否则 文档+图片（场景推断，生成后可改）
+          var talk = skNames.some(function (n) { return /沟通|讲解|接待|对话|服务|表达/.test(n); });
+          var modes = talk ? ['语音', '视频'] : ['文档', '图片'];
+          box.querySelectorAll('[data-f="modes"] button').forEach(function (b) { b.setAttribute('aria-pressed', modes.indexOf(b.textContent) >= 0 ? 'true' : 'false'); });
+          box.querySelector('[data-f="ai"]').setAttribute('aria-pressed', 'true');
+          var dueEl = box.querySelector('[data-f="due"]');
+          if (!dueEl.value) { var dt = new Date(Date.now() + 7 * 86400000), pd = function (n) { return (n < 10 ? '0' : '') + n; }; dueEl.value = dt.getFullYear() + '-' + pd(dt.getMonth() + 1) + '-' + pd(dt.getDate()) + 'T18:00'; }
+          aiReqEdited = false; paintReq(true);
+          pubTpl = null; pubDirty = false;
+          d.body.querySelectorAll('[data-tpls] [data-tpl]').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+          var clr2 = d.body.querySelector('[data-tplclear]'); if (clr2) clr2.hidden = true;
+          TK.toast('已按课程、考察项与下发资源生成任务名称、说明、提交方式、截止时间与 AI 评价要求，可继续修改');
+        }, 900);
+        return;
       }
       if (e.target.closest('[data-taskbox] [data-f="ai"]')) setTimeout(function () { paintReq(); }, 0);
       if (!e.target.closest('[data-rspk]')) { pkClose('sk'); pkClose('kp'); }

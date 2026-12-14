@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>默认配置</title>
+<link rel="stylesheet" href="../css/common.css">
+<link rel="stylesheet" href="platform.css?v=2">
+</head>
+<body>
+<div class="app">
+  <aside class="lnav" id="lnav"></aside>
+  <div class="panel">
+    <div class="ptop">
+      <div class="ptop-r">
+        <div class="pt-l">
+          <h1 class="pt-t">默认配置</h1>
+          <div class="pt-d">平台级默认值：新建院校时自动套用这里的学生作业上传限制；已建院校保持各自配置，不受影响（模块显隐由「菜单管理」控制）</div>
+        </div>
+      </div>
+    </div>
+    <div class="body" id="body"></div>
+  </div>
+</div>
+<script src="../js/mock-data.js?v=4"></script>
+<script src="../js/permission.js"></script>
+<script src="../js/common.js?v=23"></script>
+<script src="../js/proto-notes.js?v=1"></script>
+<script src="../js/platform-kit.js?v=18"></script>
+<script>
+(function () {
+  'use strict';
+  UI.boot({ portal: 'platform', active: 'pv-defaults', base: '../' });
+
+  var ctx = DEMO.getState();
+  var identity = UI.currentIdentity(ctx);
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function toast(msg) {
+    var t = document.createElement('div');
+    t.className = 'toast';
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(function () { t.remove(); }, 2400);
+  }
+
+  function render() {
+    var d = PF.platformDefaults();
+    var h = '<div class="pf-card"><div class="pf-card-h">平台默认值<span class="sp"></span><span class="pf-mono">作用范围：仅新建院校</span></div>' +
+      '<div class="pf-card-b">' +
+      '<div class="pf-note" style="margin:0 0 14px">这里配置的是「出厂设置」——新建院校时，系统按此初始化学生作业上传限制。已经建好的院校不会改变，仍沿用各自在「院校管理 → 功能与配额」中的配置。功能模块是否显示由「菜单管理」控制，不在这里设置。</div>' +
+      '<div class="pf-ulimits" style="margin-top:0;border-top:none;padding-top:0"><div class="pf-ul-h">学生提交作业 · 上传限制<span>新建院校的初始提示按此显示；演示配置，不做实际拦截</span></div>' +
+      '<div class="pf-ul-thead"><span>文件类型</span><span>单文件上限（MB）</span><span>最多数量</span><span>单个时长</span></div>' +
+      PF.UPLOAD_LIMIT_DEFS.map(function (x) {
+        var v = d.uploadLimits[x.key];
+        return '<div class="pf-ul-row"><span class="pf-ul-name">' + esc(x.label) + (x.key === 'video' ? '<small style="color:var(--muted);font-size:11px"> · 暂未开放上传，先预留</small>' : '') + '</span>' +
+          '<input type="number" min="1" step="1" data-ul="' + esc(x.key) + '-mb" value="' + v.maxMB + '">' +
+          '<input type="number" min="1" step="1" data-ul="' + esc(x.key) + '-ct" value="' + v.maxCount + '">' +
+          (x.duration
+            ? '<span style="display:flex;align-items:center;gap:4px"><input type="number" min="1" step="1" style="width:100%;min-width:0" data-ul="' + esc(x.key) + '-dur" value="' + v[x.duration.key] + '"><small style="color:var(--muted);white-space:nowrap">' + esc(x.duration.unit) + '</small></span>'
+            : '<span style="text-align:center;color:var(--muted)">—</span>') +
+          '</div>';
+      }).join('') +
+      '</div>' +
+      '<div class="pf-note">保存后仅对今后新建的院校生效；如需调整某所已建院校，请到「院校管理 → 该院校的操作栏 → 功能与配额」单独修改。</div>' +
+      '<div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="btn" type="button" data-save>保存默认值</button></div>' +
+      '</div></div>';
+
+    document.getElementById('body').innerHTML = h;
+    document.querySelector('[data-save]').addEventListener('click', function () {
+      var lim = {};
+      PF.UPLOAD_LIMIT_DEFS.forEach(function (x) {
+        var mbEl = document.querySelector('[data-ul="' + x.key + '-mb"]');
+        var ctEl = document.querySelector('[data-ul="' + x.key + '-ct"]');
+        lim[x.key] = {
+          maxMB: Math.max(1, Math.round(Number(mbEl.value) || 0)),
+          maxCount: Math.max(1, Math.round(Number(ctEl.value) || 0))
+        };
+        if (x.duration) {
+          var durEl = document.querySelector('[data-ul="' + x.key + '-dur"]');
+          if (durEl) lim[x.key][x.duration.key] = Math.max(1, Math.round(Number(durEl.value) || 0));
+        }
+      });
+      PF.updatePlatformDefaults({ uploadLimits: lim }, identity.account.name);
+      toast('已保存平台默认值（仅影响新建院校）');
+      render();
+    });
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

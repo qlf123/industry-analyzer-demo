@@ -161,6 +161,8 @@
         { label: '', items: [
           { key: 'tasks', label: '我的任务', icon: '▤', href: 'student-tasks.html' },
           { key: 'assess', label: '能力测评', icon: '◈', href: 'student-assess.html' },
+          { key: 'assess-a', label: '能力测评A', icon: '◈', href: 'student-assess-a.html' },
+          { key: 'assess-b', label: '能力测评B', icon: '◈', href: 'student-assess-b.html' },
           { key: 'growth', label: '学生成长中心', icon: '▤', href: 'student-growth.html' },
           { key: 'mine', label: '我的信息', icon: '▤', href: 'student.html' }
         ] }
@@ -179,6 +181,7 @@
           { key: 'pv-accounts', label: '院校账号', icon: '▤', href: 'platform/accounts.html', perms: ['platform:account:manage'] }
         ] },
         { label: '平台配置', items: [
+          { key: 'pv-defaults', label: '默认配置', icon: '▤', href: 'platform/defaults.html', perms: ['platform:tenant:grant'] },
           { key: 'pv-menu', label: '菜单管理', icon: '▤', href: 'platform/menu.html', perms: ['platform:menu:manage'] },
           { key: 'pv-dict', label: '字典管理', icon: '▤', href: 'platform/dict.html', perms: ['platform:dict:edit'] },
           { key: 'pv-graph-tpl', label: '图谱模板库', icon: '◇', href: 'platform/graph-templates.html', perms: ['platform:graph-template:manage'] },
@@ -253,6 +256,7 @@
     'pv-schools': svgI('<path d="M4 20V9l8-5 8 5v11"/><path d="M4 20h16"/><path d="M9 20v-5h6v5"/><path d="M9 10.5h.01"/><path d="M15 10.5h.01"/>'),
     'pv-accounts': svgI('<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c.7-3.2 2.9-4.8 5.5-4.8s4.8 1.6 5.5 4.8"/><circle cx="17" cy="9" r="2.3"/><path d="M16.2 14.9c2.4.4 3.9 1.8 4.4 4.3"/>'),
     'pv-features': svgI('<path d="M4 7h7"/><path d="M15 7h5"/><circle cx="13" cy="7" r="2.2"/><path d="M4 17h5"/><path d="M13 17h7"/><circle cx="11" cy="17" r="2.2"/>'),
+    'pv-defaults': svgI('<path d="M12 3v3"/><path d="M12 18v3"/><path d="M3 12h3"/><path d="M18 12h3"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.6"/>'),
     'pv-dict': svgI('<rect x="4.5" y="3.5" width="15" height="17" rx="2"/><path d="M9 3.5v17"/><path d="M12.5 8.5h4"/><path d="M12.5 12.5h4"/>'),
     'pv-menu': svgI('<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h10"/><circle cx="18.5" cy="18" r="1.4"/>'),
     'pv-graph-tpl': svgI('<circle cx="6" cy="6" r="2.4"/><circle cx="18" cy="7" r="2.4"/><circle cx="12" cy="17.5" r="2.4"/><path d="M8.1 7.2l7.5-.2"/><path d="M7 8.2l3.8 7.2"/><path d="M17 9.2l-3.9 6.3"/>'),

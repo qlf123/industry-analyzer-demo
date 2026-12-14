@@ -87,6 +87,16 @@
 .pf-quota{display:flex;align-items:center;gap:10px;margin-top:16px;font-size:12.5px;color:var(--ink-2)}
 .pf-quota input{width:140px;height:36px;padding:0 10px;border:1px solid var(--rule);border-radius:8px;background:var(--card-2);color:var(--ink);font:inherit;font-size:13px}
 .pf-quota input:focus{outline:none;border-color:var(--brand)}
+.pf-ulimits{margin-top:18px;border-top:1px solid var(--rule);padding-top:16px}
+.pf-ul-h{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:12px}
+.pf-ul-h span{font-weight:400;font-size:11.5px;color:var(--muted);margin-left:8px}
+.pf-ul-thead,.pf-ul-row{display:grid;grid-template-columns:1fr 150px 120px 130px;align-items:center;gap:10px}
+.pf-ul-thead{font-size:11.5px;color:var(--muted);padding:0 10px 6px}
+.pf-ul-row{padding:6px 10px;border-top:1px solid var(--rule)}
+.pf-ul-name{font-size:12.5px;color:var(--ink-2)}
+.pf-ul-row input{height:34px;padding:0 10px;border:1px solid var(--rule);border-radius:8px;background:var(--card-2);color:var(--ink);font:inherit;font-size:13px}
+.pf-ul-row input:focus{outline:none;border-color:var(--brand)}
+@media(max-width:800px){.pf-ul-thead,.pf-ul-row{grid-template-columns:1fr 100px 80px 90px;gap:6px}.pf-ul-h span{display:block;margin:4px 0 0}}
 
 /* 全局字典 */
 .pf-dict{display:grid;grid-template-columns:260px 1fr;gap:14px;align-items:start}

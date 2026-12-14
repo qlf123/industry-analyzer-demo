@@ -125,11 +125,12 @@
 </div>
 <script src="js/mock-data.js?v=4"></script>
 <script src="js/permission.js"></script>
-<script src="js/common.js"></script>
+<script src="js/common.js?v=24"></script>
 <script src="js/proto-notes.js?v=1"></script>
 <script src="js/assess-data.js"></script>
-<script src="js/teacher-kit.js?v=28"></script>
-<script src="js/student-kit.js?v=5"></script>
+<script src="js/platform-kit.js?v=18"></script>
+<script src="js/teacher-kit.js?v=32"></script>
+<script src="js/student-kit.js?v=6"></script>
 <script>
 (function () {
   'use strict';
@@ -442,6 +443,13 @@
   function submitDrawer(t) {
     var modes = t.task.modes, cur = modes[0];
     var draft = { '文字': '', '图片': [], '语音': [], '文档': [] }, recOn = false, chk = null;
+    // 平台端「功能与配额」下发的上传限制（演示口径：取 demo 院校），带默认值兜底
+    var UL = (function () {
+      try {
+        var demo = (PF.list ? PF.list() : []).find(function (s) { return s.demo; });
+        return PF.uploadLimitsOf(demo);
+      } catch (e) { return PF.defaultUploadLimits(); }
+    })();
     var d = TK.drawer({ title: '提交情景任务', sub: t.status === '已退回' ? '第 ' + (t.submissions.length + 1) + ' 次提交' : '', width: 620, foot: '<button class="btn-s" data-c>取消</button><button class="btn" data-ok style="height:32px">➤ 确认提交</button>' });
     function count() { return (draft['文字'].trim() ? 1 : 0) + draft['图片'].length + draft['语音'].length + draft['文档'].length; }
     function list(k) { return '<div class="flist">' + draft[k].map(function (x, i) { return '<div class="fitem">' + icon(k, x.name) + '<span class="fn">' + esc(x.name) + '<small>' + esc(x.size) + '</small></span><button class="lk del" data-rm="' + k + ':' + i + '">删除</button></div>'; }).join('') + '</div>'; }
@@ -450,10 +458,10 @@
       var h = '<div class="blk-t" style="font-size:12.5px">情景任务</div><div class="taskbox"><b>' + esc(t.task.name) + '</b><p>' + esc(t.task.desc) + '</p></div>' +
         '<div class="mtabs">' + modes.map(function (k) { var n = k === '文字' ? (draft[k].trim() ? 1 : 0) : draft[k].length; return '<button data-mode="' + k + '" aria-pressed="' + (cur === k) + '">' + MODE_IC[k] + '<span>' + k + '</span>' + (n ? '<em>已添加</em>' : '') + '</button>'; }).join('') + '</div>';
       if (cur === '文字') h += '<div class="ff"><span>文字内容</span><textarea data-text maxlength="3000" style="min-height:180px" placeholder="请输入">' + esc(draft['文字']) + '</textarea><span style="text-align:right;font-size:11px;color:var(--muted)" data-cnt>' + draft['文字'].length + ' / 3000</span></div>';
-      if (cur === '图片') h += '<div class="ff"><span>图片上传</span>' + upl('图片', 'image/png,image/jpeg,image/gif', '支持 JPG / PNG / GIF，单张不超过 10MB，最多 20 张', true) + list('图片') + '</div>';
-      if (cur === '语音') h += '<div class="ff"><span>语音录制 / 语音上传</span><div class="rec2"><div style="text-align:center"><button class="recbtn' + (recOn ? ' on' : '') + '" data-rec>' + (recOn ? '■' : '◉') + '</button><div style="font-size:12px;color:var(--muted)">' + (recOn ? '录音中，点击结束' : '点击开始实时录音') + '</div></div>' + upl('语音', 'audio/*', '支持 MP3 / WAV / WebM / OGG / M4A') + '</div>' +
-        '<span style="font-size:11px;color:var(--muted)">最多可录制或上传 1 个录音，单个不超过 50MB</span>' + list('语音') + '</div>';
-      if (cur === '文档') h += '<div class="ff"><span>文档上传</span>' + upl('文档', '.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx', '支持 PDF / Word / PPT / Excel，单个不超过 50MB，最多可上传 1 个文档') + list('文档') + '</div>';
+      if (cur === '图片') h += '<div class="ff"><span>图片上传</span>' + upl('图片', 'image/png,image/jpeg,image/gif', '支持 JPG / PNG / GIF，单张不超过 ' + UL.image.maxMB + 'MB，最多 ' + UL.image.maxCount + ' 张', true) + list('图片') + '</div>';
+      if (cur === '语音') h += '<div class="ff"><span>语音录制 / 语音上传</span><div class="rec2"><div style="text-align:center"><button class="recbtn' + (recOn ? ' on' : '') + '" data-rec>' + (recOn ? '■' : '◉') + '</button><div style="font-size:12px;color:var(--muted)">' + (recOn ? '录音中，点击结束' : '点击开始实时录音') + '</div></div>' + upl('语音', 'audio/*', '支持 MP3 / WAV / WebM / OGG / M4A，单个不超过 ' + UL.audio.maxMB + 'MB、时长不超过 ' + (UL.audio.maxSeconds || 60) + ' 秒') + '</div>' +
+        '<span style="font-size:11px;color:var(--muted)">最多可录制或上传 ' + UL.audio.maxCount + ' 个录音，单个不超过 ' + UL.audio.maxMB + 'MB、时长不超过 ' + (UL.audio.maxSeconds || 60) + ' 秒</span>' + list('语音') + '</div>';
+      if (cur === '文档') h += '<div class="ff"><span>文档上传</span>' + upl('文档', '.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx', '支持 PDF / Word / PPT / Excel，单个不超过 ' + UL.doc.maxMB + 'MB，最多可上传 ' + UL.doc.maxCount + ' 个文档') + list('文档') + '</div>';
       // 提交前自查：对照任务要求逐条核对，只提示不评分、不阻断
       h += '<div class="aidet-wrap"><div class="aidet-bar"><span class="nk">提交前自查</span><span class="nt">对照任务要求检查内容是否完整，结果仅本人可见</span><span class="sp"></span><button type="button" class="btn-s" data-selfcheck' + (count() ? '' : ' disabled style="opacity:.45"') + '>◈ ' + (chk ? '重新自查' : '开始自查') + '</button></div>' +
         (chk ? (function () {
@@ -481,7 +489,7 @@
         paint();
       }
       else if (e.target.closest('[data-rec]')) {
-        if (!recOn && draft['语音'].length) { TK.toast('最多 1 个录音，请先删除已有录音'); return; }
+        if (!recOn && draft['语音'].length >= UL.audio.maxCount) { TK.toast('最多 ' + UL.audio.maxCount + ' 个录音，请先删除已有录音'); return; }
         recOn = !recOn;
         if (!recOn) { var n = new Date(); draft['语音'] = [{ name: '语音录制_' + TK.fmt(n).slice(11).replace(':', '') + '.wav', size: '186KB' }]; TK.toast('录音已保存'); }
         paint();
@@ -490,7 +498,8 @@
     d.body.addEventListener('input', function (e) { if (e.target.hasAttribute('data-text')) { draft['文字'] = e.target.value; d.body.querySelector('[data-cnt]').textContent = e.target.value.length + ' / 3000'; d.foot.querySelector('[data-ok]').disabled = !count(); } });
     d.body.addEventListener('change', function (e) {
       var k = e.target.getAttribute('data-up'); if (!k) return;
-      var max = k === '图片' ? 20 : 1;
+      var limKey = { '图片': 'image', '语音': 'audio', '文档': 'doc' }[k];
+      var max = limKey ? UL[limKey].maxCount : 1;
       [].forEach.call(e.target.files, function (f) { if (draft[k].length < max) draft[k].push({ name: f.name, size: f.size > 1048576 ? (f.size / 1048576).toFixed(1) + 'MB' : Math.ceil(f.size / 1024) + 'KB' }); else TK.toast(k + '最多 ' + max + ' 个'); });
       paint();
     });

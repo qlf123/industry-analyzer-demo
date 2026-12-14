@@ -289,10 +289,11 @@
       }
 
       var ksSystems = [
+        {id:'KS013',name:'旅游类-导游',desc:'面向导游岗位群，覆盖旅游基础、导览讲解、团队接待、应急处置与数字文旅服务，按真实工作过程组织课程、任务、技能和知识点。',level:'高职',range:'专业',relObject:'导游',category:'tourism',privacy:'仅自己',buildStatus:'built',syncStatus:'synced',nodes:503,createdAt:'2026-09-08',updatedAt:'2026-12-14'},
+        {id:'KS004',name:'旅游类-研学旅行管理与服务',desc:'面向研学旅行指导师、课程设计与基地运营岗位，覆盖资源评估、课程开发、活动组织、学生指导、安全管理及主题研学产品实践。',level:'高职',range:'专业',relObject:'研学旅行管理与服务',category:'tourism',creator:'平台管理员',sharedTo:['张明'],privacy:'仅自己',buildStatus:'built',syncStatus:'synced',nodes:137,createdAt:'2026-08-20',updatedAt:'2026-12-14'},
         {id:'KS001',name:'旅游类-休闲服务与管理',desc:'休闲服务与管理专业',level:'高职',category:'tourism',privacy:'仅自己',buildStatus:'built',syncStatus:'synced',nodes:2186,createdAt:'2026-08-12',updatedAt:'2026-09-20'},
         {id:'KS002',name:'旅游类-智慧景区开发与管理',desc:'智慧景区开发与管理专业',level:'高职',category:'tourism',privacy:'仅自己',buildStatus:'built',syncStatus:'',nodes:1640,createdAt:'2026-08-15',updatedAt:'2026-09-18'},
         {id:'KS003',name:'旅游类-智慧旅游技术应用',desc:'智慧旅游技术应用专业',level:'高职',category:'tourism',privacy:'仅自己',buildStatus:'built',syncStatus:'',nodes:1280,createdAt:'2026-08-18',updatedAt:'2026-09-17'},
-        {id:'KS004',name:'旅游类-研学旅行管理与服务',desc:'研学旅行管理与服务专业',level:'高职',category:'tourism',creator:'平台管理员',sharedTo:['张明'],privacy:'仅自己',buildStatus:'built',syncStatus:'syncing',nodes:960,createdAt:'2026-08-20',updatedAt:'2026-09-16'},
         {id:'KS005',name:'旅游类-葡萄酒文化与营销',desc:'葡萄酒文化与营销专业',level:'高职',category:'tourism',privacy:'仅自己',buildStatus:'built',syncStatus:'',nodes:720,createdAt:'2026-08-22',updatedAt:'2026-09-15'},
         {id:'KS006',name:'旅游类-会展策划与管理',desc:'会展策划与管理专业',level:'高职',category:'tourism',privacy:'仅自己',buildStatus:'built',syncStatus:'',nodes:880,createdAt:'2026-08-25',updatedAt:'2026-09-14'},
         {id:'KS007',name:'旅游类-民宿管理与运营',desc:'民宿管理与运营专业',level:'高职',category:'tourism',privacy:'仅自己',buildStatus:'built',syncStatus:'',nodes:650,createdAt:'2026-08-28',updatedAt:'2026-09-13'},
@@ -301,7 +302,6 @@
         {id:'KS010',name:'旅游类-旅游管理',desc:'旅游管理专业',level:'高职',category:'tourism',privacy:'仅自己',buildStatus:'built',syncStatus:'',nodes:2186,createdAt:'2026-09-05',updatedAt:'2026-09-10'},
         {id:'KS011',name:'旅游类-旅行社经营与管理',desc:'旅行社经营与管理专业',level:'高职',category:'tourism',privacy:'仅自己',buildStatus:'built',syncStatus:'',nodes:980,createdAt:'2026-09-06',updatedAt:'2026-09-09'},
         {id:'KS012',name:'旅游类-茶艺与茶文化',desc:'茶艺与茶文化专业',level:'高职',category:'tourism',privacy:'仅自己',buildStatus:'built',syncStatus:'',nodes:560,createdAt:'2026-09-07',updatedAt:'2026-09-08'},
-        {id:'KS013',name:'旅游类-导游',desc:'导游专业',level:'高职',category:'tourism',privacy:'仅自己',buildStatus:'built',syncStatus:'synced',nodes:1240,createdAt:'2026-09-08',updatedAt:'2026-09-07'},
         {id:'KS014',name:'军事类',desc:'军事类知识体系（构建中）',level:'',category:'military',privacy:'仅自己',buildStatus:'building',syncStatus:'',nodes:0,createdAt:'2026-09-20',updatedAt:'2026-09-20'},
         {id:'KS015',name:'公安与司法大类',desc:'暂无描述',level:'',category:'other',privacy:'仅自己',buildStatus:'build_failed',syncStatus:'',nodes:0,createdAt:'2026-09-22',updatedAt:'2026-09-22'},
         {id:'KS016',name:'模块化教学课程开发实施方案',desc:'暂无描述',level:'',category:'other',privacy:'仅自己',buildStatus:'building',syncStatus:'',nodes:0,createdAt:'2026-09-24',updatedAt:'2026-09-24'},
@@ -340,8 +340,111 @@
         // 体系类型迁移（2026-11-17）：存量数据没有 kind 字段——有关联对象或管理员创建的归「标准体系」，其余归「拓展体系」
         if(!s.kind) s.kind=((s.relObject||s.scopeObject)||/管理员/.test(s.creator||''))?'std':'ext';
       });
-      // 演示：导游专业的课程预置关联在「旅游类-导游」专业知识体系的课程节点上，这里把该体系关联到「导游」专业（只补一次，之后以用户操作为准）
-      (function(){ var k=ksSystems.find(function(x){return x.id==='KS013';}); if(k && !k.relSeeded){ k.relSeeded=true; if(!k.relObject){ k.range='专业'; k.relObject='导游'; } try{localStorage.setItem(KS_KEY,JSON.stringify(ksSystems));}catch(e){} } })();
+      // 预置专业体系使用对应的真实课程树：专业 › 课程分类 › 课程 › 工作任务 › 技能 › 知识点。
+      // 课程默认收起，避免首屏一次铺开全部节点；节点编辑后仍保存在本体系，不会被重复覆盖。
+      var GUIDE_MOCK_VERSION=1, STUDY_MOCK_VERSION=1, COURSE_KS_DEMO_VERSION=1;
+      function buildMajorTree(ksId, majorKey, rootName){
+        var major=window.ASSESS_DATA && ASSESS_DATA.knowledge && ASSESS_DATA.knowledge[majorKey];
+        if(!major) return null;
+        var groups=[['专业基础','专业基础课程'],['专业核心','专业核心课程'],['专业拓展','专业拓展课程']];
+        return {id:ksId,name:rootName,type:'root',expanded:true,children:[
+          {id:majorKey,name:major.name,type:'major',expanded:true,children:groups.map(function(g){
+            return {id:ksId+'-CAT-'+g[0],name:g[1],type:'category',expanded:true,children:major.courses.filter(function(c){return c.category===g[0];}).map(function(c){
+              return {id:c.id,name:c.name,type:'course',expanded:false,children:(c.tasks||[]).map(function(t){
+                return {id:t.id,name:t.name,type:'task',expanded:false,children:(t.skills||[]).map(function(x){
+                  return {id:x.id,name:x.name,type:'skill',expanded:false,children:(x.kps||[]).map(function(p){
+                    return {id:p.id,name:p.name,type:'knowledge',expanded:false};
+                  })};
+                })};
+              })};
+            })};
+          })}
+        ]};
+      }
+      function buildGuideTree(){return buildMajorTree('KS013','MAJOR-GUIDE','旅游类-导游');}
+      function buildStudyTree(){return buildMajorTree('KS004','MAJOR-STUDY','旅游类-研学旅行管理与服务');}
+      function buildCourseKsTree(ksId, courseName){
+        var major=window.ASSESS_DATA && ASSESS_DATA.knowledge && ASSESS_DATA.knowledge['MAJOR-GUIDE'];
+        var c=major&&major.courses.filter(function(x){return x.name===courseName;})[0];
+        if(!c) return null;
+        return {id:ksId,name:courseName+'课程知识体系',type:'root',expanded:true,children:[
+          {id:c.id,name:c.name,type:'course',expanded:true,children:(c.tasks||[]).map(function(t){
+            return {id:t.id,name:t.name,type:'task',expanded:false,children:(t.skills||[]).map(function(x){
+              return {id:x.id,name:x.name,type:'skill',expanded:false,children:(x.kps||[]).map(function(p){
+                return {id:p.id,name:p.name,type:'knowledge',expanded:false};
+              })};
+            })};
+          })}
+        ]};
+      }
+      // 演示：导游专业的课程预置关联在「旅游类-导游」专业知识体系的课程节点上，这里把该体系关联到「导游」专业。
+      // guideMockVersion 用于只更新一次预置 mock；老师后续在图谱里的手工调整以本地保存为准。
+      (function(){
+        var k=ksSystems.find(function(x){return x.id==='KS013';}); if(!k) return;
+        var dirty=false;
+        if(!k.relSeeded){ k.relSeeded=true; if(!k.relObject){ k.range='专业'; k.relObject='导游'; } dirty=true; }
+        if(k.guideMockVersion!==GUIDE_MOCK_VERSION){
+          var tree=buildGuideTree();
+          if(tree){
+            k.tree=tree;
+            var count=0;(function walk(n){count++;(n.children||[]).forEach(walk);})(tree);
+            k.nodes=count;
+          }
+          k.desc='面向导游岗位群，覆盖旅游基础、导览讲解、团队接待、应急处置与数字文旅服务，按真实工作过程组织课程、任务、技能和知识点。';
+          k.range='专业'; k.relObject='导游'; k.updatedAt='2026-12-14'; k.guideMockVersion=GUIDE_MOCK_VERSION;
+          ksSystems=ksSystems.filter(function(x){return x.id!=='KS013';}); ksSystems.unshift(k);
+          dirty=true;
+        }
+        if(dirty){try{localStorage.setItem(KS_KEY,JSON.stringify(ksSystems));}catch(e){}}
+      })();
+      // 「旅游类-研学旅行管理与服务」固定为第二张预置卡片；同样只迁移一次，保留后续手工编辑。
+      (function(){
+        var k=ksSystems.find(function(x){return x.id==='KS004';}); if(!k||k.studyMockVersion===STUDY_MOCK_VERSION) return;
+        var tree=buildStudyTree();
+        if(tree){
+          k.tree=tree;
+          var count=0;(function walk(n){count++;(n.children||[]).forEach(walk);})(tree);
+          k.nodes=count;
+        }
+        k.desc='面向研学旅行指导师、课程设计与基地运营岗位，覆盖资源评估、课程开发、活动组织、学生指导、安全管理及主题研学产品实践。';
+        k.range='专业'; k.relObject='研学旅行管理与服务'; k.syncStatus='synced'; k.updatedAt='2026-12-14'; k.studyMockVersion=STUDY_MOCK_VERSION;
+        ksSystems=ksSystems.filter(function(x){return x.id!=='KS004';}); ksSystems.splice(Math.min(1,ksSystems.length),0,k);
+        try{localStorage.setItem(KS_KEY,JSON.stringify(ksSystems));}catch(e){}
+      })();
+      // 课程级标准知识体系：用于测试专业体系匹配课程时，课程已关联其他体系的冲突场景。
+      // 只初始化一次；之后在「匹配课程」里做的保持、覆盖或解除操作不会被重置。
+      (function(){
+        var defs=[
+          {id:'KS019',course:'导游业务',name:'导游业务课程知识体系',desc:'聚焦接站与导览、行程变更、投诉与突发事件处置、数字导览等核心任务，服务课程备课与技能评价。',creator:'张明',sharedTo:['平台管理员']},
+          {id:'KS020',course:'旅游心理学',name:'旅游心理学课程知识体系',desc:'围绕游客心理识别、服务沟通、情绪管理与职业心理调适组织课程任务和评价要点。',creator:'平台管理员',sharedTo:[]},
+          {id:'KS021',course:'模拟导游',name:'模拟导游课程知识体系',desc:'以真实带团情境组织接待计划、线路设计、现场讲解、个性化需求处理与生活服务实训。',creator:'平台管理员',sharedTo:[]},
+          {id:'KS022',course:'导游词创作与讲解',name:'导游词创作与讲解课程知识体系',desc:'围绕资料检索、文化提炼、导游词创作、分众讲解与现场应变组织课程内容。',creator:'平台管理员',sharedTo:[]}
+        ];
+        var needs=defs.some(function(d){var k=ksSystems.find(function(x){return x.id===d.id;});return !k||k.courseKsDemoVersion!==COURSE_KS_DEMO_VERSION;});
+        if(!needs) return;
+        var ordered=[];
+        defs.forEach(function(d){
+          var k=ksSystems.find(function(x){return x.id===d.id;});
+          if(!k){k={id:d.id,createdAt:'2026-12-14',permissions:{members:[]}};ksSystems.push(k);}
+          var tree=buildCourseKsTree(d.id,d.course);
+          if(tree){k.tree=tree;var count=0;(function walk(n){count++;(n.children||[]).forEach(walk);})(tree);k.nodes=count;}
+          k.name=d.name;k.desc=d.desc;k.kind='std';k.level='高职';k.range='课程';k.relObject=d.course;k.relMajor='导游';k.category='tourism';
+          k.creator=d.creator;k.sharedTo=d.sharedTo;k.privacy='仅自己';k.buildStatus='built';k.syncStatus='synced';k.updatedAt='2026-12-14';k.courseKsDemoVersion=COURSE_KS_DEMO_VERSION;
+          ordered.push(k);
+        });
+        ksSystems=ksSystems.filter(function(x){return !defs.some(function(d){return d.id===x.id;});});
+        var at=ksSystems.findIndex(function(x){return x.id==='KS004';});at=at<0?Math.min(2,ksSystems.length):at+1;
+        ksSystems.splice.apply(ksSystems,[at,0].concat(ordered));
+        var S=TK.load(),changed=false;
+        defs.forEach(function(d,i){
+          var c=S.edu.courses.filter(function(x){return x.name===d.course;})[0],k=ordered[i],key='GKS-'+d.id;
+          if(!c||c.ks===key&&c.ksName===k.name)return;
+          if(c.ks)markKsChange(c,c.ksName||'');
+          c.ks=key;c.ksName=k.name;c.ksVia='图谱中心';c.ksFrom=d.id;c.ksBy=CURRENT_USER.name;c.ksAt=ksToday();delete c.ksHold;changed=true;
+        });
+        if(changed)TK.save(S);
+        try{localStorage.setItem(KS_KEY,JSON.stringify(ksSystems));}catch(e){}
+      })();
       function saveKsSystems(){try{localStorage.setItem(KS_KEY,JSON.stringify(ksSystems));}catch(e){}}
 
       // 组织树（院校 → 校区 → 学院/部门 → 系 → 教研室，叶子节点挂成员）
@@ -704,14 +807,27 @@
           if(linked) return toast('该课程已关联《'+linked+'》');
         }
         // 先收集「保存会产生的影响」，统一放进一个确认框列出，确认后一次性执行
-        var other=(range!=='课程' && rel && rel!==oldRel) ? ksOtherRel(s, range, rel) : null;
-        var nUnlink=(range!=='课程' && oldRel && rel!==oldRel) ? unlinkKsCourses(s, true) : 0;
+        var relChanged=range!=='课程' && rel!==oldRel;
+        var other=(relChanged && rel) ? ksOtherRel(s, range, rel) : null;
+        var nUnlink=(relChanged && oldRel) ? unlinkKsCourses(s, true) : 0;
+        var rangeName=range==='专业'?'专业':'专业大类';
         if(range==='课程' && oldRel && rel!==oldRel) impacts.push('原关联的课程《'+oldRel+'》会解除关联；若该课程能匹配到所属专业知识体系的同名课程节点，会自动回落关联');
-        if(other) impacts.push('「'+rel+'」已关联《'+other.name+'》');   // 同一对象只关联一个体系，接管原体系
-        if(nUnlink) impacts.push('原来按本体系关联的 '+nUnlink+' 门课程会解除关联；有同名课程节点的，改用新关联时会再匹配');
+        if(relChanged){
+          impacts.push('原关联'+rangeName+'：'+(oldRel||'未关联'));
+          impacts.push('新关联'+rangeName+'：'+(rel||'暂不关联'));
+          if(other){
+            var otherUnlink=unlinkKsCourses(other, true);
+            impacts.push('「'+rel+'」当前已关联《'+other.name+'》；确认后将解除原体系的'+rangeName+'关联'+(otherUnlink?'及其 '+otherUnlink+' 门课程关联':'')+'，一个'+rangeName+'同一时间只关联一个'+rangeName+'知识体系。');
+          }
+          if(oldRel){
+            impacts.push(nUnlink?'将解除原范围内 '+nUnlink+' 门课程与本体系的关联；已改关联到其他体系的课程不受影响。':'原范围内没有由本体系关联的课程，无需解除课程关联。');
+            impacts.push('只解除知识体系关联，不删除课程、课次、任务及历史学习数据。');
+          }
+          impacts.push(rel?'确认后更新'+rangeName+'关联，并进入新'+rangeName+'的课程匹配；同名课程仅预选，再次确认后才关联。':'确认后更新'+rangeName+'关联，不进入课程匹配。');
+        }
         function applySave(){
           if(other){ unlinkKsCourses(other, false); other.relObject=''; other.relMajor=''; }
-          if(range!=='课程' && oldRel && rel!==oldRel) unlinkKsCourses(s, false);
+          if(relChanged && oldRel) unlinkKsCourses(s, false);
           s.name=name;
           if(range==='课程') gcLinkCourse(s.id, name, rel);   // 改关联课程或改名都同步到课程上
           s.relObject=rel;
@@ -722,12 +838,11 @@
           saveKsSystems();
           closeEditKs();
           renderKsCards();
-          toast('已保存');
-          if(range!=='课程' && rel && rel!==oldRel) openMatchCourses(s.id);
+          toast(relChanged?'已更新'+rangeName+'关联'+(nUnlink?'，解除 '+nUnlink+' 门旧课程关联':''):'已保存');
+          if(relChanged && rel) openMatchCourses(s.id,{oldRel:oldRel,newRel:rel,unlinked:nUnlink});
         }
         if(!impacts.length) return applySave();
-        var tail=range==='课程' ? [] : ['一个'+(range==='专业'?'专业':'专业大类')+'同一时间只关联一个'+range+'知识体系，确认继续保存吗？'];
-        ksConfirm('保存前请确认', impacts.concat(tail), '继续保存', applySave, '取消');
+        ksConfirm(relChanged?'确认'+rangeName+'关联变更':'保存前请确认', impacts, relChanged?'确认变更':'继续保存', applySave, '取消');
       }
 
       // ===== 创建知识体系 =====
@@ -933,7 +1048,7 @@
          教务课程关联的是「知识体系里的一个课程节点」：可以是课程知识体系，也可以是专业 / 专业大类知识体系里的课程节点。
          规则：① 一个课程节点可被多门教务课程关联；② 一门课有课程知识体系时用课程知识体系，没有才用专业知识体系的课程节点；
          ③ 专业大类知识体系按大类下所有专业的课程匹配；④ 一个专业（大类）同一时间只关联一个专业（大类）知识体系 */
-      var KS_DATA_MAP={KS013:'MAJOR-GUIDE'};   // 演示里有课程节点数据的专业知识体系
+      var KS_DATA_MAP={KS013:'MAJOR-GUIDE',KS004:'MAJOR-STUDY'};   // 演示里有课程节点数据的专业知识体系
       function ksCourseNodes(s){
         var mk=KS_DATA_MAP[s.id], A=window.ASSESS_DATA;
         if(!mk||!A||!A.knowledge[mk]) return [];
@@ -983,48 +1098,131 @@
           c.ks=nd.id; c.ksName=k.name; c.ksVia='专业知识体系'; c.ksFrom=k.id; c.ksBy=CURRENT_USER.name; c.ksAt=ksToday(); return true;
         });
       }
-      function openMatchCourses(id){
+      function openMatchCourses(id, changeCtx){
         var s=ksSystems.find(function(x){return x.id===id;}); if(!s||!window.TK) return;
         var S=TK.load(), E=S.edu, rel=ksRelObject(s), range=ksRange(s), nodes=ksCourseNodes(s);
         var mids=scopeMajorIds(E, rel), majName=function(mid){ var m=E.majors.filter(function(x){return x.id===mid;})[0]; return m?m.name:''; };
         var courses=E.courses.filter(function(c){ return c.status==='启用' && mids.indexOf(c.majorId)>=0; });
         var byName={}; nodes.forEach(function(n){ byName[n.name]=n; });
+        var KEEP='__KEEP__';
+        function treeNode(tree, id){
+          var found=null;
+          (function walk(n){ if(found||!n)return; if(n.id===id){found=n;return;} (n.children||[]).forEach(walk); })(tree);
+          return found;
+        }
+        // 当前关联统一展示为「知识体系 › 课程节点」，让覆盖发生在明面上。
+        function currentRef(c){
+          if(!c.ks) return {kind:'none',label:'未关联',sysName:'',nodeName:''};
+          var own=c.ks.indexOf('GKS-')===0;
+          var here=!own && nodes.filter(function(n){return n.id===c.ks;})[0];
+          if(here) return {kind:'this',label:s.name+' › '+here.name,sysName:s.name,nodeName:here.name};
+          var sysName=c.ksName||(own?'课程级知识体系':'其他知识体系'), nodeName=own?c.name:'';
+          if(!own){
+            var pre=TK.kn().course[c.ks]; if(pre) nodeName=pre.name;
+            if(!nodeName) ksSystems.some(function(k){ var n=k.tree&&treeNode(k.tree,c.ks); if(n){nodeName=n.name;sysName=k.name||sysName;return true;} return false; });
+          }
+          return {kind:own?'own':'other',label:sysName+(nodeName?' › '+nodeName:''),sysName:sysName,nodeName:nodeName};
+        }
         var rows=courses.map(function(c){
-          var own=c.ks && c.ks.indexOf('GKS-')===0;
-          var cur=!own && c.ks && nodes.some(function(n){return n.id===c.ks;}) ? c.ks : '';
-          var auto=byName[c.name];
-          var st=own?'keep':cur?'ok':(auto?'auto':'miss');
-          return {c:c, st:st, val:own?'':(cur||(auto?auto.id:''))};
-        }).sort(function(a,b){ var o={miss:0,auto:1,ok:2,keep:3}; return o[a.st]-o[b.st]; });
-        var used={}; rows.forEach(function(r){ if(r.val) used[r.val]=1; });
+          var ref=currentRef(c), auto=byName[c.name];
+          var st=ref.kind==='this'?'ok':(c.ks?'cross':(auto?'auto':'miss'));
+          var val=st==='ok'?c.ks:(st==='cross'?KEEP:(auto?auto.id:''));
+          return {c:c,st:st,val:val,ref:ref};
+        }).sort(function(a,b){ var o={cross:0,miss:1,auto:2,ok:3}; return o[a.st]-o[b.st]; });
+        var used={}; rows.forEach(function(r){ if(r.val&&r.val!==KEEP) used[r.val]=1; });
         var spare=nodes.filter(function(n){ return !used[n.id]; });
-        var opt=function(v){ return '<option value="">不关联</option>'+nodes.map(function(n){ return '<option value="'+n.id+'"'+(n.id===v?' selected':'')+'>'+n.name+'</option>'; }).join(''); };
-        var tag={ok:'<span style="color:#1f9d55">已关联</span>',auto:'<span style="color:#1f6feb">按名称匹配，待确认</span>',miss:'<span style="color:#c27c0e">名称对不上，请手动选</span>',keep:'<span style="color:#8b99ac">已有课程知识体系，保留</span>'};
-        var cnt={ok:0,auto:0,miss:0,keep:0}; rows.forEach(function(r){cnt[r.st]++;});
+        var cnt={ok:0,auto:0,miss:0,cross:0,own:0}; rows.forEach(function(r){cnt[r.st]++;if(r.ref.kind==='own')cnt.own++;});
+        function options(r){
+          var h=(r.st==='cross'?'<option value="'+KEEP+'" selected>保持现状</option>':'')+'<option value=""'+(!r.val?' selected':'')+'>不关联</option>';
+          return h+nodes.map(function(n){return '<option value="'+ksEsc(n.id)+'"'+(n.id===r.val?' selected':'')+'>'+ksEsc(n.name)+'</option>';}).join('');
+        }
+        function stateOf(r,v){
+          if(actionOf(r,v)) return {text:'待确认',color:'#1f6feb'};
+          if(r.ref.kind==='this'&&v===r.c.ks) return {text:'已关联',color:'#1f9d55'};
+          return {text:'--',color:'#8b99ac'};
+        }
+        function operationOf(r,v){
+          var a=actionOf(r,v);
+          if(a){
+            if(a.type==='add') return {label:'新增关联',desc:r.st==='auto'&&v===r.val?'按课程名称自动匹配':(r.st==='auto'?'手动调整匹配节点':'手动选择课程节点'),color:'#1f6feb'};
+            if(a.type==='migrate') return {label:'覆盖关联',desc:'将替换原知识体系关联',color:'#c27c0e'};
+            if(a.type==='change') return {label:'变更节点',desc:'将调整本体系内的关联节点',color:'#c27c0e'};
+            return {label:'解除关联',desc:'原关联将在确认后解除',color:'#c27c0e'};
+          }
+          if(v===KEEP) return {label:'—',desc:r.ref.kind==='own'?'保留当前课程级体系，不变更':'保留当前知识体系关联，不变更',color:'#8b99ac'};
+          if(!r.c.ks&&!v) return {label:'—',desc:r.st==='miss'?'未找到同名课程，可手动选择':'已取消同名匹配，本次不关联',color:'#8b99ac'};
+          return {label:'—',desc:'',color:'#8b99ac'};
+        }
         var body;
         if(!nodes.length) body='<div style="font-size:13px;color:#60718a;line-height:1.8">《'+s.name+'》还没有课程节点，暂时无法匹配课程。构建出课程后，可在卡片「⋮ › 匹配课程」中再匹配。</div>';
-        else body='<div style="font-size:12.5px;color:#60718a;margin-bottom:10px">按名称把体系里的课程和「'+rel+'」'+(range==='专业大类'?'下所有专业':'（含下级专业）')+'的课程配对：已关联 '+cnt.ok+' 门，按名称匹配待确认 '+cnt.auto+' 门，名称对不上 '+cnt.miss+' 门，已有课程知识体系 '+cnt.keep+' 门。确认后写入「教务管理 › 课程管理」。</div>'+
-          (rows.length?'<div style="max-height:46vh;overflow:auto;border:1px solid #edf1f5;border-radius:10px"><table style="width:100%;border-collapse:collapse;font-size:12.5px"><thead><tr style="background:#f7f9fc;color:#60718a;text-align:left"><th style="padding:8px 10px">教务课程</th><th style="padding:8px 10px">关联到体系中的课程</th><th style="padding:8px 10px">状态</th></tr></thead><tbody>'+
-          rows.map(function(r,i){ return '<tr style="border-top:1px solid #edf1f5"><td style="padding:7px 10px">'+r.c.name+'<div style="font-size:11px;color:#8b99ac">'+majName(r.c.majorId)+' · '+(r.c.type||'专业课')+'</div></td><td style="padding:7px 10px">'+(r.st==='keep'?'<span style="color:#8b99ac">'+(r.c.ksName||'课程知识体系')+'</span>':'<select data-mi="'+i+'" style="height:30px;max-width:220px;border:1px solid #dbe3ee;border-radius:6px">'+opt(r.val)+'</select>')+'</td><td style="padding:7px 10px;white-space:nowrap">'+tag[r.st]+'</td></tr>'; }).join('')+
+        else body='<div style="font-size:12.5px;color:#60718a;margin-bottom:10px;line-height:1.7">已关联本体系 '+cnt.ok+' 门，已关联其他体系 '+cnt.cross+' 门（其中课程级体系 '+cnt.own+' 门），已自动匹配待确认 '+cnt.auto+' 门，未匹配成功 '+cnt.miss+' 门。<br><span style="color:#c27c0e">已有其他体系关联的课程默认「保持现状」；只有主动选择本体系节点或「不关联」才会变更。</span></div>'+
+          (rows.length?'<div style="max-height:48vh;overflow:auto;border:1px solid #edf1f5;border-radius:10px"><table style="width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed"><thead><tr style="background:#f7f9fc;color:#60718a;text-align:left"><th style="padding:8px 10px;width:17%">教务课程</th><th style="padding:8px 10px;width:24%">当前关联</th><th style="padding:8px 10px;width:20%">本次关联</th><th style="padding:8px 10px;width:10%">状态</th><th style="padding:8px 10px;width:29%">变更说明</th></tr></thead><tbody>'+
+          rows.map(function(r,i){ var st=stateOf(r,r.val),op=operationOf(r,r.val); return '<tr style="border-top:1px solid #edf1f5"><td style="padding:8px 10px;word-break:break-all">'+ksEsc(r.c.name)+'<div style="font-size:11px;color:#8b99ac">'+ksEsc(majName(r.c.majorId))+' · '+ksEsc(r.c.type||'专业课')+'</div></td><td style="padding:8px 10px;color:'+(r.c.ks?'#42526b':'#8b99ac')+';line-height:1.55;word-break:break-all">'+ksEsc(r.ref.label)+(r.ref.kind==='own'?'<div style="font-size:11px;color:#8b99ac">课程级知识体系</div>':'')+'</td><td style="padding:8px 10px"><select data-mi="'+i+'" style="width:100%;height:32px;border:1px solid #dbe3ee;border-radius:6px;background:#fff">'+options(r)+'</select></td><td data-ms="'+i+'" style="padding:8px 10px;color:'+st.color+';line-height:1.55">'+ksEsc(st.text)+'</td><td style="padding:8px 10px;line-height:1.45;word-break:break-all"><div><span data-mop="'+i+'" style="color:'+op.color+'">'+ksEsc(op.label)+'</span><button type="button" data-mundo="'+i+'" style="display:none;margin-left:7px;padding:0;border:0;background:none;color:#5149e9;font-size:12px;cursor:pointer">撤销</button></div><div data-mod="'+i+'" style="margin-top:3px;font-size:11px;color:#8b99ac">'+ksEsc(op.desc)+'</div></td></tr>'; }).join('')+
           '</tbody></table></div>':'<div style="font-size:13px;color:#60718a">「'+rel+'」下还没有启用的教务课程。</div>')+
           (spare.length?'<div style="font-size:12px;color:#8b99ac;margin-top:10px;line-height:1.7">体系里有、本专业暂未开设的课程（'+spare.length+'）：'+spare.map(function(n){return n.name;}).join('、')+'</div>':'');
+        var changeNotice=changeCtx?'<div style="margin-bottom:12px;padding:10px 12px;border:1px solid #dfe4ff;border-radius:8px;background:#f5f6ff;color:#5149b9;font-size:12.5px;line-height:1.7">已更新关联'+ksRange(s)+'：「'+ksEsc(changeCtx.oldRel||'未关联')+'」→「'+ksEsc(changeCtx.newRel)+'」。'+(changeCtx.oldRel?(changeCtx.unlinked?'原范围内 '+changeCtx.unlinked+' 门课程已解除本体系关联。':'原范围没有需要解除的课程关联。'):'')+'请在下方确认新'+ksRange(s)+'课程匹配；选择「稍后再说」不会恢复旧关联。</div>':'';
         var md=document.createElement('div'); md.className='ks-modal open';
-        md.innerHTML='<div class="ks-modal-backdrop" data-x></div><div class="ks-dialog" style="width:min(720px,94%)"><div class="ks-dialog-head"><div><h2>匹配课程 · '+s.name+'</h2><p>教务课程关联到知识体系里的课程节点后，课次可按任务选技能，学情和教学达成按体系统计。</p></div><button class="ks-close" data-x aria-label="关闭">×</button></div>'+
-          '<div class="ks-dialog-body">'+body+'</div><div class="ks-dialog-actions"><button class="ghost-button" data-x>'+(nodes.length&&rows.length?'稍后再说':'知道了')+'</button>'+(nodes.length&&rows.length?'<button class="primary-button" data-ok>确认关联</button>':'')+'</div></div>';
+        md.innerHTML='<div class="ks-modal-backdrop" data-x></div><div class="ks-dialog" style="width:min(1040px,96%)"><div class="ks-dialog-head"><div><h2>匹配课程 · '+ksEsc(s.name)+'</h2></div><button class="ks-close" data-x aria-label="关闭">×</button></div>'+
+          '<div class="ks-dialog-body">'+changeNotice+body+'</div><div class="ks-dialog-actions"><button class="ghost-button" data-x>'+(nodes.length&&rows.length?'稍后再说':'知道了')+'</button>'+(nodes.length&&rows.length?'<button class="primary-button" data-ok>确认变更</button>':'')+'</div></div>';
         document.body.appendChild(md);
-        md.addEventListener('click', function(e){
-          if(e.target.closest('[data-x]')){ md.remove(); return; }
-          if(!e.target.closest('[data-ok]')) return;
-          var S2=TK.load(), n=0;
+        function valueOf(r){ var el=md.querySelector('[data-mi="'+rows.indexOf(r)+'"]'); return el?el.value:r.val; }
+        function actionOf(r,v){
+          if(v===KEEP||v===(r.c.ks||'')) return null;
+          if(v) return {r:r,v:v,type:r.c.ks?(r.ref.kind==='this'?'change':'migrate'):'add'};
+          return r.c.ks?{r:r,v:'',type:'remove'}:null;
+        }
+        function refresh(){
+          var count=0;
           rows.forEach(function(r,i){
-            if(r.st==='keep') return;
-            var v=md.querySelector('[data-mi="'+i+'"]').value, c=S2.edu.courses.filter(function(x){return x.id===r.c.id;})[0];
-            if(!c || (c.ks||'')===v) return;
-            var oldN=c.ksName||'';
-            if(v){ markKsChange(c, oldN); c.ks=v; c.ksName=s.name; c.ksVia='专业知识体系'; c.ksFrom=s.id; c.ksBy=CURRENT_USER.name; c.ksAt=ksToday(); delete c.ksHold; n++; }
-            else if(viaThisKs(c, s)){ markKsChange(c, oldN); c.ks=''; c.ksName=''; c.ksVia=''; c.ksFrom=''; c.ksBy=''; c.ksAt=''; n++; }
+            var v=valueOf(r), st=stateOf(r,v), op=operationOf(r,v), cell=md.querySelector('[data-ms="'+i+'"]'), label=md.querySelector('[data-mop="'+i+'"]'), desc=md.querySelector('[data-mod="'+i+'"]'), undo=md.querySelector('[data-mundo="'+i+'"]');
+            cell.textContent=st.text; cell.style.color=st.color;
+            label.textContent=op.label; label.style.color=op.color; desc.textContent=op.desc;
+            undo.style.display=v!==r.val?'inline':'none';
+            if(actionOf(r,v)) count++;
           });
-          TK.save(S2); md.remove(); renderKsCards(); toast(n?'已更新 '+n+' 门课程的关联':'关联没有变化');
+          var btn=md.querySelector('[data-ok]');
+          if(btn){btn.textContent='确认变更（'+count+'）';btn.disabled=!count;btn.style.opacity=count?'1':'.5';btn.style.cursor=count?'pointer':'not-allowed';}
+        }
+        refresh();
+        md.addEventListener('change',function(e){
+          if(e.target.closest('[data-mi]')) refresh();
+        });
+        md.addEventListener('click', function(e){
+          var undo=e.target.closest('[data-mundo]');
+          if(undo){
+            var i=+undo.getAttribute('data-mundo'), sel=md.querySelector('[data-mi="'+i+'"]');
+            sel.value=rows[i].val; refresh(); return;
+          }
+          if(e.target.closest('[data-x]')){ md.remove(); return; }
+          var ok=e.target.closest('[data-ok]'); if(!ok||ok.disabled) return;
+          var actions=[]; rows.forEach(function(r){var a=actionOf(r,valueOf(r));if(a)actions.push(a);});
+          if(!actions.length) return;
+          var counts={add:0,migrate:0,change:0,remove:0}; actions.forEach(function(a){counts[a.type]++;});
+          var lines=[];
+          if(counts.add) lines.push('新增关联 '+counts.add+' 门课程');
+          if(counts.migrate) lines.push('从其他体系改用本体系 '+counts.migrate+' 门课程');
+          if(counts.change) lines.push('调整本体系课程节点 '+counts.change+' 门课程');
+          if(counts.remove) lines.push('解除当前知识体系关联 '+counts.remove+' 门课程');
+          actions.filter(function(a){return a.type!=='add';}).slice(0,5).forEach(function(a){
+            var to=a.type==='remove'?'解除关联':(s.name+' › '+(byName[a.r.c.name]&&byName[a.r.c.name].id===a.v?byName[a.r.c.name].name:(nodes.filter(function(n){return n.id===a.v;})[0]||{}).name));
+            lines.push(a.r.c.name+'：'+a.r.ref.label+' → '+to);
+          });
+          var sensitive=actions.filter(function(a){return a.type!=='add';}).length;
+          if(sensitive>5) lines.push('其余 '+(sensitive-5)+' 项变更将在确认后一并执行');
+          lines.push('确认后写入「教务管理 › 课程管理」，一门课程仍只保留一个知识体系关联。');
+          ksConfirm('确认课程关联变更',lines,'确认执行',function(){
+            var S2=TK.load();
+            actions.forEach(function(a){
+              var c=S2.edu.courses.filter(function(x){return x.id===a.r.c.id;})[0]; if(!c)return;
+              markKsChange(c,a.r.ref.kind==='none'?(c.ksName||''):a.r.ref.label);
+              if(a.type==='remove'){
+                c.ks='';c.ksName='';c.ksVia='';c.ksFrom='';c.ksBy='';c.ksAt='';
+              }else{
+                c.ks=a.v;c.ksName=s.name;c.ksVia='专业知识体系';c.ksFrom=s.id;c.ksBy=CURRENT_USER.name;c.ksAt=ksToday();delete c.ksHold;
+              }
+            });
+            TK.save(S2);md.remove();renderKsCards();toast('已更新 '+actions.length+' 门课程的关联');
+          },'返回修改');
         });
       }
       // 课程级知识体系补关联教务课程（创建/编辑时未选课程）

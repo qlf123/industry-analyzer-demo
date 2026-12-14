@@ -173,17 +173,17 @@
       <div class="ksd-wrap">
         <div class="ksd-side">
           <h3>图例</h3>
-          <div class="ksd-legend-item"><span class="ksd-legend-dot" style="background:#f59e0b"></span>专业大类<span class="ksd-legend-count">1</span></div>
-          <div class="ksd-legend-item"><span class="ksd-legend-dot" style="background:#f59e0b"></span>专业<span class="ksd-legend-count">1</span></div>
-          <div class="ksd-legend-item"><span class="ksd-legend-dot" style="background:#22c55e"></span>课程分类<span class="ksd-legend-count">3</span></div>
-          <div class="ksd-legend-item"><span class="ksd-legend-dot" style="background:#3b82f6"></span>课程<span class="ksd-legend-count">9</span></div>
-          <div class="ksd-legend-item"><span class="ksd-legend-dot" style="background:#8b5cf6"></span>任务<span class="ksd-legend-count">0/9</span></div>
-          <div class="ksd-legend-item"><span class="ksd-legend-dot" style="background:#06b6d4"></span>操作流程<span class="ksd-legend-count">0/9</span></div>
-          <div class="ksd-legend-item"><span class="ksd-legend-dot" style="background:#14b8a6"></span>技能规范<span class="ksd-legend-count">0/9</span></div>
-          <div class="ksd-legend-item"><span class="ksd-legend-dot" style="background:#8b5cf6"></span>知识点<span class="ksd-legend-count">3/17</span></div>
-          <div class="ksd-legend-item"><span class="ksd-legend-dot" style="background:#3b82f6"></span>操作步骤<span class="ksd-legend-count">0/9</span></div>
-          <div class="ksd-legend-item"><span class="ksd-legend-dot" style="background:#8b5cf6"></span>标准<span class="ksd-legend-count">0/2</span></div>
-          <div class="ksd-legend-item"><span class="ksd-legend-dot" style="background:#8b5cf6"></span>案例<span class="ksd-legend-count">0/3</span></div>
+          <div class="ksd-legend-item" data-type="root"><span class="ksd-legend-dot" style="background:#5149e9"></span>专业大类<span class="ksd-legend-count">0</span></div>
+          <div class="ksd-legend-item" data-type="major"><span class="ksd-legend-dot" style="background:#f59e0b"></span>专业<span class="ksd-legend-count">0</span></div>
+          <div class="ksd-legend-item" data-type="category"><span class="ksd-legend-dot" style="background:#22c55e"></span>课程分类<span class="ksd-legend-count">0</span></div>
+          <div class="ksd-legend-item" data-type="course"><span class="ksd-legend-dot" style="background:#3b82f6"></span>课程<span class="ksd-legend-count">0</span></div>
+          <div class="ksd-legend-item" data-type="task"><span class="ksd-legend-dot" style="background:#8b5cf6"></span>任务<span class="ksd-legend-count">0</span></div>
+          <div class="ksd-legend-item" data-type="process"><span class="ksd-legend-dot" style="background:#06b6d4"></span>操作流程<span class="ksd-legend-count">0</span></div>
+          <div class="ksd-legend-item" data-type="skill"><span class="ksd-legend-dot" style="background:#14b8a6"></span>技能规范<span class="ksd-legend-count">0</span></div>
+          <div class="ksd-legend-item" data-type="knowledge"><span class="ksd-legend-dot" style="background:#8b5cf6"></span>知识点<span class="ksd-legend-count">0</span></div>
+          <div class="ksd-legend-item" data-type="step"><span class="ksd-legend-dot" style="background:#3b82f6"></span>操作步骤<span class="ksd-legend-count">0</span></div>
+          <div class="ksd-legend-item" data-type="standard"><span class="ksd-legend-dot" style="background:#8b5cf6"></span>标准<span class="ksd-legend-count">0</span></div>
+          <div class="ksd-legend-item" data-type="case"><span class="ksd-legend-dot" style="background:#8b5cf6"></span>案例<span class="ksd-legend-count">0</span></div>
         </div>
         <div class="ksd-main">
           <div class="ksd-header">
@@ -412,6 +412,16 @@
       };
 
       // 图谱中心：打开的是新建的知识体系时显示它自己的树（下拉也可切换到新建的体系），节点编辑保存回该体系
+      // 类型权威配色：图例圆点、节点类型色条、节点默认色统一取这里，保证图例与树一一对应
+      var TYPE_COLOR={root:'#5149e9',major:'#f59e0b',category:'#22c55e',course:'#3b82f6',task:'#8b5cf6',skill:'#14b8a6',process:'#06b6d4',standard:'#8b5cf6',case:'#8b5cf6',step:'#3b82f6',knowledge:'#8b5cf6'};
+      // 实训资源展示开关：隐藏顶部入口与节点角标，底层功能代码保留，改为 false 即可恢复
+      var TR_HIDE=true;
+      // 按背景亮度选文字色：亮底用深字、暗底用白字，保证节点文字始终可读
+      function textOn(hex){
+        var m=/^#?([0-9a-f]{6})$/i.exec(hex||'');if(!m)return '#fff';
+        var h=m[1],r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);
+        return (0.299*r+0.587*g+0.114*b)>165?'#25324a':'#fff';
+      }
       var GC_KS=null, GC_KS_LIST=[];
       (function(){
         try{GC_KS_LIST=JSON.parse(localStorage.getItem('ks_systems_v2')||'[]');}catch(e){}
@@ -423,11 +433,10 @@
         GC_KS=s; sel.value=s.id;
         // 实训资源、检查更新的数据属于预置体系，新建体系暂不显示
         ['trResourceBtn','checkUpdateBtn'].forEach(function(id){var b=document.getElementById(id);if(b)b.style.display='none';});
-        var COLOR={root:'#5149e9',major:'#f59e0b',category:'#22c55e',course:'#3b82f6',task:'#8b5cf6',skill:'#14b8a6',process:'#06b6d4',standard:'#8b5cf6',case:'#8b5cf6',step:'#3b82f6',knowledge:'#8b5cf6'};
         (function conv(n){
           if(n.type==='major_category')n.type='root';
           if(n.type==='criterion')n.type='standard';
-          if(!n.color)n.color=COLOR[n.type]||'#8b5cf6';
+          if(!n.color)n.color=TYPE_COLOR[n.type]||'#8b5cf6';
           if(n.expanded===undefined)n.expanded=true;
           (n.children||[]).forEach(conv);
         })(s.tree);
@@ -438,12 +447,18 @@
         var n=0;(function c(x){n++;(x.children||[]).forEach(c);})(treeData);
         GC_KS.tree=treeData;GC_KS.nodes=n;
         try{localStorage.setItem('ks_systems_v2',JSON.stringify(GC_KS_LIST));}catch(e){}
-        // 图例按本体系实际节点计数
-        var cnt={};(function c(x){cnt[x.type]=(cnt[x.type]||0)+1;(x.children||[]).forEach(c);})(treeData);
-        var MAP={'专业大类':'root','专业':'major','课程分类':'category','课程':'course','任务':'task','操作流程':'process','技能规范':'skill','知识点':'knowledge','操作步骤':'step','标准':'standard','案例':'case'};
+      }
+
+      // 图例与树对齐：圆点颜色取权威配色表，数量按当前体系整棵树实时统计（含未展开节点）
+      function refreshLegend(){
+        var cnt={};
+        (function c(x){cnt[x.type]=(cnt[x.type]||0)+1;(x.children||[]).forEach(c);})(treeData);
         document.querySelectorAll('.ksd-legend-item').forEach(function(it){
-          var label=it.childNodes[1]&&it.childNodes[1].textContent.trim(), t=MAP[label], b=it.querySelector('.ksd-legend-count');
-          if(t&&b)b.textContent=cnt[t]||0;
+          var t=it.getAttribute('data-type');
+          if(!t)return;
+          var dot=it.querySelector('.ksd-legend-dot'), b=it.querySelector('.ksd-legend-count');
+          if(dot&&TYPE_COLOR[t])dot.style.background=TYPE_COLOR[t];
+          if(b)b.textContent=cnt[t]||0;
         });
       }
 
@@ -501,14 +516,14 @@
           var tag=trNodeTag(n);
           var w=isRoot?180:(tag?188:160),h=28;
           var x=n._x,y=n._y-h/2;
+          // 节点整块背景 = 图例圆点色（同一份 TYPE_COLOR），文字按背景深浅自动切黑/白
+          var typeColor=TYPE_COLOR[n.type]||n.color||'#8b5cf6';
+          var strokeC=n._hl?'#f79009':(n.isNew?'#12b76a':(n.retire?'#f79009':'rgba(15,23,42,.14)'));
+          var rstyle='fill:'+typeColor+';stroke:'+strokeC+';stroke-width:'+(n._hl?3:1)+';'
+            +((n.retire||n.disabled)?'stroke-dasharray:4 3;':'')+'opacity:'+(n.disabled?.5:1)+';';
           var rect=el('rect',{
             class:isRoot?'ksd-node-rect root':(n.expanded?'ksd-node-rect expanded':'ksd-node-rect'),
-            x:x,y:y,width:w,height:h,rx:6,ry:6,
-            fill:isRoot?'#5149e9':(n.disabled?'#f2f4f7':'#fff'),
-            stroke:isRoot?'#5149e9':(n._hl?'#f79009':(n.isNew?'#12b76a':(n.retire?'#f79009':(n.expanded?'#5149e9':'#dfe6ef')))),
-            'stroke-width':n._hl?3:1.5,
-            'stroke-dasharray':(n.retire||n.disabled)?'4 3':'none',
-            opacity:n.disabled?.6:1
+            x:x,y:y,width:w,height:h,rx:6,ry:6,style:rstyle
           });
           rect.addEventListener('click',function(){toggleNode(n._id);});
           (function(ref){rect.addEventListener('contextmenu',function(e){showContextMenu(e,n._id,ref);});})(n);
@@ -518,7 +533,8 @@
           if(n.disabled)text=(text.length>8?text.substring(0,7)+'…':text)+'（已停用）';
           if(n.type==='knowledge'&&n.kpType&&!n.disabled)text+=' · '+n.kpType;   // 知识点显示类型
           var txt=el('text',{class:isRoot?'ksd-node-text root':'ksd-node-text normal',x:tag?(x+10):(x+w/2),y:n._y+4,'text-anchor':tag?'start':'middle'});
-          txt.textContent=text;if(n.disabled)txt.setAttribute('style','fill:#98a2b3');
+          var txtColor=n.disabled?'#5a6a80':textOn(typeColor);
+          txt.textContent=text;txt.setAttribute('style','fill:'+txtColor+';');
           svg.appendChild(txt);
           if(n.type==='knowledge'&&(n.kpType||n.kpCore)){   // 悬停看核心内容（发布任务时作判定依据默认值）
             var tip=el('title',{});
@@ -548,6 +564,7 @@
           }
         });
         document.getElementById('zoomInfo').textContent=Math.round(zoomLevel*100)+'%';
+        refreshLegend();
       }
 
       // Assign IDs
@@ -921,6 +938,7 @@
       ];
       // 导图节点标签
       function trNodeTag(n){
+        if(TR_HIDE)return null;   // 隐藏实训资源：节点不再生成「实训 N」角标
         if(n.type==='skill')return trSkillTag(n.name);
         if(n.type==='course')return trCourseTag(n.name);
         return null;
@@ -1248,6 +1266,8 @@
         }
       });
       trUpdateBadge();
+      // 实训资源整体隐藏：顶部入口不显示（节点角标在 renderTree 内按开关跳过）
+      if(TR_HIDE){var trBtn=document.getElementById('trResourceBtn');if(trBtn)trBtn.style.display='none';}
       renderTree();
     </script>
   </body>

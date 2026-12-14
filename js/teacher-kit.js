@@ -252,6 +252,78 @@
       st.evidence.push({ id: uid('E'), student: s.student, sid: x.sid, grade: x.grade, tid: c.id, planId: c.planId, subAt: s.at, by: st.teacher, at: s.teacher.at });
     });
   }
+  /* v28 演示数据对齐：能力靠技能支撑，学生需对核心岗位主要能力的「直接支撑技能」有评价，
+     能力达成率才合理。给林同学补一批技能评价证据（挂已有课次，幂等）。
+     判定仍按「知识点都掌握 或 技能判定达成」——这里补的是技能达成那一半条件。 */
+  var ASSESS_ALIGN = [
+    { sid: 'K5c2684c7eb', grade: '合格' }, { sid: 'K686469b824', grade: '合格' },
+    { sid: 'Kb5b0960816', grade: '合格' }, { sid: 'Kc33e7f99f2', grade: '合格' },
+    { sid: 'K19c7bc0713', grade: '合格' }, { sid: 'Kfccbd37b1e', grade: '合格' },
+    { sid: 'K3ac9eced41', grade: '合格' }, { sid: 'K2202f14e1a', grade: '合格' },
+    { sid: 'Kad5881e015', grade: '合格' }, { sid: 'K60f3e5285e', grade: '合格' },
+    { sid: 'K127f665c3c', grade: '合格' }, { sid: 'K0827d2d360', grade: '需改进' }
+  ];
+  function seedAssessAlign(st) {
+    if (!st || !st.evidence) return false;
+    var who = '林同学', c = (st.courses || []).find(function (x) { return x.id === 'CRS3'; });
+    var tid = c ? c.id : 'CRS3', planId = c ? c.planId : 'CP1', ch = false;
+    ASSESS_ALIGN.forEach(function (x, i) {
+      if (st.evidence.some(function (e) { return e.student === who && e.sid === x.sid; })) return;
+      var at = daysAgo(2 + (i % 4), 21, 30 + i);
+      st.evidence.push({ id: uid('E'), student: who, sid: x.sid, grade: x.grade, tid: tid, planId: planId, subAt: at, by: st.teacher, at: at });
+      ch = true;
+    });
+    return ch;
+  }
+  /* v29 演示「拓展收获」：给林同学补 体系内拓展技能 + 自定义技能/知识点 的达成数据（幂等）。
+     ① 体系内拓展技能：把已达成的「顾问式销售与异议处理」标进 CRS10 任务 skillExt
+     ② 自定义技能/知识点：注册进 customNodes，并补技能达成证据、知识点掌握标注 */
+  var EXT_GAIN_DEMO = { sid: 'K0e5419532e', csName: '研学安全应急预案制定', ckName: '研学旅行安全管理规范' };
+  function seedExtGainDemo(st) {
+    if (!st || !st.evidence) return false;
+    var who = '林同学', ch = false, d = EXT_GAIN_DEMO;
+    var c10 = (st.courses || []).find(function (x) { return x.id === 'CRS10'; });
+    var c3 = (st.courses || []).find(function (x) { return x.id === 'CRS3'; });
+    // ① 体系内拓展技能：CRS10 所有发布任务的 skillExt 加上已达成的顾问式销售技能
+    pubsOf(c10).forEach(function (p) {
+      if (!p.task) return;
+      p.task.skillExt = p.task.skillExt || [];
+      if (p.task.skillExt.indexOf(d.sid) < 0) { p.task.skillExt.push(d.sid); ch = true; }
+    });
+    // ② 自定义技能 + 知识点注册
+    var cn = st.customNodes = st.customNodes || { skill: {}, kp: {} };
+    cn.skill = cn.skill || {}; cn.kp = cn.kp || {};
+    var csId, ckId;
+    Object.keys(cn.skill).some(function (id) { if (cn.skill[id].name === d.csName) { csId = id; return true; } });
+    Object.keys(cn.kp).some(function (id) { if (cn.kp[id].name === d.ckName) { ckId = id; return true; } });
+    if (!csId) { csId = uid('CUS'); cn.skill[csId] = { name: d.csName, desc: '研学活动中的安全预案制定与应急处置（老师自定义）' }; ch = true; }
+    if (!ckId) { ckId = uid('CUK'); cn.kp[ckId] = { name: d.ckName, type: '方法', core: '研学旅行安全管理的要求与规范（老师自定义）' }; ch = true; }
+    registerCustomNodes(st);
+    // 自定义技能达成证据
+    if (!st.evidence.some(function (e) { return e.student === who && e.sid === csId; })) {
+      var at = daysAgo(2, 21, 55);
+      st.evidence.push({ id: uid('E'), student: who, sid: csId, grade: '合格', tid: 'CRS10', planId: 'CP4', subAt: at, by: st.teacher, at: at });
+      ch = true;
+    }
+    // 知识点掌握：自定义 + 体系内拓展，都加到 CRS10 的 kpSnap，并在林同学的已评分提交里标 ok
+    // （CRS10 林同学有 teacher 评价；CRS3 那条只有「已提交」无评价，不能用）
+    var extKpId = 'Pa4943e91e5', extKpName = '全国旅游地理与交通网络';   // 一个体系内拓展知识点
+    function addKps(t) {
+      if (!t) return;
+      var snap = t.kpSnap = t.kpSnap || [];
+      if (!snap.some(function (k) { return k.id === ckId; })) { snap.push({ id: ckId, name: d.ckName, type: '方法', core: cn.kp[ckId].core, custom: 1 }); ch = true; }
+      if (!snap.some(function (k) { return k.id === extKpId; })) { snap.push({ id: extKpId, name: extKpName, type: '概念', ext: 1, core: '全国主要旅游城市分布与交通干线网络' }); ch = true; }
+    }
+    pubsOf(c10).forEach(function (p) { addKps(p.task); });
+    addKps(c10 && c10.publish && c10.publish.task);   // kpView 读 publish 镜像，需同步
+    var sb = ((c10 && c10.submissions) || []).find(function (x) { return x.student === who && x.teacher; });
+    if (sb) {
+      sb.teacher.kpMarks = sb.teacher.kpMarks || {};
+      if (sb.teacher.kpMarks[ckId] == null) { sb.teacher.kpMarks[ckId] = 'ok'; ch = true; }
+      if (sb.teacher.kpMarks[extKpId] == null) { sb.teacher.kpMarks[extKpId] = 'ok'; ch = true; }
+    }
+    return ch;
+  }
 
   // 演示「一个课次发布多次任务」：给「客户咨询与接待」追加第二次发布（学生端按课次分组、卡内逐条列出）
   function seedSecondPub(st) {
@@ -475,7 +547,7 @@
       c.feedbacks.push({ student: '王思琪', at: daysAgo(9, 18, 5), scores: { '讲授内容': 4, '教学方式': 4, '互动体验': 3, '学习收获': 4 }, text: '应急案例很实用，想再练一次。', read: true });
     }
   }
-  var DATA_V = 27;   // 当前演示数据版本（load 迁移链的终点）
+  var DATA_V = 29;   // 当前演示数据版本（load 迁移链的终点）
   function load() {
     // 演示数据去重：清掉 seed 误生成的「同老师/同班同时间」排课空壳（含其 slot），保证课表不再出现冲突课次；幂等
     // 技能级评价归一为两档（合格=达成/需改进=未达成）：存量 items/evidence 里的「优秀」改「合格」，任务整体 grade 三档不动；幂等
@@ -490,9 +562,9 @@
     }
     function finish(s) {
       registerCustomNodes(s);
-      var c = seedDisabledConflict(s), a = seedAuditReqs(s), d = dedupeLessonConflicts(s), n = normSkillGrades(s), p = seedSecondPub(s);
+      var c = seedDisabledConflict(s), a = seedAuditReqs(s), d = dedupeLessonConflicts(s), n = normSkillGrades(s), p = seedSecondPub(s), sa = seedAssessAlign(s), eg = seedExtGainDemo(s);
       var bump = (s.v || 0) < DATA_V; if (bump) s.v = DATA_V;
-      if (c || a || d || n || p || bump) save(s);
+      if (c || a || d || n || p || sa || eg || bump) save(s);
       return s;
     }
     try {
@@ -503,7 +575,9 @@
         migratePubs(st); seedKpSnap(st); seedKpMarks(st); seedExtEvals(st); seedExtSkills(st); seedFbDemo(st); fillResKpIds(st);
         st.v = 23; save(st); return finish(st);
       };
-      if (s && s.v === 27) { Object.keys(s.gks || {}).forEach(function (k) { registerGks(s.gks[k]); }); return finish(s); }   // 已是最新版：直接用，切勿走到下面重置演示数据
+      if (s && s.v === 29) { Object.keys(s.gks || {}).forEach(function (k) { registerGks(s.gks[k]); }); return finish(s); }   // 已是最新版：直接用，切勿走到下面重置演示数据
+      if (s && s.v === 28) { Object.keys(s.gks || {}).forEach(function (k) { registerGks(s.gks[k]); }); s.v = 29; save(s); return finish(s); }   // v29：拓展收获演示数据
+      if (s && s.v === 27) { Object.keys(s.gks || {}).forEach(function (k) { registerGks(s.gks[k]); }); s.v = 28; save(s); return finish(s); }   // v28：能力-技能评价数据对齐
       if (s && s.v === 26) { Object.keys(s.gks || {}).forEach(function (k) { registerGks(s.gks[k]); }); seedSecondPub(s); s.v = 27; save(s); return finish(s); }   // v27：演示一课次多次发布
       if (s && s.v === 25) { Object.keys(s.gks || {}).forEach(function (k) { registerGks(s.gks[k]); }); seedResGrowthAlign(s); s.v = 26; save(s); return finish(s); }   // v26：补齐漏记的备课成长值，保证「生成资源数 = 备课成长值」
       if (s && s.v === 24) { Object.keys(s.gks || {}).forEach(function (k) { registerGks(s.gks[k]); }); seedAuditReqs(s); s.v = 25; save(s); return finish(s); }   // v25：演示「老师自建课次与教务排课冲突 → 课次审核」

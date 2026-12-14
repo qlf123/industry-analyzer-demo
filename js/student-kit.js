@@ -63,7 +63,7 @@
       if (fb && !fb.overall) fb = Object.assign({ overall: Math.round((fb.scores['讲授内容'] + fb.scores['教学方式'] + fb.scores['互动体验'] + fb.scores['学习收获']) / 4), tags: [] }, fb);
       return { id: c.id, courseId: c.id, pubId: p.id, course: c.name, plan: pl ? pl.course : '', major: c.major, teacher: (pl && pl.teacher) || S.teacher || '老师', publishAt: p.at,
         due: (p.task && p.task.on) ? p.task.due : '', status: st,
-        task: (p.task && p.task.on) ? { name: p.task.name, desc: p.task.desc, modes: p.task.modes, criteria: p.task.criteria || [], skillIds: p.task.skillIds || [], kpIds: p.task.kpIds || [], kpSnap: p.task.kpSnap || null, kpCrit: p.task.kpCrit || null, aiReq: p.task.aiReq || '' } : null,
+        task: (p.task && p.task.on) ? { name: p.task.name, desc: p.task.desc, modes: p.task.modes, criteria: p.task.criteria || [], skillIds: p.task.skillIds || [], skillExt: p.task.skillExt || [], kpIds: p.task.kpIds || [], kpSnap: p.task.kpSnap || null, kpCrit: p.task.kpCrit || null, aiReq: p.task.aiReq || '' } : null,
         files: filesOf(p), submissions: subs,
         evalSeen: !sub || sub.evalSeen !== false, feedbackOn: !!p.feedback, feedback: fb || null };
     }

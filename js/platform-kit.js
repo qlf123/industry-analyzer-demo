@@ -10,8 +10,43 @@
   'use strict';
 
   var KEY = 'platform.v1';
-  var VERSION = 5;
+  var VERSION = 7;
   var INITIAL_PASSWORD = '123456';
+
+  /* 学生提交作业上传限制：单文件上限(MB) + 最多数量；部分类型另有单个时长上限。
+   * duration 描述该类型是否有时长限制、字段名与单位（视频=分钟，语音=秒）。
+   * 按院校维度配置，平台端统一下发；学生端四类文件均从此读取提示文案。
+   * 视频暂不开放上传入口，时长配置先预留；语音入口已开放，提示文案读取时长。 */
+  var UPLOAD_LIMIT_DEFS = [
+    { key: 'video', label: '视频', accept: 'video/*', exts: 'MP4 / MOV / AVI / MKV', multi: false, duration: { key: 'maxMinutes', unit: '分钟' } },
+    { key: 'image', label: '图片', accept: 'image/png,image/jpeg,image/gif', exts: 'JPG / PNG / GIF', multi: true },
+    { key: 'audio', label: '语音', accept: 'audio/*', exts: 'MP3 / WAV / WebM / OGG / M4A', multi: false, duration: { key: 'maxSeconds', unit: '秒' } },
+    { key: 'doc', label: '文档', accept: '.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx', exts: 'PDF / Word / PPT / Excel', multi: false }
+  ];
+  function defaultUploadLimits() {
+    return {
+      video: { maxMB: 200, maxCount: 1, maxMinutes: 10 },
+      image: { maxMB: 10, maxCount: 20 },
+      audio: { maxMB: 50, maxCount: 1, maxSeconds: 60 },
+      doc:   { maxMB: 50, maxCount: 1 }
+    };
+  }
+  function normalizeUploadLimits(u) {
+    var d = defaultUploadLimits(), out = {};
+    UPLOAD_LIMIT_DEFS.forEach(function (def) {
+      var src = u && u[def.key] || {};
+      var mb = Number(src.maxMB), ct = Number(src.maxCount);
+      out[def.key] = {
+        maxMB: (isFinite(mb) && mb > 0) ? Math.round(mb) : d[def.key].maxMB,
+        maxCount: (isFinite(ct) && ct > 0) ? Math.round(ct) : d[def.key].maxCount
+      };
+      if (def.duration) {
+        var dv = Number(src[def.duration.key]);
+        out[def.key][def.duration.key] = (isFinite(dv) && dv > 0) ? Math.round(dv) : d[def.key][def.duration.key];
+      }
+    });
+    return out;
+  }
 
   /* 院校功能模块：key 与 common.js 菜单项的 feature 标记一一对应 */
   var FEATURE_DEFS = [
@@ -30,6 +65,21 @@
     var out = defaultFeatures();
     Object.keys(out).forEach(function (k) { if (f && f[k] === false) out[k] = false; });
     return out;
+  }
+
+  /* 平台默认配置：新建院校时套用的基线（模块开关 / AI 配额 / 上传限制）。
+   * 只影响新建院校，不改动已建院校的各自配置。读取时兜底，存量无该字段也能用。 */
+  function defaultPlatformConfig() {
+    return { features: defaultFeatures(), aiQuota: 100, uploadLimits: defaultUploadLimits() };
+  }
+  function normalizePlatformConfig(d) {
+    var base = defaultPlatformConfig();
+    var q = Number(d && d.aiQuota);
+    return {
+      features: normalizeFeatures(d && d.features),
+      aiQuota: isFinite(q) && q >= 0 ? Math.round(q) : base.aiQuota,
+      uploadLimits: normalizeUploadLimits(d && d.uploadLimits)
+    };
   }
 
   /* ── 图谱模板：平台维护公共 / 行业模板，院校后续按模板引用（本期仅平台侧） ──
@@ -310,7 +360,8 @@
         snapshot: { active7: 36 }
       }],
       audits: [],
-      graphTemplates: seedTemplates()
+      graphTemplates: seedTemplates(),
+      defaults: defaultPlatformConfig()
     };
     addDemoSchools(s);
     return s;
@@ -338,6 +389,10 @@
       s.schools.forEach(ensureAccounts);
       // v4 → v5：补平台图谱模板库（不重置存量院校）
       if (!Array.isArray(s.graphTemplates)) s.graphTemplates = seedTemplates();
+      // v5 → v6：给所有院校补上传限制配置（不覆盖已有值）
+      s.schools.forEach(function (x) { x.uploadLimits = normalizeUploadLimits(x.uploadLimits); });
+      // v6 → v7：补平台默认配置（新建院校套用的基线），不改动已建院校
+      if (!s.defaults) s.defaults = defaultPlatformConfig();
       s.v = VERSION;
       save(s);
     }
@@ -345,6 +400,7 @@
     s.schools.forEach(ensureAccounts);
     if (!Array.isArray(s.audits)) s.audits = [];
     if (!Array.isArray(s.graphTemplates)) s.graphTemplates = seedTemplates();
+    if (!s.defaults) s.defaults = defaultPlatformConfig();
     return s;
   }
 
@@ -403,8 +459,9 @@
       admin: hasAdmin ? firstAcct : null, // 兼容旧展示
       lastActiveAt: '',
       demo: false,
-      features: defaultFeatures(),
-      aiQuota: 100
+      features: normalizeFeatures(s.defaults && s.defaults.features),
+      aiQuota: normalizePlatformConfig(s.defaults).aiQuota,
+      uploadLimits: normalizeUploadLimits(s.defaults && s.defaults.uploadLimits)
     };
     s.schools.push(school);
     audit(s, actor, '创建院校', school.name, '编码 ' + school.code + (school.admin && school.admin.name ? '；管理员 ' + school.admin.name : '；未开通管理员'));
@@ -606,12 +663,32 @@
   function quotaOf(school) {
     return school && school.aiQuota != null ? Number(school.aiQuota) : 0;
   }
+  function uploadLimitsOf(school) {
+    return normalizeUploadLimits(school && school.uploadLimits);
+  }
+  function platformDefaults() {
+    return normalizePlatformConfig(state().defaults);
+  }
+  function updatePlatformDefaults(patch, actor) {
+    var s = state();
+    var next = normalizePlatformConfig({
+      features: Object.assign({}, s.defaults && s.defaults.features, patch.features || {}),
+      aiQuota: patch.aiQuota != null ? patch.aiQuota : (s.defaults && s.defaults.aiQuota),
+      uploadLimits: patch.uploadLimits || (s.defaults && s.defaults.uploadLimits)
+    });
+    s.defaults = next;
+    var on = FEATURE_DEFS.filter(function (x) { return next.features[x.key]; }).map(function (x) { return x.name; }).join('、');
+    audit(s, actor, '更新平台默认配置', '平台默认值', '默认开通：' + (on || '无') + '；默认 AI 配额 ' + next.aiQuota + '（仅影响新建院校）');
+    save(s);
+    return next;
+  }
   function updateFeatures(id, patch, actor) {
     var s = state();
     var school = s.schools.find(function (x) { return x.id === id; });
     if (!school) return null;
     school.features = normalizeFeatures(Object.assign({}, school.features, patch.features || {}));
     if (patch.aiQuota != null) school.aiQuota = Math.max(0, Math.round(Number(patch.aiQuota) || 0));
+    if (patch.uploadLimits) school.uploadLimits = normalizeUploadLimits(patch.uploadLimits);
     var on = FEATURE_DEFS.filter(function (x) { return school.features[x.key]; }).map(function (x) { return x.name; }).join('、');
     audit(s, actor, '更新功能与配额', school.name, '已开通：' + (on || '无') + '；AI 配额 ' + school.aiQuota);
     save(s);
@@ -867,6 +944,8 @@
     KEY: KEY,
     INITIAL_PASSWORD: INITIAL_PASSWORD,
     FEATURE_DEFS: FEATURE_DEFS,
+    UPLOAD_LIMIT_DEFS: UPLOAD_LIMIT_DEFS,
+    defaultUploadLimits: defaultUploadLimits,
     TEMPLATE_INDUSTRIES: TEMPLATE_INDUSTRIES,
     TEMPLATE_SCOPES: TEMPLATE_SCOPES,
     TEMPLATE_STATUSES: TEMPLATE_STATUSES,
@@ -888,6 +967,9 @@
     resetAccountPassword: resetAccountPassword,
     featuresOf: featuresOf,
     quotaOf: quotaOf,
+    uploadLimitsOf: uploadLimitsOf,
+    platformDefaults: platformDefaults,
+    updatePlatformDefaults: updatePlatformDefaults,
     updateFeatures: updateFeatures,
     log: log,
     templates: templates,
