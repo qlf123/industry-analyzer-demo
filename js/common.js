@@ -160,9 +160,12 @@
       groups: [
         { label: '', items: [
           { key: 'tasks', label: '我的任务', icon: '▤', href: 'student-tasks.html' },
-          { key: 'assess', label: '能力测评', icon: '◈', href: 'student-assess.html' },
-          { key: 'assess-a', label: '能力测评A', icon: '◈', href: 'student-assess-a.html' },
-          { key: 'assess-b', label: '能力测评B', icon: '◈', href: 'student-assess-b.html' },
+          { key: 'messages', label: '消息中心', icon: '◈', href: 'student-messages.html' },
+          { key: 'schedule', label: '我的课表', icon: '▤', href: 'student-schedule.html' },
+          { key: 'resources', label: '我的学习资源', icon: '▤', href: 'student-resources.html' },
+          { key: 'assess', label: '能力测评', icon: '◈', href: 'student-assess.html', hidden: true },
+          { key: 'assess-a', label: '能力测评A', icon: '◈', href: 'student-assess-a.html', hidden: true },
+          { key: 'assess-b', label: '能力测评B', icon: '◈', href: 'student-assess-b.html', hidden: true },
           { key: 'growth', label: '学生成长中心', icon: '▤', href: 'student-growth.html' },
           { key: 'mine', label: '我的信息', icon: '▤', href: 'student.html' }
         ] }

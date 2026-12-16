@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>消息中心</title>
+<link rel="stylesheet" href="css/common.css">
+<link rel="stylesheet" href="css/teacher.css">
+<style>
+.crumb{font-size:12px;color:var(--muted);margin-bottom:10px}
+.crumb a{color:var(--brand-ink);text-decoration:none}
+.hd{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.hd h2{font-size:17px;margin:0}
+.hd .sp{flex:1}
+.badge{display:inline-block;font-size:11px;padding:1px 8px;border-radius:11px;background:var(--brand);color:#fff;font-weight:600}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.filters button{font:inherit;font-size:12.5px;border:1px solid var(--rule);background:var(--card);color:var(--ink-2);border-radius:8px;padding:5px 13px;cursor:pointer}
+.filters button.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+.msg{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--rule);border-radius:11px;background:var(--card);padding:12px 14px;margin-bottom:9px;cursor:pointer;transition:border-color .15s}
+.msg:hover{border-color:var(--brand)}
+.msg.unread{border-left:3px solid var(--brand);background:linear-gradient(90deg,var(--brand-soft),var(--card) 140px)}
+.msg .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:17px;flex:none;color:#fff}
+.msg .ic.return{background:#f59e0b}.msg .ic.eval{background:#10b981}.msg .ic.due{background:#ef4444}.msg .ic.fb{background:#6366f1}
+.msg .ct{flex:1;min-width:0}
+.msg .t1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.msg .t1 b{font-size:13.5px}
+.msg .t1 .dot{width:7px;height:7px;border-radius:50%;background:var(--brand);flex:none}
+.msg .t1 .tm{margin-left:auto;font-size:11px;color:var(--muted)}
+.msg .t2{font-size:12.5px;color:var(--ink-2);margin-top:4px;line-height:1.6}
+.msg .t3{font-size:11.5px;color:var(--muted);margin-top:3px}
+.empty2{padding:42px 16px;text-align:center;color:var(--muted);font-size:13px;line-height:1.8}
+@media(max-width:720px){.hd h2{font-size:15px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="lnav" id="lnav"></aside>
+  <div class="panel"><div class="body" id="body"></div></div>
+</div>
+<script src="js/mock-data.js?v=4"></script>
+<script src="js/permission.js"></script>
+<script src="js/common.js?v=24"></script>
+<script src="js/assess-data.js"></script>
+<script src="js/teacher-kit.js?v=32"></script>
+<script src="js/student-kit.js?v=6"></script>
+<script src="js/proto-notes.js"></script>
+<script>
+(function () {
+  'use strict';
+  var esc = TK.esc, S = SK.view(), who = S.name;
+  var KEY = 'stuMsgRead.v1';
+  var read = {}; try { read = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+  var filter = 'all';
+
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(read)); } catch (e) {} }
+  function mark(id) { if (!read[id]) { read[id] = 1; save(); } }
+
+  // 从学生的任务/提交/反馈派生消息
+  function build() {
+    var out = [];
+    S.tasks.forEach(function (t) {
+      var course = t.course || '', plan = t.plan || '';
+      (t.pubs || []).forEach(function (p, pi) {
+        if (!p.task && !(p.submissions || []).length) return;
+        var taskName = (p.task && p.task.name) || '任务';
+        // SK.view() 的 submissions 已是本人视角（attempt 对象，无 student 字段），直接用
+        var subs = p.submissions || [];
+        var last = subs[subs.length - 1];
+        var href = UI.link('student-tasks.html') + '&open=' + t.id;
+        // 退回修改（submissions 里评价已被转成 returned / eval 两个字段）
+        if (last && last.returned) {
+          out.push({ id: 'ret|' + t.id + '|' + p.pubId, kind: 'return', icon: '↩', title: '作业被退回：' + taskName,
+            text: '老师退回了「' + taskName + '」，请修改后重新提交。' + (last.returned.reason ? '老师留言：' + last.returned.reason : ''),
+            meta: course + ' · ' + plan, at: last.returned.at || last.at || '', href: href });
+        }
+        // 新评价（老师确认通过后才有 eval）
+        if (last && last.eval) {
+          out.push({ id: 'evl|' + t.id + '|' + p.pubId, kind: 'eval', icon: '✓', title: '作业已评价：' + taskName,
+            text: '老师已评价「' + taskName + '」，等级 ' + (last.eval.grade || '—') + (last.eval.comment ? '，评语：' + last.eval.comment : '') + '。',
+            meta: course + ' · ' + plan, at: last.eval.at || last.at || '', href: href });
+        }
+      });
+      // 课程反馈：已反馈即一条"反馈已收到"回执（教师回复能力待开放）
+      if (t.feedbackOn && t.feedback) {
+        out.push({ id: 'fbk|' + t.id, kind: 'fb', icon: '✎', title: '课程反馈已提交：' + (t.course || '课程'),
+          text: '你对「' + (t.course || '课程') + '」的课程反馈已提交。' + (t.feedback.read ? '老师已查看。' : '老师还未查看。'),
+          meta: t.course || '', at: t.feedback.at || '', href: UI.link('student-tasks.html') + '&open=' + t.id + '&tab=feedback' });
+      }
+      // 催交：待提交且已过截止
+      (t.pubs || []).forEach(function (p) {
+        if (!p.task || !p.task.due || p.status !== '待提交') return;
+        var d = new Date(p.task.due.replace(/-/g, '/'));
+        if (isNaN(d.getTime()) || d.getTime() > Date.now()) return;
+        out.push({ id: 'due|' + t.id + '|' + p.pubId, kind: 'due', icon: '!', title: '任务已过截止：' + (p.task.name || '任务'),
+          text: '「' + (p.task.name || '任务') + '」截止时间为 ' + p.task.due + '，你还没有提交，请尽快补交。',
+          meta: (t.course || '') + ' · ' + (t.plan || ''), at: p.task.due + ' 23:59', href: UI.link('student-tasks.html') + '&open=' + t.id });
+      });
+    });
+    out.sort(function (a, b) { return (a.at < b.at ? 1 : a.at > b.at ? -1 : 0); });
+    return out;
+  }
+  var MSGS = build();
+
+  function counts() {
+    var c = { all: MSGS.length, unread: 0, return: 0, eval: 0, due: 0, fb: 0 };
+    MSGS.forEach(function (m) { c[m.kind]++; if (!read[m.id]) c.unread++; });
+    return c;
+  }
+  function render() {
+    var c = counts();
+    var fs = [['all', '全部 ' + c.all], ['unread', '未读 ' + c.unread], ['return', '退回 ' + c.return], ['eval', '评价 ' + c.eval], ['due', '催交 ' + c.due], ['fb', '反馈 ' + c.fb]];
+    var h = '<div class="crumb"><a href="' + UI.link('student.html') + '">学生端</a> / 消息中心</div>' +
+      '<div class="hd"><h2>消息中心</h2>' + (c.unread ? '<span class="badge">' + c.unread + ' 条未读</span>' : '') + '<span class="sp"></span></div>' +
+      '<div class="filters">' + fs.map(function (f) { return '<button data-f="' + f[0] + '" class="' + (filter === f[0] ? 'on' : '') + '">' + f[1] + '</button>'; }).join('') + '</div>';
+    var list = MSGS.filter(function (m) { return filter === 'all' || (filter === 'unread' ? !read[m.id] : m.kind === filter); });
+    if (!list.length) h += '<div class="card"><div class="empty2">暂无消息。老师评价作业、退回修改、发课程反馈后，消息会出现在这里。</div></div>';
+    list.forEach(function (m) {
+      var unread = !read[m.id];
+      h += '<div class="msg' + (unread ? ' unread' : '') + '" data-msg="' + esc(m.id) + '" data-href="' + esc(m.href) + '">' +
+        '<span class="ic ' + m.kind + '">' + m.icon + '</span><div class="ct">' +
+        '<div class="t1">' + (unread ? '<span class="dot"></span>' : '') + '<b>' + esc(m.title) + '</b><span class="tm">' + esc(m.at || '') + '</span></div>' +
+        '<div class="t2">' + esc(m.text) + '</div><div class="t3">' + esc(m.meta) + '</div></div></div>';
+    });
+    document.getElementById('body').innerHTML = h;
+  }
+  document.getElementById('body').addEventListener('click', function (e) {
+    var f = e.target.closest('[data-f]');
+    if (f) { filter = f.getAttribute('data-f'); render(); return; }
+    var m = e.target.closest('[data-msg]');
+    if (m) { mark(m.getAttribute('data-msg')); var href = m.getAttribute('data-href'); if (href) location.href = href; else render(); }
+  });
+  render();
+  UI.boot({ portal: 'student', active: 'messages' });
+})();
+</script>
+</body>
+</html>

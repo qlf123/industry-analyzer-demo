@@ -39,6 +39,16 @@
       note: '任务列表处于设计阶段：任务分组、状态与置顶/重命名等操作口径待定，当前仅示意位置与信息密度。'
     },
     {
+      page: 'workbench.html', portal: '教师端', module: '工作台 · 备课主题推荐', target: '#wbScHd', where: 'append', kind: 'rule',
+      title: '推荐的 3 个备课主题从哪里来', open: 'workbench.html?u=ACC-LI&pn=1',
+      items: [
+        '来源是本节课所属课程的知识体系：把这门课下的任务作为候选，一个任务对应一节课的主题，共推荐 3 个。',
+        '排序：没备过课的任务按课程里的任务顺序排前面，备过的排后面补位，取前 3 个；不足 3 个时只推荐这门课实际有的任务。',
+        '「已备过」的记录：老师在这里为某个任务生成过资源，生成一次记一次，下次同课程进入不再优先推荐。',
+        '课程没有关联知识体系时，先按老师的输入去知识体系里匹配相关任务，用匹配到的任务来推荐；实在匹配不到，才请老师自己输入备课主题。'
+      ]
+    },
+    {
       page: 'teacher-growth.html', portal: '教师端', module: '教师成长中心 · 成长值概览', target: '.big .k', where: 'append', kind: 'rule',
       title: '成长星计算口径', prd: 'PRD 成长值规则（章节待补）', open: 'teacher-growth.html?u=ACC-HE&pn=1',
       items: [
@@ -526,6 +536,71 @@
         '评价进度类指标（已评价人次 / 评价完成率）已从本页去掉，评价进度看课程达成页或数据概览的漏斗。',
         '列表只含产生过课堂评价的教师，从未评价的教师不补 0 行；需要「0 评价教师」提醒时另做。'
       ]
+    },
+    /* 能力测评B（2026-12-15）：学生端岗位能力测评 */
+    {
+      page: 'student-assess-b.html', portal: '学生端', module: '能力测评B · 评价模式', target: '.mode-tabs',
+      status: 'done', prio: 'P0', open: 'student-assess-b.html?u=ACC-STU&pn=1',
+      note: '「老师评价」是默认口径：只按老师确认过的技能评价换算能力等级，学生自评不参与；「我的自评（参考）」是本人在 L0–L3 里自评，只存本地、仅作参考，不写回老师评价，也不影响顶部统计和岗位卡片。'
+    },
+    {
+      page: 'student-assess-b.html', portal: '学生端', module: '能力测评B · 顶部四格', target: '.sa-stats', kind: 'rule',
+      title: '顶部四格怎么算', prd: 'PRD 能力测评（章节待补）', open: 'student-assess-b.html?u=ACC-STU&pn=1',
+      items: [
+        '能力项 = 本专业全部对口岗位（导游 / 旅游团队领队 / 景区讲解员 / 旅游计调）要求的能力项去重后的总数，当前演示数据为 21 项。',
+        '有老师评价 / 已自评 = 其中已经能得出等级的能力项数量；已达标 = 等级不低于该能力项在岗位要求里的目标等级。',
+        '达成率 = 已达标 ÷ 全部能力项，四舍五入取整；切换岗位、切换评价模式都会重算，但顶部始终是全部对口岗位的总口径，不随 02 区所选岗位收窄。'
+      ]
+    },
+    {
+      page: 'student-assess-b.html', portal: '学生端', module: '能力测评B · 岗位卡片', target: '#sa-steps', kind: 'rule',
+      title: '岗位卡片怎么算', open: 'student-assess-b.html?u=ACC-STU&pn=1',
+      items: [
+        '每张卡显示「已达标 N / M 项能力」：M = 该岗位要求的能力项数，N = 其中当前等级达到岗位要求的数量；进度条长度 = N / M。',
+        '老师评价模式按老师确认的技能评价判定，我的自评模式按本人自评判定；同一项能力只评一次、各岗位共用，所以切岗位不会丢评价。',
+        '点击卡片只切换 02 区的能力清单与右侧图谱，不改变顶部四格的口径。'
+      ]
+    },
+    {
+      page: 'student-assess-b.html', portal: '学生端', module: '能力测评B · 能力项与支撑技能', target: '#sa-self', where: 'append', kind: 'rule',
+      title: '能力等级怎么来、还差几项技能', prd: 'PRD 能力测评（章节待补）', open: 'student-assess-b.html?u=ACC-STU&pn=1',
+      items: [
+        '能力等级只看支撑技能：老师评价模式下，直接支撑技能达标后按其映射等级换算，取已达标里最高的一个；某项能力只有部分支撑技能时，必须全部达标才换算，取这些技能映射等级里最低的。',
+        '技能达标 ≠ 能力达标：换算出的等级低于岗位要求时，能力仍显示「未达标」，卡片上同时给「当前 Lx / 目标 Ly」两枚等级。',
+        '「还差 N 项技能」= 这项能力的全部支撑技能中，还没有老师评价或评价未通过的数量，与右侧建议卡首条数字一致。',
+        '支撑技能三态：已达标（绿）/ 未达标（红，老师评过但判为需改进）/ —（灰，还没有老师评价；课程未开课、任务未提交、已提交待评都归到这里，具体原因看悬停）。',
+        '自评模式不展示支撑技能区，只保留 L0–L3 自评按钮；同一项能力被多个岗位要求时，标题行右侧会直接列出其他岗位及其要求等级。'
+      ]
+    },
+    {
+      page: 'student-assess-b.html', portal: '学生端', module: '能力测评B · 右侧面板', target: '.side-tabs', where: 'append', kind: 'rule',
+      title: '右侧三个页签怎么读', prd: 'PRD 能力测评（章节待补）', open: 'student-assess-b.html?u=ACC-STU&pn=1',
+      items: [
+        '能力图谱：按当前岗位要求的能力项画雷达图，实线为当前等级、虚线为目标等级；该岗位要求少于 3 项时不画图，改给文字提示。',
+        '结论与建议：先给达标汇总与相对强项；已有等级但未达标的能力出详细建议卡（目标水平 / 支撑技能 / 学习建议 / 需补学知识点 / 学习资源），暂无等级的能力用同一套卡放在「待补齐」下，卡内首条就是「还差 N 项技能」。',
+        '建议卡里「去哪里补」按优先级给：本学期有可提交任务 → 直接给任务入口；课程已开但没有任务 → 只给本学期在学课次；课程未开课 → 只给相关课程与知识点自学，不给虚假的任务入口。',
+        '拓展收获：老师下发任务里关联的、但不属于课程标准体系的技能与知识点，只作展示，不参与能力达标计算。'
+      ]
+    },
+    {
+      page: 'student-tasks.html', portal: '学生端', module: '我的任务', target: '.tk-h h2', where: 'append',
+      status: 'design', prio: 'P1', open: 'student-tasks.html?u=ACC-STU&pn=1',
+      note: '整个模块处于设计阶段：任务列表的分组、状态与操作口径仅示意，多次发布展开、提交与评价结果的展示方式待 PRD 评审后确定，暂不进入开发排期。'
+    },
+    {
+      page: 'student-schedule.html', portal: '学生端', module: '我的课表', target: '.crumb', where: 'append',
+      status: 'design', prio: 'P1', open: 'student-schedule.html?u=ACC-STU&pn=1',
+      note: '整个模块处于设计阶段：按周、按节次展示本人课次仅为示意，课次数据来源、未发布课次是否可见、点击跳转口径待 PRD 评审后确定，暂不进入开发排期。'
+    },
+    {
+      page: 'student-resources.html', portal: '学生端', module: '我的学习资源', target: '.crumb', where: 'append',
+      status: 'design', prio: 'P1', open: 'student-resources.html?u=ACC-STU&pn=1',
+      note: '整个模块处于设计阶段：资源的汇总口径、已学/未学标记与筛选方式仅示意，与成长中心资源统计的关系待 PRD 评审后确定，暂不进入开发排期。'
+    },
+    {
+      page: 'student.html', portal: '学生端', module: '我的信息', target: '.pt-t', where: 'append',
+      status: 'design', prio: 'P1', open: 'student.html?u=ACC-STU&pn=1',
+      note: '整个模块处于设计阶段：本人信息与作业列表的字段、结构仅示意，可修改范围与信息口径待 PRD 评审后确定，暂不进入开发排期。'
     }
   ];
 

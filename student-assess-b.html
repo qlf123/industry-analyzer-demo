@@ -27,18 +27,18 @@
 .radar-leg i{display:inline-block;width:16px;height:9px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 
 /* 自评列表 */
-.abl-group{margin-bottom:14px}
-.abl-g-h{font-size:12px;color:var(--muted);font-weight:600;margin:0 0 6px;display:flex;align-items:center;gap:8px}
-.abl-g-h .cnt{font-family:var(--mono);font-size:10.5px;color:var(--muted)}
 .abl-item{border:1px solid var(--rule);border-radius:12px;background:var(--card);padding:12px 14px;margin-bottom:10px}
 .abl-top{display:flex;align-items:flex-start;gap:12px;justify-content:space-between;flex-wrap:wrap}
 .abl-name{flex:1 1 260px;min-width:0}
+.abl-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .abl-name b{font-size:13.5px;font-weight:600}
 .abl-name b .star{color:var(--brand);margin-right:4px}
-.abl-name .dm{display:block;font-size:11px;color:var(--muted);margin-top:2px}
-.abl-req{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;align-items:center}
+.abl-req{display:inline-flex;flex-wrap:wrap;gap:5px;margin:0;align-items:center}
 .abl-req .tgt{font-size:11px;font-family:var(--mono);font-weight:600;color:var(--brand-ink);background:var(--brand-soft);
   border-radius:6px;padding:2px 7px}
+.abl-req .tgt.cur{background:var(--brand);color:#fff}
+.abl-req .tgt.cur.none{background:var(--card-2);color:var(--muted);border:1px solid var(--rule);font-weight:500;font-family:var(--sans)}
+.abl-req .tgt.goal{background:var(--card-2);color:var(--ink-2);border:1px solid var(--rule)}
 .abl-req .pos{font-size:11px;color:var(--ink-2);background:var(--card-2);border:1px solid var(--rule);border-radius:6px;padding:2px 7px}
 .abl-act{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .self{display:inline-flex;gap:4px}
@@ -51,6 +51,7 @@
 .gap-pill.good{background:var(--good-bg);color:var(--good)}
 .gap-pill.crit{background:var(--crit-bg);color:var(--crit)}
 .gap-pill.wait{background:var(--card-2);color:var(--muted);border:1px solid var(--rule)}
+.gap-pill.partial{background:#fdf4e5;color:#b0781a;border:1px solid #f0ddb8}
 .abl-def{margin-top:10px;border-top:1px solid var(--rule-2);padding-top:10px}
 .abl-def .def-toggle{font-size:12px;color:var(--brand-ink);background:none;border:none;padding:0;cursor:pointer;font-family:inherit}
 .abl-def .def-toggle:hover{text-decoration:underline}
@@ -65,8 +66,6 @@
 .mode-tabs button{font:inherit;font-size:13px;padding:6px 16px;border:0;border-radius:7px;background:none;color:var(--ink-2);cursor:pointer}
 .mode-tabs button[aria-selected="true"]{background:var(--card);color:var(--brand-ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.06)}
 .mode-note{font-size:12px;color:var(--muted);margin:-4px 0 12px}
-.tch-basis{font-size:11.5px;color:var(--ink-2);text-align:left;max-width:240px;line-height:1.5}
-.tch-basis .tv{font-family:var(--mono);font-weight:600;color:var(--brand-ink);font-size:13px}
 .side-tabs{display:flex;gap:16px;border-bottom:1px solid var(--rule);margin:-2px 0 10px}
 .side-tabs button{font:inherit;font-size:13px;padding:6px 0 8px;border:0;background:none;color:var(--ink-2);border-bottom:2px solid transparent;cursor:pointer}
 .side-tabs button[aria-selected="true"]{color:var(--brand-ink);border-bottom-color:var(--brand);font-weight:600}
@@ -74,15 +73,13 @@
 .pos-step{font:inherit;text-align:left;border:1px solid var(--rule);background:var(--card);border-radius:10px;padding:8px 12px;cursor:pointer;min-width:150px}
 .pos-step .pn{display:block;font-size:13px;font-weight:600;color:var(--ink)}
 .pos-step .pp{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+.pos-step .pp b{font-family:var(--mono);font-weight:700;color:var(--brand-ink);font-size:12.5px}
 .pos-step .bar{display:block;height:4px;border-radius:3px;background:var(--rule-2);margin-top:6px;overflow:hidden}
 .pos-step .bar i{display:block;height:100%;background:var(--brand)}
 .pos-step[aria-current="true"]{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand) inset;background:var(--brand-soft)}
 .pos-step.done .pp{color:var(--good)}
-.pos-next{display:flex;align-items:center;gap:10px;justify-content:flex-end;margin:6px 0 20px;font-size:12.5px;color:var(--muted)}
-.tch{font-size:11.5px;margin-top:6px;color:var(--ink-2)}
-.tch .tv{font-family:var(--mono);font-weight:600;color:var(--good)}
-.tch .tn{color:var(--muted)}
-.shared{font-size:11px;color:var(--muted);margin-left:6px}
+.abl-share{font-size:11px;color:var(--muted);margin-top:5px}
+.shared{font-size:11px;color:var(--muted)}
 .pos-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
 .pos-chips button{font:inherit;font-size:12px;padding:3px 10px;border-radius:14px;border:1px solid var(--rule);background:var(--card);color:var(--ink-2);cursor:pointer}
 .pos-chips button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
@@ -111,36 +108,59 @@
 .skc{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:10px;background:var(--card-2);border:1px solid var(--rule);margin:2px 4px 2px 0}
 .skc.on{background:var(--good-bg);border-color:transparent;color:var(--good)}
 .sug-more{font:inherit;font-size:12.5px;color:var(--brand-ink);background:none;border:none;cursor:pointer;padding:4px 0}
+/* 建议区：需补学知识点（默认收起） */
+.kplearn{margin-top:8px;border-top:1px dashed var(--rule);padding-top:8px}
+.kplearn-toggle{font:inherit;font-size:12px;color:var(--brand-ink);background:none;border:0;padding:0;cursor:pointer}
+.kplearn-toggle .kx{color:var(--muted);margin-left:6px;font-size:11.5px}
+.kplearn-body{display:none;margin-top:6px}
+.kplearn.open .kplearn-body{display:block}
+.kplearn-row{display:flex;align-items:flex-start;gap:7px;font-size:11.5px;line-height:1.6;padding:2px 0;flex-wrap:wrap}
+.kplearn-row .kp-tag{flex:none;font-size:10.5px;padding:0 6px;border-radius:5px}
+.kplearn-row .kp-tag.miss{background:var(--crit-bg);color:var(--crit)}
+.kplearn-row .kp-tag.wait{background:var(--card-2);color:var(--muted);border:1px solid var(--rule)}
+.kplearn-row b{font-weight:600;color:var(--ink-2)}
+.kplearn-row em{font-style:normal;color:var(--muted);font-size:11px}
+/* 建议区：暂无等级的能力（待补齐） */
+.rest-h{font-size:12.5px;font-weight:700;margin:14px 0 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rest-h .n{font-size:11px;font-weight:400;color:var(--muted)}
 @media (max-width:720px){.adv-cols{grid-template-columns:1fr}}
 .empty-note{padding:30px 16px;text-align:center;color:var(--muted);font-size:13px;line-height:1.8}
 .empty-note b{color:var(--ink)}
-/* B方案：能力项下的任务依据（支撑技能/知识点 + 来自哪个任务） */
+/* B方案：能力项下的支撑技能（直接 / 部分分段罗列） */
 .evid{border-top:1px solid var(--rule-2);margin-top:10px;padding-top:9px}
-.evid .eh{font-size:11.5px;color:var(--muted);margin-bottom:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.evid .eh{font-size:11.5px;color:var(--muted);margin-bottom:3px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;cursor:pointer;user-select:none}
 .evid .eh b{font-weight:600;color:var(--ink-2)}
-.evid-row{display:flex;align-items:flex-start;gap:8px;font-size:12px;line-height:1.6;padding:4px 0;flex-wrap:wrap}
-.evid-row .tag-s{font-size:10.5px;font-family:var(--mono);padding:1px 6px;border-radius:5px;background:var(--card-2);border:1px solid var(--rule);color:var(--ink-2);flex:none}
-.evid-row .tag-s.kp{color:var(--brand-ink);background:var(--brand-soft);border-color:transparent}
+.evid .eh .cnt{color:var(--ink-2)}
+.evid .eh .eh-x{margin-left:auto;flex:none;color:var(--brand-ink);font-size:11.5px}
+.evid .eb{display:none}
+.evid.open .eb{display:block}
+.evid-sec{border-left:2px solid var(--rule);padding-left:9px;margin:8px 0 4px}
+.evid-sec.direct{border-left-color:var(--brand)}
+.evid-sh{font-size:11.5px;font-weight:600;color:var(--ink-2);margin-bottom:2px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.evid-sh .evid-x{font-size:11px;font-weight:400;color:var(--muted)}
+.evid-row{display:flex;align-items:flex-start;gap:8px;font-size:12px;line-height:1.6;padding:3px 0;flex-wrap:wrap}
 .evid-row .tx{flex:1 1 180px;min-width:0;color:var(--ink-2)}
-.evid-row .tx em{font-style:normal;color:var(--muted)}
+.evid-row .tx b{font-weight:600;color:var(--ink)}
 .evid-row .out{font-size:11px;flex:none;padding:1px 7px;border-radius:10px}
 .evid-row .out.ok{background:var(--good-bg);color:var(--good)}
 .evid-row .out.miss{background:var(--crit-bg);color:var(--crit)}
-.evid-row .out.wait{background:var(--card-2);color:var(--muted)}
-.evid-none{font-size:11.5px;color:var(--muted);padding:3px 0}
-/* 拓展收获：体系内拓展 + 老师自定义，统一平铺，与岗位达标分开 */
-.ext-gain{border:1px solid var(--rule);border-radius:12px;background:var(--card);padding:12px 14px;margin-bottom:14px}
-.ext-gain .eg-h{font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.ext-gain .eg-h .sub{font-size:11px;color:var(--muted);font-weight:400}
-.ext-gain .eg-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-.ext-gain .eg-col .t{font-size:11.5px;color:var(--muted);margin-bottom:5px}
-.ext-gain .chip{display:inline-block;font-size:11.5px;padding:3px 9px;border-radius:9px;margin:0 6px 6px 0;background:var(--card-2);border:1px solid var(--rule);color:var(--ink-2)}
-.ext-gain .chip b{font-weight:600;color:var(--ink)}
-.ext-gain .chip .src{color:var(--muted);font-size:10.5px;margin-left:5px}
-.ext-gain .eg-cols.single{grid-template-columns:1fr}
-.ext-gain.inline{border:0;padding:0;margin:0;background:none}
-.ext-gain.inline .eg-h{font-size:12.5px}
-@media(max-width:720px){.ext-gain .eg-cols{grid-template-columns:1fr}}
+.evid-row .out.none{background:var(--card-2);color:var(--muted)}
+/* 拓展能力卡：能力列表末尾一项，样式与岗位能力项一致 */
+.ext-abl{border-color:var(--brand);background:linear-gradient(180deg,var(--brand-soft),var(--card) 46px)}
+.ext-abl .abl-top{cursor:pointer;user-select:none}
+.ext-mark{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:5px;background:var(--brand);color:#fff;font-size:11px;font-weight:600;margin-right:6px}
+.ext-fold-x{margin-left:auto;flex:none;color:var(--brand-ink);font-size:11.5px}
+.ext-gain{margin-top:10px;display:none}
+.ext-abl.open .ext-gain{display:block}
+.ext-gain .eg-group{border:1px solid var(--rule);border-radius:9px;margin-top:8px;overflow:hidden;background:var(--card)}
+.ext-gain .eg-gh{font-size:12px;font-weight:600;padding:7px 10px;background:var(--card-2);border-bottom:1px solid var(--rule);display:flex;align-items:center;gap:8px}
+.ext-gain .eg-body{padding:6px 10px}
+.ext-gain .eg-k{font-size:11.5px;color:var(--muted);margin:2px 0 4px}
+.ext-gain .eg-item{display:flex;align-items:center;gap:8px;font-size:12px;line-height:1.7;padding:2px 0;flex-wrap:wrap}
+.ext-gain .eg-item .nm{color:var(--ink);font-weight:500}
+.ext-gain .eg-item .out{font-size:11px;flex:none;padding:1px 7px;border-radius:10px}
+.ext-gain .eg-item .out.ok{background:var(--good-bg);color:var(--good)}
+.ext-gain .eg-item .out.no{background:var(--crit-bg);color:var(--crit)}
 </style>
 </head>
 <body>
@@ -151,7 +171,6 @@
       <div class="ptop-r">
         <div class="pt-l">
           <h1 class="pt-t">能力测评 B · 岗位能力测评</h1>
-          <div class="pt-d">对照岗位能力要求逐项测评：默认展示老师评价，每项能力下可见支撑技能/知识点来自哪些任务、完成得怎么样；自评作为参考放后面。</div>
         </div>
       </div>
     </div>
@@ -163,7 +182,7 @@
 <script src="js/mock-data.js?v=4"></script>
 <script src="js/permission.js"></script>
 <script src="js/common.js?v=24"></script>
-<script src="js/proto-notes.js?v=1"></script>
+<script src="js/proto-notes.js?v=2"></script>
 <script src="js/assess-data.js"></script>
 <script src="js/teacher-kit.js?v=32"></script>
 <script src="js/student-kit.js?v=6"></script>
@@ -194,41 +213,71 @@
   }
   function $(sel, root) { return (root || document).querySelector(sel); }
   function byId(col, id) { return (ctx[col] || []).find(function (o) { return o.id === id; }); }
-  /* 拓展收获：体系内拓展（发布快照 skillExt / kpSnap.ext）+ 老师自定义（customNodes）里，
-     本人已达成/已掌握的技能与知识点；统一平铺展示，与岗位能力达标完全分开。 */
-  function extGainHTML(inline) {
-    var S = TK.load(), SV = SK.view();
-    var extSk = {}, extKp = {}, srcOf = {}, customSk = {}, customKp = {};
+  /* 拓展能力卡：放在左侧能力列表末尾，与岗位能力项平级展示。
+     口径（2026-12-15）：统称「拓展」、不分来源；支撑当前岗位能力项、已在能力项「相关技能」里出现的技能不在这里重复展示
+     （看映射不看体系——别的体系技能只要支撑能力就计入达标计算，那类去能力项；只留既非标准、又不支撑当前岗位能力的纯拓展）。
+     按老师下发的任务分组，组内分技能/知识点，全状态统计（达成/达成、掌握/未掌握）。不进入顶部达成率统计。 */
+  function extGainHTML() {
+    var S = TK.load(), SV = SK.view(), K = TK.kn();
+    var customSk = (S.customNodes && S.customNodes.skill) || {}, customKp = (S.customNodes && S.customNodes.kp) || {};
+    // 当前页面显示的能力项 → 其支撑技能；这些技能去能力项的「相关技能」区，拓展收获里不重复
+    var inAbl = {};
+    Object.keys(K.map || {}).forEach(function (sid) {
+      if ((K.map[sid] || []).some(function (m) { return SHOWN_ABLS[m.abl]; })) inAbl[sid] = 1;
+    });
+    // 哪些是拓展：发布时勾的 skillExt / kpSnap.ext + 老师自定义节点
+    var extSk = {}, extKp = {};
     SV.tasks.forEach(function (t) {
       var pubs = t.pubs || (t.publish ? [t.publish] : []);
       pubs.forEach(function (p) {
         var tk = p.task; if (!tk) return;
-        (tk.skillExt || []).forEach(function (id) { extSk[id] = 1; srcOf['s' + id] = t.course; });
-        (tk.kpSnap || []).forEach(function (k) { if (k.ext) { extKp[k.id] = 1; srcOf['k' + k.id] = t.course; } });
+        (tk.skillExt || []).forEach(function (id) { extSk[id] = 1; });
+        (tk.kpSnap || []).forEach(function (k) { if (k.ext || customKp[k.id]) extKp[k.id] = 1; });
       });
     });
-    customSk = (S.customNodes && S.customNodes.skill) || {};
-    customKp = (S.customNodes && S.customNodes.kp) || {};
-    var skills = [], kps = [];
+    Object.keys(customSk).forEach(function (id) { extSk[id] = 1; });
+    Object.keys(customKp).forEach(function (id) { extKp[id] = 1; });
+    // 课程 id → 任务名（按学生达成/掌握的那次任务归组，口径统一、天然去重）
+    var taskNameByCid = {};
+    SV.tasks.forEach(function (t) {
+      var last = t.pubs && t.pubs.length ? t.pubs[t.pubs.length - 1] : null;
+      taskNameByCid[t.id] = (last && last.task && last.task.name) || t.course || '未命名任务';
+    });
+    var groups = {}, order = [], seen = {};
+    function add(cid, type, id, name, ok) {
+      var key = type + id; if (seen[key]) return; seen[key] = 1;
+      var n = taskNameByCid[cid] || cid || '老师额外下发';
+      if (!groups[n]) { groups[n] = { skills: [], kps: [] }; order.push(n); }
+      groups[n][type === 's' ? 'skills' : 'kps'].push({ name: name, ok: ok });
+    }
+    // 全部状态都统计：技能已达成/未达成、知识点已掌握/未掌握；支撑当前岗位能力项、已在能力项「相关技能」出现的技能不重复收
     SV.skills.list.forEach(function (x) {
-      if (!x.ok) return;
-      var c = !!customSk[x.sid], e = !!extSk[x.sid];
-      if (c || e) skills.push({ name: x.name, tag: c ? '自定义' : '拓展', src: srcOf['s' + x.sid] || x.session || '' });
+      if (!extSk[x.sid] || inAbl[x.sid]) return;
+      add(x.tid, 's', x.sid, x.name, !!x.ok);
     });
     (SV.kps.list || []).forEach(function (g) {
-      (g.kps || []).forEach(function (k) {
-        if (k.miss) return;
-        var c = !!customKp[k.id], e = !!extKp[k.id];
-        if (c || e) kps.push({ name: k.name, tag: c ? '自定义' : '拓展', src: srcOf['k' + k.id] || g.course || '' });
-      });
+      (g.kps || []).forEach(function (k) { if (extKp[k.id]) add(g.tid, 'k', k.id, k.name, !k.miss); });
     });
-    if (!skills.length && !kps.length) return '';
-    var chip = function (x) { return '<span class="chip"><b>' + esc(x.name) + '</b> <span class="tagx">［' + x.tag + '］</span>' + (x.src ? '<span class="src">来自' + esc(x.src) + '</span>' : '') + '</span>'; };
-    return '<div class="ext-gain' + (inline ? ' inline' : '') + '"><div class="eg-h">拓展收获<span class="sub">' + (inline ? '额外内容，不计达标' : '老师额外下发的内容，不计入岗位能力达标，但记录了你的学习成果') + '</span></div>' +
-      '<div class="eg-cols' + (inline ? ' single' : '') + '">' +
-      '<div class="eg-col"><div class="t">已达成拓展技能 · ' + skills.length + ' 项</div>' + (skills.map(chip).join('') || '<span style="font-size:11.5px;color:var(--muted)">暂无</span>') + '</div>' +
-      '<div class="eg-col"><div class="t">已掌握拓展知识点 · ' + kps.length + ' 项</div>' + (kps.map(chip).join('') || '<span style="font-size:11.5px;color:var(--muted)">暂无</span>') + '</div>' +
-      '</div></div>';
+    var used = order.filter(function (n) { var g = groups[n]; return g.skills.length || g.kps.length; });
+    if (!used.length) return '';
+    var nSk = 0, nSkOk = 0, nKp = 0, nKpOk = 0;
+    used.forEach(function (n) { var g = groups[n]; g.skills.forEach(function (x) { nSk++; if (x.ok) nSkOk++; }); g.kps.forEach(function (x) { nKp++; if (x.ok) nKpOk++; }); });
+    var item = function (x, unit) { return '<div class="eg-item"><span class="nm">' + esc(x.name) + '</span><span class="out ' + (x.ok ? 'ok' : 'no') + '">' + (x.ok ? '已' + unit : '未' + unit) + '</span></div>'; };
+    var html = used.map(function (n) {
+      var g = groups[n];
+      return '<div class="eg-group"><div class="eg-gh">' + esc(n) + '</div><div class="eg-body">' +
+        (g.skills.length ? '<div class="eg-k">拓展技能</div>' + g.skills.map(function (x) { return item(x, '达成'); }).join('') : '') +
+        (g.kps.length ? '<div class="eg-k">拓展知识点</div>' + g.kps.map(function (x) { return item(x, '掌握'); }).join('') : '') +
+        '</div></div>';
+    }).join('');
+    var sum = '技能 ' + nSkOk + '/' + nSk + ' 达成 · 知识点 ' + nKpOk + '/' + nKp + ' 掌握';
+    // 作为一张能力卡片返回，样式与上方岗位能力项一致
+    return '<div class="abl-item ext-abl" data-row="EXT">' +
+      '<div class="abl-top" data-extfold="1"><div class="abl-name"><div class="abl-hd"><b><span class="ext-mark">拓</span>拓展能力</b>' +
+      '<span class="abl-req"><span class="tgt goal">' + esc(sum) + '</span></span></div>' +
+      '<div class="abl-share">老师额外下发的内容，不计入岗位能力达标</div></div>' +
+      '<span class="ext-fold-x">展开查看 ▾</span></div>' +
+      '<div class="ext-gain">' + html + '</div></div>';
   }
   function toast(msg) {
     var t = document.createElement('div');
@@ -362,10 +411,13 @@
   }
 
   /* ── 渲染 ── */
+  var SHOWN_ABLS = {};   // 当前页面显示的能力项（拓展分流用：支撑这些能力的技能去能力项，不重复进拓展收获）
   function render() {
     var model = buildModel();
     var M = model;
     var scores = model.student ? valsOf(model) : {};
+    SHOWN_ABLS = {};
+    if (!model.err) model.abilities.forEach(function (a) { SHOWN_ABLS[a.abl] = 1; });
 
     if (model.err) {
       $('#pane').innerHTML = '<div class="card"><div class="empty-note"><b>' + esc(model.err) + '</b>' +
@@ -383,7 +435,7 @@
 
     // 学生信息 + 概览
     var html = '<div class="mode-tabs" role="tablist"><button data-mode="teacher" aria-selected="' + (mode === 'teacher') + '">老师评价</button><button data-mode="self" aria-selected="' + (mode === 'self') + '">我的自评（参考）</button></div>' +
-      '<div class="mode-note">' + (mode === 'self' ? '统计、图谱、结论均按自评计算，仅供参考' : '默认视图：由老师确认的技能换算；每项能力下方列出支撑技能/知识点及其任务来源') + '。</div>' +
+      (mode === 'self' ? '<div class="mode-note">统计、图谱、结论均按自评计算，仅供参考。</div>' : '') +
       '<div class="sa-band">' +
       '<div class="sa-who"><div class="nm">' + esc(model.student.name) + '</div>' +
       '<div class="sub">' + esc(model.student.sno) + ' · ' + esc(model.klass.name) + '</div></div>' +
@@ -414,28 +466,18 @@
   function orderedPos(model) { return model.posIds.filter(function (p) { return POS[p]; }); }   // 核心岗位在前
   function stepsHTML(model, scores) {
     return orderedPos(model).map(function (p) {
-      var st = posStat(p, scores), done = st.done === st.n;
+      var st = posStat(p, scores), done = st.n > 0 && st.ok === st.n;
       return '<button class="pos-step' + (done ? ' done' : '') + '" data-pos="' + p + '" aria-current="' + (p === curPos) + '"><span class="pn">' + esc(POS[p].name) + '</span>' +
-        '<span class="pp">' + (mode === 'teacher' ? '有评价 ' + st.done + '/' + st.n + ' · 达标 ' + st.ok : done ? '✓ 已测完 · 达标 ' + st.ok + '/' + st.n : '已评 ' + st.done + '/' + st.n) + '</span><span class="bar"><i style="width:' + Math.round(st.done / st.n * 100) + '%"></i></span></button>';
+        '<span class="pp" title="已达标能力项 / 该岗位要求的能力项；老师评价模式按老师对技能的评价，自评模式按本人自评">已达标 <b>' + st.ok + '</b> / ' + st.n + ' 项能力</span><span class="bar"><i style="width:' + Math.round(st.ok / (st.n || 1) * 100) + '%"></i></span></button>';
     }).join('');
   }
   function renderList(model, scores) {
-    var html = '', mine = G.require.filter(function (r) { return r.pos === curPos; }).map(function (r) { return r.abl; });
-    model.domains.forEach(function (dm) {
-      var list = dm.abls.filter(function (id) { return mine.indexOf(id) >= 0; });
-      if (!list.length) return;
-      html += '<div class="abl-group"><div class="abl-g-h">' + esc(dm.name || '其他') + '<span class="cnt">' + list.length + ' 项</span></div>';
-      list.forEach(function (ablId) { html += ablRow(model, scores, ablId); });
-      html += '</div>';
-    });
-    // 本岗位测完后进入下一个岗位
-    var ps = orderedPos(model), i = ps.indexOf(curPos), st = posStat(curPos, scores), nx = ps[i + 1];
-    html += '<div class="pos-next" id="sa-next">' + nextHTML(st, nx) + '</div>';
+    // 不再按领域分组，直接按岗位要求顺序平铺能力项
+    var ids = [], seen = {};
+    G.require.forEach(function (r) { if (r.pos === curPos && !seen[r.abl]) { seen[r.abl] = 1; ids.push(r.abl); } });
+    var html = ids.map(function (ablId) { return ablRow(model, scores, ablId); }).join('');
+    html += extGainHTML();   // 末尾追加一张「拓展能力」卡（不计入顶部达成率统计）
     return html || '<div class="empty-note">暂无能力项</div>';
-  }
-  function nextHTML(st, nx) {
-    return (mode === 'teacher' ? (st.done < st.n ? '本岗位还有 ' + (st.n - st.done) + ' 项暂无老师评价' : '本岗位各项都有老师评价') : st.done < st.n ? '本岗位还有 ' + (st.n - st.done) + ' 项未自评' : '本岗位已测完') +
-      (nx ? '<button class="btn" data-pos="' + nx + '" style="height:32px">下一个岗位：' + esc(POS[nx].name) + ' →</button>' : '<button class="btn" data-side="advice" style="height:32px">查看测评结论与建议 →</button>');
   }
 
   function ablRow(model, scores, ablId) {
@@ -444,15 +486,29 @@
     var rec = model.abilities.find(function (x) { return x.abl === ablId; });
     var got = scores[ablId], need = posNeed(curPos, ablId);
     var gapHtml;
-    if (got == null) gapHtml = '<span class="gap-pill wait">' + wd().wait + '</span>';
+    if (got == null) {
+      if (mode !== 'teacher') gapHtml = '<span class="gap-pill wait">' + wd().wait + '</span>';
+      else {
+        var sup = lctx().bySkill[ablId] || [];
+        var nLeft = sup.filter(function (x) { var e = lctx().ev[x.sid]; return !e || !e.ok; }).length;
+        if (!sup.length) gapHtml = '<span class="gap-pill wait" title="课程体系里还没有映射到这项能力的技能">暂无对应技能</span>';
+        else if (nLeft) gapHtml = '<span class="gap-pill partial" title="这项能力共 ' + sup.length + ' 项支撑技能，已达标 ' + (sup.length - nLeft) + ' 项">还差 ' + nLeft + ' 项技能</span>';
+        else gapHtml = '<span class="gap-pill wait">' + wd().wait + '</span>';
+      }
+    }
     else if (got >= need) gapHtml = '<span class="gap-pill good">已达标</span>';
     else gapHtml = '<span class="gap-pill crit">未达标</span>';
 
-    // 目标取当前岗位的要求（岗位名见 02 标题）；其他岗位也要求此项时收敛为一枚提示，悬停看岗位名单与「评一次共用」说明
+    // 现状与目标：当前等级（老师换算 / 本人自评）+ 当前岗位要求等级；其他岗位也要求此项时直接露出岗位名与等级
     var others = rec.reqs.filter(function (r) { return r.pos !== curPos; });
-    var reqHtml = '<span class="tgt">要求 L' + need + '</span>' + (others.length ? '<span class="shared" title="' +
+    var otherTxt = others.length > 2
+      ? others.slice(0, 2).map(function (r) { return esc(POS[r.pos].name) + ' L' + r.lv; }).join('、') + ' 等 ' + others.length + ' 个岗位也要求'
+      : others.map(function (r) { return esc(POS[r.pos].name) + ' L' + r.lv; }).join('、') + ' 也要求';
+    var reqHtml = '<span class="tgt cur' + (got == null ? ' none' : '') + '">当前 ' + (got == null ? '暂无等级' : 'L' + got) + '</span>' +
+      '<span class="tgt goal">目标 L' + need + '</span>';
+    var shareHtml = others.length ? '<span class="shared" title="' +
       esc(others.map(function (r) { return POS[r.pos].name + ' L' + r.lv; }).join('、')) + ' 也要求此项；同一项能力评一次，各岗位共用">' +
-      '＋' + others.length + ' 岗位也要求</span>' : '');
+      otherTxt + '</span>' : '';
 
     var btn = function (lv) {
       var def = (a.levels || {})['L' + lv] || '';
@@ -461,12 +517,13 @@
 
     return '<div class="abl-item" data-row="' + esc(ablId) + '">' +
       '<div class="abl-top">' +
-      '<div class="abl-name"><b>' + (a.core ? '<span class="star">★</span>' : '') + esc(a.name) + '</b>' +
-      '<span class="dm">' + esc(a.domain || '') + '</span>' +
-      '<div class="abl-req">' + reqHtml + '</div></div>' +
-      '<div class="abl-act">' + (mode === 'self' ? '<div class="self">' + [0, 1, 2, 3].map(btn).join('') + '</div>' : tchHTML(ablId)) + gapHtml + '</div></div>' +
+      '<div class="abl-name">' +
+      '<div class="abl-hd"><b>' + (a.core ? '<span class="star">★</span>' : '') + esc(a.name) + '</b>' +
+      '<span class="abl-req">' + reqHtml + '</span></div>' +
+      (shareHtml ? '<div class="abl-share">' + shareHtml + '</div>' : '') + '</div>' +
+      '<div class="abl-act">' + (mode === 'self' ? '<div class="self">' + [0, 1, 2, 3].map(btn).join('') + '</div>' : '') + gapHtml + '</div></div>' +
       '<div class="abl-def" data-def="' + esc(ablId) + '">' +
-      '<button class="def-toggle" data-toggle="' + esc(ablId) + '">能力定义</button>' +
+      '<button class="def-toggle" data-toggle="' + esc(ablId) + '">查看能力定义（L1 / L2 / L3）</button>' +
       '<div class="def-body">' + defBody(a) + '</div></div>' +
       (mode === 'teacher' ? evidHTML(ablId) : '') + '</div>';
   }
@@ -481,21 +538,24 @@
      规则：取已达成（优秀 / 合格）的「直接支撑」技能里映射等级最高的那个；只有「部分支撑」技能达成的记为部分覆盖 */
   var LC = null;
   function lctx() { return LC || (LC = learnCtx()); }
+  /* 老师评价换算：直接支撑取已达成里最高映射等级；若该能力只有部分支撑，则全部达成后按最低映射等级换算 */
   function teacherLv(ablId) {
-    var L = lctx(), best = 0, by = null, partial = [];
+    var L = lctx(), best = 0, by = null, partial = [], total = 0;
     (L.bySkill[ablId] || []).forEach(function (x) {
+      if (x.type !== '直接支撑') total++;
       var e = L.ev[x.sid]; if (!e || !e.ok) return;
       var m = (L.K.map[x.sid] || []).find(function (y) { return y.abl === ablId; }) || {}, lv = parseInt(String(m.level || 'L0').slice(1), 10) || 0;
       if (x.type === '直接支撑') { if (lv > best) { best = lv; by = e; } }
-      else partial.push(e);
+      else partial.push({ e: e, lv: lv });
     });
-    return best ? { lv: best, by: by } : partial.length ? { partial: true, by: partial[0] } : null;
-  }
-  function tchHTML(ablId) {
-    var t = teacherLv(ablId);
-    if (!t) return '';   // 空态由状态 pill「暂无评价」表达，不重复
-    if (t.partial) return '<div class="tch-basis">「' + esc(t.by.name) + '」' + t.by.grade + '，仅部分支撑，不换算等级</div>';
-    return '<div class="tch-basis"><span class="tv">L' + t.lv + '</span><br>依据「' + esc(t.by.name) + '」' + t.by.grade + '（' + esc(t.by.session) + '）</div>';
+    if (best) return { lv: best, by: by };
+    if (!total) return null;
+    if (partial.length === total) {   // 部分支撑全部达成才换算，避免覆盖不全就拔高
+      var lvs = partial.map(function (p) { return p.lv; }).filter(function (v) { return v > 0; });
+      if (lvs.length) return { lv: Math.min.apply(null, lvs), by: partial[0].e, partialFull: true, done: partial.length, total: total };
+      return { partial: true, by: partial[0].e, done: partial.length, total: total, noLv: true };
+    }
+    return { partial: true, by: partial.length ? partial[0].e : null, done: partial.length, total: total };
   }
   /* B方案：能力项下的任务依据——支撑技能/知识点来自哪些任务、完成得怎么样 */
   var KPSTAT = null;
@@ -508,22 +568,32 @@
     return KPSTAT;
   }
   function evidHTML(ablId) {
-    var L = lctx(), sup = L.bySkill[ablId] || [];
+    var L = lctx(), sup = (L.bySkill[ablId] || []).slice();
     if (!sup.length) return '';
-    var ks = kpStatMap(), rows = [];
+    var directRows = [], partialRows = [], nPartialOk = 0, nOk = 0;
     sup.forEach(function (x) {
-      var e = L.ev[x.sid], K = TK.kn().skill[x.sid];
-      var out = e ? (e.ok ? '<span class="out ok">已达成</span>' : '<span class="out miss">未达成</span>') : '<span class="out wait">待评价</span>';
-      var src = e && e.session ? ' <em>来自「' + esc(e.session) + '」</em>' : (e && e.course ? ' <em>' + esc(e.course) + '</em>' : '');
-      rows.push('<div class="evid-row"><span class="tag-s">' + esc(x.type === '直接支撑' ? '直接' : '部分') + '</span><span class="tx">' + esc(TK.skillName(x.sid)) + src + '</span>' + out + '</div>');
-      // 该技能关联的知识点的掌握情况
-      ((K && K.kps) || []).slice(0, 3).forEach(function (kp) {
-        var st = ks[kp.id];
-        var ko = st == null ? '<span class="out wait">未考查</span>' : (st ? '<span class="out ok">已掌握</span>' : '<span class="out miss">未掌握</span>');
-        rows.push('<div class="evid-row"><span class="tag-s kp">知识点</span><span class="tx">' + esc(kp.name) + '</span>' + ko + '</div>');
-      });
+      var direct = x.type === '直接支撑', e = L.ev[x.sid];
+      // 技能行三态：已达标 / 未达标（老师评过且不通过）/ —（还没有老师评价，原因放悬停）
+      var out;
+      if (e && e.ok) out = '<span class="out ok">已达标</span>';
+      else if (e) out = '<span class="out miss" title="老师评价为需改进">未达标</span>';
+      else out = '<span class="out none" title="' + (skillInfo(L, x.sid).open ? '还没有老师评价' : '课程本学期未开课，还没有课次任务和老师评价') + '">—</span>';
+      var row = '<div class="evid-row"><span class="tx"><b>' + esc(TK.skillName(x.sid)) + '</b></span>' + out + '</div>';
+      if (e && e.ok) nOk++;
+      if (direct) directRows.push(row);
+      else { partialRows.push(row); if (e && e.ok) nPartialOk++; }
     });
-    return '<div class="evid"><div class="eh"><b>任务依据</b><span>· ' + sup.length + ' 项支撑技能及关联知识点，来自已完成的作业评价</span></div>' + rows.join('') + '</div>';
+    function sec(title, rows, extra, isDirect) {
+      if (!rows.length) return '';
+      var tip = isDirect ? '这类技能单独达标即可；若达标技能的等级低于岗位要求，能力仍算未达标' : '这类技能只覆盖能力要求的一部分，需全部达标';
+      return '<div class="evid-sec' + (isDirect ? ' direct' : '') + '"><div class="evid-sh" title="' + tip + '">' + title + ' · ' + rows.length + ' 项' +
+        (extra ? '<span class="evid-x">' + extra + '</span>' : '') + '</div>' + rows.join('') + '</div>';
+    }
+    return '<div class="evid"><div class="eh" data-evid="' + esc(ablId) + '"><b>支撑技能</b><span class="cnt">· ' + sup.length + ' 项 · 已达标 ' + nOk + '</span><span class="eh-x">展开查看 ▾</span></div>' +
+      '<div class="eb">' +
+      sec('单独达标即可', directRows, '', true) +
+      sec('需全部达标', partialRows, partialRows.length ? '已达标 ' + nPartialOk + '/' + partialRows.length : '', false) +
+      '</div></div>';
   }
 
   /* ── 右侧面板：能力图谱（按对口岗位切换）/ 结论与建议 ── */
@@ -535,13 +605,15 @@
   }
   var WD = {
     self: { did: '已自评', wait: '待自评', who: '自评', rest: '未自评' },
-    teacher: { did: '有老师评价', wait: '暂无评价', who: '老师评价', rest: '暂无老师评价' }
+    teacher: { did: '有老师评价', wait: '待老师评价', who: '老师评价', rest: '待老师评价' }
   };
   function wd() { return WD[mode]; }
   function sideHTML(model, scores) {
-    var h = '<div class="side-tabs"><button data-side="radar" aria-selected="' + (sideTab === 'radar') + '">能力图谱</button><button data-side="advice" aria-selected="' + (sideTab === 'advice') + '">结论与建议</button><button data-side="ext" aria-selected="' + (sideTab === 'ext') + '">拓展收获</button></div>';
-    if (sideTab === 'advice') return h + adviceHTML(model, scores);
-    if (sideTab === 'ext') return h + (extGainHTML(true) || '<div class="empty-note" style="padding:16px">暂无拓展收获。老师下发任务时关联的技能/知识点，若不属于课程标准体系会记在这里。</div>');
+    var h = '<div class="side-tabs"><button data-side="radar" aria-selected="' + (sideTab === 'radar') + '">能力图谱</button><button data-side="advice" aria-selected="' + (sideTab === 'advice') + '">结论与建议</button></div>';
+    if (sideTab === 'advice') {
+      h += adviceHTML(model, scores);
+      return h;
+    }
     var rows = G.require.filter(function (r) { return r.pos === curPos; }).map(function (r) {
       return { abl: r.abl, need: parseInt(r.level.slice(1), 10), got: scores[r.abl] == null ? 0 : scores[r.abl], has: scores[r.abl] != null };
     });
@@ -563,14 +635,15 @@
   function learnCtx() {
     var K = TK.kn(), sv = SK.view(), TS = TK.load();
     var k = TS.classes.find(function (c) { return c.students.indexOf(sv.name) >= 0; }) || {};
-    var opened = TS.plans.filter(function (p) { return p.classId === k.id; }).map(function (p) { return p.courseId; });
+    var inClass = function (p) { return p.classId === k.id || (p.classIds || []).indexOf(k.id) >= 0; };
+    var opened = TS.plans.filter(inClass).map(function (p) { return p.courseId; });
     var ev = {}; sv.skills.list.forEach(function (x) { ev[x.sid] = x; });
     var bySkill = {};   // 能力 → 支撑技能（已确认映射，直接 / 部分支撑）
     Object.keys(K.map).forEach(function (sid) { K.map[sid].forEach(function (m) { (bySkill[m.abl] = bySkill[m.abl] || []).push({ sid: sid, type: m.type }); }); });
     // 知识课程 id → 已发布给本人班级的课次 id（经课程计划中转：计划.courseId = 知识课程 id，任务.plan = 计划.course）
     var cid2task = {};
     TS.plans.forEach(function (p) {
-      if (p.classId !== k.id || cid2task[p.courseId]) return;
+      if (!inClass(p) || cid2task[p.courseId]) return;
       var t = sv.tasks.find(function (v) { return v.plan === p.course; });
       if (t) cid2task[p.courseId] = t.id;
     });
@@ -589,42 +662,68 @@
   function adviceHTML(model, scores) {
     var rows = curPosRows(scores), P = POS[curPos];
     var scored = rows.filter(function (a) { return a.has; });
-    if (!scored.length && mode === 'teacher') return '<div class="adv"><div class="empty-note" style="padding:14px">暂无老师确认的技能。课次任务通过评价后，这里会给出「' + esc(P.name) + '」岗位的结论与建议。</div></div>';
-    if (!scored.length) return '<div class="adv"><div class="empty-note" style="padding:14px">还没有自评。在左侧逐项选择 L0–L3 后，这里会给出「' + esc(P.name) + '」岗位的结论与建议。</div></div>';
+    var rest = rows.filter(function (a) { return !a.has; });   // 暂无等级：部分支撑未换算 / 暂无评价 —— 也要给出「缺什么、去哪里补」
+    if (!rows.length) return '<div class="adv"><div class="empty-note" style="padding:14px">「' + esc(P.name) + '」岗位暂无能力要求。</div></div>';
+    if (!scored.length && mode === 'self') return '<div class="adv"><div class="empty-note" style="padding:14px">还没有自评。在左侧逐项选择 L0–L3 后，这里会给出「' + esc(P.name) + '」岗位的结论与建议。</div></div>';
     var L = lctx();
     var gaps = scored.filter(function (a) { return a.got < a.need; }).sort(function (x, y) { return (y.need - y.got) - (x.need - x.got); });
     var oks = scored.filter(function (a) { return a.got >= a.need; });
     var core = function (a) { return ABL[a.abl] && ABL[a.abl].core; };
     var strong = oks.filter(core).concat(oks.filter(function (a) { return !core(a); })).slice(0, 5);
     var h = '<div class="adv"><div class="adv-sum">' +
-      '对照「<b>' + esc(P.name) + '</b>」岗位要求的 <b>' + rows.length + '</b> 项能力，' + wd().did + ' <b>' + scored.length + '</b> 项：达标 <b style="color:var(--good)">' + oks.length + '</b>，未达标 <b style="color:var(--crit)">' + gaps.length + '</b>。' +
-      (scored.length < rows.length ? '还有 ' + (rows.length - scored.length) + ' 项' + wd().rest + '。' : '') +
+      (scored.length
+        ? '对照「<b>' + esc(P.name) + '</b>」岗位要求的 <b>' + rows.length + '</b> 项能力，' + wd().did + ' <b>' + scored.length + '</b> 项：达标 <b style="color:var(--good)">' + oks.length + '</b>，未达标 <b style="color:var(--crit)">' + gaps.length + '</b>。'
+        : '对照「<b>' + esc(P.name) + '</b>」岗位要求的 <b>' + rows.length + '</b> 项能力，目前' + wd().did + ' <b>0</b> 项。') +
+      (rest.length ? '还有 ' + rest.length + ' 项' + wd().rest + (mode === 'teacher' ? '（见下方待补齐）' : '') + '。' : '') +
       (model.posIds.length > 1 ? '<span title="同一项能力评一次，各岗位共用">其他岗位达标情况见岗位卡片</span>。' : '') +
-      '<br><span class="note">' + (mode === 'self' ? '结论基于自评，仅供参考' : '结论由老师确认的技能换算') + '</span></div>' +
-      '<div class="adv-cols" style="grid-template-columns:1fr"><div><div class="k">相对强项（' + esc(P.name) + '）</div>' +
-      (strong.length ? strong.map(function (a) { return esc(ABL[a.abl].name) + ' L' + a.got + '（要求 L' + a.need + '）'; }).join('<br>') : '暂无达标的能力') + '</div></div></div>';
-    if (!gaps.length) return h + '<div class="adv" style="font-size:12.5px;color:var(--ink-2)">' + (mode === 'self' ? '自评能力均达标，可对照 L3 描述继续提升。' : '有评价的能力均达标，可对照 L3 描述继续提升。') + '</div>';
-    var list = showAllSug ? gaps : gaps.slice(0, 5);
-    h += list.map(function (a) { return sugHTML(L, a, a.got); }).join('');
-    if (gaps.length > 5) h += '<button class="sug-more" data-sugmore>' + (showAllSug ? '收起' : '查看全部 ' + gaps.length + ' 项学习建议') + '</button>';
+      '<br><span class="note">' + (mode === 'self' ? '结论基于自评，仅供参考' : '结论依据老师对技能的评价') + '</span></div>' +
+      (strong.length ? '<div class="adv-cols" style="grid-template-columns:1fr"><div><div class="k">相对强项（' + esc(P.name) + '）</div>' +
+        strong.map(function (a) { return esc(ABL[a.abl].name) + ' L' + a.got + '（要求 L' + a.need + '）'; }).join('<br>') + '</div></div>' : '') +
+      '</div>';
+    if (gaps.length) {
+      var list = showAllSug ? gaps : gaps.slice(0, 5);
+      h += list.map(function (a) { return sugHTML(L, a, a.got); }).join('');
+      if (gaps.length > 5) h += '<button class="sug-more" data-sugmore>' + (showAllSug ? '收起' : '查看全部 ' + gaps.length + ' 项学习建议') + '</button>';
+    }
+    if (mode === 'teacher' && rest.length) {
+      // 暂无等级的能力沿用同一套建议卡，保证与自评结果的建议口径一致
+      h += '<div class="rest-h">待补齐 · <span class="n">' + rest.length + ' 项暂无等级</span></div>' +
+        rest.map(function (a) { return sugHTML(L, a, null); }).join('');
+    }
+    if (mode === 'self' && rest.length) h += '<div class="adv" style="font-size:12.5px;color:var(--ink-2);line-height:1.8">还有 <b>' + rest.length + '</b> 项未自评，在左侧逐项选择 L0–L3 后这里会给出对应的学习建议。</div>';
+    if (!gaps.length && !rest.length) h += '<div class="adv" style="font-size:12.5px;color:var(--ink-2)">' + (mode === 'self' ? '自评能力均达标，可对照 L3 描述继续提升。' : '有评价的能力均达标，可对照 L3 描述继续提升。') + '</div>';
     return h;
   }
-  // 本学期在学的技能全部列出，其余最多列 3 个
   function shownSk(sk) { return sk.filter(function (x) { return x.open; }).concat(sk.filter(function (x) { return !x.open; }).slice(0, 3)); }
   function sugHTML(L, a, got) {
     var ab = ABL[a.abl], sk = (L.bySkill[a.abl] || []).map(function (x) { var i = skillInfo(L, x.sid); i.type = x.type; return i; });
     sk.sort(function (x, y) { return (y.open - x.open) || ((y.type === '直接支撑') - (x.type === '直接支撑')); });
-    var tips = [];
-    if (mode === 'teacher') sk.forEach(function (x) {
-      var e = L.ev[x.sid];
-      if (e && e.ok) { var mm = (L.K.map[x.sid] || []).find(function (y) { return y.abl === a.abl; }) || {}; tips.push('「' + esc(x.name) + '」已达成（' + e.grade + '）' + (x.type === '直接支撑' ? '，支撑到 ' + (mm.level || 'L1') : '，仅部分支撑') + '；要到 L' + a.need + '，还需支撑等级更高的技能通过评价。'); }
-      if (e && !e.ok) tips.push('「' + esc(x.name) + '」评价为需改进，按评语补练：<a href="' + UI.link('student-tasks.html') + '&open=' + e.tid + '">查看《' + esc(e.session) + '》</a>。');
-    });
+    var tips = [], unscored = got == null;
+    if (mode === 'teacher') {
+      var nOkAll = sk.filter(function (x) { return L.ev[x.sid] && L.ev[x.sid].ok; }).length;
+      if (unscored && sk.length && nOkAll < sk.length) tips.push('这项能力需要 ' + sk.length + ' 项支撑技能共同完成：已达标 ' + nOkAll + ' 项，还差 ' + (sk.length - nOkAll) + ' 项。');
+      var noEv = [];
+      sk.forEach(function (x) {
+        var e = L.ev[x.sid];
+        if (e && e.ok) {
+          if (unscored) return;   // 暂无等级时，已达标技能已计入上面的项数，不再逐条展开
+          var mm = (L.K.map[x.sid] || []).find(function (y) { return y.abl === a.abl; }) || {};
+          tips.push('「' + esc(x.name) + '」已达标（' + e.grade + '）' + (x.type === '直接支撑' ? '，对应 ' + (mm.level || 'L1') : '') + '；要到 L' + a.need + '，还需更高级别的技能通过评价。');
+        }
+        else if (e && !e.ok) tips.push('「' + esc(x.name) + '」未达标（' + e.grade + '），按评语补练：<a href="' + UI.link('student-tasks.html') + '&open=' + e.tid + '">查看《' + esc(e.session) + '》</a>。');
+        else noEv.push(x);
+      });
+      if (noEv.length) {
+        var noEvName = noEv.length === 1 ? '「' + esc(noEv[0].name) + '」' : '「' + noEv.slice(0, 3).map(function (x) { return esc(x.name); }).join('」「') + '」' + (noEv.length > 3 ? ' 等 ' + noEv.length + ' 项' : '');
+        tips.push(noEvName + '还没有老师评价' + (noEv.some(function (x) { return x.open; }) ? '，完成对应课次任务并由老师评价。' : '，所在课程本学期未开课，可先补知识点，开课后完成任务再由老师评价。'));
+      }
+    }
     var todo = L.sv.tasks.filter(function (t) { return SK.canSubmit(t) && (t.task.criteria || []).some(function (c) { return sk.some(function (x) { return x.sid === c.sid; }); }); });
     todo.forEach(function (t) { tips.push('完成任务「' + esc(t.task.name) + '」' + (t.due ? '（截止 ' + esc(t.due) + '）' : '') + '：<a href="' + UI.link('student-tasks.html') + '&open=' + t.id + '">去提交</a>。'); });
     var openSk = sk.filter(function (x) { return x.open && (mode === 'self' || !L.ev[x.sid]); });
     if (openSk.length) tips.push('本学期在学的' + openSk.map(function (x) { return '《' + esc(x.course) + '》「' + esc(x.task) + '」'; }).filter(function (v, i, arr) { return arr.indexOf(v) === i; }).join('、') + '会练到这项能力。');
-    if (sk.length && !sk.some(function (x) { return x.open; })) tips.push('本学期课程未覆盖，可自学' + sk.slice(0, 2).map(function (x) { return '《' + esc(x.course) + '》「' + esc(x.task) + '」'; }).join('、') + '。');
+    var skCourses = []; sk.forEach(function (x) { if (x.course && skCourses.indexOf(x.course) < 0) skCourses.push(x.course); });
+    if (sk.length && !sk.some(function (x) { return x.open; })) tips.push('本学期课程未覆盖，可先自学' + skCourses.slice(0, 2).map(function (c) { return '《' + esc(c) + '》'; }).join('') + '。');
     if (!sk.length) tips.push('暂无对应课程技能，可向老师了解相关的实训或实习机会。');
     // 学习资源直达：相关技能的知识课程若已开课并有发布给本人的课次，给「我的任务」课次详情（内含学习资源）的链接
     var resLinks = [];
@@ -635,12 +734,27 @@
     });
     var resHtml = resLinks.length ? '<div style="margin-top:4px"><span class="k">学习资源：</span>' +
       resLinks.map(function (r) { return '<a href="' + UI.link('student-tasks.html') + '&open=' + r.cid + '" title="打开课次查看并学习资源">《' + esc(r.course) + '》学习资源 ›</a>'; }).join('　') + '</div>' : '';
-    return '<div class="sug"><div class="sug-h">' + (ab.core ? '<span style="color:var(--brand)">★</span>' : '') + '<b>' + esc(ab.name) + '</b><span class="lvup">' + wd().who + ' L' + got + ' → 目标 L' + a.need + '</span>' +
-      a.reqs.map(function (r) { return '<span class="pos">' + esc(POS[r.pos].name) + ' L' + r.lv + '</span>'; }).join('') + '</div>' +
+    // 需补学知识点：该能力相关技能下尚未掌握/未考查的知识点，默认收起，避免左侧列表过长
+    var kpLearn = [], kpSeen = {}, kpSt = kpStatMap();
+    sk.forEach(function (x) {
+      var KK = TK.kn().skill[x.sid];
+      ((KK && KK.kps) || []).forEach(function (kp) {
+        if (kpSeen[kp.id]) return; kpSeen[kp.id] = 1;
+        if (kpSt[kp.id] === true) return;   // 已掌握不列
+        kpLearn.push({ id: kp.id, name: kp.name, st: kpSt[kp.id], skill: x.name });
+      });
+    });
+    var kpHtml = kpLearn.length ? '<div class="kplearn"><button class="kplearn-toggle" data-kpmore="' + esc(a.abl) + '">需补学知识点 · ' + kpLearn.length + ' 项<span class="kx">展开 ▾</span></button>' +
+      '<div class="kplearn-body">' + kpLearn.map(function (k) {
+        return '<div class="kplearn-row"><span class="kp-tag ' + (k.st === false ? 'miss' : 'wait') + '">' + (k.st === false ? '未掌握' : '未考查') + '</span><b>' + esc(k.name) + '</b><em>' + esc(k.skill) + '</em></div>';
+      }).join('') + '</div></div>' : '';
+    var lvTxt = unscored ? (mode === 'self' ? '未自评' : '暂无等级') : wd().who + ' L' + got;
+    return '<div class="sug"><div class="sug-h">' + (ab.core ? '<span style="color:var(--brand)">★</span>' : '') + '<b>' + esc(ab.name) + '</b><span class="lvup">' + lvTxt + ' → 目标 L' + a.need + '</span>' +
+      a.reqs.filter(function (r) { return r.pos !== curPos; }).map(function (r) { return '<span class="pos">' + esc(POS[r.pos].name) + ' L' + r.lv + '</span>'; }).join('') + '</div>' +
       '<div class="sug-b"><div><span class="k">目标水平（L' + a.need + '）：</span>' + esc((ab.levels || {})['L' + a.need] || '—') + '</div>' +
       (sk.length ? '<div style="margin-top:4px"><span class="k">对应的课程技能：</span>' + shownSk(sk).map(function (x) { var e = L.ev[x.sid]; return '<span class="skc' + (x.open ? ' on' : '') + '" title="' + esc(x.type) + '">' + esc(x.name) + '《' + esc(x.course) + '》' + (x.open ? ' · 本学期在学' : '') + (mode === 'teacher' && e ? ' · 老师评价 ' + e.grade : '') + '</span>'; }).join('') + (sk.length > shownSk(sk).length ? '<span style="font-size:11.5px;color:var(--muted)">等 ' + sk.length + ' 个技能</span>' : '') + '</div>' : '') +
       '<div style="margin-top:4px"><span class="k">学习建议：</span><ul>' + tips.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul></div>' +
-      resHtml + '</div></div>';
+      kpHtml + resHtml + '</div></div>';
   }
 
   /* ── 局部刷新 ── */
@@ -658,10 +772,8 @@
     if (stats[1]) stats[1].textContent = scored;
     if (stats[2]) stats[2].textContent = ok;
     if (stats[3]) { stats[3].textContent = rate + '%'; stats[3].className = rateCls; }
-    // 刷新岗位进度与「下一个岗位」
+    // 刷新岗位进度
     var steps = document.getElementById('sa-steps'); if (steps) steps.innerHTML = stepsHTML(model, scores);
-    var nx = document.getElementById('sa-next');
-    if (nx) { var ps = orderedPos(model); nx.innerHTML = nextHTML(posStat(curPos, scores), ps[ps.indexOf(curPos) + 1]); }
     // 刷新右侧面板（保持面板滚动位置）
     var side = document.getElementById('sa-side');
     if (side) { var top = side.scrollTop; side.innerHTML = sideHTML(model, scores); side.scrollTop = sideTab === 'radar' ? 0 : top; }
@@ -684,6 +796,30 @@
   /* ── 事件 ── */
   function bindEvents() {
     $('#body').addEventListener('click', function (e) {
+      var kpm = e.target.closest('[data-kpmore]');
+      if (kpm) {
+        var box = kpm.closest('.kplearn');
+        var open = box.classList.toggle('open');
+        var kx = kpm.querySelector('.kx');
+        if (kx) kx.textContent = open ? '收起 ▴' : '展开 ▾';
+        return;
+      }
+      var exf = e.target.closest('[data-extfold]');
+      if (exf) {
+        var card = exf.closest('.ext-abl');
+        var open = card.classList.toggle('open');
+        var hint = exf.querySelector('.ext-fold-x');
+        if (hint) hint.textContent = open ? '收起 ▴' : '展开查看 ▾';
+        return;
+      }
+      var evd = e.target.closest('[data-evid]');
+      if (evd) {
+        var box = evd.closest('.evid');
+        var open = box.classList.toggle('open');
+        var hint = evd.querySelector('.eh-x');
+        if (hint) hint.textContent = open ? '收起 ▴' : '展开查看 ▾';
+        return;
+      }
       var tgl = e.target.closest('[data-toggle]');
       if (tgl) {
         var def = tgl.closest('.abl-def');
@@ -719,7 +855,6 @@
         if (sd) sideTab = sd.getAttribute('data-side');
         else showAllSug = !showAllSug;
         refreshAll();
-        if (sd && sd.closest('#sa-next')) document.getElementById('sa-side').scrollIntoView({ behavior: 'smooth', block: 'start' });
         return;
       }
       if (ax) {

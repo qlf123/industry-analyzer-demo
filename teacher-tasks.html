@@ -933,11 +933,13 @@ a.stat:hover .go{opacity:1}
       '<label style="font-size:12.5px;color:var(--ink-2);display:flex;align-items:center;gap:6px">课程<select class="sel" data-fbplan style="width:auto;min-width:150px"><option value="">全部课程</option>' +
       ps.map(function (x) { return '<option value="' + x.p.id + '"' + (fbPlan === x.p.id ? ' selected' : '') + '>' + esc(x.p.course) + (x.n ? '（未读 ' + x.n + '）' : '') + '</option>'; }).join('') + '</select></label></div>';
     if (!list.length) return h + '<div class="card empty2">' + (all.length ? '没有符合筛选条件的反馈' : '还没有学生提交课程反馈') + '</div>';
-    return h + '<div class="card tw"><table class="tbl2"><thead><tr><th style="width:100px">学生</th><th style="width:230px">课程 / 课次</th><th>反馈内容</th><th style="width:130px">时间</th><th style="width:70px">状态</th><th style="width:110px"></th></tr></thead><tbody>' +
+    return h + '<div class="card tw"><table class="tbl2"><thead><tr><th style="width:100px">学生</th><th style="width:200px">课程 / 课次</th><th>反馈内容</th><th style="width:150px">老师回复</th><th style="width:120px">时间</th><th style="width:66px">状态</th><th style="width:110px"></th></tr></thead><tbody>' +
       list.map(function (x) {
         var pp = plan(x.c.planId), txt = String(x.f.text || '').replace(/\s+/g, ' ');
+        var rp = String(x.f.reply || '').replace(/\s+/g, ' ');
         return '<tr><td><b>' + esc(x.f.student) + '</b></td><td style="font-size:12px">' + esc(pp ? pp.course : '') + '<div style="color:var(--muted)">' + esc(x.c.name) + '</div></td>' +
           '<td style="font-size:12px;line-height:1.6">' + esc(txt.length > 90 ? txt.slice(0, 90) + '…' : txt) + '</td>' +
+          '<td style="font-size:12px">' + (rp ? '<span title="' + esc(x.f.reply) + '">' + esc(rp.length > 24 ? rp.slice(0, 24) + '…' : rp) + '</span>' : '<button class="lk" data-fbreply="' + esc(x.c.id) + '|' + esc(x.f.student) + '">＋ 回复</button>') + '</td>' +
           '<td class="mono" style="font-size:11.5px">' + esc(x.f.at || '—') + '</td>' +
           '<td>' + (x.f.read ? '<span class="tag">已读</span>' : '<span class="tag r">未读</span>') + '</td>' +
           '<td><button class="lk" data-fbopen="' + x.c.id + '">打开课次反馈</button></td></tr>';
@@ -2209,62 +2211,15 @@ a.stat:hover .go{opacity:1}
     };
   }
 
-  /* ═══ 去备课：把课次的技能/知识点带到工作台，生成后资源包自动关联回课次 ═══
-   * 带入来源规则：
-   *   补训/辅导课次 → 带该课次针对的技能（原逻辑）
-   *   普通课次 → 资源优先：取关联备课资源上的 skillIds+kpIds 并集；
-   *              没关联资源 → 兜底用课次自身 skillIds，知识点取这些技能自带的 kps。 */
+  /* ═══ 去备课：带课次名称与所属专业 / 课程进工作台，生成后资源包自动关联回课次 ═══
+   * 只带定位信息，不预先带技能：进工作台后按课次名称去知识体系里找相关节点，
+   * 找得到就按这些节点生成；找不到就推荐这门课下的任务，老师选一个再生成。 */
   function goPrep(c) {
-    var K = TK.kn(), t = K.task[c.ktask] || {}, kc = K.course[t.courseId] || {}, pl = plan(c.planId);
-    var kname = kc.ksName || (((window.ASSESS_DATA || {}).knowledge || {})['MAJOR-GUIDE'] ? ASSESS_DATA.knowledge['MAJOR-GUIDE'].name : '导游');
-
-    // 1) 汇总技能 id 与知识点 id
-    var skillIds = [], kpIds = [], fromRes = false;
-    if (c.remedy || c.targets) {
-      // 补训/辅导：只带针对技能，知识点按这些技能取
-      skillIds = (c.skillIds || []).slice();
-      skillIds.forEach(function (sid) { ((K.skill[sid] || {}).kps || []).forEach(function (k) { if (kpIds.indexOf(k.id) < 0) kpIds.push(k.id); }); });
-    } else {
-      // 普通课次：资源优先——关联资源（整包/单文件）上的标注并集
-      var pairs = typeof cResPairs === 'function' ? cResPairs(c) : [];
-      pairs.forEach(function (p) {
-        ((p.f && p.f.skillIds) || []).forEach(function (id) { if (skillIds.indexOf(id) < 0) skillIds.push(id); });
-        ((p.f && p.f.kpIds) || []).forEach(function (id) { if (kpIds.indexOf(id) < 0) kpIds.push(id); });
-      });
-      fromRes = pairs.length > 0;
-      if (!pairs.length) {
-        // 没关联资源：兜底用课次自身技能，知识点取这些技能自带的 kps
-        skillIds = (c.skillIds || []).slice();
-        skillIds.forEach(function (sid) { ((K.skill[sid] || {}).kps || []).forEach(function (k) { if (kpIds.indexOf(k.id) < 0) kpIds.push(k.id); }); });
-      }
-    }
-    // 过滤掉数据里已不存在的 id
-    skillIds = skillIds.filter(function (id) { return !!K.skill[id]; });
-    var kpObj = function (id) {
-      if (K.customKp && K.customKp[id]) return K.customKp[id];
-      for (var sid in K.skill) { var hit = ((K.skill[sid].kps) || []).filter(function (k) { return k.id === id; })[0]; if (hit) return hit; }
-      return null;
-    };
-
-    // 2) 构建带入树：技能节点 + 归属它的知识点子节点；归不到技能的知识点单列
-    var kpLeft = kpIds.slice(), tree = skillIds.map(function (sid) {
-      var own = [];
-      kpLeft = kpLeft.filter(function (kid) {
-        var kp = kpObj(kid), s = K.skill[sid];
-        if (kp && s && ((s.kps || []).some(function (x) { return x.id === kid; }))) { own.push({ id: kid, type: '知识点', name: kp.name, children: [] }); return false; }
-        return true;
-      });
-      return { id: sid, type: '技能', name: TK.skillName(sid), children: own };
-    });
-    kpLeft.forEach(function (kid) { var kp = kpObj(kid); if (kp) tree.push({ id: kid, type: '知识点', name: kp.name, children: [] }); });
-
-    var counts = { '技能': skillIds.length, '知识点': tree.reduce(function (a, n) { return a + (n.type === '知识点' ? 1 : n.children.length); }, 0) };
-    var total = counts['技能'] + counts['知识点'];
+    var pl = plan(c.planId);
+    var major = ((((window.ASSESS_DATA || {}).knowledge || {})['MAJOR-GUIDE'] || {}).name || '导游').replace(/（.*$/, '');
     var payload = {
-      current: { type: '课次', name: c.name, id: c.id }, chain: [{ type: '专业', name: '导游' }, { type: '课程', name: pl ? pl.course : '' }, { type: '课次', name: c.name }],
-      tree: tree, total: total, counts: counts, children: tree.map(function (n) { return { type: n.type, name: n.name }; }), theme: c.name,
-      ks: tree.length ? { tree: { id: 'M', type: '专业', name: kname, children: [{ id: kc.id, type: '课程', name: kc.name, children: [] }] }, skillCount: skillIds.length, otherMajors: [], parents: [[kname, (kc.category || '') + '课程', kc.name, t.name].join(' › ')] } : null,
-      prepFrom: c.remedy || c.targets ? '课次技能' : (fromRes ? '备课资源' : '课次技能兜底'),
+      current: { type: '课次', name: c.name, id: c.id },
+      chain: [{ type: '专业', name: major }, { type: '课程', name: pl ? pl.course : '' }, { type: '课次', name: c.name }],
       session: { id: c.id, name: c.name, plan: planTxt(pl), when: (+c.start.slice(5, 7)) + '月' + (+c.start.slice(8, 10)) + '日 ' + c.start.slice(11, 16) + '–' + c.end.slice(11, 16) }
     };
     try { localStorage.setItem('kmapToWorkbench', JSON.stringify(payload)); } catch (e) { TK.toast('带入失败：浏览器不允许本地存储'); return; }
@@ -3830,6 +3785,23 @@ a.stat:hover .go{opacity:1}
     }
     if ((t = e.target.closest('[data-fbunread]'))) { fbUnread = t.getAttribute('data-fbunread') === '1'; render(); return; }
     if (e.target.closest('[data-fbclear]')) { fbStu = ''; render(); return; }
+    if ((t = e.target.closest('[data-fbreply]'))) {   // 回复学生课程反馈：写入 f.reply，学生端可见
+      var pr = t.getAttribute('data-fbreply').split('|'), rc = S.courses.find(function (x) { return x.id === pr[0]; });
+      var rf = rc && (rc.feedbacks || []).find(function (x) { return x.student === pr[1]; });
+      if (!rf) return;
+      var fields = [{ k: 'reply', label: '回复内容', type: 'textarea', req: true, ph: '写下你想对该生说的回复，学生端可见' }];
+      var m = TK.modal({ title: '回复课程反馈 · ' + esc(rf.student), width: 520,
+        body: '<div style="font-size:12px;color:var(--muted);margin-bottom:8px">学生反馈：' + esc(String(rf.text || '').slice(0, 120)) + '</div>' + TK.formHTML(fields, { reply: rf.reply || '' }),
+        foot: '<button class="btn-s" data-c>取消</button><button class="btn" data-o style="height:32px">发送回复</button>' });
+      TK.bindForm(m.body);
+      m.foot.querySelector('[data-c]').onclick = m.close;
+      m.foot.querySelector('[data-o]').onclick = function () {
+        var v = TK.readForm(m.body, fields); if (v.bad.length) { TK.toast('请填写回复内容'); return; }
+        rf.reply = (v.v.reply || '').trim(); rf.replyAt = TK.fmt(new Date()); rf.read = true;
+        save(); audit('回复课程反馈', rf.student, null, { 回复: rf.reply }); m.close(); render(); TK.toast('回复已发送，学生端可见');
+      };
+      return;
+    }
     if ((t = e.target.closest('[data-stumore]'))) {   // 学生页签：打开该生在本课程计划下的技能 / 知识点逐项明细
       var sp0 = plan(space || statPlan) || myPlans()[0];
       if (sp0) stuDetailModal(sp0, t.getAttribute('data-stumore'));

@@ -126,7 +126,7 @@
 <script src="js/mock-data.js?v=4"></script>
 <script src="js/permission.js"></script>
 <script src="js/common.js?v=24"></script>
-<script src="js/proto-notes.js?v=1"></script>
+<script src="js/proto-notes.js?v=3"></script>
 <script src="js/assess-data.js"></script>
 <script src="js/platform-kit.js?v=18"></script>
 <script src="js/teacher-kit.js?v=32"></script>
@@ -527,7 +527,8 @@
       m.body.innerHTML = '<div class="fbtop"><div><b>整体评分</b><span style="font-size:11.5px;color:var(--muted)">你对这堂课的整体感受</span></div><span class="sp"></span>' + stars('overall', v.overall) + '</div>' +
         '<div class="fbk">' + DIMS.map(function (k) { return '<div><b>' + k + '</b>' + stars(k, v.scores[k], true) + '</div>'; }).join('') + '</div>' +
         '<div style="font-size:12.5px;color:var(--ink-2);margin:12px 0 8px">反馈（可多选）</div><div class="chips2">' + FB_TAGS.map(function (x) { return '<button type="button" data-tag aria-pressed="' + (v.tags.indexOf(x) >= 0) + '"' + (ro ? ' disabled' : '') + '>' + x + '</button>'; }).join('') + '</div>' +
-        '<div class="ff" style="margin-top:12px"><textarea data-fbt maxlength="500" placeholder="说说你对这堂课的具体建议，例如课程、资源、互动体验等…"' + (ro ? ' readonly' : '') + '>' + esc(v.text) + '</textarea><span style="text-align:right;font-size:11px;color:var(--muted)" data-cnt>' + v.text.length + ' / 500</span></div>';
+        '<div class="ff" style="margin-top:12px"><textarea data-fbt maxlength="500" placeholder="说说你对这堂课的具体建议，例如课程、资源、互动体验等…"' + (ro ? ' readonly' : '') + '>' + esc(v.text) + '</textarea><span style="text-align:right;font-size:11px;color:var(--muted)" data-cnt>' + v.text.length + ' / 500</span></div>' +
+        (ro && v.reply ? '<div style="margin-top:14px;border:1px solid var(--brand);border-radius:10px;padding:11px 13px;background:var(--brand-soft)"><div style="font-size:12.5px;font-weight:600;color:var(--brand-ink);margin-bottom:4px">老师回复' + (v.replyAt ? '<span style="font-weight:400;color:var(--muted);margin-left:8px">' + esc(v.replyAt) + '</span>' : '') + '</div><div style="font-size:12.5px;line-height:1.7;color:var(--ink)">' + esc(v.reply) + '</div></div>' : '');
     }
     m.body.addEventListener('click', function (e) {
       if (ro) return;

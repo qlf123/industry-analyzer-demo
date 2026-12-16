@@ -338,7 +338,7 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
             <div id="wbScope" hidden></div>
             <div id="wbPrepBody">
             <div class="sum-row"><div class="sum" id="wbPrepSum"></div>
-              <button class="tb" data-ht="all" type="button">全部展开</button><button class="tb" data-ht="one" type="button">收起到一级</button></div>
+              <button class="tb" data-ht="all" type="button" id="wbHtAll">全部展开</button><button class="tb" data-ht="one" type="button" id="wbHtOne">收起到一级</button></div>
             <div class="htree" id="wbPrepTree"></div>
             <div class="sum" id="wbPrepKs" style="margin:8px 0 0"></div>
             </div>
@@ -399,7 +399,7 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
 <script src="js/mock-data.js?v=4"></script>
 <script src="js/permission.js"></script>
 <script src="js/common.js"></script>
-<script src="js/proto-notes.js?v=1"></script>
+<script src="js/proto-notes.js?v=2"></script>
 <script src="js/assess-data.js"></script>
 <script src="js/teacher-kit.js"></script>
 <script>
@@ -410,6 +410,8 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
   function toast(m) { var t = document.createElement('div'); t.className = 'toast'; t.innerHTML = '<span>' + esc(m) + '</span>'; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2200); }
 
   /* ── 配置与 mock 数据 ── */
+  // 演示开关：暂时隐藏「课次选择框」与「推荐话术」，改回 true 即可恢复
+  var SHOW_SESS_PICK = false, SHOW_HINT = false;
   var TYPES = ['课件生成', '教案生成', '情景互动游戏生成', '图片素材生成', '视频素材生成'];
   var PLACEHOLDER = {
     '课件生成': '输入您的课件需求，如：帮我做个太和殿的课件...',
@@ -514,7 +516,7 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
   function myName() { return currentUserName(); }
   function renderSess() {
     var sel = $('#wbSess');
-    if (!window.TK) { sel.hidden = true; return; }
+    if (!SHOW_SESS_PICK || !window.TK) { sel.hidden = true; return; }
     var S = TK.load(), me = myName(), cls = function (id) { return (S.classes.find(function (k) { return k.id === id; }) || {}).name || ''; };
     var plans = S.plans.filter(function (p) { return p.teacher === me; });
     // 从课次「去备课」带入：课次已定，下拉显示并选中当前课次，但锁定不可改（想换请回智慧课堂重新点那节课备课）
@@ -554,7 +556,7 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
   // 输入框下的「试试」：点一下填入需求，演示直接生成和范围过大两种情况
   var TRY = ['帮我做一个规范化导游讲解与服务流程执行的课件', '帮我做一份导游业务课程的课件', '给我讲讲旅游行业的发展趋势，做个课件'];
   function renderTry() {
-    $('#wbTry').hidden = !!prep || state.selected.indexOf('课件生成') < 0;
+    $('#wbTry').hidden = !SHOW_HINT || !!prep || state.selected.indexOf('课件生成') < 0;
     $('#wbTry').innerHTML = '试试：' + TRY.map(function (s, i) { return '<button type="button" data-try="' + i + '">' + esc(s) + '</button>'; }).join('');
   }
   $('#wbTry').addEventListener('click', function (e) {
@@ -580,7 +582,7 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
   }
   function renderHint() {
     var box = $('#wbHint');
-    if (!hint) { box.hidden = true; box.innerHTML = ''; return; }
+    if (!SHOW_HINT || !hint) { box.hidden = true; box.innerHTML = ''; return; }
     box.hidden = false;
     box.innerHTML = '<div class="t">「' + esc(hint.word) + '」范围比较大，补一句就更准：</div>' +
       (hint.opts.length ? '<div class="opts">' + hint.opts.map(function (o, i) {
@@ -704,7 +706,7 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
       step('start', '启动', ['备课工作台已启动']),
       step('need', '需求分析', ['正在智能分析您的教学内容...', '正在为您细化各任务的配置要求...', '已识别到教学主题「' + topic + '」，准备为您生成 ' + resTxt + ' 等备课资源', '正在为您创建备课任务...', '备课任务创建完成', '需求分析任务完成']),
       // 从能力地图带着图谱树来的（老师已在图谱上选定节点和子树）不再确认知识点；工作台直接输入匹配到的、课次带入的仍需确认
-      run.intro ? step('kp', '备课范围', ['按「' + run.intro + '」专业导论课生成，不绑定具体技能'], { doneTag: '专业导论' }) : run.direct ? step('kp', '备课范围', (prep && (prep.tree || []).length ? ['已按需求匹配到知识体系，按匹配到的技能与知识点生成'] : ['不关联知识体系，按需求「' + topic + '」直接生成']), { doneTag: '按需求生成', map: !!(prep && (prep.tree || []).length) }) : run.nomatch ? step('kp', '备课范围', ['没有匹配到知识体系里的内容，按需求「' + topic + '」直接生成'], { doneTag: '直接生成' }) : prep && prep.picked && !fromMap() ? step('kp', '备课范围', ['已按你选择的「' + prep.pickName + '」生成，包含其下的技能和知识点'], { doneTag: '已选定', map: true }) : fromMap() ? step('kp', '能力地图', ['已带入能力地图选定的' + (prep.multi ? ' ' + (prep.selected || []).length + ' 个节点' : '「' + ((prep.current && prep.current.name) || topic) + '」') + '及下级节点，按选定范围生成'], { doneTag: '已带入', map: true }) : step('kp', '知识体系', [], { confirm: 'kp', doneTag: '已确认' }),
+      run.intro ? step('kp', '备课范围', ['按「' + run.intro + '」专业导论课生成，不绑定具体技能'], { doneTag: '专业导论' }) : run.direct ? step('kp', '备课范围', (prep && (prep.tree || []).length ? ['已按需求匹配到知识体系，按匹配到的技能与知识点生成'] : ['不关联知识体系，按需求「' + topic + '」直接生成']), { doneTag: '按需求生成', map: !!(prep && (prep.tree || []).length) }) : run.nomatch ? step('kp', '知识体系', ['没有匹配到知识体系里的内容，按需求「' + topic + '」直接生成'], { doneTag: '直接生成' }) : prep && prep.picked && !fromMap() ? step('kp', '知识体系', ['已按你选择的「' + prep.pickName + '」生成，包含其下的技能和知识点'], { doneTag: '已选定', map: true }) : fromMap() ? step('kp', '能力地图', ['已带入能力地图选定的' + (prep.multi ? ' ' + (prep.selected || []).length + ' 个节点' : '「' + ((prep.current && prep.current.name) || topic) + '」') + '及下级节点，按选定范围生成'], { doneTag: '已带入', map: true }) : step('kp', '知识体系', [], { confirm: 'kp', doneTag: '已确认' }),
       step('search', '知识检索', ['正在为您检索相关知识点...', '已为您检索到 ' + run.kp.length * 3 + ' 条相关知识点，共 ' + (run.kp.length * 1260).toLocaleString() + ' 个字符', '知识检索完成']),
       step('ref', '参考文件解析', hasRef ? ['开始执行'].concat(state.files.map(function (f) { return '正在解析《' + f.name + '》...'; }), ['已解析 ' + state.files.length + ' 个参考文件', '参考文件解析完成']) : ['开始执行', '无参考文件，跳过', '参考文件解析完成（无文件）'])
     ];
@@ -737,21 +739,28 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
   }
   function send() {
     var text = state.text.trim(); if (!text || (prep && prep.scope)) return;
+    scFlow = null;
+    if (prep && prep.pickTaskId) markPrepDone(prep.pickKsId, prep.pickTaskId);   // 记下这个任务已备过，下次同课程进来不再优先推荐
     // 直接输入：生成课件时先按需求匹配知识范围；范围过大先选范围，范围合适直接带上知识体系生成
     // 从课次带入但课次没挂技能（课程未关联知识体系）时也按需求匹配，匹配结果保留课次关联
     var bare = prep && prep.session && !prep.ks && !(prep.tree || []).length;
     if ((!prep || bare) && !skipMatch && state.selected.indexOf('课件生成') >= 0) {
       var m = matchScope(text), keep = bare ? prep.session : null;
-      if (m && keep) { m.session = keep; m.bare = prep; }
+      if (m && keep) { m.session = keep; m.bare = prep; m.chain = prep.chain; m.current = { type: '课次', name: keep.name, id: keep.id }; m.tree = trimKcTree(m.tree); }
       if (!m && bare) m = sessScope(prep);   // 课次只关联了课程：按这门课给备课范围建议
+      if (!m && bare && !directAuto) {
+        // 课程没关联知识体系：也先进来按输入去知识体系里匹配主题，匹配不到再由老师自己输入
+        var ch = (prep.chain || []).filter(function (x) { return x.type === '课程'; })[0];
+        m = { scope: true, auto: true, from: [{ type: '课程', name: ch ? ch.name : (prep.current && prep.current.name) || '' }],
+          skills: [], majors: [], session: prep.session, bare: prep };
+      }
       if (m && m.scope) {
         if (directAuto) {
           // 宽泛需求：不弹范围选择，把匹配范围内所有技能/知识点带上直接生成
           prep = scopeAsMatched(m, keep); directAuto = false;
         } else {
-          // 纯文字输入且只命中大范围：进入范围选择，不能直接把整门专业当作一节课生成
-          if (m.auto && !m.session) { prep = m; renderPrep(prep); renderSend(); return; }
-          prep = m; renderPrep(prep); renderSend(); return;
+          // 匹配不到具体任务 / 技能：把推荐放进对话流程，老师选完范围继续生成
+          startScopeFlow(m, keep, text); return;
         }
       } else if (m) { prep = m; renderPrep(prep); }
       if (directAuto) directAuto = false;
@@ -766,11 +775,12 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
     }
     run.types = state.selected.slice();
     // 复述确认：把系统理解到的备课范围写在任务顶部（不阻断生成，可点「改」回到输入）
-    if (prep && !prep.scope) {
+    // 刚选完主题就问一次：这一步还没确认技能 / 知识点，先不展示数量
+    if (prep && !prep.scope && !prep.fromPick) {
       var pc0 = prepCounts(prep);
       run.scopeNote = {
         name: shortUnit(prep.pickName || (prep.current && prep.current.name) || (prep.from && prep.from[0] && prep.from[0].name) || '匹配范围'),
-        skills: (prep.skills || []).length,
+        skills: pc0.counts['技能'] || 0,
         kps: pc0.counts['知识点'] || 0
       };
     }
@@ -999,7 +1009,7 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
     var waiting = run.steps.some(function (s) { return s.status === 'wait'; });
     var nodes = [
       { name: '需求分析', s: st('need'), sub: st('need') === 'done' ? ['已完成 ' + (run.types || state.selected).length + ' 个'].concat((run.types || state.selected).map(function (t) { return '《' + run.topic + '》' + RES_NAME[t]; })) : [] },
-      { name: run.map && run.map.fromMap ? '能力地图' : (run.map && run.map.picked) || run.direct || run.nomatch ? '备课范围' : '知识点确认', s: st('kp'), sub: [] }
+      { name: run.map && run.map.fromMap ? '能力地图' : '知识体系', s: st('kp'), sub: [] }
     ];
     (run.types || state.selected).forEach(function (t) {
       var ss = run.steps.filter(function (x) { return x.res === t; });
@@ -1096,7 +1106,7 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
   // 顶栏
   $('#wbSideTog').addEventListener('click', function () { var s = $('#wbSide'); s.hidden = !s.hidden; });
   $('#wbNew').addEventListener('click', function () {
-    clearTimeout(timer); run = null; if (apiCtl) { apiCtl.abort(); apiCtl = null; } renderTasks();
+    clearTimeout(timer); run = null; scFlow = null; if (apiCtl) { apiCtl.abort(); apiCtl = null; } renderTasks();
     state.text = ''; state.files = []; $('#wbTa').value = '';
     $('#wbFlow').hidden = true; $('#wbFlow').innerHTML = ''; $('#wbTop').hidden = true; $('#wbSide').hidden = true;
     $('#wbHero').hidden = false; $('#wbInput').hidden = false;
@@ -1165,6 +1175,15 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
     return { counts: counts, total: total };
   }
   function countText(c) { return Object.keys(c.counts).map(function (k) { return k + ' ' + c.counts[k]; }).join('、'); }
+  // 从课次匹配到节点时：去掉「课程分类 / 课程」这些上级包装，只保留任务及以下，避免上方链路里已出现课程
+  function trimKcTree(list) {
+    var out = [];
+    (list || []).forEach(function (n) {
+      if (n.type === '课程分类' || n.type === '课程') out = out.concat(trimKcTree(n.children));
+      else out.push(n);
+    });
+    return out;
+  }
   function prepText(p) {
     if (p.skipped) {
       var cs = prepCounts(p);
@@ -1261,7 +1280,7 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
     return p;
   }
   var sgIntroName = '';   // 专业范围下选了「专业导论课」：保留宽泛范围，但不绑定具体技能
-  var SG_STOP = ['帮我', '给我', '请你', '我想', '需要', '做一个', '做一份', '做个', '一个', '一份', '一下', '课件', '教案', '生成', '讲讲', '关于', '介绍', '什么', '怎么', '课程', '一节', '这节', '内容', '相关'];
+  var SG_STOP = ['帮我', '给我', '请你', '我想', '需要', '做一个', '做一份', '做个', '一个', '一份', '一下', '课件', '教案', '生成', '讲讲', '关于', '介绍', '什么', '怎么', '课程', '一节', '这节', '内容', '相关', '基于', '课次', '次课'];
   function sgCls(S, id) { return (S.classes.find(function (k) { return k.id === id; }) || {}).name || ''; }
   function sgWhen(S, c) {
     var d = new Date(c.start.replace(' ', 'T')), sp = TK.periodSpan(S, c.start, c.end);
@@ -1277,6 +1296,15 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
   // 这门课上次备到哪个任务：已发布或已挂资源的课次里最近一次选的任务
   // 课次是否已备课（2026-11-25 起支持文件级关联：整包 / 单文件 / 知识库引用都算已备课）
   function hasPrep(c) { return !!(c && ((c.resIds || []).length || (c.resFileIds || []).length || (c.resKbIds || []).length)); }
+  // 已备过课的任务：老师为某个任务生成过资源就记一笔，下次同课程进入时这些任务排到后面，不再优先推荐
+  function prepDoneKey() { return 'wbPrepDone.v1|' + myName(); }
+  function loadPrepDone() { try { return JSON.parse(localStorage.getItem(prepDoneKey()) || '{}'); } catch (e) { return {}; } }
+  function markPrepDone(ksId, taskId) {
+    if (!ksId || !taskId) return;
+    var m = loadPrepDone(); m[ksId] = m[ksId] || [];
+    if (m[ksId].indexOf(taskId) < 0) m[ksId].push(taskId);
+    try { localStorage.setItem(prepDoneKey(), JSON.stringify(m)); } catch (e) {}
+  }
   function sgLast(S, pl, kc) {
     var done = S.courses.filter(function (c) { return c.planId === pl.id && (c.status === '已发布' || hasPrep(c)) && sgTaskOf(kc, c); })
       .sort(function (a, b) { return a.start < b.start ? 1 : -1; })[0];
@@ -1317,9 +1345,28 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
         t1: esc(c.name.indexOf(kc.name) >= 0 ? c.name : kc.name + ' · ' + c.name) + '<small>' + esc(sgWhen(S, c)) + '</small>',
         t2: '任务：' + esc(t.name) + note, why: why };
     };
-    // 1. 已选 / 带入的课次：只给这一条
-    var ss = p.session || chosenSess, sc0 = ss && S.courses.find(function (c) { return c.id === ss.id; });
-    if (sc0) { add(sessOpt(sc0, p.session ? '从课次带入' : '你选的课次')); return out; }
+    // 1. 已选 / 带入的课次：把这门课下的任务作为候选，一个任务对应一节课的主题，推荐 3 个
+    var ss = p.session || chosenSess, sc0 = ss && S.courses.find(function (c) { return c.id === ss.id; }), noKs = false;
+    if (sc0) {
+      var pl0 = S.plans.find(function (x) { return x.id === sc0.planId; }), kc0 = pl0 && KM.course[TK.planKsId(S, pl0)];
+      // 课程没关联知识体系：不直接只给本节课，先按老师的输入去知识体系里匹配（走下面的通用匹配）
+      if (kc0) {
+        // 已备过的任务：老师在这里为某个任务生成过资源就记一笔
+        var doneT = {};
+        (loadPrepDone()[kc0.id] || []).forEach(function (id) { doneT[id] = 1; });
+        var cand = kc0.tasks;
+        // 没备过的按课程任务顺序排前面，备过的排后面补位，总共推荐 3 个
+        var pick = cand.filter(function (t) { return !doneT[t.id]; }).concat(cand.filter(function (t) { return doneT[t.id]; })).slice(0, 3);
+        pick.forEach(function (t) {
+          // 此步只让老师选主题，技能 / 知识点、是否备过都在下一步匹配后才出现
+          add({ task: t, course: kc0, sess: { id: sc0.id, name: sc0.name, plan: pl0.course + ' · ' + sgCls(S, pl0.classId) },
+            t1: esc(t.name), t2: '', why: '' });
+        });
+        if (!pick.length) add(sessOpt(sc0, p.session ? '从课次带入' : '你选的课次'));
+        return out;
+      }
+      noKs = true;
+    }
     // 2. 7 天内还没备课的课次
     var now = new Date(), wk = new Date(now.getTime() + 7 * 864e5), ids = mine.map(function (x) { return x.pl.id; });
     var up = S.courses.filter(function (c) { var d = new Date(c.start.replace(' ', 'T')); return ids.indexOf(c.planId) >= 0 && d >= now && d <= wk && c.status !== '已发布' && !hasPrep(c); })
@@ -1327,6 +1374,19 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
     if (up) { var dd = Math.round((new Date(up.start.slice(0, 10) + 'T00:00:00') - new Date(TK.fmt(now, false) + 'T00:00:00')) / 864e5); add(sessOpt(up, dd <= 0 ? '你今天要上这节课' : dd === 1 ? '你明天要上这节课' : dd + ' 天后要上这节课')); }
     // 3. 任教课程里和输入最相关的任务
     var words = sgWords(SG && SG.text || state.text || '', p.from), best = null;
+    // 课程没关联知识体系：先按老师的输入（含课程名）在整个知识体系里找相关任务
+    if (noKs) {
+      var nc = [], nw = words.concat(sgWords((p.from || []).map(function (x) { return x.name; }).join(' '), [])), doneAll = loadPrepDone();
+      KM.order.forEach(function (id) {
+        var kc1 = KM.course[id];
+        kc1.tasks.forEach(function (t) {
+          var h = sgHit(nw, sgTaskText(t)); if (!h) return;
+          nc.push({ t: t, kc: kc1, done: (doneAll[kc1.id] || []).indexOf(t.id) >= 0, sc: h.length * 2 + (t.name.indexOf(h) >= 0 ? 3 : 0) });
+        });
+      });
+      nc.sort(function (a, b) { return (a.done ? 1 : 0) - (b.done ? 1 : 0) || b.sc - a.sc; });
+      nc.forEach(function (x) { add({ task: x.t, course: x.kc, t1: esc(x.t.name), t2: '', why: '' }); });
+    }
     mine.forEach(function (x) { x.kc.tasks.forEach(function (t) {
       if (!t.skills.some(function (k) { return inR[k.id]; })) return;
       var txt = sgTaskText(t), h = sgHit(words, txt); if (!h) return;
@@ -1362,13 +1422,39 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
     return res.slice(0, 8);
   }
   function renderScope(p) {
+    $('#wbScope').innerHTML = scopeHTML(p);
+    var q = $('#wbScope').querySelector('[data-sg="q"]');
+    if (q) q.setAttribute('aria-pressed', 'true');
+    renderSgRes();
+  }
+  /* 匹配不到具体内容时：把推荐直接放进对话流程里，老师选完范围就继续生成 */
+  var scFlow = null;
+  function startScopeFlow(p, keep, text) {
+    scFlow = { p: p, keep: keep || null, text: text };
+    SG = { p: p, text: text, pick: 0, q: '', res: [] };
+    $('#wbHero').hidden = true; $('#wbInput').hidden = true; $('#wbSide').hidden = true;
+    $('#wbFlow').hidden = false; $('#wbTop').hidden = false;
+    $('#wbTopTitle').textContent = '《' + topicOf(text) + '》备课资源';
+    renderScopeFlow();
+  }
+  function renderScopeFlow() {
+    if (!scFlow) return;
+    $('#wbFlow').innerHTML = '<div class="fq"><span>' + esc(scFlow.text) + '</span></div>' +
+      '<div class="fs">' + AV + '<div class="bd"><div class="hd" id="wbScHd">AIGC 智课 <span class="nm">确认备课主题</span><span class="tag wait">等待确认</span></div>' +
+      '<div id="wbScopeFlow">' + scopeHTML(scFlow.p) + '</div></div></div>';
+    var q = $('#wbScopeFlow').querySelector('[data-sg="q"]');
+    if (q) q.setAttribute('aria-pressed', 'true');
+    renderSgRes();
+    var c = $('#wbCenter'); if (c) c.scrollTop = c.scrollHeight;
+  }
+  // 范围选择卡片：既能放在输入框上方（#wbScope），也能直接放进对话流程
+  function scopeHTML(p) {
     if (!SG || SG.p !== p) SG = { p: p, text: state.text, pick: 0, q: '', res: [] };
     SG.opts = sgBuild(p);
-    if (!SG.opts.length) SG.pick = 'direct';
     var from = (p.from || []).map(function (x) { return '「' + esc(x.name) + '」'; }).join('、');
     var opt = function (o, i) {
       var on = SG.pick === i;
-      return '<button type="button" class="sg-opt' + (o.plain ? ' plain' : '') + '" data-sg="' + i + '" aria-pressed="' + on + '"><span class="rd"></span><span class="tx"><div class="t1">' + o.t1 + '</div><div class="t2">' + o.t2 + '</div></span><span class="why">' + o.why + '</span></button>';
+      return '<button type="button" class="sg-opt' + (o.plain ? ' plain' : '') + '" data-sg="' + i + '" aria-pressed="' + on + '"><span class="rd"></span><span class="tx"><div class="t1">' + o.t1 + '</div>' + (o.t2 ? '<div class="t2">' + o.t2 + '</div>' : '') + '</span>' + (o.why ? '<span class="why">' + o.why + '</span>' : '') + '</button>';
     };
     var picked = typeof SG.pick === 'object' ? SG.pick : null;
     var major = (p.from || []).filter(function (x) { return x.type === '专业'; })[0];
@@ -1386,18 +1472,14 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
       var names = (p.from || []).map(function (x) { return '《' + esc(cleanName(x.name)) + '》'; }).join('、');
       head = '你提到的是' + names + '，一节课通常聚焦一个主题。这节课想先讲哪块内容？';
     }
-    $('#wbScope').innerHTML =
-      '<div class="sc-head">' + head + '</div>' +
+    return '<div class="sc-head">' + head + '</div>' +
       '<div class="sg-list">' + SG.opts.map(opt).join('') +
       (picked ? opt({ t1: esc(picked.course.name), t2: (picked.skill ? '技能：' + esc(picked.skill.name) + '（' + esc(picked.task.name) + '）' : '任务：' + esc(picked.task.name)), why: '搜索选中' }, 'q') : '') +
-      (SG.opts.length ? '' : '<div class="sg-none">你任教的课程里没有找到和' + from + '相关的内容，可以搜索，或直接生成</div>') +
-      (major ? opt({ plain: true, t1: '按专业导论课备课', t2: '围绕专业认知、职业认知与学习路径生成；不绑定具体技能', why: '专业导论' }, 'intro') : '') +
-      opt({ plain: true, t1: '按当前宽泛需求生成', t2: '仍按需求匹配知识体系，匹配到的技能、知识点会记到生成的资源上', why: '直接生成' }, 'direct') + '</div>' +
-      '<div class="sg-q">都不是？<input id="sgQ" placeholder="搜索任务或技能，如：讲解、线路设计" value="' + esc(SG.q) + '"></div>' +
+      (SG.opts.length ? '' : '<div class="sg-none">你任教的课程里没有找到和' + from + '相关的内容，可以在下面搜索或输入备课主题</div>') +
+      (major ? opt({ plain: true, t1: '按专业导论课备课', t2: '围绕专业认知、职业认知与学习路径生成；不绑定具体技能', why: '专业导论' }, 'intro') : '') + '</div>' +
+      '<div class="sg-q">都不是？<input id="sgQ" placeholder="请输入备课主题" value="' + esc(SG.q) + '"></div>' +
       '<div id="sgRes"></div>' +
-      '<div class="sc-foot"><span class="tip">选定后直接生成，生成的资源记下所选任务或技能</span><button class="sc-ok" id="scOk" type="button">开始生成</button></div>';
-    if (picked) $('#wbScope').querySelector('[data-sg="q"]').setAttribute('aria-pressed', 'true');
-    renderSgRes();
+      '<div class="sc-foot"><button class="sc-ok" id="scOk" type="button">开始生成</button></div>';
   }
   function renderSgRes() {
     var box = $('#sgRes'); if (!box) return;
@@ -1407,20 +1489,27 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
     }).join('') + '</div>' : '<div class="sg-none">没有找到「' + esc(SG.q) + '」相关的任务或技能</div>';
   }
   // 选中一条 → 与「多选备课」相同的带入数据，标记 picked（老师已选定，生成时不再确认知识点）
-  function sgApply(o) {
-    var p = SG.p, skills = o.skill ? [o.skill.id] : o.task.skills.map(function (k) { return k.id; });
+  function scPickPrep(o, p) {
+    var skills = o.skill ? [o.skill.id] : (o.task ? o.task.skills.map(function (k) { return k.id; }) : []);
+    if (!skills.length) return null;
     var p2 = { scope: true, auto: p.auto, from: p.from, majors: kmTree(skills) };
     scInit(p2); Object.keys(sc.nodes).forEach(function (k) { if (sc.nodes[k].type === '技能') sc.sel[k] = true; });
-    var np = scApply(); sc = null; if (!np) return;
-    np.picked = true; np.pickName = o.course.name + ' · ' + (o.skill ? o.skill.name : o.task.name); np.pickTask = o.task.name;
+    var np = scApply(); sc = null; if (!np) return null;
+    np.picked = true; np.fromPick = true; np.pickName = (o.course ? o.course.name + ' · ' : '') + (o.skill ? o.skill.name : o.task.name); np.pickTask = o.task ? o.task.name : '';
+    np.pickTaskId = o.task ? o.task.id : ''; np.pickKsId = o.course ? o.course.id : '';   // 用于记录「这个任务已备过课」
     if (p.session) np.session = p.session; else if (o.sess) { chosenSess = o.sess; renderSess(); }
+    return np;
+  }
+  function sgApply(o) {
+    var p = SG.p, np = scPickPrep(o, p);
+    if (!np) return;
     SG = null;
     if (p.auto) { np.auto = true; np.scopeOrig = null; np.from = p.from; prep = np; renderPrep(prep); renderSend(); send(); return; }
     prep = np; renderPrep(prep); setPrepText(prep);
   }
   $('#wbScope').addEventListener('click', function (e) {
     var b = e.target.closest('[data-sg]');
-    if (b) { var v = b.getAttribute('data-sg'); if (v !== 'q') SG.pick = (v === 'direct' || v === 'intro') ? v : +v; renderScope(SG.p); return; }
+    if (b) { var v = b.getAttribute('data-sg'); if (v !== 'q') { SG.pick = (v === 'direct' || v === 'intro') ? v : +v; SG.q = ''; } renderScope(SG.p); return; }
     var r = e.target.closest('[data-sgr]');
     if (r) { SG.pick = SG.res[+r.getAttribute('data-sgr')]; SG.q = ''; renderScope(SG.p); return; }
     if (e.target.id !== 'scOk') return;
@@ -1439,6 +1528,48 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
   });
   $('#wbScope').addEventListener('input', function (e) {
     if (e.target.id !== 'sgQ') return;
+    SG.q = e.target.value.trim(); renderSgRes();
+  });
+  // 对话流程里的范围推荐：选择后继续走同一条对话
+  $('#wbFlow').addEventListener('click', function (e) {
+    if (!scFlow || !SG) return;
+    var b = e.target.closest('[data-sg]');
+    if (b) { var v = b.getAttribute('data-sg'); if (v !== 'q') { SG.pick = (v === 'direct' || v === 'intro') ? v : +v; SG.q = ''; } renderScopeFlow(); return; }
+    var r = e.target.closest('[data-sgr]');
+    if (r) { SG.pick = SG.res[+r.getAttribute('data-sgr')]; SG.q = ''; renderScopeFlow(); return; }
+    if (e.target.id !== 'scOk') return;
+    var s = scFlow, p = SG.p;
+    // 老师自己重新输入了主题：气泡显示这句话，并按这句话直接生成（不再回头匹配，避免又弹回选主题）
+    var typed = (SG.q || '').trim();
+    if (typed && typeof SG.pick !== 'object') {
+      scFlow = null; SG = null;
+      prep = p.session ? { session: p.session, chain: p.chain, current: p.current, bare: p.bare } : (p.bare || null);
+      state.text = typed; $('#wbTa').value = typed;
+      skipMatch = true; send(); skipMatch = false;
+      return;
+    }
+    if (SG.pick === 'direct' || SG.pick === 'intro') {
+      var isIntro = SG.pick === 'intro';
+      scFlow = null; SG = null;
+      skipMatch = isIntro; directAuto = !isIntro; sgDirect = true;
+      prep = p.bare || null;
+      if (isIntro) sgIntroName = ((p.from || []).filter(function (x) { return x.type === '专业'; })[0] || {}).name || '';
+      state.text = s.text; $('#wbTa').value = s.text;
+      send(); skipMatch = false; directAuto = false; sgDirect = false;
+      return;
+    }
+    var o = typeof SG.pick === 'object' ? SG.pick : SG.opts[SG.pick];
+    if (!o) return;
+    var np = scPickPrep(o, p);
+    if (!np) return;
+    // 对话里发出的气泡 = 老师选中的那条内容
+    var label = typeof SG.pick === 'object' ? SG.pick.name : (o.task ? o.task.name : s.text);
+    scFlow = null; SG = null;
+    prep = np; state.text = label; $('#wbTa').value = label;
+    skipMatch = true; send(); skipMatch = false;
+  });
+  $('#wbFlow').addEventListener('input', function (e) {
+    if (!scFlow || !SG || e.target.id !== 'sgQ') return;
     SG.q = e.target.value.trim(); renderSgRes();
   });
   // 勾选结果 → 与「多选备课」相同的带入数据：根为专业，选中的任务 / 技能带整棵下级
@@ -1617,18 +1748,19 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
     if (ss) {
       // 课次视角：用老师语言说明本课围绕什么内容生成，不出现节点数/知识体系等内部术语
       var nSk = c.counts['技能'] || 0, nKp = c.counts['知识点'] || 0;
-      var srcTip = p.prepFrom === '备课资源' ? '（来自本课关联的备课资源）' : '';
       $('#wbPrepSum').innerHTML = (nSk || nKp)
-        ? '本课将围绕 ' + (nSk ? '<b>' + nSk + '</b> 项技能' : '') + (nSk && nKp ? '、' : '') + (nKp ? '<b>' + nKp + '</b> 个知识点' : '') + '生成教学内容' + srcTip + '，下面列出的内容会作为备课参考。'
+        ? '本课将围绕 ' + (nSk ? '<b>' + nSk + '</b> 项技能' : '') + (nSk && nKp ? '、' : '') + (nKp ? '<b>' + nKp + '</b> 个知识点' : '') + '生成教学内容，下面列出的内容会作为备课参考。'
         : '';
     } else if (p.multi) $('#wbPrepSum').innerHTML = '已选 <b>' + p.selected.length + '</b> 个节点，连同下级共 <b>' + c.total + '</b> 个节点：' + esc(countText(c));
     else $('#wbPrepSum').innerHTML = c.total ? '下级共 <b>' + c.total + '</b> 个节点：' + esc(countText(c)) : '暂无下级节点';
     if (p.scopeOrig) $('#wbPrepSum').innerHTML += ' <button class="tb" data-rescope type="button">重新选择范围</button>';
+    // 从课次备课带入只有「专业→课程→课次」一条链路，无需展开/收起；其它带入来源的树较大仍保留
+    $('#wbHtAll').hidden = !!ss; $('#wbHtOne').hidden = !!ss;
     htRootNode = htRoot(p); htDefault(htRootNode); renderHT(); htFocus();
     var ks = p.ks;
     if (ss) {
       $('#wbPrepKs').innerHTML = c.total
-        ? (p.prepFrom === '备课资源' ? '这些技能和知识点取自本课已关联的备课资源' : '这些技能取自本课自身') + '，用于指导内容生成；您也可以直接修改下面的需求。'
+        ? '这些技能和知识点来自本节课，用于指导内容生成；您也可以直接修改下面的需求。'
         : '';
     } else $('#wbPrepKs').innerHTML = ks && ks.tree
       ? '所属知识体系：<b>' + esc(ks.tree.name) + '</b> · 课程 ' + ksCount(ks.tree, '课程') + ' 门 · 技能 ' + ks.skillCount + ' 个' +

@@ -339,7 +339,7 @@
         (shown.map(function (r) {
           return '<tr><td><b style="font-weight:600">' + esc(r.name) + '</b>' + (r.times > 1 ? '<div style="font-size:11.5px;color:var(--muted);margin-top:2px">已评价 ' + r.times + ' 次，任一次达成即达成</div>' : '') + '</td>' +
             '<td>' + stPill(r) + '</td><td style="font-size:12px">' + esc(r.course) + '<div style="font-size:11.5px;color:var(--muted)">' + esc(r.session) + '</div></td>' +
-            '<td class="mono" style="font-size:11.5px;white-space:nowrap">' + (r.at ? esc(r.at) : '—') + '</td><td>' + (r.tid ? '<a class="lk" href="' + taskLink(r.tid) + '">去看任务 ›</a>' : '—') + '</td></tr>';
+            '<td class="mono" style="font-size:11.5px;white-space:nowrap">' + (r.at ? esc(r.at) : '—') + '</td><td>' + (r.tid ? '<a class="lk" href="' + taskLink(r.tid) + '">去看任务 ›</a>' : '—') + (r.st !== 'ok' ? '<a class="lk" style="display:block;margin-top:3px" href="' + UI.link('student-resources.html') + '&skill=' + encodeURIComponent(r.id) + '">找资料补一补 ›</a>' : '') + '</td></tr>';
         }).join('') || '<tr><td colspan="5" class="empty2">没有符合筛选条件的技能</td></tr>') + '</tbody></table></div>';
     }
     // 「对应的岗位能力」模块已移除（2026-12-07）：学生端「能力测评」仍在设计中，待审计完成后再加能力入口；数据层 sv.abls 保留备用。
