@@ -971,9 +971,8 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
     // 资源记下本次备课内容里的技能、知识点（课次不选任务：课次的技能/知识点由关联的资源带上，发布时老师确认）
     var sk = prepSkillIds(), kp = prepKpIds();
     files.forEach(function (f) { f.skillIds = sk.slice(); f.kpIds = kp.slice(); });   // 文件级标注，与包级一致
-    // 排课生成的默认名称（老师没改过）：按这次备课选定的任务命名
-    if (c && c.autoName && c.status !== '已发布' && prep && prep.pickTask) { c.name = prep.pickTask; c.autoName = false; }
-    var r = { id: TK.uid('RES'), name: '《' + (c ? c.name : run.topic) + '》备课资源包', status: '已完成', createdAt: TK.fmt(new Date()), owner: currentUserName(), skillIds: sk.slice(), kpIds: kp.slice(),
+    // 课次名称保持排课时的名称，不随备课内容自动改写
+    var r = { id: TK.uid('RES'), name: '《' + run.topic + '》备课资源包', status: '已完成', createdAt: TK.fmt(new Date()), owner: currentUserName(), skillIds: sk.slice(), kpIds: kp.slice(),
       knowledge: sk.map(TK.skillName).join(' › '), files: files };
     S.resources.unshift(r);
     if (!c) {
@@ -997,7 +996,7 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
         return '<div class="pk-row">' + extTag(f.name) + '<span class="nm" title="' + esc(f.name) + '">' + esc(f.name) + '</span><span class="sz">' + sizeOf(f.name) + '</span>' +
           '<button class="a" data-act="preview" data-f="' + esc(f.name) + '" type="button">预览</button><button class="a" data-act="dl" data-f="' + esc(f.name) + '" type="button">下载</button></div>';
       }).join('') + '</div>' +
-      (run.linked ? '<div class="pk-tip" style="color:#2ba954">已关联到课次「' + esc(run.linked.name) + '」，记录了来源技能。<a href="' + esc(UI.link('teacher-tasks.html')) + '&open=course:' + esc(run.linked.id) + '">去智慧课堂发布 ›</a></div>' : '') +
+      (run.linked ? '<div class="pk-tip" style="color:#2ba954">已关联到课次「' + esc(run.linked.name) + '」。<a href="' + esc(UI.link('teacher-tasks.html')) + '&open=course:' + esc(run.linked.id) + '">去智慧课堂发布 ›</a></div>' : '') +
       (run.saved ? '<div class="pk-tip" style="color:#2ba954">已存入备课资源，暂未关联课次，可在智慧课堂的课次里「关联备课资源」。<a href="' + esc(UI.link('teacher-tasks.html')) + '">去智慧课堂 ›</a></div>' : '') +
       (fs.some(function (f) { return f.url && expiresMin(f.url); }) ? '<div class="pk-tip">课件下载链接 ' + expiresMin(fs.find(function (f) { return f.url; }).url) + ' 分钟内有效</div>' : '') + '</div>';
   }
