@@ -547,6 +547,25 @@
       c.feedbacks.push({ student: '王思琪', at: daysAgo(9, 18, 5), scores: { '讲授内容': 4, '教学方式': 4, '互动体验': 3, '学习收获': 4 }, text: '应急案例很实用，想再练一次。', read: true });
     }
   }
+  /* 岗位能力地图演示（2026-12-17）：导游首个能力项「游客生活服务与特殊需求照料」四种状态各有样例：
+     ① 个性化服务与应急处置 → 待学习但有任务：挂到已发布任务 CRS10（带团突发事件处置预案）；
+     ② 酒店入住协助沟通 → 未达成：给林同学补一次「需改进」证据（来源 CRS3）；
+     食宿服务安排与监督保持待学习且无任务。幂等：只补缺，不覆盖已有数据。 */
+  function seedPosgapDemo(st) {
+    if (!root.ASSESS_DATA) return false;
+    var ch = false, c10 = (st.courses || []).filter(function (c) { return c.id === 'CRS10'; })[0];
+    if (c10) pubsOf(c10).forEach(function (p) {
+      var t = p && p.task; if (!t) return;
+      if (!Array.isArray(t.skillIds)) t.skillIds = [];
+      if (t.skillIds.indexOf('Kc69011be28') < 0) { t.skillIds.push('Kc69011be28'); ch = true; }
+    });
+    st.evidence = st.evidence || [];
+    if (!st.evidence.some(function (e) { return e.student === '林同学' && e.sid === 'K6a0dddbfeb'; })) {
+      st.evidence.push({ id: uid('E'), student: '林同学', sid: 'K6a0dddbfeb', grade: '需改进', tid: 'CRS3', planId: 'CP1', subAt: daysAgo(3, 20, 30), by: st.teacher, at: daysAgo(2, 10, 15) });
+      ch = true;
+    }
+    return ch;
+  }
   var DATA_V = 29;   // 当前演示数据版本（load 迁移链的终点）
   function load() {
     // 演示数据去重：清掉 seed 误生成的「同老师/同班同时间」排课空壳（含其 slot），保证课表不再出现冲突课次；幂等
@@ -562,9 +581,9 @@
     }
     function finish(s) {
       registerCustomNodes(s);
-      var c = seedDisabledConflict(s), a = seedAuditReqs(s), d = dedupeLessonConflicts(s), n = normSkillGrades(s), p = seedSecondPub(s), sa = seedAssessAlign(s), eg = seedExtGainDemo(s);
+      var c = seedDisabledConflict(s), a = seedAuditReqs(s), d = dedupeLessonConflicts(s), n = normSkillGrades(s), p = seedSecondPub(s), sa = seedAssessAlign(s), eg = seedExtGainDemo(s), pg = seedPosgapDemo(s);
       var bump = (s.v || 0) < DATA_V; if (bump) s.v = DATA_V;
-      if (c || a || d || n || p || sa || eg || bump) save(s);
+      if (c || a || d || n || p || sa || eg || pg || bump) save(s);
       return s;
     }
     try {
@@ -952,6 +971,23 @@
     modal({ title: g.label, width: 380, body: g.arr.map(function (it) { return it.html; }).join('') });
   });
   var PERIODS = DEF_PERIODS;
+  // 上课地点：院校维护一套，排课时选填（只存 id，改名后各页面跟着变）
+  var DEF_PLACES = [
+    { id: 'PL1', name: '导游实训楼 302', type: '校内实训室', seats: 60, status: '启用', desc: '' },
+    { id: 'PL2', name: '模拟旅行社（实训楼 205）', type: '校内实训室', seats: 40, status: '启用', desc: '' },
+    { id: 'PL3', name: '3D 模拟导游实训室', type: '校内实训室', seats: 30, status: '启用', desc: '' },
+    { id: 'PL4', name: '旅游规划实训室', type: '校内实训室', seats: 45, status: '启用', desc: '' },
+    { id: 'PL5', name: '多媒体教室 A201', type: '普通教室', seats: 120, status: '启用', desc: '' }
+  ];
+  function places(st) {
+    var e = st.edu || (st.edu = {});
+    if (!e.places) e.places = DEF_PLACES.map(function (x) { return Object.assign({}, x); });
+    else e.places.forEach(function (p) {   // 旧数据没有容纳人数：按同名示例地点补上
+      if (p.seats == null) { var d = DEF_PLACES.filter(function (x) { return x.id === p.id; })[0]; if (d) p.seats = d.seats; }
+    });
+    return e.places;
+  }
+  function placeName(st, id) { var p = places(st).filter(function (x) { return x.id === id; })[0]; return p ? p.name : ''; }
   function seedEdu(st) {
     if (st.edu) return;
     var by = '超管', at = '2026-08-05 16:06';
@@ -1038,13 +1074,14 @@
         // 自建课次、停用课次、审核替换顶替进来的课次（swappedIn）不被认领——它们不是这次排课
         if (!c) { c = st.courses.filter(function (x) { return x.planId === p.id && !x.slotId && x.source !== '补训课次' && x.source !== '自建课次' && !x.disabled && !x.swappedIn && x.status !== '待审核' && x.start === sl.start; })[0]; if (c) { c.slotId = sl.id; c.source = '排课'; changed = true; } }
         if (!c) {
-          st.courses.push({ id: uid('CRS'), planId: p.id, slotId: sl.id, source: '排课', autoName: true, name: name, ktask: '', skillIds: [], classIds: planClassIds(st, p), major: cl.major || '', term: p.term,
+          st.courses.push({ id: uid('CRS'), planId: p.id, slotId: sl.id, source: '排课', autoName: true, name: name, ktask: '', skillIds: [], classIds: planClassIds(st, p), major: cl.major || '', term: p.term, place: sl.place || '',
             start: sl.start, end: sl.end, status: '未发布', resIds: [], createdAt: fmt(new Date()), publish: null, publishes: [], submissions: [], feedbacks: [], learn: {} });
           changed = true; return;
         }
         if (c.status !== '已发布') {
           if (c.start !== sl.start || c.end !== sl.end) { c.start = sl.start; c.end = sl.end; changed = true; }
           if (c.autoName && c.name !== name) { c.name = name; changed = true; }
+          if (c.place !== (sl.place || '')) { c.place = sl.place || ''; changed = true; }   // 排课地点变了，未发布课次跟着变
         }
       });
     });
@@ -1400,7 +1437,7 @@
   root.TK = { load: load, save: save, reset: function () { localStorage.removeItem(KEY); }, fmt: fmt, uid: uid, esc: esc, TERM: TERM,
     periodRange: periodRange, inRange: inRange, addGrowth: addGrowth, addStuGrowth: addStuGrowth, STU_STAR: STU_STAR, toast: toast, drawer: drawer, modal: modal, confirm: confirmBox, pubsOf: pubsOf, pubFileIds: pubFileIds,
     formHTML: formHTML, bindForm: bindForm, bindSearchSelect: bindSearchSelect, readForm: readForm, fileRow: fileRow, FT_COLOR: FT_COLOR,
-    TERM: TERM, PERIODS: PERIODS, periodOf: periodOf, periods: periods, periodSpan: periodSpan, periodText: periodText, periodTime: periodTime, switchTmode: switchTmode, ttGrid: ttGrid,
+    TERM: TERM, PERIODS: PERIODS, places: places, placeName: placeName, DEF_PLACES: DEF_PLACES, periodOf: periodOf, periods: periods, periodSpan: periodSpan, periodText: periodText, periodTime: periodTime, switchTmode: switchTmode, ttGrid: ttGrid,
     kn: kn, skillName: skillName, registerCustomNodes: registerCustomNodes, kpsUnion: kpsUnion, courseKps: courseKps, kpById: kpById, kpCount: kpCount, kpHTML: kpHTML, kpCrit: kpCrit, kpCritDefault: kpCritDefault, kpCritHTML: kpCritHTML, taskKps: taskKps, snapKps: snapKps, aiKpMarks: aiKpMarks, aiKpMarksOf: aiKpMarksOf, kpMarksOf: kpMarksOf, stdSkillMap: stdSkillMap, stdKpMap: stdKpMap, extTag: extTag, graphSystems: graphSystems, importGks: importGks, planTasks: planTasks, planKind: planKind, planKsId: planKsId, eduCourse: eduCourse, ensureKs: ensureKs, planClassIds: planClassIds, planCls: planCls, planStus: planStus, planClsTxt: planClsTxt, planMajors: planMajors,
     syncRoster: syncRoster, syncSessions: syncSessions, planState: planState, lessonConflict: lessonConflict, fillSkillsFromRes: fillSkillsFromRes, syncResTags: syncResTags, ensureAssetFile: ensureAssetFile, studentHasRecords: studentHasRecords, majorPath: majorPath, majorTop: majorTop, majorSubIds: majorSubIds, majorTree: majorTree, majorChain: majorChain, GRADES: GRADES, genCriteria: genCriteria, overall: overall, addEvidence: addEvidence };
 })(window);

@@ -82,6 +82,7 @@
           { key: 'edu-student', label: '学生管理', icon: '▤', href: 'edu-base.html?t=student', perms: ['edu:base:manage'], landing: false },
           { key: 'edu-term', label: '学年学期管理', icon: '▤', href: 'edu-base.html?t=term', perms: ['edu:base:manage'], landing: false },
           { key: 'edu-period', label: '节次时间管理', icon: '▤', href: 'edu-base.html?t=period', perms: ['edu:base:manage'], landing: false },
+          { key: 'edu-place', label: '上课地点管理', icon: '▤', href: 'edu-base.html?t=place', perms: ['edu:base:manage'], landing: false },
           { key: 'edu-course', label: '课程管理', icon: '▤', href: 'edu-base.html?t=course', perms: ['edu:base:manage'], landing: false },
           // 实训资源：管理员维护（权限「实训资源维护」，可在角色管理里配给其他角色）
           { key: 'edu-lab', label: '实训资源管理', icon: '▤', href: 'edu-base.html?t=lab', perms: ['edu:lab:manage'], landing: false }
@@ -160,14 +161,15 @@
       groups: [
         { label: '', items: [
           { key: 'tasks', label: '我的任务', icon: '▤', href: 'student-tasks.html' },
-          { key: 'messages', label: '消息中心', icon: '◈', href: 'student-messages.html' },
           { key: 'schedule', label: '我的课表', icon: '▤', href: 'student-schedule.html' },
           { key: 'resources', label: '我的学习资源', icon: '▤', href: 'student-resources.html' },
           { key: 'assess', label: '能力测评', icon: '◈', href: 'student-assess.html', hidden: true },
           { key: 'assess-a', label: '能力测评A', icon: '◈', href: 'student-assess-a.html', hidden: true },
           { key: 'assess-b', label: '能力测评B', icon: '◈', href: 'student-assess-b.html', hidden: true },
+          { key: 'learning', label: '我的学习地图', icon: '▤', href: 'student-learning.html', hidden: true },
+          { key: 'posgap', label: '岗位能力地图', icon: '▤', href: 'student-posgap.html' },
           { key: 'growth', label: '学生成长中心', icon: '▤', href: 'student-growth.html' },
-          { key: 'mine', label: '我的信息', icon: '▤', href: 'student.html' }
+          { key: 'mine', label: '我的信息', icon: '▤', href: 'student.html', hidden: true }
         ] }
       ]
     },
@@ -224,6 +226,7 @@
     'edu-class': svgI('<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>'),
     'edu-student': svgI('<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.4-5.2 7-5.2s6.2 1.6 7 5.2"/>'),
     'edu-period': svgI('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
+    'edu-place': svgI('<path d="M12 21s6.5-6.1 6.5-10.5a6.5 6.5 0 1 0-13 0C5.5 14.9 12 21 12 21z"/><circle cx="12" cy="10.3" r="2.4"/>'),
     'edu-term': svgI('<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17"/><path d="M8 3v4"/><path d="M16 3v4"/>'),
     'edu-course': svgI('<rect x="4.5" y="3.5" width="15" height="17" rx="2"/><path d="M8.5 3.5v17"/><path d="M12 9h4.5"/><path d="M12 13h4.5"/>'),
     'edu-lab': svgI('<path d="M21 8.2L12 3.8 3 8.2v7.6l9 4.4 9-4.4z"/><path d="M3 8.2l9 4.4 9-4.4"/><path d="M12 12.6v8"/>'),
@@ -462,6 +465,12 @@
     '.luser .lwho span{font-size:11px;color:var(--muted)}' +
     '.lout{font:inherit;font-size:12px;color:var(--ink-2);background:none;border:1px solid var(--rule);border-radius:7px;padding:4px 9px;cursor:pointer;white-space:nowrap}' +
     '.lout:hover{color:var(--crit);border-color:var(--crit)}' +
+    // 消息铃铛（三端共用，贴在品牌区右侧）
+    '.lbrand{display:flex;align-items:center;gap:9px}' +
+    '.lbell{position:relative;margin-left:auto;width:26px;height:26px;display:grid;place-items:center;color:var(--ink-2);border-radius:7px;text-decoration:none;flex:0 0 26px}' +
+    '.lbell:hover{background:var(--brand-soft);color:var(--brand-ink)}' +
+    '.lbell svg{width:17px;height:17px;display:block}' +
+    '.lbell-n{position:absolute;top:-3px;right:-4px;min-width:15px;height:15px;padding:0 3px;border-radius:8px;background:#F04438;color:#fff;font-size:9.5px;font-weight:700;line-height:15px;text-align:center;box-shadow:0 0 0 2px var(--card)}' +
     '@media (max-width:1000px){.luser{margin-top:0;border-top:none;padding:6px 16px 10px}}';
   function ensureLuserCss() {
     if (document.getElementById('luser-css')) return;
@@ -475,7 +484,12 @@
     if (!nav) return;
     ensureLuserCss();
     var menu = effectiveMenu(portal), fold = foldState();
-    var html = '<div class="lbrand"><div class="ldot" aria-hidden="true"></div><div class="lname">' + menu.title + '</div></div>';
+    var who = identity && identity.account ? identity.account.name : '';
+    var bellN = (window.MH && typeof window.MH.count === 'function') ? window.MH.count(portal, who) : 0;
+    var html = '<div class="lbrand"><div class="ldot" aria-hidden="true"></div><div class="lname">' + menu.title + '</div>' +
+      '<a class="lbell" href="' + esc(link(abs('message-hub.html'))) + '" title="消息中心" aria-label="消息中心">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>' +
+      (bellN ? '<span class="lbell-n">' + (bellN > 99 ? '99+' : bellN) + '</span>' : '') + '</a></div>';
     menu.groups.forEach(function (group) {
       // 分组里没有对当前身份可见的菜单项时，整组（含分组标题）不显示
       if (!group.items.some(function (it) { return itemVisible(ctx, identity, it); })) return;

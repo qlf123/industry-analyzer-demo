@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>知识体系学习进度</title>
+<link rel="stylesheet" href="css/common.css">
+<link rel="stylesheet" href="css/teacher.css">
+<style>
+.crumb{font-size:12px;color:var(--muted);margin-bottom:10px}
+.crumb a{color:var(--brand-ink);text-decoration:none}
+.hd{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.hd h2{font-size:17px;margin:0}
+.hd .sp{flex:1}
+.seg{display:inline-flex;gap:3px;padding:3px;border:1px solid var(--rule);border-radius:9px;background:var(--card-2)}
+.seg button{font:inherit;font-size:12px;padding:4px 12px;border:0;border-radius:6px;background:none;color:var(--ink-2);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--brand-ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.tiles>div{border-radius:11px;padding:12px 14px}
+.tiles .k{font-size:12px;color:var(--ink-2)}
+.tiles .v{font-size:23px;font-weight:700;font-family:var(--mono);margin-top:4px}
+.tiles .v small{font-size:12px;font-family:var(--sans)}
+.legend{display:flex;gap:14px;font-size:11.5px;color:var(--muted);margin-bottom:12px;flex-wrap:wrap}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.course{border:1px solid var(--rule);border-radius:11px;background:var(--card);margin-bottom:10px;overflow:hidden}
+.course.no{opacity:.62;background:var(--card-2)}
+.course-h{display:flex;align-items:center;gap:10px;padding:12px 15px;cursor:pointer;flex-wrap:wrap}
+.course-h:hover{background:var(--card-2)}
+.course-h .arw{font-size:11px;color:var(--muted);width:12px}
+.course-h b{font-size:13.5px}
+.course-h .type{font-size:11px;padding:1px 8px;border-radius:9px;background:var(--brand-soft);color:var(--brand-ink)}
+.course-h .sp{flex:1}
+.course-h .pr{font-size:11.5px;color:var(--muted)}
+.course-h .bar{width:120px;height:6px;border-radius:4px;background:var(--rule-2);overflow:hidden}
+.course-h .bar i{display:block;height:100%;background:#10b981}
+.course.no .course-h .bar{display:none}
+.body{padding:0 15px 14px}
+.group{border-left:2px solid #d1fae5;margin:8px 0 8px 8px;padding-left:14px}
+.group.g0{border-left-color:var(--rule-2)}
+.group-h{font-size:12.5px;font-weight:600;color:var(--ink-2);padding:5px 0;display:flex;align-items:center;gap:8px}
+.group-h .res{font-size:11px;color:var(--muted);font-weight:400}
+.task{border-top:1px solid var(--rule-2);padding:8px 0}
+.task:first-of-type{border-top:0}
+.task-h{display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer}
+.task-h .st{width:10px;height:10px;border-radius:3px;flex:none}
+.task-h .nm{flex:1}
+.task-h .cnt{font-size:11px;color:var(--muted)}
+.skills{margin:6px 0 0 18px;display:none}
+.task.open .skills{display:block}
+.skill{display:flex;align-items:flex-start;gap:7px;padding:5px 0;font-size:12px;border-bottom:1px dashed var(--rule-2)}
+.skill:last-child{border-bottom:0}
+.skill .st{width:8px;height:8px;border-radius:2px;margin-top:4px;flex:none}
+.skill .nm{flex:1}
+.skill .req{font-size:11px;color:var(--muted);margin-top:2px}
+.kps{margin:4px 0 4px 6px;display:flex;flex-wrap:wrap;gap:5px}
+.kp{font-size:10.5px;padding:1px 7px;border-radius:9px;border:1px solid var(--rule-2);color:var(--ink-2)}
+.kp.ok{background:#d1fae5;border-color:#a7f3d0;color:#059669}
+.kp.miss{background:#ffedd5;border-color:#fed7aa;color:#ea580c}
+.ok{color:#059669}.no{color:#ea580c}.none{color:var(--muted)}
+.tag.ok{background:#d1fae5;color:#059669;border-radius:8px;padding:1px 7px;font-size:10.5px}
+.tag.none{background:var(--card-2);color:var(--muted);border-radius:8px;padding:1px 7px;font-size:10.5px}
+.tag.miss{background:#ffedd5;color:#ea580c;border-radius:8px;padding:1px 7px;font-size:10.5px}
+.empty2{padding:26px;text-align:center;color:var(--muted);font-size:13px}
+.note-bar{font-size:11.5px;color:var(--muted);background:var(--card-2);border-radius:8px;padding:8px 11px;margin-bottom:12px}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="lnav" id="lnav"></aside>
+  <div class="panel"><div class="body" id="body"></div></div>
+</div>
+<script src="js/mock-data.js?v=4"></script>
+<script src="js/permission.js"></script>
+<script src="js/common.js?v=34"></script>
+<script src="js/message-hub.js?v=1"></script>
+<script src="js/assess-data.js"></script>
+<script src="js/teacher-kit.js?v=35"></script>
+<script src="js/student-kit.js?v=6"></script>
+<script src="js/ks-progress.js?v=3"></script>
+<script src="js/proto-notes.js?v=53"></script>
+<script>
+(function () {
+  'use strict';
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var ctx = DEMO.getState(), id = UI.currentIdentity(ctx), who = (id && id.account) ? id.account.name : '';
+  var major = 'MAJOR-GUIDE';   // 默认导游专业
+  var opened = {}, openTask = {};
+
+  function pct(a, b) { return b ? Math.round(a / b * 100) : 0; }
+  function render() {
+    var trees = KSP.build();   // 惰性构建：种子数据首次初始化后再取，避免拿到空快照
+    var sum = KSP.summary();
+    var m = trees.find(function (x) { return x.key === major; }) || trees[0];
+    var h = '<div class="crumb"><a href="' + UI.link('student.html') + '">学生端</a> / 知识体系学习进度</div>' +
+      '<div class="hd"><h2>知识体系学习进度</h2><span class="sp"></span><span class="seg">' +
+      trees.map(function (t) { return '<button data-major="' + esc(t.key) + '" aria-pressed="' + (t.key === m.key) + '">' + esc(t.name) + '</button>'; }).join('') + '</span></div>' +
+      '<div class="tiles">' +
+      '<div style="background:var(--card-2)"><div class="k">体系课程</div><div class="v">' + m.courses.length + '<small>门</small></div></div>' +
+      '<div style="background:var(--brand-soft)"><div class="k">已开课</div><div class="v" style="color:var(--brand-ink)">' + m.courses.filter(function (c) { return c.plan; }).length + '<small>门</small></div></div>' +
+      '<div style="background:#e0e7ff"><div class="k">任务达标</div><div class="v" style="color:#1e40af">' + m.courses.reduce(function (a, c) { return a + c.okTask; }, 0) + '/' + m.courses.reduce(function (a, c) { return a + c.taskTotal; }, 0) + '</div></div>' +
+      '<div style="background:#d1fae5"><div class="k">技能达标</div><div class="v" style="color:#059669">' + m.courses.reduce(function (a, c) { return a + c.okSk; }, 0) + '/' + m.courses.reduce(function (a, c) { return a + c.skTotal; }, 0) + '</div></div></div>' +
+      '<div class="legend"><span><i style="background:#10b981"></i>已达标 / 已掌握</span><span><i style="background:#f59e0b"></i>已学但未达标</span><span><i style="background:var(--rule-2)"></i>未学习（未下发或未评价）</span></div>' +
+      '<div class="note-bar">层级：课程 → 项目 → 任务 → 技能 → 知识点。任务达标 = 该任务下技能全部达标；灰显课程表示知识体系里暂无对应的教学资源。</div>';
+    m.courses.forEach(function (c, ci) {
+      var k = m.key + '|' + c.id, op = !!opened[k], rate = pct(c.okTask, c.taskTotal);
+      h += '<div class="course' + (c.plan ? '' : ' no') + '"><div class="course-h" data-course="' + esc(k) + '">' +
+        '<span class="arw">' + (op ? '▾' : '▸') + '</span><b>' + esc(c.name) + '</b><span class="type">' + esc(c.type || '') + '</span>' +
+        (c.plan ? '<span class="pr">对应教学课程：' + esc(c.plan.course) + '</span>' : '<span class="pr">暂无教学资源（未匹配到课程计划）</span>') +
+        '<span class="sp"></span>' + (c.plan ? '<span class="pr">任务 ' + c.okTask + '/' + c.taskTotal + '</span><span class="bar"><i style="width:' + rate + '%"></i></span>' : '') + '</div>';
+      if (op) {
+        if (!c.plan) h += '<div class="body"><div class="empty2">这门课在知识体系里有任务与技能，但当前没有匹配到你在学的课程计划，暂不显示学习进度。</div></div>';
+        else {
+          h += '<div class="body">';
+          c.groups.forEach(function (g, gi) {
+            h += '<div class="group' + (g.name ? '' : ' g0') + '"><div class="group-h">' + (g.name ? '项目：' + esc(g.name) : '（无项目层 · 直接挂任务）') +
+              '<span class="res">任务达标 ' + g.okTask + '/' + g.taskTotal + '</span></div>';
+            g.tasks.forEach(function (t, ti) {
+              var tk = k + '|' + gi + '|' + ti, top = !!openTask[tk];
+              var stLabel = t.state === 'ok' ? '<span class="tag ok">任务达标</span>' : '<span class="tag none">未达标</span>';
+              h += '<div class="task"><div class="task-h" data-task="' + esc(tk) + '"><span class="st" style="background:' + (t.state === 'ok' ? '#10b981' : 'var(--rule-2)') + '"></span>' +
+                '<span class="nm">' + esc(t.name) + '</span><span class="cnt">技能 ' + t.okSk + '/' + t.skTotal + ' · ' + (top ? '收起' : '展开') + '</span>' + stLabel + '</div>';
+              if (top) {
+                h += '<div class="skills">';
+                t.skills.forEach(function (s) {
+                  h += '<div class="skill"><span class="st" style="background:' + (s.state === 'ok' ? '#10b981' : 'var(--rule-2)') + '"></span><div class="nm">' + esc(s.name) +
+                    '<div class="req">' + esc(s.require || '') + '</div><div class="kps">' +
+                    s.kps.map(function (kp) { return '<span class="kp ' + kp.state + '">' + (kp.state === 'ok' ? '✓ ' : kp.state === 'miss' ? '✗ ' : '') + esc(kp.name) + '</span>'; }).join('') + '</div></div></div>';
+                });
+                h += '</div>';
+              }
+              h += '</div>';
+            });
+            h += '</div>';
+          });
+          h += '</div>';
+        }
+      }
+      h += '</div>';
+    });
+    document.getElementById('body').innerHTML = h;
+  }
+  document.getElementById('body').addEventListener('click', function (e) {
+    var t;
+    if ((t = e.target.closest('[data-major]'))) { major = t.getAttribute('data-major'); render(); return; }
+    if ((t = e.target.closest('[data-course]'))) { var k = t.getAttribute('data-course'); opened[k] = !opened[k]; render(); return; }
+    if ((t = e.target.closest('[data-task]'))) { var tk = t.getAttribute('data-task'); openTask[tk] = !openTask[tk]; render(); return; }
+  });
+  render();
+  UI.boot({ portal: 'student', active: 'ks' });
+})();
+</script>
+</body>
+</html>

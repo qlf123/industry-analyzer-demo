@@ -125,17 +125,19 @@
 </div>
 <script src="js/mock-data.js?v=4"></script>
 <script src="js/permission.js"></script>
-<script src="js/common.js?v=24"></script>
-<script src="js/proto-notes.js?v=3"></script>
+<script src="js/common.js?v=34"></script>
+<script src="js/message-hub.js?v=1"></script>
+<script src="js/proto-notes.js?v=53"></script>
 <script src="js/assess-data.js"></script>
 <script src="js/platform-kit.js?v=18"></script>
-<script src="js/teacher-kit.js?v=32"></script>
+<script src="js/teacher-kit.js?v=35"></script>
 <script src="js/student-kit.js?v=6"></script>
 <script>
 (function () {
   'use strict';
   var esc = TK.esc, S = SK.view();
-  var F = { q: '', course: '', status: '', major: '', stat: '' }, page = 1;
+  // 从「我的学习地图」课程详情带课程名跳来时，预置课程筛选
+  var F = { q: '', course: new URLSearchParams(location.search).get('course') || '', status: '', major: '', stat: '' }, page = 1;
   var STATUS = ['待提交', '已提交', '已退回', '已评价'];
   var TAGC = { '待提交': 'w', '已提交': '', '已退回': 'r', '已评价': 'g', '': 'k' };
   var GRADEC = { '优秀': 'g', '合格': '', '需改进': 'w' };
@@ -213,6 +215,7 @@
       '<label>任务状态<select class="sel" data-f="status"><option value="">全部</option>' + STATUS.map(function (s) { return '<option' + (F.status === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></label>' +
       '<label>所属专业<select class="sel" data-f="major"><option value="">全部</option>' + majors.map(function (s) { return '<option' + (F.major === s ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') + '</select></label>' +
       '<label>课程<input class="inp" list="courseList" data-f="course" placeholder="全部课程" value="' + esc(F.course) + '"><datalist id="courseList">' + courses.map(function (s) { return '<option value="' + esc(s) + '">'; }).join('') + '</datalist></label>' +
+      (F.course ? '<button class="lk" data-clearcourse>清除「' + esc(F.course) + '」课程筛选</button>' : '') +
       (F.stat ? '<button class="lk" data-clearstat>清除「' + stats().find(function (s) { return s[0] === F.stat; })[1] + '」筛选</button>' : '') + '</div>';
     var list = filtered(), per = 9, pages = Math.max(1, Math.ceil(list.length / per)); page = Math.min(page, pages);
     h += list.length ? '<div class="cgrid">' + list.slice((page - 1) * per, page * per).map(card).join('') + '</div>' : '<div class="card empty2">没有符合条件的任务</div>';
@@ -564,6 +567,7 @@
     var x, t = cur();
     if ((x = e.target.closest('[data-stat]'))) { var k = x.getAttribute('data-stat'); F.stat = F.stat === k ? '' : k; page = 1; render(); return; }
     if (e.target.closest('[data-clearstat]')) { F.stat = ''; render(); return; }
+    if (e.target.closest('[data-clearcourse]')) { F.course = ''; page = 1; render(); return; }
     if ((x = e.target.closest('[data-page]'))) { page = +x.getAttribute('data-page'); render(); return; }
     if ((x = e.target.closest('[data-submit]'))) { var sp = x.getAttribute('data-submit').split(':'); submitDrawer(byPub(sp[0], sp[1]) || byId(sp[0])); return; }
     if ((x = e.target.closest('[data-open]'))) { location.hash = 'task/' + x.getAttribute('data-open'); return; }

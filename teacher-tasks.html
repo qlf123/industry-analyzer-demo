@@ -408,6 +408,78 @@ a.stat:hover .go{opacity:1}
 .tt-more:hover{filter:brightness(.97)}
 .tt-ev .tt-more{margin:0}
 .tmd .lsn{margin-bottom:6px}
+/* 课程标准（只读）：参考学生端「我的学习地图」样式，课程 → 项目 → 任务 → 技能 → 知识点逐层展开 */
+.three-num{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:2px 0 12px}
+@media(max-width:800px){.three-num{grid-template-columns:1fr}}
+.three-num>div{background:var(--card-2);border-radius:9px;padding:9px 12px}
+.three-num .k{font-size:11px;color:var(--muted);margin-bottom:3px}
+.three-num .v{font-size:14px;font-weight:600;font-family:var(--mono);color:var(--ink);line-height:1.5}
+.three-num .v small{display:block;font-size:10.5px;font-family:var(--sans);font-weight:400;color:var(--muted);margin-top:2px}
+.st-taught{color:#059669}.st-plan{color:#2563eb}.st-none{color:var(--muted)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.dot.taught{background:#10b981}.dot.plan{background:#3b82f6}.dot.none{background:#cbd5e1}
+/* 层级徽章：课程→项目→任务→技能→知识点（与学生端学习地图一致） */
+.lvl{font-size:10px;font-weight:600;padding:1px 7px;border-radius:5px;white-space:nowrap;margin-right:2px;line-height:1.7}
+.l0{background:#1e3a8a;color:#fff}
+.l1{background:#2563eb;color:#fff}
+.l2{background:#3b82f6;color:#fff}
+.l3{background:#60a5fa;color:#fff}
+.l4{background:#93c5fd;color:#1e3a8a}
+.grp-h .lvl,.tsk-h .lvl,.sk-row .lvl,.kp-row .lvl{flex:none}
+.cstd-legend{font-size:11px;color:var(--muted);display:flex;gap:8px 14px;flex-wrap:wrap;margin-top:10px}
+.cstd-map{padding-bottom:10px}
+/* 整个地图是一个大模块；项目是模块内的分组带，任务缩进在项目之下 */
+.grp{margin:0;border-top:1px solid var(--rule);border-left:3px solid #93c5fd;border-radius:0}
+.grp:first-of-type{border-top:0}
+.grp-h{display:flex;align-items:center;gap:8px;padding:9px 12px;background:#eff6ff;font-size:12.5px;font-weight:600;cursor:pointer;flex-wrap:wrap}
+.grp-h:hover{background:#dbeafe}
+.grp-h .arw{font-size:10px;color:var(--muted);width:12px;transition:transform .15s}
+.grp.open .grp-h .arw{transform:rotate(90deg)}
+.grp-h .cnt{margin-left:auto;font-size:11px;color:var(--muted);font-weight:400;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.grp-b{display:none;padding:2px 12px 8px 26px;background:#f8fbff}
+.grp.open .grp-b{display:block}
+.proj-desc{font-size:11.5px;color:var(--ink-2);background:var(--card-2);border-radius:7px;padding:7px 10px;margin:6px 0 4px;line-height:1.7}
+.tsk{border-bottom:1px dashed var(--rule-2);padding:8px 0}
+.tsk:last-child{border-bottom:0}
+.tsk-h{display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer;flex-wrap:wrap}
+.tsk-h:hover .tn{text-decoration:underline}
+.tsk-h .tn{font-weight:600;flex:1;min-width:0}
+.tsk-h .arw{font-size:10px;color:var(--muted);width:12px;transition:transform .15s}
+.tsk.open .tsk-h .arw{transform:rotate(90deg)}
+.tsk-h .cnt{margin-left:auto;font-size:11px;color:var(--muted);font-weight:400;white-space:nowrap}
+.tsk-b{display:none;padding:6px 0 2px 20px}
+.tsk.open .tsk-b{display:block}
+.sk-row{display:flex;align-items:center;gap:8px;padding:5px 0 5px 12px;font-size:12px;cursor:pointer;flex-wrap:wrap}
+.sk-row:hover .sn{text-decoration:underline}
+.sk-row .arw{font-size:10px;color:var(--muted);width:12px;transition:transform .15s}
+.sk-row .sn{flex:1;min-width:0}
+.sk-row .cnt{font-size:11px;color:var(--muted);white-space:nowrap}
+.sk-row.open .arw{transform:rotate(90deg)}
+.sk-kps{display:none;padding:2px 0 4px 36px}
+.sk-row.open+.sk-kps{display:block}
+.sk-req{font-size:11px;color:var(--muted);line-height:1.7;margin:2px 0 6px}
+.kp-row{display:flex;align-items:center;gap:8px;padding:5px 8px;margin-bottom:4px;border:1px solid var(--rule-2);border-radius:8px;background:var(--card);font-size:11.5px;flex-wrap:wrap}
+.kp-row.taught{background:#f0fdf4;border-color:#a7f3d0}
+.kp-row.plan{background:#eff6ff;border-color:#bfdbfe}
+.kp-row.none{background:var(--card-2)}
+.kp-row .kpn{flex:1;min-width:100px;color:var(--ink);font-weight:500}
+/* 查看详情按钮与右侧抽屉内容 */
+.dbtn{font-size:10.5px;color:var(--brand-ink);background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:1px 7px;cursor:pointer;white-space:nowrap;flex:none}
+.dbtn:hover{background:var(--brand-soft);border-color:var(--brand)}
+.grp-h .dbtn,.tsk-h .dbtn{margin-left:4px}
+.std-dr-sec{margin-bottom:16px}
+.std-dr-st{font-size:12px;font-weight:600;color:var(--ink);margin-bottom:5px;display:flex;align-items:center;gap:6px}
+.std-dr-kv{font-size:12.5px;line-height:1.85;color:var(--ink-2)}
+.std-dr-kv b{color:var(--ink)}
+.std-dr-list{font-size:12px;line-height:1.9;color:var(--ink-2)}
+.std-dr-list div{padding:3px 0;border-bottom:1px dashed var(--rule-2)}
+.std-dr-list div:last-child{border-bottom:0}
+.std-src{font-size:10.5px;color:var(--brand-ink);background:var(--brand-soft);border:1px solid transparent;border-radius:5px;padding:0 5px;cursor:pointer;white-space:nowrap;max-width:180px;overflow:hidden;text-overflow:ellipsis;line-height:1.7;flex:none}
+.std-src:hover{border-color:var(--brand)}
+.std-ext-g{margin-bottom:10px}
+.std-ext-h{font-size:12px;font-weight:600;color:var(--ink-2);margin-bottom:6px}
+.std-ext-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:5px 8px;margin-bottom:4px;border:1px solid var(--rule-2);border-radius:8px;background:var(--card);font-size:11.5px}
+.std-ext-row .kpn{flex:1;min-width:100px;color:var(--ink);font-weight:500}
 </style>
 </head>
 <body>
@@ -417,10 +489,12 @@ a.stat:hover .go{opacity:1}
 </div>
 <script src="js/mock-data.js?v=4"></script>
 <script src="js/permission.js"></script>
-<script src="js/common.js"></script>
-<script src="js/proto-notes.js?v=14"></script>
+<script src="js/common.js?v=34"></script>
+<script src="js/message-hub.js?v=1"></script>
+<script src="js/proto-notes.js?v=53"></script>
 <script src="js/assess-data.js"></script>
-<script src="js/teacher-kit.js?v=32"></script>
+<script src="js/teacher-kit.js?v=35"></script>
+<script src="js/ks-progress.js?v=10"></script>
 <script src="js/resource-bridge.js"></script>
 <script>
 (function () {
@@ -428,6 +502,8 @@ a.stat:hover .go{opacity:1}
   var esc = TK.esc, S = TK.load();
   var VIEW = (function () { var t = new URLSearchParams(location.search).get('t'); return ['courses', 'tt', 'eval', 'res'].indexOf(t) >= 0 ? t : 'home'; })();
   var VIEW_KEY = { home: 'tasks', courses: 'cr-courses', tt: 'cr-tt', eval: 'cr-eval', res: 'cr-res' };
+  var stdOpen = { g: {}, t: {}, s: {} };   // 课程标准地图折叠状态：项目/任务默认展开，技能默认收起
+  var stdDetail = {};   // 课程标准地图节点详情：渲染时登记，点「查看详情」在右侧抽屉展示
   var space = null, ctab = 'lessons', evf = '待评价', evPlan = '', evCls = '', fbStu = '', fbPlan = '', fbUnread = false;   // evPlan：课程名；evCls：班级 id   // space：当前进入的课程空间（课程计划 id）；ctab：课程空间页签；fb*：课程反馈汇总视图的筛选
   // 首页待办「查看更多」带条件跳转（2026-11-25）：作业评价页支持从地址栏带入状态筛选；课程反馈汇总支持带入学生
   try {
@@ -1005,7 +1081,7 @@ a.stat:hover .go{opacity:1}
     }).join('');
     return h;
   }
-  var CTABS = [['lessons', '课次'], ['eval', '作业评价'], ['stat', '学情']];   // 「学生」页签已隐藏（2026-11-26）：学生明细改从学情页下钻；「本课资料」页签已去掉（2026-11-25）：课程级资源汇总与资料库、课次资料重复；「改进建议」页签本期隐藏（2026-11-19），CTABS 保留 imp 渲染函数
+  var CTABS = [['lessons', '课次'], ['eval', '作业评价'], ['stat', '学情'], ['std', '课程标准']];   // 「学生」页签已隐藏（2026-11-26）：学生明细改从学情页下钻；「本课资料」页签已去掉（2026-11-25）：课程级资源汇总与资料库、课次资料重复；「改进建议」页签本期隐藏（2026-11-19），CTABS 保留 imp 渲染函数
   function spaceView(pp) {
     var now = new Date();
     var list = S.courses.filter(function (c) { return c.planId === pp.id; }), pend = list.filter(function (c) { return !auditPend(c) && !rejected(c) && !c.disabled; }).reduce(function (a, c) { return a + pending(c); }, 0);
@@ -1017,9 +1093,251 @@ a.stat:hover .go{opacity:1}
     if (ctab === 'lessons') return h + lessonTimeline(pp);
     if (ctab === 'eval') return h + evalList(pp);
     if (ctab === 'stat') { statPlan = pp.id; return h + statView(true); }
+    if (ctab === 'std') return h + stdView(pp);   // 课程标准（2026-12-17）：本课程应教任务 / 技能 / 知识点 + 教学进度对照（只读）
     if (ctab === 'stu') return h + stuRoster(pp);   // 页签已隐藏（2026-11-26），保留渲染分支供旧链接/内部调用兼容（路由兜底已回落 lessons）
     if (ctab === 'imp') return h + '<div class="card pad">' + improveBody(pp) + '</div>';   // 页签本期隐藏，ctab=imp 直链兜底仍可渲染
     return h;
+  }
+  /* ═══ 课程标准（2026-12-17）：课程关联的标准知识体系 → 任务 / 技能 / 知识点，并对照教学进度（只读） ═══
+     口径：已教 = 已发布任务考查过该任务下的技能（与学情「教学覆盖」一致）；
+           已排课 = 课次已备 / 已关联该任务的内容（备课资源带出的技能或课次挂的知识体系任务），还没发布；
+           还没安排 = 还没有课次讲到这里 */
+  function stdState(st, label) {
+    var m = st === 'taught' ? ['taught', '已教'] : st === 'plan' ? ['plan', '已排课'] : ['none', '还没安排'];
+    return '<span class="st-' + m[0] + '"><span class="dot ' + m[0] + '"></span>' + (label || m[1]) + '</span>';
+  }
+  function lvl(n, txt) { return '<span class="lvl l' + n + '">' + txt + '</span>'; }
+  // 项目层（12-17 架构调整：课程 → 项目 → 任务 → 技能 → 知识点）：与学生端学习地图同一套项目（ks-progress.js 提供），
+  // 按任务归入项目；没有项目信息的课程 / 校本知识体系直接平铺任务
+  function stdGroups(pp, tasks) {
+    var defs = null;
+    try {
+      if (window.KSP && KSP.build) {
+        KSP.build().forEach(function (m) {
+          (m.courses || []).forEach(function (c) {
+            if (defs || !c.groups || !c.groups.length) return;
+            if ((c.plan && c.plan.id === pp.id) || c.name === pp.course) defs = c.groups;
+          });
+        });
+      }
+    } catch (e) { defs = null; }
+    if (!defs || !defs.length) return [{ name: '', result: '', deliver: '', tasks: tasks }];
+    var byId = {}, used = {}, out = [];
+    tasks.forEach(function (t) { byId[t.id] = t; });
+    defs.forEach(function (g) {
+      var tk = (g.tasks || []).map(function (x) { return byId[x.id]; }).filter(function (t) { return t && !used[t.id]; });
+      if (!tk.length) return;
+      tk.forEach(function (t) { used[t.id] = 1; });
+      out.push({ name: g.name || '', result: g.result || '', deliver: g.deliver || '', tasks: tk });
+    });
+    var rest = tasks.filter(function (t) { return !used[t.id]; });
+    if (rest.length) out.push({ name: '', result: '', deliver: '', tasks: rest });
+    return out.length ? out : [{ name: '', result: '', deliver: '', tasks: tasks }];
+  }
+  function stdView(pp) {
+    var K = TK.kn(), ksId = TK.planKsId(S, pp), kc = ksId ? K.course[ksId] : null;
+    var back = '<div style="margin-top:12px"><a class="lk" href="' + esc(UI.link('graph/knowledge-system.html', 'teacher')) + '">去图谱中心查看知识体系 ›</a></div>';
+    if (!kc || !(kc.tasks || []).length) {
+      var why = TK.planKind(S, pp) === 'public'
+        ? '《' + pp.course + '》是公共基础课，默认不计入技能达成' + (kc ? '，关联的知识体系里还没有任务' : '，还没有关联标准知识体系') + '。'
+        : '《' + pp.course + '》' + (kc ? '关联的知识体系里还没有任务' : '还没有关联标准知识体系') + '。';
+      return '<div class="card"><div class="empty2" style="padding:36px 16px">' +
+        '<div style="font-size:13.5px;font-weight:600;color:var(--ink-2);margin-bottom:6px">还看不到这门课要教什么</div>' +
+        '<div>' + esc(why) + '联系教务在图谱中心维护知识体系后，这里会列出应教的任务、技能和知识点。</div>' + back + '</div></div>';
+    }
+    var tasks = TK.planTasks(S, pp);
+    var taughtSk = {}, taughtKpInfo = {}, planSk = {}, planTask = {}, taughtSrcSk = {}, taughtSrcKp = {};
+    function pushSrc(map, id, obj) {
+      var arr = map[id] || (map[id] = []);
+      if (!arr.some(function (x) { return x.cid === obj.cid && x.taskName === obj.taskName; })) arr.push(obj);
+    }
+    S.courses.filter(function (c) { return c.planId === pp.id; }).forEach(function (c) {
+      pubs(c).forEach(function (pb) {
+        var t = pb.task; if (!t) return;
+        var src = { cid: c.id, cname: c.name, date: c.start ? c.start.slice(5, 10) : '', taskName: t.name || '情景任务' };
+        (t.skillIds || []).forEach(function (id) { taughtSk[id] = 1; pushSrc(taughtSrcSk, id, src); });
+        TK.taskKps(t).forEach(function (k) { if (k && k.id) { taughtKpInfo[k.id] = k; pushSrc(taughtSrcKp, k.id, src); } });
+      });
+      var sk = (c.skillIds || []).slice();
+      [c.resIds || [], (c.resFileIds || []).map(function (x) { return x.split('|')[0]; })].forEach(function (arr) {
+        arr.forEach(function (rid) {
+          var r = res(rid); if (!r) return;
+          (r.skillIds || []).forEach(function (x) { if (sk.indexOf(x) < 0) sk.push(x); });
+        });
+      });
+      sk.forEach(function (id) { planSk[id] = 1; });
+      ktaskIds(c).forEach(function (id) { planTask[id] = 1; });
+    });
+    // 课程标准之外的拓展内容（老师已发布任务里考查、但不在本课程标准的技能 / 知识点）
+    var stdS = TK.stdSkillMap ? TK.stdSkillMap(S, pp) : {}, stdK = TK.stdKpMap ? TK.stdKpMap(S, pp) : {};
+    var extSkList = [], extKpList = [];
+    Object.keys(taughtSk).forEach(function (id) {
+      if (stdS[id]) return;
+      extSkList.push({ id: id, name: TK.skillName(id) || id, sources: taughtSrcSk[id] || [] });
+    });
+    Object.keys(taughtKpInfo).forEach(function (id) {
+      if (stdK[id]) return;
+      var k = taughtKpInfo[id];
+      extKpList.push({ id: id, name: k.name || ((TK.kpById(id) || {}).name) || id, sources: taughtSrcKp[id] || [] });
+    });
+    var nTask = tasks.length, nSk = 0, nKp = 0, nTaughtSk = 0, nTaughtKp = 0, tTaught = 0, tPlan = 0, tNone = 0, nProj = 0;
+    var infoById = {};
+    stdDetail = {};
+    tasks.forEach(function (t) {
+      var skills = t.skills || [], tkTaught = 0, tkPlan = 0, tkKp = 0, skList = [];
+      skills.forEach(function (sk) {
+        var kps = sk.kps || []; tkKp += kps.length;
+        var st = taughtSk[sk.id] ? 'taught' : (planSk[sk.id] || planTask[t.id]) ? 'plan' : 'none';
+        if (st === 'taught') { tkTaught++; nTaughtKp += kps.length; } else if (st === 'plan') { tkPlan++; }
+        skList.push({ id: sk.id, name: sk.name, require: sk.require || '', st: st, kps: kps, sources: st === 'taught' ? (taughtSrcSk[sk.id] || []) : [] });
+      });
+      nSk += skills.length; nKp += tkKp; nTaughtSk += tkTaught;
+      var tst = tkTaught ? 'taught' : tkPlan ? 'plan' : 'none';
+      if (tst === 'taught') tTaught++; else if (tst === 'plan') tPlan++; else tNone++;
+      infoById[t.id] = { skills: skList, kp: tkKp, tkTaught: tkTaught, tst: tst };
+    });
+    function skHtml(t, sk) {
+      var key = t.id + '|' + sk.id, open = stdOpen.s[key] === true;
+      var kpHtml = sk.kps.length ? sk.kps.map(function (k, ki) {
+        var kKey = key + '|' + (k.id || ki);
+        var kSrc = sk.st === 'taught' ? (taughtSrcKp[k.id] || []) : [];
+        stdDetail['k|' + kKey] = { kind: 'kp', name: k.name, type: k.type || '', core: k.core || '', st: sk.st, sk: sk.name, task: t.name, course: pp.course, sources: kSrc };
+        return '<div class="kp-row ' + sk.st + '">' + lvl(4, '知识点') +
+          '<span class="kpn">' + esc(k.name) + '</span>' + stdState(sk.st) + stdSrcChip(kSrc) +
+          '<button class="dbtn" data-stddetail="k|' + esc(kKey) + '">查看详情</button></div>';
+      }).join('') : '<div class="sk-req">无细分知识点</div>';
+      stdDetail['s|' + key] = { kind: 'skill', name: sk.name, require: sk.require, st: sk.st, task: t.name, course: pp.course, sources: sk.sources || [],
+        kps: sk.kps.map(function (k) { return { name: k.name, type: k.type || '', core: k.core || '' }; }) };
+      return '<div class="sk-row' + (open ? ' open' : '') + '" data-stdmap="s" data-k="' + esc(key) + '"><span class="arw">▶</span>' + lvl(3, '技能') +
+        '<span class="sn">' + esc(sk.name) + '</span>' + stdState(sk.st) + stdSrcChip(sk.sources) + '<span class="cnt">' + sk.kps.length + ' 个知识点</span>' +
+        '<button class="dbtn" data-stddetail="s|' + esc(key) + '">查看详情</button></div>' +
+        '<div class="sk-kps">' + kpHtml + '</div>';
+    }
+    function taskHtml(t, gName) {
+      var inf = infoById[t.id]; if (!inf) return '';
+      var key = t.id, open = stdOpen.t[key] !== false;
+      var label = inf.tst === 'taught' && inf.tkTaught < inf.skills.length ? '已教 ' + inf.tkTaught + '/' + inf.skills.length : '';
+      stdDetail['t|' + key] = { kind: 'task', name: t.name, group: gName || '', st: inf.tst, label: label, course: pp.course,
+        sources: unionSources(inf.skills.map(function (sk) { return sk.sources; })),
+        skills: inf.skills.map(function (sk) { return { name: sk.name, st: sk.st, kps: sk.kps.length }; }) };
+      var body2 = inf.skills.length ? inf.skills.map(function (sk) { return skHtml(t, sk); }).join('') : '<div class="sk-req">这个任务下还没有技能</div>';
+      return '<div class="tsk' + (open ? ' open' : '') + '"><div class="tsk-h" data-stdmap="t" data-k="' + esc(key) + '"><span class="arw">▶</span>' +
+        lvl(2, '任务') + '<span class="tn">' + esc(t.name) + '</span>' + stdState(inf.tst, label) +
+        '<span class="cnt">' + inf.skills.length + ' 项技能 · ' + inf.kp + ' 个知识点</span>' +
+        '<button class="dbtn" data-stddetail="t|' + esc(key) + '">查看详情</button></div>' +
+        '<div class="tsk-b">' + body2 + '</div></div>';
+    }
+    var body = stdGroups(pp, tasks).map(function (g) {
+      var inProj = !!g.name;
+      var inner = g.tasks.map(function (t) { return taskHtml(t, g.name); }).join('');
+      if (!inProj) return inner;
+      nProj++;
+      var pT = 0, pP = 0, pSk = 0, pKp = 0;
+      g.tasks.forEach(function (t) {
+        var inf = infoById[t.id]; if (!inf) return;
+        pSk += inf.skills.length; pKp += inf.kp;
+        if (inf.tst === 'taught') pT++; else if (inf.tst === 'plan') pP++;
+      });
+      var pst = pT ? 'taught' : pP ? 'plan' : 'none';
+      var plabel = pst === 'taught' && pT < g.tasks.length ? '已教 ' + pT + '/' + g.tasks.length : '';
+      var gKey = 'g|' + g.name, gOpen = stdOpen.g[gKey] !== false;
+      var gSrc = [];
+      g.tasks.forEach(function (t) { var inf = infoById[t.id]; if (inf) gSrc = unionSources([gSrc].concat(inf.skills.map(function (sk) { return sk.sources; }))); });
+      stdDetail[gKey] = { kind: 'group', name: g.name, course: pp.course, st: pst, label: plabel, result: g.result || '', deliver: g.deliver || '', pSk: pSk, pKp: pKp, sources: gSrc,
+        tasks: g.tasks.map(function (t) { var inf = infoById[t.id]; return { name: t.name, st: inf ? inf.tst : 'none' }; }) };
+      return '<div class="grp' + (gOpen ? ' open' : '') + '"><div class="grp-h" data-stdmap="g" data-k="' + esc(gKey) + '"><span class="arw">▶</span>' +
+        lvl(1, '项目') + '<span>' + esc(g.name) + '</span>' +
+        '<span class="cnt">' + stdState(pst, plabel) + '<span>' + g.tasks.length + ' 个任务 · ' + pSk + ' 项技能 · ' + pKp + ' 个知识点</span></span>' +
+        '<button class="dbtn" data-stddetail="' + esc(gKey) + '">查看详情</button></div>' +
+        '<div class="grp-b">' + inner + '</div></div>';
+    }).join('');
+    var ksTitle = (kc.ksName && kc.ksName !== kc.name) ? kc.ksName : ('《' + (kc.name || pp.course) + '》标准知识体系');
+    var pct = nSk ? Math.round(nTaughtSk * 100 / nSk) : 0;
+    var extTxt = (extSkList.length || extKpList.length) ? ' · 另教拓展 ' + extSkList.length + ' 技能 · ' + extKpList.length + ' 知识' : '';
+    var extHtml = '';
+    if (extSkList.length || extKpList.length) {
+      var extRows = function (arr) {
+        return arr.map(function (x) {
+          return '<div class="std-ext-row"><span class="kpn">' + esc(x.name) + '</span>' + TK.extTag() + stdSrcChip(x.sources) + '</div>';
+        }).join('');
+      };
+      extHtml = '<div class="card pad map-card" style="margin-bottom:14px"><div class="blk-t">拓展内容' + TK.extTag() +
+        '<span class="sp"></span><span style="font-weight:400;font-size:12px;color:var(--muted)">课程标准之外，老师已发布任务额外考查的技能 / 知识点</span></div>' +
+        (extSkList.length ? '<div class="std-ext-g"><div class="std-ext-h">拓展技能（' + extSkList.length + ' 项）</div>' + extRows(extSkList) + '</div>' : '') +
+        (extKpList.length ? '<div class="std-ext-g"><div class="std-ext-h">拓展知识点（' + extKpList.length + ' 个）</div>' + extRows(extKpList) + '</div>' : '') +
+        '<div class="cstd-legend"><span>拓展内容不计入课程标准覆盖率，按课次 / 任务来源可点击对应课次查看</span></div></div>';
+    }
+    return '<div class="card pad map-card" style="margin-bottom:14px"><div class="blk-t">' + lvl(0, '课程') + '课程标准 · ' + esc(ksTitle) +
+      '<span class="qmark" title="' + esc('来自本课程关联的标准知识体系，由教务在图谱中心维护，这里只读；想调整知识体系可在「改进建议」里反馈') + '">?</span>' +
+      '<span class="tag">只读</span></div>' +
+      '<div class="three-num">' +
+        '<div><div class="k">应教内容（课程标准）</div><div class="v">' + nTask + ' 任务 · ' + nSk + ' 技能 · ' + nKp + ' 知识<small>' + (nProj ? nProj + ' 个项目 · ' : '') + '来自本课程关联的标准知识体系</small></div></div>' +
+        '<div><div class="k">教学进度</div><div class="v">' + tTaught + ' / ' + nTask + ' 个任务已教<small>已排课 ' + tPlan + ' 个 · 还没安排 ' + tNone + ' 个</small></div></div>' +
+        '<div><div class="k">已教技能 / 知识点</div><div class="v">' + nTaughtSk + ' / ' + nSk + ' 技能 · ' + nTaughtKp + ' / ' + nKp + ' 知识<small>技能覆盖率 ' + pct + '% · 知识点覆盖率 ' + (nKp ? Math.round(nTaughtKp * 100 / nKp) : 0) + '%' + extTxt + '</small></div></div>' +
+      '</div>' +
+      '</div>' +
+      '<div class="card pad map-card cstd-map">' + body +
+      '<div class="cstd-legend"><span>层级：课程 → 项目 → 任务 → 技能 → 知识点，逐层点击展开，每个节点可「查看详情」</span>' +
+        '<span><span class="dot taught"></span>已教：已发布任务考查过该任务下的技能</span>' +
+        '<span><span class="dot plan"></span>已排课：课次已备该任务的内容、还没发布</span>' +
+        '<span><span class="dot none"></span>还没安排：还没有课次讲到这里</span></div>' +
+      '</div>' + extHtml;
+  }
+  // 课程标准节点详情（右侧抽屉）：课程 / 项目 / 任务 / 技能 / 知识点
+  function stdStTxt(st) { return st === 'taught' ? '已教' : st === 'plan' ? '已排课' : '还没安排'; }
+  // 已教内容的来源角标：点一下打开对应课次详情
+  function stdSrcChip(sources) {
+    if (!sources || !sources.length) return '';
+    var s = sources[0];
+    var txt = sources.length > 1 ? s.cname + ' 等 ' + sources.length + ' 次' : s.cname;
+    return '<button type="button" class="std-src" data-stdlesson="' + esc(s.cid) + '" title="' + esc(sources.map(function (x) { return '《' + x.cname + '》' + (x.date ? ' ' + x.date : '') + ' · ' + x.taskName; }).join('\n')) + '">' + esc(txt) + '</button>';
+  }
+  function unionSources(lists) {
+    var out = [];
+    (lists || []).forEach(function (arr) {
+      (arr || []).forEach(function (x) { if (!out.some(function (y) { return y.cid === x.cid && y.taskName === x.taskName; })) out.push(x); });
+    });
+    return out;
+  }
+  function openStdDetail(key) {
+    var d = stdDetail[key]; if (!d) return;
+    var body = '';
+    function sec(title, html) { return '<div class="std-dr-sec"><div class="std-dr-st">' + title + '</div>' + html + '</div>'; }
+    function kv(html) { return '<div class="std-dr-kv">' + html + '</div>'; }
+    function list(arr) { return '<div class="std-dr-list">' + arr.map(function (x) { return '<div>' + x + '</div>'; }).join('') + '</div>'; }
+    function srcSec(sources) {
+      if (!sources || !sources.length) return '';
+      return sec('教学来源（课次 / 任务）', '<div class="std-dr-list">' + sources.map(function (x) {
+        return '<div><b>《' + esc(x.cname) + '》</b>' + (x.date ? ' · ' + esc(x.date) : '') + ' · 任务：' + esc(x.taskName) +
+          ' <button type="button" class="lk" data-stdlesson="' + esc(x.cid) + '">查看课次 ›</button></div>';
+      }).join('') + '</div>');
+    }
+    if (d.kind === 'group') {
+      body += sec('项目信息', kv('所属课程：<b>' + esc(d.course) + '</b><br>教学进度：<b>' + esc(stdStTxt(d.st) + (d.label ? '（' + d.label + '）' : '')) + '</b><br>包含任务：<b>' + d.tasks.length + ' 个</b> · 技能 <b>' + d.pSk + ' 项</b> · 知识点 <b>' + d.pKp + ' 个</b>'));
+      if (d.result) body += sec('项目情境', kv(esc(d.result)));
+      if (d.deliver) body += sec('交付成果', kv(esc(d.deliver)));
+      body += srcSec(d.sources);
+      body += sec('包含任务', list(d.tasks.map(function (t) { return esc(t.name) + ' · ' + stdStTxt(t.st); })));
+    } else if (d.kind === 'task') {
+      body += sec('任务信息', kv('所属课程：<b>' + esc(d.course) + '</b><br>所属项目：<b>' + esc(d.group || '课程任务') + '</b><br>教学进度：<b>' + esc(stdStTxt(d.st) + (d.label ? '（' + d.label + '）' : '')) + '</b><br>考查技能：<b>' + d.skills.length + ' 项</b> · 知识点 <b>' + d.skills.reduce(function (a, sk) { return a + sk.kps; }, 0) + ' 个</b>'));
+      body += sec('考查技能', list(d.skills.map(function (sk) { return esc(sk.name) + ' · ' + stdStTxt(sk.st); })));
+      body += srcSec(d.sources);
+    } else if (d.kind === 'skill') {
+      body += sec('技能信息', kv('所属课程：<b>' + esc(d.course) + '</b><br>所属任务：<b>' + esc(d.task) + '</b><br>教学进度：<b>' + esc(stdStTxt(d.st)) + '</b><br>包含知识点：<b>' + d.kps.length + ' 个</b>'));
+      if (d.require) body += sec('技能要求', kv(esc(d.require)));
+      body += srcSec(d.sources);
+      body += sec('包含知识点', list(d.kps.length ? d.kps.map(function (k) { return (k.type ? '[' + esc(k.type) + '] ' : '') + esc(k.name) + (k.core ? '：' + esc(k.core) : ''); }) : ['无']));
+    } else if (d.kind === 'kp') {
+      body += sec('知识点信息', kv('所属课程：<b>' + esc(d.course) + '</b><br>所属任务：<b>' + esc(d.task) + '</b><br>所属技能：<b>' + esc(d.sk) + '</b><br>类型：<b>' + esc(d.type || '—') + '</b><br>教学进度：<b>' + esc(stdStTxt(d.st)) + '</b>'));
+      if (d.core) body += sec('要点说明', kv(esc(d.core)));
+      body += srcSec(d.sources);
+    }
+    var dr = TK.drawer({ title: d.name || '详情', sub: { group: '项目', task: '任务', skill: '技能', kp: '知识点' }[d.kind], width: 480, body: body });
+    if (dr && dr.body) dr.body.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-stdlesson]'); if (!b) return;
+      var lc = course(b.getAttribute('data-stdlesson'));
+      dr.close(); if (lc) courseDetail(lc);
+    });
   }
   // 作业评价：这门课所有课次的学生提交集中在一起，待评价在前，可以连续评
   // 课次（课程空间）：按时间线排列，每节课一行：日期时间、课次和考查内容、这节课的进度（备课 → 发布 → 提交 → 评价）、下一步该做的事
@@ -1203,7 +1521,8 @@ a.stat:hover .go{opacity:1}
           var pt = TK.periodTime(S, c.start.slice(0, 10), sp[0], sp[1]);
           var customTime = selfBuilt && !(pt.start === c.start && pt.end === c.end);
           var timeTxt = (customTime ? '' : TK.periodText(sp[0], sp[1]) + ' · ') + c.start.slice(11) + '–' + c.end.slice(11);
-          return { start: c.start, end: c.end, ct: customTime ? 1 : 0, html: '<button type="button" class="lsn' + (customTime ? ' ct' : '') + '" data-ttc="' + c.id + '"><b>' + esc(p ? p.course : c.name) + '</b>' + esc(p ? TK.planClsTxt(S, p) : '') + '<div class="m">' + timeTxt + '</div>' +
+          var place = TK.placeName(S, c.place);
+          return { start: c.start, end: c.end, ct: customTime ? 1 : 0, html: '<button type="button" class="lsn' + (customTime ? ' ct' : '') + '" data-ttc="' + c.id + '"><b>' + esc(p ? p.course : c.name) + '</b>' + esc(p ? TK.planClsTxt(S, p) : '') + '<div class="m">' + timeTxt + (place ? ' · ' + esc(place) : '') + '</div>' +
             '<div>' + esc(c.name) + '</div><span class="t ' + (pub ? 'ok' : 'wait') + '">' + (c.disabled ? '已停用' : c.status) + '</span>' + (c.disabled ? ' <span class="t wait">停用</span>' : '') + (c.targets ? ' <span class="t wait">定向</span>' : c.source === '自建课次' ? ' <span class="t wait">自建</span>' : '') + '</button>' };
     }));
     var nPub = items.filter(function (c) { return c.status === '已发布'; }).length;
@@ -2245,16 +2564,20 @@ a.stat:hover .go{opacity:1}
     var aligned = src && !auto && (function () { var t = TK.periodTime(S, src.start.slice(0, 10), sp0[0], sp0[1]); return t.start === src.start && t.end === src.end; })();
     var cust = src && !auto && !aligned, dis = locked ? ' disabled' : '';
     var t1v = cust ? src.start.slice(11, 16) : PS[sp0[0] - 1].start, t2v = cust ? src.end.slice(11, 16) : PS[sp0[1] - 1].end;
+    var placeVal = src ? (src.place || '') : '';
+    var placeSel = '<select data-place' + dis + '><option value="">不选（选填）</option>' + TK.places(S).filter(function (x) { return x.status !== '停用' || x.id === placeVal; }).map(function (x) { return '<option value="' + esc(x.id) + '"' + (x.id === placeVal ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select>';
     var m = TK.modal({ title: c ? '编辑课次' : copySrc ? '复制课次' : '新建课次', width: 620, body: '', foot: '<button class="btn-s" data-c>取消</button><button class="btn" data-o style="height:32px">' + (c ? '保存' : '创建课次') + '</button>' });
     m.body.innerHTML = '<div class="fgrid">' +
       '<div class="ff full"><span class="lh"><span class="req">课程计划</span></span><select data-plan' + (locked || auto || lockPlan ? ' disabled' : '') + '>' + (c && !mine(c) || lockPlan ? [plan(pid)] : mp).map(function (p) { return '<option value="' + p.id + '"' + (p.id === pid ? ' selected' : '') + '>' + esc(planTxt(p) + ' · ' + p.term) + '</option>'; }).join('') + '</select>' + (lockPlan ? '<span style="font-size:11.5px;color:var(--muted)">在课程中心新建，只能建这个课程计划的课次</span>' : '') + '</div>' +
-      (auto ? '<div class="ff full"><span class="lh"><span>授课时间</span></span><div style="font-size:13px;padding:6px 0">' + esc(c.start + ' ~ ' + c.end.slice(11)) + '</div><span style="font-size:11.5px;color:var(--muted)">来自管理端排课，要改时间请联系教务调整排课</span></div></div>'
+      (auto ? '<div class="ff full"><span class="lh"><span>授课时间</span></span><div style="font-size:13px;padding:6px 0">' + esc(c.start + ' ~ ' + c.end.slice(11)) + '</div><span style="font-size:11.5px;color:var(--muted)">来自管理端排课，要改时间请联系教务调整排课</span></div>' +
+        (c.place ? '<div class="ff full"><span class="lh"><span>上课地点</span></span><div style="font-size:13px;padding:6px 0">' + esc(TK.placeName(S, c.place)) + '</div><span style="font-size:11.5px;color:var(--muted)">来自管理端排课，要改地点请联系教务调整排课</span></div>' : '') + '</div>'
         : '<div class="ff full"><span class="lh"><span class="req">上课日期</span></span><input type="date" data-day' + dis + ' value="' + esc(c ? c.start.slice(0, 10) : copySrc ? TK.fmt(new Date(new Date(copySrc.start.slice(0, 10) + 'T00:00:00').getTime() + 7 * 864e5), false) : TK.fmt(new Date(), false)) + '"></div>' +
           '<div class="ff full"><span class="lh"><span class="req">时间方式</span></span><select data-tmode' + dis + ' onchange="TK.switchTmode(this)"><option value="p"' + (cust ? '' : ' selected') + '>按节次</option><option value="c"' + (cust ? ' selected' : '') + '>自定义时间段</option></select></div>' +
           '<div class="ff" data-perrow' + (cust ? ' style="display:none"' : '') + '><span class="lh"><span class="req">授课开始时间</span></span>' + perSel('pa', sp0[0]) + '</div>' +
           '<div class="ff" data-perrow' + (cust ? ' style="display:none"' : '') + '><span class="lh"><span class="req">授课结束时间</span></span>' + perSel('pb', sp0[1]) + '</div>' +
           '<div class="ff" data-custrow' + (cust ? '' : ' style="display:none"') + '><span class="lh"><span class="req">授课开始时间</span></span><input type="time" data-t1' + dis + ' value="' + t1v + '"></div>' +
           '<div class="ff" data-custrow' + (cust ? '' : ' style="display:none"') + '><span class="lh"><span class="req">授课结束时间</span></span><input type="time" data-t2' + dis + ' value="' + t2v + '"></div>' +
+          '<div class="ff full"><span class="lh"><span>上课地点（选填）</span></span>' + placeSel + '</div>' +
           '<div class="ff full"><span style="font-size:11.5px;color:var(--muted)">' + (c ? '老师自建的课次' : '') + '</span></div></div>') +
       TK.formHTML(fields, c ? { name: c.name } : (copySrc ? { name: copySrc.name + '（副本）' } : {})) + '<div data-cfg></div>';
     var selP = m.body.querySelector('[data-plan]');
@@ -2331,6 +2654,8 @@ a.stat:hover .go{opacity:1}
       var tm = curTm(), p = plan(pid);
       if (!tm) { TK.toast('请选择上课日期和时间'); return; }
       var v = { name: r.v.name, start: tm.start, end: tm.end, planId: p.id, classIds: TK.planClassIds(S, p), major: planMajor(p), term: p.term, status: '待审核' };
+      var pEl0 = m.body.querySelector('[data-place]');
+      if (pEl0) v.place = pEl0.value;
       if (c && c.autoName && r.v.name !== c.name) c.autoName = false;
       if (c) Object.assign(c, v);
       else S.courses.unshift(Object.assign({ id: TK.uid('CRS'), source: '自建课次', resIds: [], createdAt: TK.fmt(new Date()), publish: null, submissions: [], feedbacks: [], learn: {}, ktask: '', ktasks: [], skillIds: [] }, v));
@@ -2378,6 +2703,8 @@ a.stat:hover .go{opacity:1}
       // 任务和技能不在这里改：已有课次保留原值（存量数据里选过的任务在发布时作为默认勾选），新建的自建课次为空，备课资源关联后带上技能
       function doSave(conflict) {
         var v = { name: r.v.name, start: tm.start, end: tm.end, planId: p.id, classIds: TK.planClassIds(S, p), major: planMajor(p), term: p.term };
+        var pEl = m.body.querySelector('[data-place]');
+        if (pEl) v.place = pEl.value;
         if (!c) { v.ktask = ''; v.ktasks = []; v.skillIds = []; }
         if (c && c.autoName && r.v.name !== c.name) c.autoName = false;   // 老师改过名称，不再跟排课顺序 / 备课内容更新
         if (c) Object.assign(c, v);
@@ -3175,7 +3502,7 @@ a.stat:hover .go{opacity:1}
           '<button class="btn-s" data-x="edit">编辑</button><button class="btn-s" data-x="prep">去备课</button>' + (pub ? '<button class="btn-pp" data-x="pubview">查看发布设置</button>' : '<button class="btn-pp" data-x="publish">发布学习内容</button>') +
           // 停用 / 启用（2026-11-19）：老师只能操作自己建的课次（非教务排课），已发布的不能停用
           (!pub && c.source !== '排课' ? '<button class="btn-s" data-x="' + (c.disabled ? 'lessonOn' : 'lessonOff') + '">' + (c.disabled ? '启用' : '停用') + '</button>' : c.disabled ? '<span style="font-size:12px;color:var(--muted)">已停用 · 由教务在管理端启用</span>' : '')) + '</div>' +
-          '<div class="kvg">' + [['课程计划', planTxt(plan(c.planId))], ['学期', c.term], ['班级', classTxt(c)], ['授课开始', c.start], ['授课结束', c.end], ['课次资料', cResCount(c) + ' 个'], ['发布状态', c.status + (pub ? '（' + pubs(c).length + ' 次 · 最近 ' + c.publish.at + '）' : '')]].map(function (x) { return '<div><div class="k">' + x[0] + '</div><div class="v">' + esc(x[1]) + '</div></div>'; }).join('') +
+          '<div class="kvg">' + [['课程计划', planTxt(plan(c.planId))], ['学期', c.term], ['班级', classTxt(c)], ['授课开始', c.start], ['授课结束', c.end]].concat(c.place ? [['上课地点', TK.placeName(S, c.place)]] : []).concat([['课次资料', cResCount(c) + ' 个'], ['发布状态', c.status + (pub ? '（' + pubs(c).length + ' 次 · 最近 ' + c.publish.at + '）' : '')]]).map(function (x) { return '<div><div class="k">' + x[0] + '</div><div class="v">' + esc(x[1]) + '</div></div>'; }).join('') +
           '<div style="grid-column:1/-1"><div class="k">本次课覆盖的技能</div><div class="v">' + skillLine(c) + '</div></div>' +
           '<div style="grid-column:1/-1"><div class="k">本次课考查的知识点</div><div class="v">' + kpLine(c) + '</div></div></div></div>';
       } else if (dtab === 'res') {
@@ -3701,6 +4028,26 @@ a.stat:hover .go{opacity:1}
     if ((t = e.target.closest('[data-space]')) && !e.target.closest('[data-cact],[data-goeval],[data-kschg]')) { var sq = t.getAttribute('data-space').split('|'); space = sq[0]; markMenu('cr-courses'); ctab = sq[1] || 'lessons'; evf = '待评价'; render(); window.scrollTo(0, 0); var pn = document.querySelector('.panel'); if (pn) pn.scrollTop = 0; return; }
     if (e.target.closest('[data-home]')) { space = null; lsf = ''; if (VIEW !== 'courses') { location.href = UI.link('teacher-tasks.html?t=courses'); return; } render(); return; }
     if ((t = e.target.closest('[data-ctab]'))) { ctab = t.getAttribute('data-ctab'); render(); return; }
+    // 课程标准地图：已教来源 → 打开对应课次详情
+    if ((t = e.target.closest('[data-stdlesson]'))) {
+      e.stopPropagation();
+      var lc0 = course(t.getAttribute('data-stdlesson'));
+      if (lc0) courseDetail(lc0);
+      return;
+    }
+    // 课程标准地图：节点「查看详情」→ 右侧抽屉
+    if ((t = e.target.closest('[data-stddetail]'))) {
+      e.stopPropagation();
+      openStdDetail(t.getAttribute('data-stddetail'));
+      return;
+    }
+    // 课程标准地图：项目 / 任务 / 技能逐层展开收起（只切样式，不整页重绘）
+    if ((t = e.target.closest('[data-stdmap]')) && !e.target.closest('[data-stddetail]')) {
+      var mk = t.getAttribute('data-stdmap'), mkey = t.getAttribute('data-k');
+      var mbox = mk === 's' ? t : t.parentElement;
+      stdOpen[mk][mkey] = mbox.classList.toggle('open');
+      return;
+    }
     if ((t = e.target.closest('[data-lsf]'))) { lsf = t.getAttribute('data-lsf'); render(); return; }
     if ((t = e.target.closest('[data-odf]'))) { odF = t.getAttribute('data-odf'); render(); return; }
     if (e.target.closest('[data-past]')) { pastOpen = !pastOpen; render(); return; }

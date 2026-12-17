@@ -24,9 +24,169 @@
       note: '整个模块处于设计阶段：页面内容只示意信息结构与交互，具体口径（成长星、教研贡献、统计周期）待 PRD 评审后确定，暂不进入开发排期。'
     },
     {
-      page: 'student-growth.html', portal: '学生端', module: '学生成长中心', target: '.top .sp',
+      page: 'message-hub.html', portal: '三端通用', module: '消息中心', target: '.hd h2', where: 'append',
+      status: 'design', prio: 'P1', open: 'message-hub.html?u=ACC-STU&p=student&pn=1',
+      note: '整个模块处于设计阶段：三端通用消息中心（顶栏铃铛 + 待办/告知两类消息），消息来源与已读规则仅示意，是否统一收口教师端首页待办、各类消息跳转与权限待 PRD 评审后确定，暂不进入开发排期。'
+    },
+    {
+      page: 'student-ks.html', portal: '教研视角（学生端不设入口）', module: '知识体系学习进度', target: '.hd h2', where: 'append',
+      status: 'off', prio: 'P2', open: 'student-ks.html?u=ACC-STU&pn=1',
+      note: '本期不做（学生端）：学生不知道背后知识体系的存在，不需要看到「课程→项目→任务→技能→知识点」层级与课程计划匹配口径。学生侧统一收口到「我的学习地图」，只讲老师布置了什么、学会了多少；「这门课总共要学什么」的全集口径无 PRD 定义，留教研侧核对。本页文件保留可直达，不进学生菜单、不进开发排期。'
+    },
+    {
+      page: 'student-growth.html', portal: '学生端', module: '我的成长', target: '.top .sp',
       status: 'design', prio: 'P1', open: 'student-growth.html?u=ACC-STU&pn=1',
-      note: '整个模块处于设计阶段：成长星、技能达成、知识点掌握等展示方式仅示意，统计口径与激励规则待定，暂不进入开发排期。'
+      note: '整个模块处于设计阶段：只记录学习积极性与行为激励（成长星、趋势、提交、资源学习、课程反馈、任务反馈）。技能达成、知识点掌握等学习效果已迁到「我的学习地图」；计星规则与激励口径待定，暂不进入开发排期。'
+    },
+    {
+      page: 'student-learning.html', portal: '学生端', module: '我的学习地图 · 首页结论', target: '.sl1', where: 'append', kind: 'rule',
+      title: '首页这句话里的数字怎么来', open: 'student-learning.html?u=ACC-STU&pn=1',
+      items: [
+        '「这学期 N 门课」只数本学期在学、且能匹配到课程标准的课，当前演示数据是 3 门样板课。',
+        '「课程标准要你学 X 项技能、Y 个知识」是这几门课按课程标准应学的技能数、知识点数，两维分开数、不相加。',
+        '「已经掌握了 X 项技能、Y 个知识」只按老师评价合格/掌握来数，与老师教了多少、下发过多少任务无关。',
+        '应学、已掌握是不同主体的事实，彼此不相除，也不换算成百分比或达标率。'
+      ]
+    },
+    {
+      page: 'student-learning.html', portal: '学生端', module: '我的学习地图 · 课程卡', target: '.blk-t .blk-note', where: 'append', kind: 'rule',
+      title: '课程卡上的应学 / 已掌握 / 还差几项', open: 'student-learning.html?u=ACC-STU&pn=1',
+      items: [
+        '「应学 N 项技能」= 这门课匹配到的课程标准里的技能总数；「已掌握 N」= 老师评价合格/掌握的技能数。',
+        '进度条只是已掌握占应学的直观长度，不显示百分比数字；卡上不放「老师已教」。',
+        '「还差几项技能、几个知识」= 应学减去已掌握，点进去到课程详情看为什么；全部掌握时显示「已全部掌握」。',
+        '卡片上的教师、上课时间段、地点是课程基本信息；没有匹配到课程标准的课只给「暂无课程标准」，不给学习数字。'
+      ]
+    },
+    {
+      page: 'student-learning.html', portal: '学生端', module: '我的学习地图 · 地图上方三格', target: '.three-num .v', where: 'append', kind: 'rule',
+      title: '地图上方三格是什么口径', open: 'student-learning.html?u=ACC-STU&pn=1#course=旅行社经营与管理',
+      items: [
+        '「应学」= 这门课的课程标准里全部技能与知识点；「老师已教」= 老师下发任务覆盖到的部分，分成标准内和另外加的拓展；「我已掌握」= 老师评价合格/掌握的数量。',
+        '三者是三个不同主体的事实，不相除、不换算成百分比；拓展只统计这门课本学期下发的，不能把别的课下发的算进来。',
+        '三格与下方学习地图同口径：应学是全集，老师已教是其中已被下发考查的部分，我已掌握是其中老师已判合格/掌握的部分。',
+        '结论条里的数字与三格一致；结论条末尾给「我的任务」按这门课筛选的入口，作业和资料统一到那边看。'
+      ]
+    },
+    {
+      page: 'student-learning.html', portal: '学生端', module: '我的学习地图 · 地图状态', target: '.map-sum', where: 'append', kind: 'rule',
+      title: '地图里每个节点的状态怎么判', open: 'student-learning.html?u=ACC-STU&pn=1#course=旅行社经营与管理',
+      items: [
+        '状态回答「我现在该做什么」：老师还没讲到（未下发考查，中性不打负面标签）、已掌握（老师评价合格）、未达成（技能）·未掌握（知识点）、待完成（讲过但没交作业/没看资料）、待评价（交过等老师批）。',
+        '技能只有达成/未达成，知识点只有已掌握/未掌握；「优秀/合格/需改进」是任务整体评价的三档，不用于技能或知识点。',
+        '技能状态取老师评价（同一技能任一次达成即永久达成，之后再评需改进也不推翻），知识点状态取老师最近一次评价；课程、项目、任务的状态由下层最需要关注的一项自下而上汇总。',
+        '上方两行汇总与地图逐项可核对：应学是全集，老师已教 = 应学减去「老师还没讲到」，已掌握是其中已掌握的数量。'
+      ]
+    },
+    {
+      page: 'student-learning.html', portal: '学生端', module: '我的学习地图 · 地图结构', target: '.map-legend', where: 'append', kind: 'rule',
+      title: '学习地图按什么结构展开', open: 'student-learning.html?u=ACC-STU&pn=1#course=旅行社经营与管理',
+      items: [
+        '按课程→项目→任务→技能→知识点展开，保留项目层；各级可展开收起，项目与任务的补充信息在右侧抽屉看。',
+        '每行用徽章标层级，右侧给状态；知识点一条占一行。',
+        '课程标准里的任务按技能交集最大的那次下发挂「对应作业」，点进去看老师实际布置的作业。',
+        '只对能匹配到教学课程计划的样板课展示这张地图（当前 3 门）；状态全部来自老师实际下发与评价，不由学生自评。'
+      ]
+    },
+    {
+      page: 'student-learning.html', portal: '学生端', module: '我的学习地图 · 学期切换', target: '.term-bar', where: 'append', kind: 'rule',
+      title: '学期切换的规则', open: 'student-learning.html?u=ACC-STU&pn=1',
+      items: [
+        '默认本学期，可切上一学期/下一学期并一键回到本学期；是真实切换，当前演示数据只有本学期，其他学期显示空状态。',
+        '顶部学期条同时显示本人姓名与班级，不再单列身份块。',
+        '首页结论、课程卡、课程详情三格与地图都随学期切换。'
+      ]
+    },
+    {
+      page: 'student-posgap.html', portal: '学生端', module: '岗位能力地图 · 行业选择', target: '.pg-ind-bar', where: 'append', kind: 'rule',
+      title: '进来先选的行业从哪来', open: 'student-posgap.html?u=ACC-STU&pn=1',
+      items: [
+        '学生进入这一页先用顶部下拉筛选框选行业，行业列表来自院校公开的能力图谱，是行业级共享、学生只读的内容，不由学生自己填写或自评。',
+        '当前 4 个行业；下拉选项里只有旅游业标了「已发布岗位对照」，选中后框旁给这份能力图谱的子行业数与发布状态；选中的行业决定下面展示哪份岗位对照数据。',
+        '只有旅游业已发布岗位对照数据；选其他行业时说明「该行业的能力图谱尚未发布岗位对照数据」，不编造岗位与技能数据。',
+        '切换行业会回到该行业的第一步：重置岗位、左侧树展开状态、右侧节点详情与学习建议，默认选中岗位节点。'
+      ]
+    },
+    {
+      page: 'student-posgap.html', portal: '学生端', module: '岗位能力地图 · 岗位切换', target: '.pg-tabs', where: 'append', kind: 'rule',
+      title: '顶部这几个岗位从哪来', open: 'student-posgap.html?u=ACC-STU&pn=1',
+      items: [
+        '岗位是所选行业下本专业的对口岗位，与能力测评页用的是同一份专业-岗位对应，当前 4 个。',
+        '卡上「要求 N 项能力项」= 该岗位要求的能力项去重后的数量。',
+        '切换岗位会重置左侧树的展开状态，以及右侧的节点详情与学习建议。',
+        '这一页只呈现技能达成情况与知识点清单，平台不判能力是否达标；不出现能力等级、达标率、雷达图结论与自评换算。'
+      ]
+    },
+    {
+      page: 'student-posgap.html', portal: '学生端', module: '岗位能力地图 · 左侧层级树', target: '.pg-grp-h', where: 'append', kind: 'rule',
+      title: '左侧三层怎么组起来', open: 'student-posgap.html?u=ACC-STU&pn=1',
+      items: [
+        '按岗位→能力项→技能展示，只到技能层；知识点不进入树，点技能后到右侧节点详情里看。',
+        '能力项取该岗位要求去重，技能是已确认映射到该能力项的技能；岗位要求来自能力图谱，映射来自知识体系，不新造数据。',
+        '能力项分组可折叠，默认展开第一组；点任一节点，右侧就显示该节点范围内的技能三态统计；选中技能时再给学习建议。',
+        '学生不需要知道映射来源，所以页面上不展示「出自哪门课/哪个任务、直接/部分支撑」这类来源文字。'
+      ]
+    },
+    {
+      page: 'student-posgap.html', portal: '学生端', module: '岗位能力地图 · 三态状态', target: '.pg-sk-h', where: 'append', kind: 'rule',
+      title: '技能的三种状态怎么判', open: 'student-posgap.html?u=ACC-STU&pn=1',
+      items: [
+        '技能只有「已达成 / 未达成 / 待学习」三态：已达成 = 老师评价过且通过（同一技能任一次达成即永久达成）；未达成 = 老师评价过但未通过（需改进）；待学习 = 还没有任何老师评价记录（老师还没考查到）。',
+        '知识点只列名称，不显示「已掌握/未掌握/待学习」状态；点技能后右侧列出这项技能涉及的知识点名称。',
+        '待学习是中性提示；三态用于区分三种实际情况，不代表能力等级或达标率。',
+        '状态只描述老师评价结果，不换算等级、不判能力达标，也不引入学生自评。'
+      ]
+    },
+    {
+      page: 'student-posgap.html', portal: '学生端', module: '岗位能力地图 · 节点详情统计', target: '.nd-stat', where: 'append', kind: 'rule',
+      title: '右侧这三态数字怎么算', open: 'student-posgap.html?u=ACC-STU&pn=1',
+      items: [
+        '右侧顶部显示所选节点的层级、名称与状态标签；点左侧任一节点，技能三态统计随所选节点范围变化，学习建议只在选中技能时出现。',
+        '只统计该节点范围内的技能，同一技能只算一次；三种状态数相加一定等于行首总数。',
+        '岗位和能力项节点给「N 项技能：已达成/未达成/待学习」一行；技能节点已有状态标签，不给统计区，只在下方列出这项技能涉及的知识点名称。',
+        '知识点不进入左侧树，右侧始终显示所选岗位、能力项或技能这三类中某一类的信息。',
+        '岗位节点的「要求 N 项能力项」与技能三态统计连着放在同一块数据区，上面用一条轻分隔与节点描述、别名分开，两行数字不用跨过说明文字去对照。'
+      ]
+    },
+    {
+      page: 'student-posgap.html', portal: '学生端', module: '岗位能力地图 · 节点描述与别名', target: '.nd-alias', where: 'append', kind: 'rule',
+      title: '岗位/能力项的描述和别名从哪来', open: 'student-posgap.html?u=ACC-STU&pn=1',
+      items: [
+        '选中岗位节点给「岗位描述」，选中能力项节点给「能力描述」，都取自院校公开能力图谱里对应的节点，是行业级共享内容，不由学生填写或自评。',
+        '别名也取自同一份图谱节点，一个别名一个小标签；图谱没登记过就不显示整行，也不给「暂无」占位。',
+        '技能是知识体系里的节点，图谱里没有节点描述与别名，点技能时不出现这两块，右侧给知识点清单与达成情况/学习建议。',
+        '描述与别名只帮学生认出这是哪个岗位、哪项能力，不参与达成统计、不判能力是否达标，也不影响学习建议。'
+      ]
+    },
+    {
+      page: 'student-posgap.html', portal: '学生端', module: '岗位能力地图 · 技能描述', target: '.nd-desc.sk', where: 'append', kind: 'rule',
+      title: '技能描述从哪来', open: 'student-posgap.html?u=ACC-STU&pn=1',
+      items: [
+        '点技能后，节点详情里给一段技能描述，取自专业知识体系里这项技能的技能要求，说明要做到什么；不是老师评价，也不是学生自评。',
+        '岗位和能力项的描述来自院校公开能力图谱，技能描述来自知识体系，两类来源不同，但都只帮学生认出这一项是什么，不参与三态统计、不判能力是否达标。',
+        '技能没有别名，所以技能节点详情不显示别名行；下方列出这项技能涉及的知识点名称。'
+      ]
+    },
+    {
+      page: 'student-posgap.html', portal: '学生端', module: '岗位能力地图 · 技能达成与建议', target: '.adv-sec', where: 'append', kind: 'rule',
+      title: '技能右侧给「达成情况」还是「学习建议」', open: 'student-posgap.html?u=ACC-STU&pn=1',
+      items: [
+        '只有选中技能时才显示这块内容；岗位和能力项下面技能太多，右侧只给节点详情与三态统计，避免一屏信息过多。',
+        '技能已达成：标题为「达成情况」，列出由哪个课程、哪个任务达成及达成日期，点「查看任务详情 ›」跳转到对应任务详情。',
+        '技能未达成 / 待学习：标题为「学习建议」，先用一段话说明现状和可做的动作（还能交的任务先去完成、已交的查看资料与评语、未达成可回看上次评价任务）；没有关联任务时只提示向老师了解补练方式。',
+        '未达成 = 有评价未通过，可回看上次评价任务；待学习 = 还没考查到，不虚构任务、不推荐找不到具体任务的课程；知识点只在上方「这项技能涉及的知识点」展示。',
+        '明确短板排在前面，卡上标签为未达成/待学习；默认只显示 5 张，超出时给「查看全部 N 项学习建议」。'
+      ]
+    },
+    {
+      page: 'student-posgap.html', portal: '学生端', module: '岗位能力地图 · 去哪学', target: '.advi-where', where: 'append', kind: 'rule',
+      title: '「去哪学」列哪些任务', open: 'student-posgap.html?u=ACC-STU&pn=1',
+      items: [
+        '只列老师已发布、且关联到这项技能的任务：一条一行，给任务名、所属课程与截止时间；还能交的给「去完成学习 ›」、已交过的给「查看任务 ›」，点击跳转到「我的任务」里对应任务详情。',
+        '未达成但找不到匹配的已发布任务时，列出上次评价对应的任务（带评价日期）与「查看任务详情 ›」，方便回看资料与订正。',
+        '没有已发布关联任务时不显示「去哪学」区块，也不展示课程开课状态标签或推荐找不到具体任务的课程。',
+        '所有入口都指向真实存在的任务详情，点击后能看到对应内容。'
+      ]
     },
     {
       page: 'workbench.html', portal: '教师端', module: '工作台', target: '.wb', where: 'prepend',
@@ -196,7 +356,7 @@
       ]
     },
     {
-      page: 'student-growth.html', portal: '学生端', module: '学生成长中心 · 成长星', target: '.big .k', where: 'append', kind: 'rule',
+      page: 'student-growth.html', portal: '学生端', module: '我的成长 · 成长星', target: '.big .k', where: 'append', kind: 'rule',
       title: '成长星怎么算', prd: 'PRD 成长值规则（章节待补）', open: 'student-growth.html?u=ACC-STU&pn=1',
       items: [
         '成长星共四类来源：学习资源、提交任务、老师评价、课程反馈（来源固定，技能达成 / 知识点掌握不新增来源、不额外发星）；1 成长值 = 1 星，允许小数（后台建议保留 2 位，前端展示 1–2 位），星值不封顶；学习时长、签到不计星。',
@@ -205,7 +365,7 @@
       ]
     },
     {
-      page: 'student-growth.html', portal: '学生端', module: '学生成长中心 · 技能达成', target: '.sg-skill .blk-t', where: 'append', kind: 'rule',
+      page: 'student-growth.html', portal: '学生端', module: '我的成长 · 技能达成', target: '.sg-skill .blk-t', where: 'append', kind: 'rule',
       title: '技能达成数字怎么算', prd: 'PRD 学情统计口径（章节待补）', open: 'student-growth.html?u=ACC-STU&pn=1',
       items: [
         '统计范围 = 累计，不随本周 / 本月切换：我收到的所有已发布任务里，老师下发过的技能去重后作为分母。',
@@ -215,7 +375,7 @@
       ]
     },
     {
-      page: 'student-growth.html', portal: '学生端', module: '学生成长中心 · 知识点掌握', target: '.sg-kp .blk-t', where: 'append', kind: 'rule',
+      page: 'student-growth.html', portal: '学生端', module: '我的成长 · 知识点掌握', target: '.sg-kp .blk-t', where: 'append', kind: 'rule',
       title: '知识点掌握数字怎么算', prd: 'PRD 学情统计口径（章节待补）', open: 'student-growth.html?u=ACC-STU&pn=1',
       items: [
         '统计范围 = 累计，不随周期切换：分母为我收到的所有已发布任务带出的知识点并集（含发布快照里的拓展项）；老师下发但还没提交的也计入分母，按未掌握算。',
@@ -225,7 +385,7 @@
       ]
     },
     {
-      page: 'student-growth.html', portal: '学生端', module: '学生成长中心 · 任务反馈', target: '.sg-eval .blk-t', where: 'append', kind: 'rule',
+      page: 'student-growth.html', portal: '学生端', module: '我的成长 · 任务反馈', target: '.sg-eval .blk-t', where: 'append', kind: 'rule',
       title: '任务反馈数字怎么算', open: 'student-growth.html?u=ACC-STU&pn=1',
       items: [
         '已评价任务 = 当前周期内老师完成最终评价的情景任务数；只算最终评价，已退回但未重新提交完成评价的不计入。',
@@ -234,7 +394,7 @@
       ]
     },
     {
-      page: 'student-growth.html', portal: '学生端', module: '学生成长中心 · 学习资源', target: '.sg-res .blk-t', where: 'append', kind: 'rule',
+      page: 'student-growth.html', portal: '学生端', module: '我的成长 · 学习资源', target: '.sg-res .blk-t', where: 'append', kind: 'rule',
       title: '学习资源数字怎么算', open: 'student-growth.html?u=ACC-STU&pn=1',
       items: [
         '已学习资源 = 当前周期内首次预览或下载的资源项数（按单个资源项计，不按资源包）；同一资源重复预览 / 下载不重复计。',
@@ -244,7 +404,7 @@
       ]
     },
     {
-      page: 'student-growth.html', portal: '学生端', module: '学生成长中心 · 提交任务', target: '.sg-task .blk-t', where: 'append', kind: 'rule',
+      page: 'student-growth.html', portal: '学生端', module: '我的成长 · 提交任务', target: '.sg-task .blk-t', where: 'append', kind: 'rule',
       title: '提交任务数字怎么算', open: 'student-growth.html?u=ACC-STU&pn=1',
       items: [
         '已提交任务 = 当前周期内首次正式提交的情景任务数；只计首次提交，被退回后重新提交不重复计入。',
@@ -253,7 +413,7 @@
       ]
     },
     {
-      page: 'student-growth.html', portal: '学生端', module: '学生成长中心 · 累计成长星', target: '.top .tot', where: 'append', kind: 'rule',
+      page: 'student-growth.html', portal: '学生端', module: '我的成长 · 累计成长星', target: '.top .tot', where: 'append', kind: 'rule',
       title: '累计成长星怎么算', open: 'student-growth.html?u=ACC-STU&pn=1',
       items: [
         '累计成长星 = 该学生全部历史成长记录星值之和，等于四类来源累计星之和。',
@@ -262,7 +422,7 @@
       ]
     },
     {
-      page: 'student-growth.html', portal: '学生端', module: '学生成长中心 · 来源贡献', target: '.gv .src-row:first-child .t', where: 'append', kind: 'rule',
+      page: 'student-growth.html', portal: '学生端', module: '我的成长 · 来源贡献', target: '.gv .src-row:first-child .t', where: 'append', kind: 'rule',
       title: '来源贡献星数与占比怎么算', open: 'student-growth.html?u=ACC-STU&pn=1',
       items: [
         '每行星值 = 该来源在当前周期内的成长记录星值之和；四行相加 = 本期成长星。',
@@ -271,7 +431,7 @@
       ]
     },
     {
-      page: 'student-growth.html', portal: '学生端', module: '学生成长中心 · 成长趋势', target: '.sg-trend .blk-t', where: 'append', kind: 'rule',
+      page: 'student-growth.html', portal: '学生端', module: '我的成长 · 成长趋势', target: '.sg-trend .blk-t', where: 'append', kind: 'rule',
       title: '成长趋势数字怎么算', open: 'student-growth.html?u=ACC-STU&pn=1',
       items: [
         '每个数据点 = 该时间段内该来源所有成长记录星值之和；四条线分别对应四类来源。',
@@ -280,7 +440,7 @@
       ]
     },
     {
-      page: 'student-growth.html', portal: '学生端', module: '学生成长中心 · 最近成长记录', target: '.sg-recent .blk-t', where: 'append', kind: 'rule',
+      page: 'student-growth.html', portal: '学生端', module: '我的成长 · 最近成长记录', target: '.sg-recent .blk-t', where: 'append', kind: 'rule',
       title: '最近成长记录怎么取', open: 'student-growth.html?u=ACC-STU&pn=1',
       items: [
         '按成长记录产生时间倒序，首页默认展示最近 5 条；完整记录进「成长明细记录」页。',
@@ -289,7 +449,7 @@
       ]
     },
     {
-      page: 'student-growth.html', portal: '学生端', module: '学生成长中心 · 技能达成明细页', target: '.sg-skill-detail .blk-t', where: 'append', kind: 'rule',
+      page: 'student-growth.html', portal: '学生端', module: '我的成长 · 技能达成明细页', target: '.sg-skill-detail .blk-t', where: 'append', kind: 'rule',
       title: '技能达成明细页怎么读', open: 'student-growth.html?u=ACC-STU&pn=1#skills',
       items: [
         '本页是首页「技能达成情况」卡的下钻：概览三格（已下发 / 已达成 / 达成率）与首页一致，统计范围累计、不随周期切换；分母 = 全部发布任务考查技能的并集，未评价按未达成计。',
@@ -300,7 +460,7 @@
       ]
     },
     {
-      page: 'student-growth.html', portal: '学生端', module: '学生成长中心 · 知识点明细页', target: '.sg-kp-detail .blk-t', where: 'append', kind: 'rule',
+      page: 'student-growth.html', portal: '学生端', module: '我的成长 · 知识点明细页', target: '.sg-kp-detail .blk-t', where: 'append', kind: 'rule',
       title: '知识点掌握明细页怎么读', open: 'student-growth.html?u=ACC-STU&pn=1#kps',
       items: [
         '本页是首页「知识点掌握情况」卡的下钻：概览三格（已下发 / 已掌握 / 掌握率）与首页一致，统计范围累计、不随周期切换；分母 = 全部发布任务带出的知识点并集（含快照拓展项），未提交、未评价都按未掌握计。',
@@ -585,17 +745,17 @@
     {
       page: 'student-tasks.html', portal: '学生端', module: '我的任务', target: '.tk-h h2', where: 'append',
       status: 'design', prio: 'P1', open: 'student-tasks.html?u=ACC-STU&pn=1',
-      note: '整个模块处于设计阶段：任务列表的分组、状态与操作口径仅示意，多次发布展开、提交与评价结果的展示方式待 PRD 评审后确定，暂不进入开发排期。'
+      note: '整个模块处于设计阶段：任务列表的分组、状态与操作口径仅示意，多次发布展开、提交与评价结果的展示方式待 PRD 评审后确定，暂不进入开发排期。12-17 起承接「我的学习地图」课程详情里撤掉的课次与作业信息：筛选区课程框支持从课程详情带课程名直达并自动按课筛选，可一键清除；按课程查看该课下发任务、资料学习进度、提交状态与「去看任务」操作。'
     },
     {
       page: 'student-schedule.html', portal: '学生端', module: '我的课表', target: '.crumb', where: 'append',
       status: 'design', prio: 'P1', open: 'student-schedule.html?u=ACC-STU&pn=1',
-      note: '整个模块处于设计阶段：按周、按节次展示本人课次仅为示意，课次数据来源、未发布课次是否可见、点击跳转口径待 PRD 评审后确定，暂不进入开发排期。'
+      note: '整个模块处于设计阶段：顶部有学期切换（默认本学期，可切上/下一学期并一键回到本学期），当前演示数据只有本学期，其他学期显示空状态；按周、按节次展示本人课次仅为示意，课次数据来源、未发布课次是否可见、点击跳转口径待 PRD 评审后确定，暂不进入开发排期。12-17 学生端一级页面顶部名称统一用侧栏菜单名称，不再显示「学生端」端名面包屑。'
     },
     {
       page: 'student-resources.html', portal: '学生端', module: '我的学习资源', target: '.crumb', where: 'append',
       status: 'design', prio: 'P1', open: 'student-resources.html?u=ACC-STU&pn=1',
-      note: '整个模块处于设计阶段：资源的汇总口径、已学/未学标记与筛选方式仅示意，与成长中心资源统计的关系待 PRD 评审后确定，暂不进入开发排期。'
+      note: '整个模块处于设计阶段：资源的汇总口径、已学/未学标记与筛选方式仅示意，与成长中心资源统计的关系待 PRD 评审后确定，暂不进入开发排期。12-17 学生端一级页面顶部名称统一用侧栏菜单名称，不再显示「学生端」端名面包屑。'
     },
     {
       page: 'student.html', portal: '学生端', module: '我的信息', target: '.pt-t', where: 'append',
@@ -661,7 +821,7 @@
     '.pn-badge:hover{background-image:none!important;border-style:solid!important}' +
     '.pn-badge.pn-page{align-self:flex-start;margin:12px 0 0 24px;vertical-align:0;z-index:5}' +
     '.pn-badge.pn-inline{margin-left:auto;align-self:center;vertical-align:0;flex:0 0 auto}' +
-    '.pn-pop{position:fixed;z-index:9500;width:300px;max-width:calc(100vw - 24px);background:#fffdf6;border:1px dashed #d3b98a;border-radius:8px;box-shadow:0 10px 26px rgba(0,0,0,.14);padding:10px 12px;font-size:12px;line-height:1.65;color:var(--ink-2, #4b5563)}' +
+    '.pn-pop{position:fixed;z-index:9500;width:300px;max-width:calc(100vw - 24px);max-height:70vh;overflow-y:auto;overscroll-behavior:contain;background:#fffdf6;border:1px dashed #d3b98a;border-radius:8px;box-shadow:0 10px 26px rgba(0,0,0,.14);padding:10px 12px;font-size:12px;line-height:1.65;color:var(--ink-2, #4b5563)}' +
     '.pn-pop .pn-tag{font-family:var(--mono, ui-monospace, Menlo, monospace);font-size:9.5px;letter-spacing:.08em;color:#a16207;margin-bottom:4px}' +
     '.pn-pop .pn-h{display:flex;align-items:center;gap:6px;margin-bottom:3px;color:var(--ink, #111827);font-weight:600;font-size:12.5px}' +
     '.pn-pop .pn-meta{font-size:10.5px;color:var(--muted, #6b7280);margin-bottom:4px}' +

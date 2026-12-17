@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>岗位能力地图</title>
+<link rel="stylesheet" href="css/common.css">
+<style>
+.pg-wrap{width:100%}
+.pg-ind{border:1px solid var(--rule);border-radius:10px;background:var(--card);padding:12px 14px;margin-bottom:14px}
+.pg-ind-t{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:9px}
+.pg-ind-t b{font-size:13px;color:var(--ink);font-weight:600}
+.pg-ind-t span{font-size:11.5px;color:var(--muted)}
+.pg-ind-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pg-ind-lb{font-size:12px;color:var(--ink-2);font-weight:600;white-space:nowrap}
+.pg-ind-sel{font:inherit;font-size:12.5px;color:var(--ink);padding:7px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--card);cursor:pointer;min-width:200px}
+.pg-ind-sel:focus{outline:none;border-color:var(--brand)}
+.pg-ind-meta{font-size:11.5px;color:var(--muted)}
+.pg-ind-meta .on{color:var(--good);font-weight:600}
+.pg-need{border:1px dashed var(--rule);border-radius:10px;padding:26px 18px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.8}
+.pg-need b{color:var(--ink-2);font-weight:600}
+.pg-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.pg-tab{font:inherit;text-align:left;border:1px solid var(--rule);background:var(--card);border-radius:9px;padding:9px 14px;cursor:pointer;min-width:150px;transition:border-color .15s,box-shadow .15s}
+.pg-tab:hover{border-color:var(--brand)}
+.pg-tab[aria-selected="true"]{border-color:var(--brand);background:var(--brand-soft);box-shadow:0 2px 8px rgba(79,70,229,.08)}
+.pg-tab b{display:block;font-size:13.5px;color:var(--ink);font-weight:600}
+.pg-tab[aria-selected="true"] b{color:var(--brand-ink)}
+.pg-tab span{display:block;font-size:11px;color:var(--muted);margin-top:3px}
+.n-ok{color:var(--good)}.n-no{color:var(--crit)}.n-none{color:var(--muted)}
+.lv{font-size:10px;font-weight:600;padding:1px 7px;border-radius:5px;white-space:nowrap;line-height:1.7;flex:none}
+.lv0{background:#1e3a8a;color:#fff}
+.lv1{background:#2563eb;color:#fff}
+.lv2{background:#3b82f6;color:#fff}
+.lv3{background:#93c5fd;color:#1e3a8a}
+.pg-cols{display:flex;gap:14px;align-items:flex-start}
+.pg-main{flex:1;min-width:0}
+.pg-side{width:440px;flex:none;position:sticky;top:12px}
+.adv-box{border:1px solid var(--rule);border-radius:10px;background:var(--card);padding:12px 14px;max-height:calc(100vh - 120px);overflow-y:auto}
+.adv-t{font-size:13.5px;font-weight:600;color:var(--ink);margin-bottom:6px}
+.adv-nums{font-size:11.5px;color:var(--ink-2);background:var(--brand-soft);border-radius:7px;padding:6px 9px;margin-bottom:10px}
+.adv-nums b{font-family:var(--mono);color:var(--brand-ink);font-size:13px}
+.adv-sec{font-size:11px;color:var(--muted);font-weight:600;padding:8px 0 5px;border-top:1px solid var(--rule-2)}
+.advi{border:1px solid var(--rule);border-radius:9px;padding:9px 11px;margin-bottom:8px;background:var(--card-2)}
+.advi-h{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.advi-h b{font-size:12.5px;color:var(--ink);font-weight:600;line-height:1.5}
+.advi-h .tg{flex:none;font-size:10.5px;padding:1px 6px;border-radius:5px;background:var(--crit-bg);color:var(--crit)}
+.advi-h .tg.todo{background:var(--card);color:var(--muted);border:1px solid var(--rule)}
+.advi-k{font-size:11px;color:var(--muted);font-weight:600;margin:6px 0 3px}
+.advi-text{margin:0;font-size:11.5px;color:var(--ink-2);line-height:1.8}
+.advi-text a{color:var(--brand-ink);text-decoration:none;white-space:nowrap}
+.advi-text a:hover{text-decoration:underline}
+.advi-where{margin-top:8px;border-top:1px dashed var(--rule);padding-top:7px}
+.advi-wk{font-size:11px;color:var(--muted);font-weight:600;margin-bottom:4px}
+.advi-wb{font-size:11.5px;color:var(--ink-2);line-height:1.75}
+.advi-wb.sub{margin-top:6px}
+.advi-wlist{display:flex;flex-direction:column;gap:6px}
+.advi-wrow{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;font-size:11.5px;line-height:1.7;color:var(--ink-2)}
+.advi-wrow .wk-t{color:var(--ink);font-weight:600}
+.advi-wrow .wk-c{color:var(--muted)}
+.advi-wrow .advi-term{margin-left:0}
+.advi-wrow .advi-wlk{margin-left:0}
+.advi-crs{color:var(--ink);font-weight:600}
+.advi-term{font-size:10.5px;padding:1px 6px;border-radius:5px;background:var(--card);color:var(--muted);border:1px solid var(--rule);margin-left:5px;white-space:nowrap}
+.advi-term.on{background:var(--good-bg);color:var(--good);border-color:transparent}
+.advi-wlk{display:inline-block;color:var(--brand-ink);text-decoration:none;margin-left:9px;white-space:nowrap}
+.advi-wlk:hover{text-decoration:underline}
+.advi-slf{color:var(--muted);display:block;margin-top:2px}
+.kplearn{margin-top:8px;border-top:1px dashed var(--rule);padding-top:7px}
+.kplearn-t{font:inherit;font-size:11.5px;color:var(--brand-ink);background:none;border:0;padding:0;cursor:pointer}
+.kplearn-t .kx{color:var(--muted);margin-left:5px;font-size:11px}
+.kplearn-b{display:none;margin-top:5px}
+.kplearn.open .kplearn-b{display:block}
+.kplearn-r{display:flex;gap:6px;align-items:flex-start;font-size:11.5px;line-height:1.6;padding:2px 0;flex-wrap:wrap}
+.kplearn-r b{font-weight:600;color:var(--ink-2)}
+.advi-more{font:inherit;font-size:12px;color:var(--brand-ink);background:none;border:0;cursor:pointer;padding:4px 0}
+.adv-none{font-size:11.5px;color:var(--muted);padding:4px 0}
+.nd{border:1px solid var(--rule);border-radius:9px;background:var(--card-2);padding:14px 15px;margin-bottom:14px}
+.nd-h{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.nd-h b{font-size:13.5px;color:var(--ink);font-weight:600;line-height:1.5}
+.nd-h .nd-st{flex:none;font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:5px}
+.nd-st.ok{background:var(--good-bg);color:var(--good)}
+.nd-st.no{background:var(--crit-bg);color:var(--crit)}
+.nd-st.none{background:var(--card);color:var(--muted);border:1px solid var(--rule)}
+.nd-sub{font-size:11.5px;color:var(--muted);line-height:1.65;margin-top:5px}
+.nd-meta{margin-top:9px}
+.nd-meta-lb{font-size:11px;color:var(--muted);font-weight:600}
+.nd-desc p{font-size:11.5px;color:var(--ink-2);line-height:1.75;margin:4px 0 0}
+.nd-alias{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:7px}
+.nd-alias .ag{font-size:11px;color:var(--ink-2);background:var(--card);border:1px solid var(--rule);border-radius:5px;padding:1px 7px;line-height:1.7}
+.nd-stat{display:flex;flex-direction:column;gap:6px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--rule);font-size:12px;color:var(--ink-2)}
+.nd-stat b{font-family:var(--mono);font-size:13.5px}
+.nd-kps{margin-top:10px;padding-top:9px;border-top:1px dashed var(--rule)}
+.nd-kps-t{font-size:11px;color:var(--muted);font-weight:600;margin-bottom:5px}
+.nd-kp{display:flex;align-items:center;gap:8px;font-size:11.5px;line-height:1.7;padding:2px 0}
+.nd-kp .nm{color:var(--ink-2);flex:1;min-width:0}
+.pg-grp.sel{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand)}
+.pg-grp.sel .pg-grp-h{background:var(--brand-soft)}
+.pg-sk.sel .pg-sk-h .nm{color:var(--brand-ink);text-decoration:underline}
+.pg-grp-h,.pg-sk-h{cursor:pointer}
+@media(max-width:1180px){.pg-cols{flex-direction:column;align-items:stretch}.pg-side{width:100%;position:static}}
+.pg-grp{border:1px solid var(--rule);border-radius:10px;background:var(--card);margin-bottom:8px;overflow:hidden}
+.pg-grp-h{display:flex;align-items:center;gap:9px;padding:10px 13px;cursor:pointer;user-select:none;background:var(--card)}
+.pg-grp-h:hover{background:var(--card-2)}
+.pg-grp-h .arw{font-size:10px;color:var(--muted);width:11px;flex:none;transition:transform .15s}
+.pg-grp.open .pg-grp-h .arw{transform:rotate(90deg)}
+.pg-grp-h .nm{font-size:13px;font-weight:600;color:var(--ink)}
+.pg-grp-b{display:none;border-top:1px solid var(--rule);padding:2px 14px 12px 26px;background:var(--card)}
+.pg-grp.open .pg-grp-b{display:block}
+.pg-sk{border-bottom:1px dashed var(--rule-2);padding:7px 0}
+.pg-sk:last-child{border-bottom:0}
+.pg-sk-h{display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer;flex-wrap:wrap}
+.pg-sk-h:hover .nm{text-decoration:underline}
+.pg-sk-h .nm{font-weight:600;color:var(--ink);flex:1;min-width:0}
+.pg-sk-h .st{flex:none}
+.st.ok{color:var(--good)}.st.no{color:var(--crit)}.st.none{color:var(--muted)}
+.pg-empty{font-size:12px;color:var(--muted);padding:8px 0}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="lnav" id="lnav"></aside>
+  <div class="panel">
+    <div class="ptop">
+      <div class="ptop-r">
+        <div class="pt-l">
+          <h1 class="pt-t">岗位能力地图</h1>
+        </div>
+      </div>
+    </div>
+    <div class="body" id="body">
+      <div class="pane" id="pane"></div>
+    </div>
+  </div>
+</div>
+<script src="js/mock-data.js?v=4"></script>
+<script src="js/permission.js"></script>
+<script src="js/common.js?v=34"></script>
+<script src="js/message-hub.js?v=1"></script>
+<script src="js/proto-notes.js?v=53"></script>
+<script src="js/assess-data.js"></script>
+<script src="graph/data.js"></script>
+<script src="graph/kmap-data.js"></script>
+<script src="js/teacher-kit.js?v=35"></script>
+<script src="js/student-kit.js?v=6"></script>
+<script>
+(function () {
+  'use strict';
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  /* 岗位能力地图：只摆「岗位要求」与「学生现状」，不做能力达标判定。
+     进入先选行业：行业列表来自院校公开的能力图谱（图谱中心的行业列表），当前只有旅游业发布了岗位对照数据。
+     岗位要求 = 能力图谱里岗位要求的能力项 → 已确认的能力-技能映射 → 技能下的知识点；
+     现状 = 老师评价得出的技能达成 / 知识点掌握，两维独立。
+     左侧按岗位→能力项→技能三层展示，点技能后知识点在右侧节点详情里列出；
+     右侧同时给该范围内的学习建议，写法参考能力测评B，仍不判达标。 */
+  var A = window.ASSESS_DATA || {}, G = A.graph || { require: [], positions: [], abilities: [] };
+  var IND = window.INDUSTRY_LIST || [], LIVE_IND = '旅游业';
+  var POS = {}, ABL = {};
+  (G.positions || []).forEach(function (p) { POS[p.id] = p; });
+  (G.abilities || []).forEach(function (a) { ABL[a.id] = a; });
+  /* 节点详情里的「描述 / 别名」都来自院校公开能力图谱的同一份数据：岗位节点取 aliases + detail.describe，
+     能力项节点取 detail.aliases + detail.describe；图谱没登记别名的节点就不显示别名这一行。 */
+  var KD = window.KMAP_DATA || {}, KPOS = {}, KABL = {};
+  ((KD.positions || [])).forEach(function (p) { KPOS[p.id] = p; });
+  ((KD.abilities || [])).forEach(function (a) { KABL[a.id] = a; });
+
+  var curInd = '', curPos = '', openSet = {}, showAllSug = false, selNode = 'pos', cached = {};
+
+  function build() {
+    var K = TK.kn(), SV = SK.view(), TS = TK.load();
+    var ev = {}, km = {};
+    SV.skills.list.forEach(function (x) { ev[x.sid] = x; });
+    SV.kps.list.forEach(function (g) { (g.kps || []).forEach(function (k) { if (!km[k.id]) km[k.id] = k; }); });
+    // 「去哪里学」：本学期在学的课程，以及已发布给本班的课次（其详情内含学习资源）
+    var cls = (TS.classes || []).find(function (c) { return (c.students || []).indexOf(SV.name) >= 0; }) || {};
+    var inClass = function (p) { return p.classId === cls.id || (p.classIds || []).indexOf(cls.id) >= 0; };
+    var opened = (TS.plans || []).filter(inClass).map(function (p) { return p.courseId; });
+    var cid2lesson = {};
+    (TS.plans || []).forEach(function (p) {
+      if (!inClass(p) || cid2lesson[p.courseId]) return;
+      var t = (SV.tasks || []).find(function (v) { return v.plan === p.course; });
+      if (t) cid2lesson[p.courseId] = t.id;
+    });
+
+    // 本专业对口岗位（与能力测评页同一份专业-岗位映射）
+    var plan = (A.plans || {})['MAJOR-GUIDE'] || {};
+    var posIds = (plan.positions || []).filter(function (p) { return POS[p]; });
+
+    function model(pid) {
+      var ablIds = [];
+      (G.require || []).forEach(function (r) { if (r.pos === pid && ablIds.indexOf(r.abl) < 0) ablIds.push(r.abl); });
+      var groups = ablIds.map(function (aid) {
+        var sids = [];
+        Object.keys(K.map).forEach(function (sid) {
+          (K.map[sid] || []).forEach(function (m) { if (m.abl === aid && sids.indexOf(sid) < 0) sids.push(sid); });
+        });
+        var sk = sids.map(function (sid) {
+          var x = K.skill[sid] || {}, t = K.task[x.taskId] || {}, c = K.course[t.courseId] || {};
+          var e = ev[sid], mp = (K.map[sid] || []).filter(function (m) { return m.abl === aid; })[0] || {};
+          var kps = (x.kps || []).map(function (k) {
+            var m = km[k.id];
+            return { id: k.id, name: k.name, type: k.type, st: !m ? 'none' : (m.miss ? 'no' : 'ok') };
+          });
+          // 该技能被哪些下发任务考查到，供右侧「学习建议」给可做的动作
+          var tasks = (SV.tasks || []).filter(function (p) {
+            return p.task && (p.task.skillIds || []).indexOf(sid) >= 0;
+          });
+          return { sid: sid, name: x.name || sid, course: c.name || '', task: t.name || '', sup: mp.type || '',
+            desc: x.require || '', cid: t.courseId || '', open: opened.indexOf(t.courseId) >= 0, resId: cid2lesson[t.courseId] || '',
+            st: !e ? 'none' : (e.ok ? 'ok' : 'no'), kps: kps, tasks: tasks,
+            ach: e && e.ok ? { course: e.course || '', session: e.session || '', tid: e.tid || '', at: e.at || '' } : null,
+            last: e ? { course: e.course || '', session: e.session || '', tid: e.tid || '', at: e.at || '' } : null };
+        });
+        return { id: aid, name: (ABL[aid] || {}).name || aid, sk: sk };
+      }).filter(function (g) { return g.sk.length; });
+      return { pid: pid, ablIds: ablIds, groups: groups };
+    }
+
+    var models = {}; posIds.forEach(function (p) { models[p] = model(p); });
+    return { models: models, posIds: posIds };
+  }
+
+  /* 技能三态：已达成 / 未达成 / 待学习（老师还没考查到，没有学习记录，中性不打负面标签）。
+     三项相加等于该项下的技能总数，避免学生对不上数字；知识点不再显示状态。 */
+  function tag(st) {
+    var txt = st === 'ok' ? '已达成' : (st === 'no' ? '未达成' : '待学习');
+    return '<span class="st ' + st + '">' + txt + '</span>';
+  }
+
+  function render() {
+    /* 行业筛选常驻顶部：学生先选行业，才展示该行业下的岗位对照 */
+    var curIndObj = IND.filter(function (o) { return o.name === curInd; })[0];
+    var h = '<div class="pg-wrap">';
+    h += '<div class="pg-ind"><div class="pg-ind-t"><b>选择行业</b><span>行业列表来自院校公开的能力图谱</span></div>' +
+      '<div class="pg-ind-bar"><label class="pg-ind-lb" for="pgIndSel">行业</label>' +
+      '<select class="pg-ind-sel" id="pgIndSel" data-ind aria-label="选择行业"><option value="">请选择行业</option>' +
+      IND.map(function (o) {
+        return '<option value="' + esc(o.name) + '"' + (o.name === curInd ? ' selected' : '') + '>' + esc(o.name) +
+          (o.name === LIVE_IND ? '（已发布岗位对照）' : '') + '</option>';
+      }).join('') + '</select>' +
+      (curIndObj ? '<span class="pg-ind-meta">' + (curIndObj.subIndustries || []).length + ' 个子行业 · ' +
+        (curInd === LIVE_IND ? '<span class="on">已发布岗位对照</span>' : '尚未发布岗位对照') + '</span>' : '') +
+      '</div></div>';
+    if (!curInd) {
+      h += '<div class="pg-need">先在上方选择行业，再看你跟这个行业里目标岗位的差距。<br>行业和岗位要求来自院校公开的能力图谱，现状来自老师对你作业的评价。</div>';
+      document.getElementById('pane').innerHTML = h + '</div>'; cached = {}; return;
+    }
+    if (curInd !== LIVE_IND) {
+      h += '<div class="pg-need"><b>' + esc(curInd) + '</b> 的能力图谱尚未发布岗位对照数据。<br>目前只有「' + esc(LIVE_IND) + '」可以查看，在上方下拉框切换即可。</div>';
+      document.getElementById('pane').innerHTML = h + '</div>'; cached = {}; return;
+    }
+
+    var D = build(), ids = D.posIds;
+    if (!ids.length) { document.getElementById('pane').innerHTML = h + '<div class="empty2">暂无对口岗位数据</div></div>'; cached = {}; return; }
+    if (!curPos || ids.indexOf(curPos) < 0) curPos = ids[0];
+    var M = D.models[curPos];
+
+    cached = { D: D, M: M };
+    var side = sideHTML(D, M);
+    h += '<div class="pg-tabs">' + ids.map(function (p) {
+      var m = D.models[p];
+      return '<button class="pg-tab" data-pos="' + esc(p) + '" aria-selected="' + (p === curPos) + '"><b>' + esc(POS[p].name) + '</b>' +
+        '<span>要求 ' + m.ablIds.length + ' 项能力项</span></button>';
+    }).join('') + '</div>';
+    h += '<div class="pg-cols"><div class="pg-main">';
+
+    function isOpen(k, def) { return openSet[k] != null ? openSet[k] : def; }
+    /* 左侧只到技能层；知识点不在树上展开，点技能后到右侧节点详情里看 */
+    h += M.groups.map(function (g, gi) {
+      var body = g.sk.map(function (s) {
+        var sKey = 's:' + g.id + '|' + s.sid;
+        return '<div class="pg-sk' + (selNode === sKey ? ' sel' : '') + '" data-sk="' + esc(sKey) + '" data-node="' + esc(sKey) + '"><div class="pg-sk-h">' +
+          '<span class="lv lv2">技能</span><span class="nm">' + esc(s.name) + '</span>' + tag(s.st) + '</div></div>';
+      }).join('');
+      var op = isOpen('a:' + g.id, gi === 0);
+      return '<div class="pg-grp' + (op ? ' open' : '') + (selNode === 'a:' + g.id ? ' sel' : '') + '" data-grp="' + esc(g.id) + '" data-node="a:' + esc(g.id) + '"><div class="pg-grp-h">' +
+        '<span class="arw">▶</span><span class="lv lv1">能力项</span><span class="nm">' + esc(g.name) + '</span></div>' +
+        '<div class="pg-grp-b">' + (body || '<div class="pg-empty">这一项暂无技能</div>') + '</div></div>';
+    }).join('');
+
+    /* 右侧内容由 sideHTML() 按当前选中节点生成：节点信息（选中技能时再给学习建议） */
+
+    h += '</div><aside class="pg-side">' + side + '</div></div>';
+    document.getElementById('pane').innerHTML = h + '</div>';
+  }
+
+  /* 右侧：点左侧节点 → 该节点信息（层级、名称、所属层级、技能达成事实计数）；只有选中技能时再给学习建议。
+     只给技能三态（已达成/未达成/待学习），知识点只列名称不显示状态；不换算等级、不判能力达标。 */
+  function sideHTML(D, M) {
+    var allSk = [], allKp = [];
+    M.groups.forEach(function (g) { g.sk.forEach(function (s) {
+      if (!allSk.some(function (x) { return x.s.sid === s.sid; })) allSk.push({ s: s, g: g });
+      s.kps.forEach(function (k) { if (!allKp.some(function (x) { return x.k.id === k.id; })) allKp.push({ k: k, s: s, g: g }); });
+    }); });
+
+    // 定位当前选中节点；节点不在当前岗位时回落到岗位
+    var nd = { t: 'pos' }, found = false;
+    if (selNode !== 'pos') {
+      M.groups.forEach(function (g) {
+        if (selNode === 'a:' + g.id) { nd = { t: 'abl', g: g }; found = true; }
+        g.sk.forEach(function (s) {
+          if (selNode === 's:' + g.id + '|' + s.sid) { nd = { t: 'sk', g: g, s: s }; found = true; }
+        });
+      });
+      if (!found) selNode = 'pos';
+    }
+
+    var scopeSk = allSk, scopeKp = allKp, lv = 'lv0', kind = '岗位', name = POS[curPos].name, sub = '', stTag = '';
+    if (nd.t === 'abl') {
+      var g = nd.g; scopeSk = g.sk.map(function (s) { return { s: s, g: g }; });
+      scopeKp = allKp.filter(function (o) { return o.g.id === g.id; });
+      lv = 'lv1'; kind = '能力项'; name = g.name; sub = '岗位「' + esc(POS[curPos].name) + '」要求的能力项';
+    } else if (nd.t === 'sk') {
+      var s = nd.s; scopeSk = [{ s: s, g: nd.g }];
+      scopeKp = allKp.filter(function (o) { return o.s.sid === s.sid && o.g.id === nd.g.id; });
+      lv = 'lv2'; kind = '技能'; name = s.name; sub = '能力项「' + esc(nd.g.name) + '」';
+      stTag = s.st === 'ok' ? '<span class="nd-st ok">已达成</span>' : (s.st === 'no' ? '<span class="nd-st no">未达成</span>' : '<span class="nd-st none">待学习</span>');
+    }
+
+    /* 数据区只给技能三态：岗位/能力项给「N 项技能：已达成/未达成/待学习」；技能节点已有状态标签，不给数据区。
+       岗位节点的「要求 N 项能力项」与三态统计紧挨着放在同一块，中间用一条轻分隔与识别信息分开；
+       三种数字相加 = 行首总数；知识点只列名称，不再给掌握状态，避免大量「待学习」数字。 */
+    function stat(skArr) {
+      var a = { ok: 0, no: 0, none: 0 }, ss = {};
+      skArr.forEach(function (o) { if (!ss[o.s.sid]) { ss[o.s.sid] = 1; a[o.s.st]++; } });
+      return '<span>' + (a.ok + a.no + a.none) + ' 项技能：已达成 <b class="n-ok">' + a.ok +
+        '</b> · 未达成 <b class="n-no">' + a.no + '</b> · 待学习 <b class="n-none">' + a.none + '</b></span>';
+    }
+    var statHTML = nd.t === 'sk' ? '' : '<div class="nd-stat">' +
+      (nd.t === 'pos' ? '<span>要求 ' + M.ablIds.length + ' 项能力项</span>' : '') + stat(scopeSk) + '</div>';
+    /* 各节点补识别信息：岗位/能力项的描述与别名取自能力图谱，别名只在图谱登记过时显示；
+       技能描述取自知识体系里这项技能的技能要求，技能没有别名；识别信息不参与任何统计与学习建议。 */
+    var metaHTML = '';
+    if (nd.t === 'sk') {
+      if (nd.s.desc) metaHTML = '<div class="nd-meta"><div class="nd-desc sk"><span class="nd-meta-lb">技能描述</span><p>' +
+        esc(nd.s.desc) + '</p></div></div>';
+    } else if (nd.t === 'pos' || nd.t === 'abl') {
+      var isPos = nd.t === 'pos', src = isPos ? (KPOS[curPos] || {}) : (KABL[nd.g.id] || {});
+      var detail = src.detail || {};
+      var desc = isPos ? ((POS[curPos] || {}).describe || detail.describe || '') : (detail.describe || '');
+      var aliases = isPos ? (src.aliases || []) : (detail.aliases || []), meta = '';
+      if (desc) meta += '<div class="nd-desc"><span class="nd-meta-lb">' + (isPos ? '岗位描述' : '能力描述') +
+        '</span><p>' + esc(desc) + '</p></div>';
+      if (aliases.length) meta += '<div class="nd-alias"><span class="nd-meta-lb">别名</span>' +
+        aliases.map(function (x) { return '<span class="ag">' + esc(x) + '</span>'; }).join('') + '</div>';
+      if (meta) metaHTML = '<div class="nd-meta">' + meta + '</div>';
+    }
+    /* 知识点不在左侧树上展开：点技能后，在这项技能的节点详情里逐条列出名称（不带状态） */
+    var kpListHTML = nd.t === 'sk' ? '<div class="nd-kps"><div class="nd-kps-t">这项技能涉及的知识点</div>' +
+      (scopeKp.length ? scopeKp.map(function (o) {
+        return '<div class="nd-kp"><span class="lv lv3">知识点</span><span class="nm">' + esc(o.k.name) + '</span></div>';
+      }).join('') : '<div class="adv-none">这项技能没有细分知识点</div>') + '</div>' : '';
+    function taskLink(t, label) {
+      return '<a href="' + UI.link('student-tasks.html') + '&open=' + esc(t.id) + '">' + esc(label) + ' ›</a>';
+    }
+    /* 学习建议写成一段话：先说明现状，再串起可做的动作（作业、资料与评语、课次资料），不放跳转链接（入口统一放在下方「去哪学」）；
+       「去哪学」的课程 / 任务来自两处：老师已对本班发布的任务，以及知识体系里这项技能归属的课程任务（静态映射，不代表老师考过）；
+       待学习 = 还没有任何老师评价记录，未达成 = 有评价但没通过；都没有评价时兜底建议向老师了解补练方式。 */
+    function advText(s) {
+      var ts = s.tasks || [], todo = ts.filter(function (t) { return SK.canSubmit(t); });
+      var lead = s.st === 'no' ? '这项技能上次评价还没达成，' : '这项技能目前还没有老师的评价记录（还没考查到），';
+      var acts = [];
+      if (todo.length) {
+        var t = todo[0];
+        acts.push('先完成作业「' + esc(t.task.name || '') + '」' +
+          (t.due ? '（截止 ' + esc(t.due.slice(5, 16)) + '）' : '') + '让老师给一次评价');
+      } else if (ts.length) {
+        acts.push('先重看「' + esc(ts[0].task.name || '') + '」的资料与老师评语');
+      } else if (s.st === 'no' && s.last && s.last.tid) {
+        acts.push('先回看「' + esc(s.last.session || '') + '」的资料与老师评语');
+      }
+      if (s.course && s.task && ts.length) acts.push('回看《' + esc(s.course) + '》「' + esc(s.task) + '」的课次资料');
+      if (acts.length) return lead + '建议' + acts.join('，再') + '，也可以向老师了解补练方式。';
+      return lead + '可向老师了解补练方式。';
+    }
+    /* 学习建议覆盖所有「尚未学会」的项：技能未达成 / 待学习，以及技能下还没掌握的知识点；
+       技能已达成不再给补学建议（知识点状态不显示，只列名称）。明确短板排前面、按技能归并不能重复。 */
+    var advSk = scopeSk.filter(function (o) { return o.s.st !== 'ok'; }).map(function (o) { return o.s; });
+    var advKp = scopeKp.filter(function (o) { return o.k.st !== 'ok' && o.s.st !== 'ok'; });
+    var cardMap = {}, cards = [];
+    function cardOf(s) {
+      if (!cardMap[s.sid]) { cardMap[s.sid] = { s: s, kps: [] }; cards.push(cardMap[s.sid]); }
+      return cardMap[s.sid];
+    }
+    advSk.forEach(function (s) { cardOf(s); });
+    advKp.forEach(function (o) { cardOf(o.s).kps.push(o.k); });
+    function hasMissKp(c) { return c.kps.some(function (k) { return k.st === 'no'; }); }
+    function shortOf(c) { return (c.s.st === 'no' || hasMissKp(c)) ? 1 : 0; }
+    cards.sort(function (a, b) { return shortOf(b) - shortOf(a); });
+    /* 去哪里学：把这项技能关联的任务一条一行全列出来（下发任务优先；没有下发任务时给知识体系里所属的那条任务），
+       每条给任务名、课程、截止与可点入口；已发布课次再给「学习资源 ›」，不解释技能是怎么匹配上来的。 */
+    function whereHTML(s) {
+      var ts = s.tasks || [];
+      var resLk = s.resId ? '<a class="advi-wlk" href="' + UI.link('student-tasks.html') + '&open=' + esc(s.resId) + '">学习资源 ›</a>' : '';
+      /* 没有已发布的关联任务就不给「去哪学」，避免推荐知识体系里未开课、找不到具体任务的课程；
+         未达成但有上次评价记录时，仍给出那次评价对应的任务入口，方便回看与订正 */
+      var rows = ts.map(function (t) {
+        return '<div class="advi-wrow"><span class="wk-t">「' + esc(t.task.name || '') + '」</span>' +
+          (t.plan ? '<span class="wk-c">《' + esc(t.plan) + '》</span>' : '') +
+          (t.due ? '<span class="wk-c">截止 ' + esc(t.due.slice(5, 16)) + '</span>' : '') +
+          taskLink(t, SK.canSubmit(t) ? '去完成学习' : '查看任务') + '</div>';
+      });
+      if (s.st === 'no' && s.last && s.last.tid && !ts.some(function (t) { return t.id === s.last.tid; })) {
+        rows.unshift('<div class="advi-wrow"><span class="wk-t">「' + esc(s.last.session || '') + '」</span>' +
+          (s.last.course ? '<span class="wk-c">《' + esc(s.last.course) + '》</span>' : '') +
+          (s.last.at ? '<span class="wk-c">' + esc(String(s.last.at).slice(0, 10)) + ' 评价</span>' : '') +
+          '<a href="' + UI.link('student-tasks.html') + '&open=' + esc(s.last.tid) + '">查看任务详情 ›</a></div>');
+      }
+      if (!rows.length) return '';
+      var h = '<div class="advi-where"><div class="advi-wk">去哪学</div>' + '<div class="advi-wlist">' + rows.join('') + '</div>';
+      if (s.course && resLk) h += '<div class="advi-wb sub"><span class="advi-crs">《' + esc(s.course) + '》</span>' + resLk + '</div>';
+      return h + '</div>';
+    }
+    function cardHTML(c) {
+      var s = c.s;
+      var tg = s.st === 'no' ? '未达成' : (s.st === 'none' ? '待学习' : '');
+      var h = '<div class="advi"><div class="advi-h"><b>' + esc(s.name) + '</b>' +
+        (tg ? '<span class="tg' + (tg === '待学习' ? ' todo' : '') + '">' + tg + '</span>' : '') + '</div>';
+      h += '<div class="advi-k">学习建议</div><p class="advi-text">' + advText(s) + '</p>';
+      h += whereHTML(s);
+      return h + '</div>';
+    }
+    /* 技能已达成：不给补学建议，改为展示「达成情况」（由哪个课程、哪个任务达成，可点进任务详情）；
+       未达成 / 待学习：给学习建议一段话 +「去哪学」列出该技能关联的全部课程 / 任务，点进任务详情去学习。 */
+    function achHTML(s) {
+      var a = s.ach;
+      if (!a) return '<div class="advi"><div class="advi-h"><b>' + esc(s.name) + '</b><span class="tg">已达成</span></div>' +
+        '<div class="adv-none">已达成，暂无具体任务记录</div></div>';
+      return '<div class="advi"><div class="advi-h"><b>' + esc(s.name) + '</b><span class="tg">已达成</span></div>' +
+        '<div class="advi-k">达成任务</div>' +
+        '<div class="advi-wlist"><div class="advi-wrow"><span class="wk-t">「' + esc(a.session || s.task || '') + '」</span>' +
+        (a.course ? '<span class="wk-c">《' + esc(a.course) + '》</span>' : '') +
+        (a.at ? '<span class="wk-c">' + esc(String(a.at).slice(0, 10)) + ' 达成</span>' : '') +
+        (a.tid ? '<a href="' + UI.link('student-tasks.html') + '&open=' + esc(a.tid) + '">查看任务详情 ›</a>' : '') +
+        '</div></div></div>';
+    }
+    var sugHTML = '';
+    if (nd.t === 'sk') {
+      if (nd.s.st === 'ok') {
+        sugHTML = '<div class="adv-sec">达成情况（1）</div>' + achHTML(nd.s);
+      } else {
+        var shownCards = showAllSug ? cards : cards.slice(0, 5);
+        sugHTML = '<div class="adv-sec">学习建议（' + cards.length + '）</div>' +
+          (shownCards.length ? shownCards.map(cardHTML).join('') : '<div class="adv-none">这一项暂无需要补的内容</div>') +
+          (cards.length > 5 ? '<button class="advi-more" data-sugmore>' + (showAllSug ? '收起' : '查看全部 ' + cards.length + ' 项学习建议') + '</button>' : '');
+      }
+    }
+    return '<div class="adv-box"><div class="adv-t">节点详情</div>' +
+      '<div class="nd"><div class="nd-h"><span class="lv ' + lv + '">' + kind + '</span><b>' + esc(name) + '</b>' + stTag + '</div>' +
+      (sub ? '<div class="nd-sub">' + sub + '</div>' : '') +
+      metaHTML + statHTML + kpListHTML + '</div>' + sugHTML +
+      '</div>';
+  }
+  function renderSide() {
+    var el = document.querySelector('.pg-side');
+    if (el && cached.D) el.innerHTML = sideHTML(cached.D, cached.M);
+  }
+  function selectNode(key, el) {
+    selNode = key; showAllSug = false;
+    document.querySelectorAll('.pg-main .sel').forEach(function (x) { x.classList.remove('sel'); });
+    if (el) el.classList.add('sel');
+    renderSide();
+  }
+
+  document.getElementById('pane').addEventListener('click', function (e) {
+    var kp = e.target.closest('[data-kpmore]');
+    if (kp) {
+      var box = kp.closest('.kplearn'), op = box.classList.toggle('open'), kx = kp.querySelector('.kx');
+      if (kx) kx.textContent = op ? '收起 ▴' : '展开 ▾';
+      return;
+    }
+    var sm = e.target.closest('[data-sugmore]');
+    if (sm) { showAllSug = !showAllSug; renderSide(); return; }
+    var t = e.target.closest('[data-pos]');
+    if (t) { curPos = t.getAttribute('data-pos'); openSet = {}; showAllSug = false; selNode = 'pos'; render(); return; }
+    var g = e.target.closest('.pg-grp-h');
+    if (g) {
+      var grp = g.parentNode, id = grp.getAttribute('data-grp');
+      var op = !grp.classList.contains('open'); openSet['a:' + id] = op; grp.classList.toggle('open', op);
+      selectNode('a:' + id, grp); return;
+    }
+    var s = e.target.closest('.pg-sk-h');
+    if (s) {
+      var skEl = s.parentNode;
+      selectNode(skEl.getAttribute('data-sk'), skEl); return;
+    }
+  });
+
+  /* 行业是下拉筛选框，用 change 监听；切换后回到该行业第一步 */
+  document.getElementById('pane').addEventListener('change', function (e) {
+    if (e.target.matches && e.target.matches('[data-ind]')) {
+      curInd = e.target.value; curPos = ''; openSet = {}; showAllSug = false; selNode = 'pos'; render();
+    }
+  });
+
+  var c0 = DEMO.getState();
+  var id0 = Perm.getIdentity(c0, UI.ui().accountId);
+  var p0 = UI.portalOf(c0, id0);
+  if (p0 !== 'student') { location.replace(UI.link(UI.firstPage(c0, id0))); return; }
+  UI.boot({ portal: 'student', active: 'posgap' });
+  UI.onChange(function () { render(); });
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>消息中心</title>
+<link rel="stylesheet" href="css/common.css">
+<link rel="stylesheet" href="css/teacher.css">
+<style>
+.crumb{font-size:12px;color:var(--muted);margin-bottom:10px}
+.crumb a{color:var(--brand-ink);text-decoration:none}
+.hd{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.hd h2{font-size:17px;margin:0}
+.hd .sp{flex:1}
+.badge{display:inline-block;font-size:11px;padding:1px 8px;border-radius:11px;background:#F04438;color:#fff;font-weight:600}
+.tabs{display:inline-flex;gap:4px;padding:3px;border:1px solid var(--rule);border-radius:9px;background:var(--card-2);margin-bottom:12px}
+.tabs button{font:inherit;font-size:12.5px;padding:5px 14px;border:0;border-radius:6px;background:none;color:var(--ink-2);cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--card);color:var(--brand-ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.filters button{font:inherit;font-size:12.5px;border:1px solid var(--rule);background:var(--card);color:var(--ink-2);border-radius:8px;padding:5px 13px;cursor:pointer}
+.filters button.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+.msg{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--rule);border-radius:11px;background:var(--card);padding:12px 14px;margin-bottom:9px;cursor:pointer;transition:border-color .15s}
+.msg:hover{border-color:var(--brand)}
+.msg.unread{border-left:3px solid var(--brand);background:linear-gradient(90deg,var(--brand-soft),var(--card) 140px)}
+.msg .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:15px;flex:none;color:#fff;font-weight:600}
+.msg .ct{flex:1;min-width:0}
+.msg .t1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.msg .t1 b{font-size:13.5px}
+.msg .t1 .dot{width:7px;height:7px;border-radius:50%;background:var(--brand);flex:none}
+.msg .t1 .tm{margin-left:auto;font-size:11px;color:var(--muted)}
+.msg .t2{font-size:12.5px;color:var(--ink-2);margin-top:4px;line-height:1.6}
+.msg .t3{font-size:11.5px;color:var(--muted);margin-top:3px;display:flex;gap:8px;align-items:center}
+.msg .t3 .ty{padding:1px 7px;border-radius:8px;background:var(--card-2);color:var(--ink-2)}
+.empty2{padding:42px 16px;text-align:center;color:var(--muted);font-size:13px;line-height:1.8}
+.tools{margin-left:auto;display:flex;gap:8px}
+.tools button{font:inherit;font-size:11.5px;border:1px solid var(--rule);background:var(--card);border-radius:7px;padding:4px 10px;cursor:pointer;color:var(--ink-2)}
+@media(max-width:720px){.hd h2{font-size:15px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="lnav" id="lnav"></aside>
+  <div class="panel"><div class="body" id="body"></div></div>
+</div>
+<script src="js/mock-data.js?v=4"></script>
+<script src="js/permission.js"></script>
+<script src="js/common.js?v=34"></script>
+<script src="js/message-hub.js?v=1"></script>
+<script src="js/proto-notes.js?v=53"></script>
+<script>
+(function () {
+  'use strict';
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var ctx = DEMO.getState(), id = UI.currentIdentity(ctx);
+  // boot 前 UI.portal() 还是默认值，按 URL ?p= 或身份默认端推断当前端
+  var qp = new URLSearchParams(location.search).get('p');
+  var portal = qp || UI.portalOf(ctx, id) || 'student';
+  var who = (id && id.account) ? id.account.name : '';
+  var TYPE_COLOR = { '退回': '#f59e0b', '评价': '#10b981', '催交': '#ef4444', '反馈': '#6366f1', '待评价': '#10b981', '未读反馈': '#6366f1', '过期未发布': '#ef4444', '审核': '#f59e0b', '改进建议': '#8b5cf6', '课次审核': '#f59e0b', '图谱建议': '#8b5cf6', '映射审核': '#8b5cf6', '平台待处理': '#0ea5e9' };
+  var filter = '';
+  var _all0 = window.MH ? window.MH.all(portal, who) : [];
+  // 默认落在有消息的页签：有待办先进待办，否则进告知（避免打开是空白页）
+  var tab = _all0.some(function (m) { return m.kind === 'todo'; }) ? 'todo' : 'info';
+
+  function msgs() { return window.MH ? window.MH.all(portal, who) : []; }
+  function unread() { return msgs().filter(function (m) { return m.unread; }).length; }
+
+  function render() {
+    var all = msgs(), un = all.filter(function (m) { return m.unread; }).length;
+    var todo = all.filter(function (m) { return m.kind === 'todo'; }), info = all.filter(function (m) { return m.kind === 'info'; });
+    var todoUn = todo.filter(function (m) { return m.unread; }).length, infoUn = info.filter(function (m) { return m.unread; }).length;
+    var types = {}; all.forEach(function (m) { types[m.type] = (types[m.type] || 0) + 1; });
+    var h = '<div class="crumb"><a href="' + UI.link(UI.firstPage(ctx, id, portal)) + '">' + esc(UI.portalName ? UI.portalName(portal) : '首页') + '</a> / 消息中心</div>' +
+      '<div class="hd"><h2>消息中心</h2>' + (un ? '<span class="badge">' + un + ' 条未读</span>' : '') + '<span class="sp"></span><div class="tools">' +
+      '<button data-readall>全部标为已读</button></div></div>' +
+      '<div class="tabs"><button data-tab="todo" aria-pressed="' + (tab === 'todo') + '">待办 ' + todoUn + '/' + todo.length + '</button>' +
+      '<button data-tab="info" aria-pressed="' + (tab === 'info') + '">告知 ' + infoUn + '/' + info.length + '</button></div>' +
+      '<div class="filters"><button data-ft="" class="' + (filter === '' ? 'on' : '') + '">全部</button>' +
+      Object.keys(types).map(function (t) { return '<button data-ft="' + esc(t) + '" class="' + (filter === t ? 'on' : '') + '">' + esc(t) + ' ' + types[t] + '</button>'; }).join('') + '</div>';
+    var list = all.filter(function (m) { return m.kind === tab && (!filter || m.type === filter); });
+    if (!list.length) h += '<div class="card"><div class="empty2">' + (all.length ? '暂无符合条件的消息。' : '暂无消息。有新的待办或通知时，会出现在这里。') + '</div></div>';
+    list.forEach(function (m) {
+      h += '<div class="msg' + (m.unread ? ' unread' : '') + '" data-msg="' + esc(m.id) + '" data-href="' + esc(m.href || '') + '">' +
+        '<span class="ic" style="background:' + (TYPE_COLOR[m.type] || '#6366f1') + '">' + esc(m.type.slice(0, 1)) + '</span><div class="ct">' +
+        '<div class="t1">' + (m.unread ? '<span class="dot"></span>' : '') + '<b>' + esc(m.title) + '</b><span class="tm">' + esc(m.at || '') + '</span></div>' +
+        '<div class="t2">' + esc(m.text) + '</div><div class="t3"><span class="ty">' + esc(m.type) + '</span><span>' + (m.kind === 'todo' ? '待办' : '告知') + '</span></div></div></div>';
+    });
+    document.getElementById('body').innerHTML = h;
+  }
+  document.getElementById('body').addEventListener('click', function (e) {
+    var t;
+    if ((t = e.target.closest('[data-tab]'))) { tab = t.getAttribute('data-tab'); filter = ''; render(); return; }
+    if ((t = e.target.closest('[data-ft]'))) { filter = t.getAttribute('data-ft'); render(); return; }
+    if (e.target.closest('[data-readall]')) { if (window.MH) window.MH.markAll(portal, who); render(); refreshBell(); return; }
+    if ((t = e.target.closest('[data-msg]'))) {
+      var idm = t.getAttribute('data-msg'); if (window.MH) window.MH.mark(idm);
+      var href = t.getAttribute('data-href'); render(); refreshBell();
+      if (href) location.href = href;
+      return;
+    }
+  });
+  function refreshBell() {
+    var n = unread(), b = document.querySelector('#lnav .lbell-n'), bell = document.querySelector('#lnav .lbell');
+    if (!bell) return;
+    var old = bell.querySelector('.lbell-n'); if (old) old.remove();
+    if (n) { var s = document.createElement('span'); s.className = 'lbell-n'; s.textContent = n > 99 ? '99+' : n; bell.appendChild(s); }
+  }
+  render();
+  UI.boot({ portal: portal, active: '' });   // 消息中心不是菜单页，只从顶栏铃铛进入
+})();
+</script>
+</body>
+</html>

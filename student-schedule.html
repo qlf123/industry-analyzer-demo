@@ -7,8 +7,7 @@
 <link rel="stylesheet" href="css/common.css">
 <link rel="stylesheet" href="css/teacher.css">
 <style>
-.crumb{font-size:12px;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
-.crumb a{color:var(--brand-ink);text-decoration:none}
+.crumb{font-size:13px;font-weight:600;color:var(--ink-2);margin-bottom:10px}
 .tt-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .tt-bar .wk{font-size:13px;font-weight:600;color:var(--ink)}
 .tt-wrap{overflow:auto}
@@ -19,16 +18,20 @@
 .tt .ph{background:var(--card-2);font-size:11px;text-align:center;color:var(--ink-2);display:flex;align-items:center;justify-content:center;flex-direction:column;padding:3px}
 .tt .cell{background:var(--card);min-height:52px}
 .tt .cell.today{background:var(--brand-soft);opacity:.5}
-.tt .tt-ev{background:transparent;display:flex;flex-direction:column;gap:4px;padding:3px}
+.tt .tt-ev{background:transparent;display:flex;flex-direction:column;gap:4px;padding:3px;min-height:0}
+.tt-ev .lsn{flex:1;margin:0;min-height:0}
 .lsn{font:inherit;text-align:left;border:1px solid var(--rule);border-left:3px solid var(--brand);background:var(--card);border-radius:7px;padding:6px 8px;cursor:pointer;display:block;width:100%;font-size:11.5px;line-height:1.5}
 .lsn:hover{border-color:var(--brand);box-shadow:0 1px 5px rgba(0,0,0,.08)}
 .lsn b{font-size:12px;display:block}
 .lsn .m{color:var(--muted);font-size:10.5px;margin:2px 0}
-.lsn .t{display:inline-block;font-size:10px;padding:1px 6px;border-radius:8px;margin-top:2px}
-.lsn .t.ok{background:var(--good-bg,#e8f7ee);color:var(--good,#0a7a42)}
-.lsn .t.wait{background:var(--card-2);color:var(--muted)}
+.lsn .tch{font-size:10.5px;color:var(--ink-2);margin:1px 0 2px}
 .tt-more{font:inherit;font-size:10.5px;border:1px dashed var(--brand);background:var(--brand-soft);color:var(--brand-ink);border-radius:6px;padding:2px 6px;cursor:pointer}
 .tip{font-size:12px;color:var(--muted);margin-top:10px}
+.term-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.term-bar button{font:inherit;font-size:12px;border:1px solid var(--rule);background:var(--card);border-radius:7px;padding:3px 10px;cursor:pointer;color:var(--ink-2)}
+.term-bar button:hover{border-color:var(--brand);color:var(--brand-ink)}
+.term-bar .tb-label{font-size:13px;font-weight:600;color:var(--ink)}
+.term-bar .tb-label em{font-style:normal;font-size:11px;color:var(--brand-ink);background:var(--brand-soft);border-radius:5px;padding:1px 6px;margin-left:5px}
 </style>
 </head>
 <body>
@@ -38,16 +41,26 @@
 </div>
 <script src="js/mock-data.js?v=4"></script>
 <script src="js/permission.js"></script>
-<script src="js/common.js?v=24"></script>
+<script src="js/common.js?v=34"></script>
+<script src="js/message-hub.js?v=1"></script>
 <script src="js/assess-data.js"></script>
-<script src="js/teacher-kit.js?v=32"></script>
+<script src="js/teacher-kit.js?v=35"></script>
 <script src="js/student-kit.js?v=6"></script>
-<script src="js/proto-notes.js?v=3"></script>
+<script src="js/proto-notes.js?v=53"></script>
 <script>
 (function () {
   'use strict';
   var esc = TK.esc, S = TK.load(), SV = SK.view();
   var week = new Date(); week.setDate(week.getDate() - ((week.getDay() + 6) % 7));   // 周一
+  var termOff = 0;   // 学期偏移：0=本学期
+  function termLabel() { return SK.periodRange('term', termOff).label.split(' (')[0]; }
+  function termBar() {
+    return '<div class="term-bar"><button data-term="-1">‹ 上一学期</button>' +
+      '<span class="tb-label">' + esc(termLabel()) + (termOff === 0 ? '<em>本学期</em>' : '') + '</span>' +
+      '<button data-term="1">下一学期 ›</button>' +
+      (termOff !== 0 ? '<button data-term="0">回到本学期</button>' : '') + '</div>';
+  }
+  function termRange() { return SK.periodRange('term', termOff); }
 
   function myClassIds() {
     var ids = [];
@@ -57,30 +70,49 @@
   function render() {
     var days = []; for (var i = 0; i < 7; i++) { var x = new Date(week); x.setDate(x.getDate() + i); days.push(x); }
     var today = TK.fmt(new Date(), false), from = TK.fmt(days[0], false), to = TK.fmt(days[6], false);
+    var tr = termRange(), tFrom = TK.fmt(tr.a, false), tTo = TK.fmt(new Date(tr.b - 864e5), false);
     var cids = myClassIds();
     var items = S.courses.filter(function (c) {
+      // 学期范围：课次须落在本学期（切到其他学期则为空）
+      if (!c.start || c.start.slice(0, 10) < tFrom || c.start.slice(0, 10) > tTo) return false;
       if (!c.start || c.start.slice(0, 10) < from || c.start.slice(0, 10) > to) return false;
+      // 学生课表只显示正常上课的课次：补练/补训类、停用课次不出现（这类是教学管理视角）
+      if (/补练|补训/.test(c.name || '') || c.source === '补训课次' || c.disabled) return false;
       var hits = (c.classIds || []).some(function (id) { return cids.indexOf(id) >= 0; });
       if (!hits) { var p = (S.plans || []).find(function (x) { return x.id === c.planId; }); hits = p && (p.classIds || []).some(function (id) { return cids.indexOf(id) >= 0; }); }
       return !!hits;
     });
+    // 学生课表同一时段只显示一节课：演示数据里可能有排课与自建课撞时段，保留排课那条，不并列显示冲突
+    var slotSeen = {}, uniq = [];
+    items.slice().sort(function (a, b) { return (b.source === '排课' ? 1 : 0) - (a.source === '排课' ? 1 : 0) || (a.start < b.start ? -1 : 1); }).forEach(function (c) {
+      var sp = TK.periodSpan(S, c.start, c.end), key = c.start.slice(0, 10) + '|' + sp[0] + '-' + sp[1];
+      if (slotSeen[key]) return;
+      slotSeen[key] = 1; uniq.push(c);
+    });
+    items = uniq;
     var wds = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
-    var h = '<div class="crumb"><a href="' + UI.link('student.html') + '">学生端</a> / 我的课表</div>' +
+    var h = '<div class="crumb">我的课表</div>' + termBar() +
       '<div class="tt-bar"><button class="btn-s" data-wk="-1">‹ 上一周</button><span class="wk">' + from.replace(/-/g, '.') + ' – ' + to.replace(/-/g, '.') + '</span><button class="btn-s" data-wk="1">下一周 ›</button><button class="btn-s" data-wk="0">本周</button></div>';
-    if (!cids.length) h += '<div class="card"><div class="empty2">未找到你所在的班级，课表由管理端排课后生成。</div></div>';
+    if (termOff !== 0) h += '<div class="card"><div class="empty2">' + esc(termLabel()) + '暂无课程安排。<br>目前演示数据只有本学期，<a class="lk" href="#" data-term="0">回到本学期</a>查看课表。</div></div>';
+    else if (!cids.length) h += '<div class="card"><div class="empty2">未找到你所在的班级，课表由管理端排课后生成。</div></div>';
     else h += '<div class="tt-wrap">' + TK.ttGrid(S, days, today, items.map(function (c) {
       var p = (S.plans || []).find(function (x) { return x.id === c.planId; });
       var sp = TK.periodSpan(S, c.start, c.end);
       var pt = TK.periodTime(S, c.start.slice(0, 10), sp[0], sp[1]);
       var custom = !(pt.start === c.start && pt.end === c.end);
       var timeTxt = (custom ? '' : TK.periodText(sp[0], sp[1]) + ' · ') + c.start.slice(11) + '–' + c.end.slice(11);
-      var pub = c.status === '已发布';
-      return { start: c.start, end: c.end, ct: custom ? 1 : 0, html: '<button type="button" class="lsn' + (custom ? ' ct' : '') + '" data-c="' + esc(c.id) + '"><b>' + esc(p ? p.course : c.name) + '</b><div class="m">' + esc(timeTxt) + '</div>' + '<div>' + esc(c.name) + '</div><span class="t ' + (pub ? 'ok' : 'wait') + '">' + (pub ? '已发布' : '未发布') + '</span></button>' };
+      var place = TK.placeName(S, c.place);
+      var teacher = (p && p.teacher) || c.teacher || '';
+      return { start: c.start, end: c.end, ct: custom ? 1 : 0, html: '<button type="button" class="lsn' + (custom ? ' ct' : '') + '" data-c="' + esc(c.id) + '"><b>' + esc(p ? p.course : c.name) + '</b>' +
+        (teacher ? '<div class="tch">授课老师：' + esc(teacher) + '</div>' : '') +
+        '<div class="m">' + esc(timeTxt + (place ? ' · ' + place : '')) + '</div>' + '<div>' + esc(c.name) + '</div></button>' };
     })) + '</div>';
-    h += '<div class="tip">本周共 ' + items.length + ' 次课。课表来自管理端排课，点课次查看任务与学习资源。</div>';
+    if (termOff === 0) h += '<div class="tip">本周共 ' + items.length + ' 次课。课表来自管理端排课，点课次查看任务与学习资源。</div>';
     document.getElementById('body').innerHTML = h;
   }
   document.getElementById('body').addEventListener('click', function (e) {
+    var tm = e.target.closest('[data-term]');
+    if (tm) { e.preventDefault(); termOff = +tm.getAttribute('data-term'); render(); return; }
     var w = e.target.closest('[data-wk]');
     if (w) { var n = +w.getAttribute('data-wk'); if (!n) week = new Date(); else week.setDate(week.getDate() + n * 7); render(); return; }
     var c = e.target.closest('[data-c]');

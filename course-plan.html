@@ -104,10 +104,11 @@
 </div>
 <script src="js/mock-data.js?v=4"></script>
 <script src="js/permission.js"></script>
-<script src="js/common.js"></script>
-<script src="js/proto-notes.js?v=1"></script>
+<script src="js/common.js?v=34"></script>
+<script src="js/message-hub.js?v=1"></script>
+<script src="js/proto-notes.js?v=53"></script>
 <script src="js/assess-data.js"></script>
-<script src="js/teacher-kit.js?v=32"></script>
+<script src="js/teacher-kit.js?v=35"></script>
 <script>
 (function () {
   'use strict';
@@ -388,21 +389,22 @@
         // 详情只放基础信息；排课列表、额外课次只在「排课」页
         // 教务排课和老师自建的课次放在一个列表里：来源、状态单列；只有教务排的、还没发布的能编辑 / 删除
         (ed ? (function () {
-          var rows = slots.map(function (sl) { var l = lessonOf(p, sl); return { start: sl.start, end: sl.end, name: l ? l.name : '—', status: l ? l.status : '未发布', src: '教务排课', slot: sl, dis: !!sl.disabled || !!(l && l.disabled) }; })
-            .concat(S.courses.filter(function (x) { return x.planId === p.id && !x.slotId; }).map(function (x) { return { start: x.start, end: x.end, name: x.name, status: x.status, src: '老师自建', dis: !!x.disabled }; }))   // 补训/辅导标签本期隐藏（2026-11-19），统一按老师自建展示
+          var rows = slots.map(function (sl) { var l = lessonOf(p, sl); return { start: sl.start, end: sl.end, name: l ? l.name : '—', status: l ? l.status : '未发布', src: '教务排课', slot: sl, place: TK.placeName(S, sl.place), dis: !!sl.disabled || !!(l && l.disabled) }; })
+            .concat(S.courses.filter(function (x) { return x.planId === p.id && !x.slotId; }).map(function (x) { return { start: x.start, end: x.end, name: x.name, status: x.status, src: '老师自建', place: TK.placeName(S, x.place), dis: !!x.disabled }; }))   // 补训/辅导标签本期隐藏（2026-11-19），统一按老师自建展示
             .sort(function (a, b) { return a.start < b.start ? -1 : 1; });
           var nT = rows.filter(function (r) { return r.slot; }).length, nPub = rows.filter(function (r) { return r.status === '已发布'; }).length, nDis = rows.filter(function (r) { return r.dis; }).length;
           return '<div class="dr-s"><div class="dr-st">课次（共 ' + rows.length + ' 次：教务排课 ' + nT + '、老师自建 ' + (rows.length - nT) + '；已发布 ' + nPub + (nDis ? '；已停用 ' + nDis : '') + '）</div>' +
             '<div style="font-size:12px;color:var(--muted);margin:-4px 0 8px">每排一次课，教师端智慧课堂自动生成一个课次；未发布时编辑、删除会同步到教师端，已发布的不能再改（也不能停用）。停用的课次时间释放、不计入教学进度，可随时启用恢复；只能操作教务排课的课次，老师自建的课次由老师自己停用 / 启用</div>' +
             '<div class="sl-acts"><button class="btn-s" data-sl="one">＋ 排一次课</button><button class="btn-s" data-sl="week">按周批量排课</button></div>' +
-            '<table class="tbl2"><thead><tr><th>日期</th><th>节次</th><th>时间</th><th>课次</th><th>来源</th><th>状态</th><th>操作</th></tr></thead><tbody>' +
+            '<table class="tbl2"><thead><tr><th>日期</th><th>节次</th><th>时间</th><th>上课地点</th><th>课次</th><th>来源</th><th>状态</th><th>操作</th></tr></thead><tbody>' +
             (rows.map(function (r) {
               var dt = dateOf(r.start), sp = TK.periodSpan(S, r.start, r.end), pub = r.status === '已发布';
               return '<tr><td class="mono">' + d2(r.start) + ' ' + WD[dt.getDay()] + '</td><td>' + TK.periodText(sp[0], sp[1]) + '</td><td class="mono">' + r.start.slice(11) + '–' + r.end.slice(11) + '</td>' +
+                '<td>' + (r.place ? esc(r.place) : '<span class="muted">—</span>') + '</td>' +
                 '<td>' + esc(r.name) + '</td><td>' + (r.slot ? '教务排课' : '<span style="color:var(--brand-ink)">' + esc(r.src) + '</span>') + '</td>' +
                 '<td>' + (r.dis ? '<span class="pill crit">已停用</span>' : '<span class="pill ' + (pub ? 'good' : 'k') + '">' + esc(r.status) + '</span>') + '</td>' +
                 '<td style="white-space:nowrap">' + (!r.slot ? (r.dis ? '<span class="muted" style="font-size:12px">老师自建 · 已停用</span>' : '<span class="muted">-</span>') : pub ? '<span class="muted" style="font-size:12px">已发布，不能改</span>' : r.dis ? '<button class="lk" data-on="' + r.slot.id + '">启用</button>　<button class="lk" data-rm="' + r.slot.id + '">删除</button>' : '<button class="lk" data-mv="' + r.slot.id + '">编辑</button>　<button class="lk" data-rm="' + r.slot.id + '">删除</button>　<button class="lk" data-off="' + r.slot.id + '">停用</button>') + '</td></tr>';
-            }).join('') || '<tr><td colspan="7"><div class="empty">还没有课次。每排一次课，教师端智慧课堂就会自动出现一个课次</div></td></tr>') + '</tbody></table></div>';
+            }).join('') || '<tr><td colspan="8"><div class="empty">还没有课次。每排一次课，教师端智慧课堂就会自动出现一个课次</div></td></tr>') + '</tbody></table></div>';
         })() : '') + '</div>';
     }
     detailPaint = paint;
@@ -473,14 +475,18 @@
     var sp0 = edit ? TK.periodSpan(S, edit.start, edit.end) : [1, Math.min(2, per.length)];
     // 编辑时带上课次名称：显示当前名称、可改；清空则恢复自动命名（保存时按排课顺序重排）
     var les = edit ? lessonOf(p, edit) : null;
+    // 上课地点：院校在「教务管理 · 上课地点管理」里维护，排课时选填
+    var placeList = TK.places(S);
+    var placeOpts = placeList.filter(function (x) { return x.status === '启用' || (edit && edit.place === x.id); }).map(function (x) { return x.name; });
+    var placeField = { k: 'place', label: '上课地点（选填）', type: 'select', full: true, options: placeOpts };
     var fields = weekly
       ? [{ k: 'from', label: '开始日期', type: 'date', req: true }, { k: 'to', label: '结束日期', type: 'date', req: true },
-         { k: 'wd', label: '每周', type: 'select', req: true, full: true, options: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'] }].concat(perF)
-      : [{ k: 'date', label: '上课日期', type: 'date', req: true, full: true }].concat(perF)
+         { k: 'wd', label: '每周', type: 'select', req: true, full: true, options: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'] }].concat(perF).concat([placeField])
+      : [{ k: 'date', label: '上课日期', type: 'date', req: true, full: true }].concat(perF).concat([placeField])
         .concat(les ? [{ k: 'name', label: '课次名称', type: 'text', full: true, ph: '留空则按「' + p.course + ' · 第 ' + (edit.no || 'N') + ' 次课」自动命名' }] : []);
     var today = TK.fmt(new Date(), false);
     var m = TK.modal({ title: (weekly ? '按周批量排课 · ' : edit ? '编辑排课 · ' : '排一次课 · ') + p.course, width: 520,
-      body: TK.formHTML(fields, Object.assign(weekly ? { from: today > (tm.start || '') ? today : tm.start, to: tm.end, wd: '周一' } : { date: edit ? d2(edit.start) : today, name: les ? les.name || '' : '' }, { pa: per[sp0[0] - 1], pb: per[sp0[1] - 1] })) +
+      body: TK.formHTML(fields, Object.assign(weekly ? { from: today > (tm.start || '') ? today : tm.start, to: tm.end, wd: '周一', place: edit ? TK.placeName(S, edit.place) : '' } : { date: edit ? d2(edit.start) : today, name: les ? les.name || '' : '', place: edit ? TK.placeName(S, edit.place) : '' }, { pa: per[sp0[0] - 1], pb: per[sp0[1] - 1] })) +
         '<div data-cfg></div>',
       foot: '<button class="btn-s" data-c>取消</button><button class="btn" data-o style="height:32px">确定</button>' });
     var cfgOf = function () { return m.body.querySelector('[data-cfg]'); };
@@ -512,7 +518,7 @@
       var r = TK.readForm(m.body, fields);
       cfgOf().innerHTML = '';
       if (r.bad.length) { showErr('请填写：' + r.bad.join('、')); return; }
-      var pa = per.indexOf(r.v.pa) + 1, pb = per.indexOf(r.v.pb) + 1, dates = [];
+      var pa = per.indexOf(r.v.pa) + 1, pb = per.indexOf(r.v.pb) + 1, dates = [], placeId = (placeList.filter(function (x) { return x.name === r.v.place; })[0] || {}).id || '';
       if (pb < pa) { showErr('结束节次不能早于开始节次'); return; }
       var at = function (day) { return TK.periodTime(S, day, pa, pb); };
       if (weekly) {
@@ -528,7 +534,7 @@
       if (edit) {
         var t0 = at(dates[0]), q0 = conflict(p, t0.start, edit, t0.end);
         if (q0) { showCfg([{ date: dates[0], period: perTxt, why: why(q0) }]); return; }
-        edit.start = t0.start; edit.end = t0.end; edit.pa = pa; edit.pb = pb;
+        edit.start = t0.start; edit.end = t0.end; edit.pa = pa; edit.pb = pb; edit.place = placeId;
         if (les) {   // 课次名称：改名后不再随排课顺序自动更新（与教师端口径一致）；清空恢复自动命名
           var nm = (r.v.name || '').trim();
           if (nm && nm !== les.name) { les.name = nm; les.autoName = false; }
@@ -541,7 +547,7 @@
       var doAdd = function () {
         // 稳定编号（2026-11-18 方案A）：新增排课取当前最大编号+1，删除中间课次后补排不会撞号、不重排已有课次
         var mx = p.slots.reduce(function (a, s) { return Math.max(a, s.no || 0); }, 0);
-        add.sort(function (a, b) { return a.t.start < b.t.start ? -1 : 1; }).forEach(function (o) { p.slots.push({ id: TK.uid('SL'), no: ++mx, start: o.t.start, end: o.t.end, pa: pa, pb: pb }); });
+        add.sort(function (a, b) { return a.t.start < b.t.start ? -1 : 1; }).forEach(function (o) { p.slots.push({ id: TK.uid('SL'), no: ++mx, start: o.t.start, end: o.t.end, pa: pa, pb: pb, place: placeId }); });
         save(); m.close(); done(); TK.toast('已排 ' + add.length + ' 次课');
       };
       if (hits.length) { showCfg(hits, add, doAdd); return; }   // 有冲突：弹框不关，等调整或明确跳过
@@ -571,7 +577,7 @@
       '<span style="flex:1"></span><button class="btn-s" data-wk="-1">‹ 上一周</button><span class="wk">' + from.slice(5).replace('-', '月') + '日 – ' + to.slice(5).replace('-', '月') + '日</span><button class="btn-s" data-wk="1">下一周 ›</button><button class="btn-s" data-wk="0">本周</button></div>';
     html += '<div class="tt-wrap">' + TK.ttGrid(S, days, today, items.map(function (it) {
       var l = it.x || lessonOf(it.p, it.s), sp = TK.periodSpan(S, it.s.start, it.s.end), dis = !!it.s.disabled || !!(l && l.disabled);
-      return { start: it.s.start, end: it.s.end, html: '<div class="lsn"' + (dis ? ' style="border-left-style:dashed;opacity:.55"' : it.x ? ' style="border-left-style:dashed"' : '') + '><b>' + esc(it.p.course) + (dis ? ' <span class="t wait">已停用 · 时间已释放</span>' : it.x && it.x.status === '待审核' ? ' <span class="t wait">待审核 · 老师自建</span>' : it.x ? ' <span class="t wait">额外课次 · 老师自建</span>' : '') + '</b>' + esc(T.mode === 'class' ? it.p.teacher : TK.planClsTxt(S, it.p)) + '<div class="m">' + TK.periodText(sp[0], sp[1]) + ' · ' + it.s.start.slice(11) + '–' + it.s.end.slice(11) + '</div>' +
+      return { start: it.s.start, end: it.s.end, html: '<div class="lsn"' + (dis ? ' style="border-left-style:dashed;opacity:.55"' : it.x ? ' style="border-left-style:dashed"' : '') + '><b>' + esc(it.p.course) + (dis ? ' <span class="t wait">已停用 · 时间已释放</span>' : it.x && it.x.status === '待审核' ? ' <span class="t wait">待审核 · 老师自建</span>' : it.x ? ' <span class="t wait">额外课次 · 老师自建</span>' : '') + '</b>' + esc(T.mode === 'class' ? it.p.teacher : TK.planClsTxt(S, it.p)) + '<div class="m">' + TK.periodText(sp[0], sp[1]) + ' · ' + it.s.start.slice(11) + '–' + it.s.end.slice(11) + (TK.placeName(S, it.x ? it.x.place : it.s.place) ? ' · ' + esc(TK.placeName(S, it.x ? it.x.place : it.s.place)) : '') + '</div>' +
         (l && !dis ? '<span class="t ' + (l.status === '已发布' ? 'ok' : 'wait') + '">' + esc(l.name) + ' · ' + esc(l.status) + '</span>' : '') + '</div>' };
     }));
     html += '</div><div style="font-size:12px;color:var(--muted);margin-top:10px">本周 ' + items.length + ' 次课，其中已发布 ' + items.filter(function (it) { var l = it.x || lessonOf(it.p, it.s); return l && l.status === '已发布'; }).length + ' 次。排课在课程计划列表的「排课」中维护。</div>';

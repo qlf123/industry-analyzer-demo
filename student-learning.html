@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的学习地图</title>
+<link rel="stylesheet" href="css/common.css">
+<link rel="stylesheet" href="css/teacher.css">
+<style>
+.crumb{font-size:12px;color:var(--muted);margin-bottom:10px}
+.crumb a{color:var(--brand-ink);text-decoration:none}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top .av{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,#7c3aed,#6366f1);color:#fff;display:grid;place-items:center;font-weight:700;font-size:18px}
+.top b{font-size:16px}
+.top .cls{font-size:11.5px;color:var(--brand-ink);background:var(--brand-soft);border-radius:5px;padding:1px 7px;margin-left:6px}
+.top .sp{flex:1}
+.seg{display:inline-flex;gap:3px;padding:3px;border:1px solid var(--rule);border-radius:9px;background:var(--card-2)}
+.seg button{font:inherit;font-size:12px;padding:4px 11px;border:0;border-radius:6px;background:none;color:var(--ink-2);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--brand-ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.rng{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--ink-2);margin-top:12px;flex-wrap:wrap}
+.rng .sp{flex:1}
+.rng button{font:inherit;font-size:12px;border:1px solid var(--rule);background:var(--card);border-radius:7px;padding:3px 10px;cursor:pointer;color:var(--ink-2)}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-bottom:14px}
+@media(max-width:1000px){.g2{grid-template-columns:1fr}}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tiles>div{border-radius:11px;padding:12px 14px}
+.tiles .k{font-size:12px;color:var(--ink-2)}
+.tiles .v{font-size:24px;font-weight:700;font-family:var(--mono);margin-top:4px}
+.tiles .v small{font-size:12px;font-family:var(--sans)}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:9px;white-space:nowrap}
+.tag.g{background:var(--good-bg,#d1fae5);color:#059669}
+.tag.w{background:#ffedd5;color:#ea580c}
+.tag.k{background:var(--brand-soft);color:var(--brand-ink)}
+.course-card{border:1px solid var(--rule);border-radius:11px;background:var(--card);padding:13px 15px;margin-bottom:10px;cursor:pointer;transition:border-color .15s}
+.course-card:hover{border-color:var(--brand);box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.course-card .ch{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:9px}
+.course-card .ch b{font-size:13.5px}
+.course-card .ch .sp{flex:1}
+.course-card .ch .lk{font-size:12px}
+.mini{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.mini>div{background:var(--card-2);border-radius:8px;padding:8px 10px}
+.mini .k{font-size:11px;color:var(--muted)}
+.mini .v{font-size:16px;font-weight:700;font-family:var(--mono);margin-top:2px}
+.mini .v small{font-size:11px;font-family:var(--sans);color:var(--muted)}
+.prog{height:5px;border-radius:3px;background:var(--rule-2);overflow:hidden;margin-top:5px}
+.prog i{display:block;height:100%;border-radius:3px}
+.lk{color:var(--brand-ink);text-decoration:none;cursor:pointer;font-size:12px}
+.lk:hover{text-decoration:underline}
+.empty2{padding:26px 16px;text-align:center;color:var(--muted);font-size:13px;line-height:1.8}
+.tbl2{width:100%;border-collapse:collapse;font-size:12.5px}
+.tbl2 th{text-align:left;font-weight:600;color:var(--ink-2);padding:8px 10px;border-bottom:1px solid var(--rule);font-size:11.5px}
+.tbl2 td{padding:9px 10px;border-bottom:1px solid var(--rule-2);vertical-align:middle}
+.tbl2 tr:last-child td{border-bottom:0}
+.blank-gap{margin-top:3px;font-size:11.5px;color:var(--muted)}
+.pager{text-align:center;color:var(--muted);font-size:11.5px;padding:10px}
+.inp,.sel{font:inherit;font-size:12px;border:1px solid var(--rule);border-radius:7px;padding:4px 8px;background:var(--card);color:var(--ink)}
+.ss{position:relative;display:inline-block}
+.ss-dd{position:absolute;top:100%;left:0;background:var(--card);border:1px solid var(--rule);border-radius:7px;box-shadow:0 6px 18px rgba(0,0,0,.12);max-height:220px;overflow:auto;z-index:30;min-width:100%}
+.ss-dd button{display:block;width:100%;text-align:left;font:inherit;font-size:12px;padding:6px 10px;border:0;background:none;cursor:pointer;color:var(--ink-2)}
+.ss-dd button:hover{background:var(--brand-soft)}
+.ss-clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--muted);cursor:pointer;font-size:13px}
+.ss-clear::after{content:'×'}
+.hero{font-size:13px;color:var(--ink-2);line-height:1.8;background:var(--brand-soft);border-radius:9px;padding:10px 13px;margin-bottom:14px}
+.hero b{color:var(--brand-ink);font-weight:600}
+.hero-go{margin-top:6px;padding-top:6px;border-top:1px dashed var(--rule);font-size:12px}
+/* 这门课的学习地图 */
+.map-card{margin-bottom:14px}
+.map-sum{display:flex;gap:18px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin:8px 2px 12px;padding-top:8px;border-top:1px dashed var(--rule-2)}
+.map-sum b{font-family:var(--mono);font-size:12px;color:var(--brand-ink)}
+.three-num{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:2px 0 12px}
+@media(max-width:800px){.three-num{grid-template-columns:1fr}}
+.three-num>div{background:var(--card-2);border-radius:9px;padding:9px 12px}
+.three-num .k{font-size:11px;color:var(--muted);margin-bottom:3px}
+.three-num .v{font-size:14px;font-weight:600;font-family:var(--mono);color:var(--ink);line-height:1.5}
+.three-num .v small{display:block;font-size:10.5px;font-family:var(--sans);font-weight:400;color:var(--muted);margin-top:2px}
+.three-num .v.mastered{color:#059669}
+.st-done{color:#059669}.st-miss{color:#dc2626}.st-pending{color:#b45309}.st-waiting{color:#2563eb}
+.st-nottaught{color:var(--muted);font-size:10.5px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.dot.done{background:#10b981}.dot.miss{background:#ef4444}.dot.pending{background:#f59e0b}.dot.waiting{background:#3b82f6}
+/* 整个地图是一个大模块；项目是模块内的分组带，任务缩进在项目之下 */
+.grp{margin:0;border-top:1px solid var(--rule);border-left:3px solid #93c5fd;border-radius:0}
+.grp:first-of-type{border-top:0}
+.grp-h{display:flex;align-items:center;gap:8px;padding:9px 12px;background:#eff6ff;font-size:12.5px;font-weight:600;cursor:pointer}
+.grp-h:hover{background:#dbeafe}
+.grp-h .arw{font-size:10px;color:var(--muted);width:12px;transition:transform .15s}
+.grp.open .grp-h .arw{transform:rotate(90deg)}
+.grp-h .cnt{margin-left:auto;font-size:11px;color:var(--muted);font-weight:400}
+.grp-b{display:none;padding:2px 12px 8px 26px;background:#f8fbff}
+.grp.open .grp-b{display:block}
+.proj-desc{font-size:11.5px;color:var(--ink-2);background:var(--card-2);border-radius:7px;padding:7px 10px;margin:6px 0 4px;line-height:1.7}
+.tsk{border-bottom:1px dashed var(--rule-2);padding:8px 0}
+.tsk:last-child{border-bottom:0}
+.tsk-h{display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer;flex-wrap:wrap}
+.tsk-h:hover .tn{text-decoration:underline}
+.tsk-h .tn{font-weight:600;flex:1;min-width:0}
+.tsk-h .lkb,.tsk-h [class^="st-"]{flex:none}
+.tsk-h .arw{font-size:10px;color:var(--muted);width:12px}
+.tsk.open .tsk-h .arw{transform:rotate(90deg)}
+.tsk-h .lkb{font-size:11px;color:var(--brand-ink);text-decoration:none;background:var(--brand-soft);border-radius:5px;padding:1px 6px}
+.tsk-b{display:none;padding:6px 0 2px 20px}
+.tsk.open .tsk-b{display:block}
+.sk-row{display:flex;align-items:center;gap:8px;padding:5px 0 5px 12px;font-size:12px;cursor:pointer;flex-wrap:wrap}
+.sk-row:hover .sn{text-decoration:underline}
+.sk-row .arw{font-size:10px;color:var(--muted);width:12px}
+.sk-row .sn{flex:1;min-width:0}
+.sk-row [class^="st-"]{flex:none}
+.sk-row.open .arw{transform:rotate(90deg)}
+.sk-kps{display:none;padding:2px 0 4px 36px}
+.sk-row.open+.sk-kps{display:block}
+.kp-row{display:flex;align-items:center;gap:8px;padding:5px 8px;margin-bottom:4px;border:1px solid var(--rule-2);border-radius:8px;background:var(--card);font-size:11.5px;flex-wrap:wrap}
+.kp{font-size:11px;padding:2px 8px;border-radius:9px;border:1px solid var(--rule-2)}
+.kp-row.done{background:#f0fdf4;border-color:#a7f3d0}
+.kp-row.miss{background:#fef2f2;border-color:#fecaca}
+.kp-row.pending{background:#fffbeb;border-color:#fde68a}
+.kp-row.waiting{background:#eff6ff;border-color:#bfdbfe}
+.kp-row.nottaught{background:var(--card-2)}
+.kp-row .kpn{flex:1}
+.kp-row .lvl{flex:none}
+.type-tag{font-size:11px;padding:2px 9px;border-radius:9px;background:var(--brand-soft);color:var(--brand-ink);font-weight:400}
+/* 层级徽章：课程→项目→任务→技能→知识点 */
+.lvl{font-size:10px;font-weight:600;padding:1px 7px;border-radius:5px;white-space:nowrap;margin-right:2px;line-height:1.7}
+.l0{background:#1e3a8a;color:#fff}
+.l1{background:#2563eb;color:#fff}
+.l2{background:#3b82f6;color:#fff}
+.l3{background:#60a5fa;color:#fff}
+.l4{background:#93c5fd;color:#1e3a8a}
+.grp-h .lvl,.tsk-h .lvl,.sk-row .lvl{flex:none}
+.dbtn{font-size:10.5px;color:var(--brand-ink);background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:1px 7px;cursor:pointer;white-space:nowrap;flex:none}
+.dbtn:hover{background:var(--brand-soft);border-color:var(--brand)}
+.grp-h .dbtn,.tsk-h .dbtn{margin-left:4px}
+.dr-sec{margin-bottom:18px}
+.dr-sec .dr-st{margin-bottom:6px}
+.dr-kv{font-size:13px;line-height:1.8;color:var(--ink-2)}
+.dr-kv b{color:var(--ink)}
+.dr-list{font-size:12.5px;line-height:1.9;color:var(--ink-2)}
+.dr-list div{padding:3px 0;border-bottom:1px dashed var(--rule-2)}
+.dr-list div:last-child{border-bottom:0}
+.map-legend{font-size:11px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap;margin-top:10px}
+/* 首页三层 */
+.sum-line{background:linear-gradient(90deg,#f7f8ff,var(--card) 45%);border:1px solid #e0e7ff;border-left:4px solid #6366f1;border-radius:10px;padding:14px 18px;margin-bottom:14px;box-shadow:0 2px 10px rgba(99,102,241,.06);user-select:none;-webkit-user-select:none}
+.sum-line .sl-cap{font-size:11px;font-weight:600;color:var(--brand-ink);letter-spacing:.5px;margin-bottom:5px}
+.sum-line .sl1{font-size:15px;font-weight:600;color:var(--ink);line-height:1.7}
+.sum-line .sl1 b{color:var(--brand-ink);font-family:var(--mono);font-size:19px;font-weight:700}
+/* 课程卡：一行式 */
+.ccard{border:1px solid var(--rule);border-radius:10px;background:var(--card);padding:12px 16px;margin-bottom:9px;cursor:pointer;transition:border-color .15s,box-shadow .15s;display:flex;flex-direction:column;align-items:stretch;gap:10px}
+.ccard:hover{border-color:var(--brand);box-shadow:0 3px 12px rgba(79,70,229,.09)}
+.ccard .cc-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ccard .cc-bot{display:flex;align-items:center;gap:10px;flex-wrap:nowrap}
+.ccard .cc-idx{width:26px;height:26px;border-radius:8px;background:var(--brand-soft);color:var(--brand-ink);font-size:12px;font-weight:700;display:grid;place-items:center;flex:none}
+.ccard .cn{font-size:13.5px;font-weight:600;min-width:130px;flex:none}
+.ccard .cc-meta{display:flex;align-items:center;flex-wrap:wrap;gap:0}
+.ccard .mi{font-size:11.5px;color:var(--ink-2);white-space:nowrap;border-left:1px solid var(--rule);padding-left:12px;margin-left:12px}
+.ccard .mi:first-child{border-left:0;padding-left:0;margin-left:0}
+.ccard .mi em{font-style:normal;color:var(--muted);font-size:11px;margin-right:6px}
+.ccard .cc-should{font-size:11.5px;color:var(--muted);white-space:nowrap;flex:none}
+.ccard .bar{flex:1;min-width:60px;height:8px;border-radius:5px;background:var(--rule-2);overflow:hidden}
+.ccard .bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#34d399,#10b981)}
+.ccard .cc-got{font-size:11.5px;color:#059669;font-family:var(--mono);white-space:nowrap;flex:none;font-weight:600}
+.ccard .gap-txt{font-size:12px;color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:7px;padding:4px 10px;white-space:nowrap;font-weight:600;flex:none;margin-left:auto}
+.ccard:hover .gap-txt{color:#92400e;border-color:#fcd34d;background:#fef3c7}
+.ccard .gap-txt.done{color:var(--muted);background:var(--card-2);border-color:var(--rule)}
+.blk-note{font-size:11.5px;color:var(--muted)}
+.blk-note em{font-style:normal;color:var(--ink-2);font-weight:600}
+/* 学期切换 */
+.term-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.term-bar button{font:inherit;font-size:12px;border:1px solid var(--rule);background:var(--card);border-radius:7px;padding:3px 10px;cursor:pointer;color:var(--ink-2)}
+.term-bar button:hover{border-color:var(--brand);color:var(--brand-ink)}
+.term-bar .tb-label{font-size:13px;font-weight:600;color:var(--ink)}
+.term-bar .tb-label em{font-style:normal;font-size:11px;color:var(--brand-ink);background:var(--brand-soft);border-radius:5px;padding:1px 6px;margin-left:5px}
+.term-bar .sp{flex:1}
+.term-bar.tb-card{background:var(--card);border:1px solid var(--rule);border-radius:9px;padding:9px 13px;margin-bottom:14px}
+.tb-id{display:inline-flex;align-items:center;gap:8px;margin-right:6px;padding-right:14px;border-right:1px solid var(--rule)}
+.tb-id .av{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#7c3aed,#6366f1);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
+.tb-id b{font-size:13px}
+.tb-id .cls{font-size:11px;color:var(--brand-ink);background:var(--brand-soft);border-radius:5px;padding:1px 6px}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="lnav" id="lnav"></aside>
+  <div class="panel"><div class="body" id="body"></div></div>
+</div>
+<script src="js/mock-data.js?v=4"></script>
+<script src="js/permission.js"></script>
+<script src="js/common.js?v=34"></script>
+<script src="js/message-hub.js?v=1"></script>
+<script src="js/assess-data.js"></script>
+<script src="js/teacher-kit.js?v=35"></script>
+<script src="js/student-kit.js?v=6"></script>
+<script src="js/ks-progress.js?v=10"></script>
+<script src="js/proto-notes.js?v=53"></script>
+<script>
+(function () {
+  'use strict';
+  var esc = TK.esc, S = SK.view();
+  var termOff = 0;   // 学期偏移：0=本学期，-1=上一学期，1=下一学期
+  var SKF = { st: '', course: '' }, KPF = { st: '', course: '' };
+  var mapOpen = { g: {}, t: {}, s: {} };
+
+  function name() { return S.name || '学生'; }
+  function pct(a, b) { return b ? Math.round(a / b * 100) : 0; }
+  function taskLink(tid) { return UI.link('student-tasks.html') + '&open=' + tid; }
+  function termLabel() { return SK.periodRange('term', termOff).label.split(' (')[0]; }
+  function termBar(withIdentity) {
+    var id = withIdentity ? '<span class="tb-id"><span class="av">' + esc(name().slice(0, 1)) + '</span><b>' + esc(name()) + '</b><span class="cls">' + esc(S.klass) + '</span></span>' : '';
+    return '<div class="term-bar' + (withIdentity ? ' tb-card top' : '') + '">' + id +
+      '<button data-term="-1">‹ 上一学期</button>' +
+      '<span class="tb-label">' + esc(termLabel()) + (termOff === 0 ? '<em>本学期</em>' : '') + '</span>' +
+      '<button data-term="1">下一学期 ›</button>' +
+      (termOff !== 0 ? '<button data-term="0">回到本学期</button>' : '') +
+      '<span class="sp"></span></div>';
+  }
+  // 当前学期之外没有学习数据，显示空状态（真切换，不是切了没反应的假控件）
+  function termEmpty(txt) {
+    return '<div class="card"><div class="empty2">' + esc(termLabel()) + '暂无' + txt + '记录。<br>目前演示数据只有本学期，<a class="lk" href="#" data-term="0">回到本学期</a>查看。</div></div>';
+  }
+
+  function head(title, back, to) {
+    if (back) return '<div class="crumb"><a href="' + (to || '#') + '">返回我的学习地图</a> / ' + esc(title) + '</div>';
+    return '';   // 身份并入顶部学期条（termBar(true)），不再单独占一块
+  }
+  function seg() {
+    return '<span class="seg">' + [['week', '本周'], ['month', '本月'], ['term', '本学期'], ['year', '本学年']].map(function (p) { return '<button data-period="' + p[0] + '" aria-pressed="' + (period === p[0]) + '">' + p[1] + '</button>'; }).join('') + '</span>';
+  }
+  function courseBox(list, val, attr) {
+    var opts = list.filter(function (x, i) { return x && list.indexOf(x) === i; }).sort();
+    return '<span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)">课程' +
+      '<span class="ss" data-ss style="width:190px">' +
+      '<input type="hidden" data-' + attr + ' value="' + esc(val) + '">' +
+      '<input class="inp ss-in' + (val ? ' has-val' : '') + '" value="' + esc(val) + '" placeholder="全部课程（可搜索）" style="width:190px;height:32px">' +
+      (val ? '<button type="button" class="ss-clear" data-' + attr + '-clear="1" title="清除筛选"></button>' : '') +
+      '<div class="ss-dd" hidden>' + opts.map(function (o) { return '<button type="button" data-ssv="' + esc(o) + '" data-sst="' + esc(o) + '">' + esc(o) + '</button>'; }).join('') + '<div class="ss-empty" hidden>没有匹配的选项</div></div></span></span>';
+  }
+  function statusBox(stName, cnt, total, val, attr) {
+    var keys = ['', 'ok', 'miss', 'wait', 'todo'];
+    return '<span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)">状态' +
+      '<select class="sel" style="min-width:128px" data-' + attr + '>' + keys.map(function (k) { return '<option value="' + k + '"' + (val === k ? ' selected' : '') + '>' + (k ? stName[k] : '全部') + '（' + (k ? cnt[k] : total) + '）</option>'; }).join('') + '</select></span>';
+  }
+
+  /* ── 学习效果口径（与成长中心迁移，保持统一） ── */
+  function issuedKps() {
+    var kd = {};
+    S.tasks.forEach(function (t) { if (t.task) TK.taskKps(t.task).forEach(function (k) { kd[k.id] = 1; }); });
+    return kd;
+  }
+  function skillStat() {
+    var sv = S.skills, sk = {};
+    S.tasks.forEach(function (t) { (t.task ? (t.task.skillIds || []) : []).forEach(function (id) { sk[id] = 1; }); });
+    var total = Object.keys(sk).length || sv.list.length, ok = sv.list.filter(function (x) { return x.ok; }).length;
+    return { total: total, ok: ok, rate: total ? Math.round(ok / total * 100) : 0 };
+  }
+  function kpStat() {
+    var kv = S.kps, kd = issuedKps(), total = Object.keys(kd).length || kv.total;
+    return { total: total, ok: kv.ok, rate: total ? Math.round(kv.ok / total * 100) : 0 };
+  }
+  function skillCard() {
+    var s = skillStat();
+    return '<div class="card pad"><div class="blk-t">我学会了哪些技能<span class="sp"></span><a class="lk" href="#skills">查看详情 ›</a></div>' +
+      '<div class="blank-gap" style="margin:0 0 10px">技能就是这门课要练会的本事，老师批作业时会看你有没有做到</div>' +
+      (s.total ? '<div class="tiles">' +
+        '<div style="background:var(--card-2)"><div class="k">老师布置的技能</div><div class="v">' + s.total + '<small>项</small></div></div>' +
+        '<div style="background:#d1fae5"><div class="k">已学会</div><div class="v" style="color:#059669">' + s.ok + '<small>项</small></div></div>' +
+        '<div style="background:#e0e7ff"><div class="k">学会了多少</div><div class="v" style="color:#1e40af">' + s.rate + '<small>%</small></div></div></div>'
+        : '<div class="empty2">还没有老师批过的作业，交了作业、老师批过以后，这里就会告诉你哪些技能学会了</div>') + '</div>';
+  }
+  function kpCard() {
+    var s = kpStat();
+    return '<div class="card pad"><div class="blk-t">我记住了哪些知识<span class="sp"></span><a class="lk" href="#kps">查看详情 ›</a></div>' +
+      (s.total ? '<div class="tiles">' +
+        '<div style="background:var(--brand-soft)"><div class="k">老师布置的知识</div><div class="v" style="color:var(--brand)">' + s.total + '<small>个</small></div></div>' +
+        '<div style="background:#d1fae5"><div class="k">已记住</div><div class="v" style="color:#059669">' + s.ok + '<small>个</small></div></div>' +
+        '<div style="background:#e0e7ff"><div class="k">记住了多少</div><div class="v" style="color:#1e40af">' + s.rate + '<small>%</small></div></div></div>'
+        : '<div class="empty2">还没有老师批过的作业，交了作业、老师批过以后，这里就会告诉你哪些知识记住了</div>') + '</div>';
+  }
+
+  /* ── 按课程聚合 ── */
+  function courses() {
+    var map = {}, order = [];
+    S.tasks.forEach(function (t) {
+      var cn = t.plan || '(未归属课程)';
+      if (!map[cn]) { map[cn] = { name: cn, lessons: [], skills: {}, kps: {}, files: 0, learned: 0, subs: 0, evald: 0 }; order.push(cn); }
+      var c = map[cn]; c.lessons.push(t);
+      (t.task ? (t.task.skillIds || []) : []).forEach(function (id) { c.skills[id] = 1; });
+      (t.task ? TK.taskKps(t.task) : []).forEach(function (k) { c.kps[k.id] = 1; });
+      t.files.forEach(function (f) { c.files++; if (f.learnedAt) c.learned++; });
+      t.submissions.forEach(function (s) { c.subs++; if (s.eval) c.evald++; });
+    });
+    return order.map(function (n) { return map[n]; });
+  }
+  function courseStat(c) {
+    var sv = S.skills, okSk = Object.keys(c.skills).filter(function (id) { var x = sv.list.find(function (y) { return y.sid === id; }); return x && x.ok; }).length;
+    var kv = S.kps, okKp = 0;
+    kv.list.forEach(function (g) { g.kps.forEach(function (k) { if (c.kps[k.id] && !k.miss) okKp++; }); });
+    return { skTotal: Object.keys(c.skills).length, skOk: okSk, kpTotal: Object.keys(c.kps).length, kpOk: okKp };
+  }
+  /* ── 课程详情结论条：三层口径（应学/老师已教/我已掌握）；末尾给「我的任务」带课程名的直达入口，
+     课次与作业、技能/知识明细入口已从本页撤掉，行动信息统一到「我的任务」页 ── */
+  function courseHero(c, cn) {
+    var b = briefOf(cn);
+    var txt = b
+      ? '课程标准要学 <b>' + b.should.sk + '</b> 项技能、<b>' + b.should.kp + '</b> 个知识；老师已教标准 ' + b.taught.stdSk + ' 技能·' + b.taught.stdKp + ' 知识，另加拓展 ' + b.taught.extSk + ' 技能·' + b.taught.extKp + ' 知识；你已掌握 <b>' + b.mastered.sk + '</b> 项技能、<b>' + b.mastered.kp + '</b> 个知识。'
+      : '老师在这门课布置了 <b>' + c.lessons.length + '</b> 次课、<b>' + c.evald + '/' + c.subs + '</b> 份作业已批。';
+    var go = '<div class="hero-go"><a class="lk" href="' + UI.link('student-tasks.html') + '&course=' + encodeURIComponent(cn) + '">去「我的任务」看这门课的作业和资料 ›</a></div>';
+    return '<div class="hero">' + txt + go + '</div>';
+  }
+
+  /* ── 这门课的学习地图：课程标准结构 + 「我现在该做什么」状态 ──
+     老师没讲到不打负面标签（中性灰字）；教过的分 已掌握/未达成·未掌握/待完成/待评价，含义唯一。
+     维度术语按既有口径：技能只有「达成/未达成」，知识点只有「已掌握/未掌握」；
+     「优秀/合格/需改进」是任务整体评价三档，不用于技能或知识点。
+     与地图上方三格同口径：应学=全部；老师已教=非「老师还没讲到」；我已掌握=「已掌握」。 */
+  var ST_TXT = { done: '已掌握', miss: '未达成', pending: '待完成', waiting: '待评价', nottaught: '老师还没讲到' };
+  var ST_TXT_KP = { done: '已掌握', miss: '未掌握', pending: '待完成', waiting: '待评价', nottaught: '老师还没讲到' };
+  function stTxt(st, dim) { return (dim === 'kp' ? ST_TXT_KP : ST_TXT)[st]; }
+  function stateTag(st, dim) {
+    if (st === 'nottaught') return '<span class="st-nottaught">' + stTxt(st, dim) + '</span>';
+    return '<span class="st-' + st + '"><span class="dot ' + st + '"></span>' + stTxt(st, dim) + '</span>';
+  }
+  function lvl(n, txt) { return '<span class="lvl l' + n + '">' + txt + '</span>'; }
+  function cut(s, n) { s = String(s || ''); return s.length > n ? s.slice(0, n) + '…' : s; }
+  var detailReg = {};
+  function dbtn(kind, key) { return '<button class="dbtn" data-detail="' + kind + '|' + esc(key) + '">查看详情</button>'; }
+  function learnMap(cn) {
+    var tree = (window.KSP && KSP.courseTree) ? KSP.courseTree(cn, S) : null;
+    if (!tree) return '';
+    detailReg = {};
+    var s = tree.stat.sk, k = tree.stat.kp, br = briefOf(cn);
+    detailReg['course|course'] = { kind: 'course', name: cn, tree: tree, br: br };
+    var h = '<div class="card pad map-card"><div class="blk-t">' + lvl(0, '课程') + '这门课的学习地图' +
+      (tree.courseType ? '<span class="type-tag">' + esc(tree.category ? tree.category + ' · ' : '') + esc(tree.courseType) + '</span>' : '') +
+      '<span class="sp"></span>' + dbtn('course', 'course') + '</div>';
+    if (br) {
+      h += '<div class="three-num">' +
+        '<div><div class="k">应学（课程标准）</div><div class="v">' + br.should.sk + ' 技能 · ' + br.should.kp + ' 知识</div></div>' +
+        '<div><div class="k">老师已教</div><div class="v">标准 ' + br.taught.stdSk + ' 技能 · ' + br.taught.stdKp + ' 知识<small>另加了拓展 ' + br.taught.extSk + ' 技能 · ' + br.taught.extKp + ' 知识</small></div></div>' +
+        '<div><div class="k">我已掌握</div><div class="v mastered">' + br.mastered.sk + ' 技能 · ' + br.mastered.kp + ' 知识</div></div></div>';
+    }
+    function sumLine(label, o, dim) {
+      return '<span>' + label + '（应学 ' + o.total + ' · 老师已教 ' + (o.total - o.nottaught) + '）：' +
+        '<b class="st-done">' + o.done + '</b> 已掌握 · <b class="st-miss">' + o.miss + '</b> ' + stTxt('miss', dim) + ' · <b class="st-pending">' + o.pending + '</b> 待完成 · <b class="st-waiting">' + o.waiting + '</b> 待评价 · <b class="st-nottaught">' + o.nottaught + '</b> 老师还没讲到</span>';
+    }
+    h += '<div class="map-sum">' + sumLine('技能', s, 'sk') + sumLine('知识点', k, 'kp') + '</div>';
+    tree.groups.forEach(function (g, gi) {
+      var gk = cn + '|g' + gi, gOpen = mapOpen.g[gk] === true;
+      detailReg['g|' + gk] = { kind: 'group', name: g.name, g: g, cn: cn };
+      h += '<div class="grp' + (gOpen ? ' open' : '') + '"><div class="grp-h" data-map="g" data-k="' + esc(gk) + '"><span class="arw">▶</span>' +
+        lvl(1, '项目') + '<span>' + esc(g.name || '课程任务') + '</span><span class="cnt">' + stateTag(g.state) + '</span>' + dbtn('g', gk) + '</div><div class="grp-b">';
+      g.tasks.forEach(function (t, ti) {
+        var tk = gk + '|t' + ti, tOpen = mapOpen.t[tk] === true;
+        detailReg['t|' + tk] = { kind: 'task', name: t.name, t: t, g: g, cn: cn };
+        h += '<div class="tsk' + (tOpen ? ' open' : '') + '"><div class="tsk-h" data-map="t" data-k="' + esc(tk) + '"><span class="arw">▶</span>' +
+          lvl(2, '任务') + '<span class="tn">' + esc(t.name) + '</span>' +
+          (t.pub ? '<a class="lkb" href="' + taskLink(t.pub.id) + '">对应作业：' + esc(t.pub.name) + ' ›</a>' : '') + stateTag(t.state) + dbtn('t', tk) + '</div><div class="tsk-b">';
+        t.skills.forEach(function (sk, si) {
+          var skk = tk + '|s' + si, sOpen = mapOpen.s[skk] === true;
+          detailReg['s|' + skk] = { kind: 'skill', name: sk.name, sk: sk, t: t, cn: cn };
+          h += '<div class="sk-row' + (sOpen ? ' open' : '') + '" data-map="s" data-k="' + esc(skk) + '"><span class="arw">▶</span>' + lvl(3, '技能') + '<span class="sn">' + esc(sk.name) + '</span>' + stateTag(sk.state) + dbtn('s', skk) + '</div>' +
+            '<div class="sk-kps">' + (sk.kps.length ? sk.kps.map(function (kp, ki) {
+              var kKey = skk + '|k' + ki;
+              detailReg['k|' + kKey] = { kind: 'kp', name: kp.name, kp: kp, sk: sk, cn: cn };
+              return '<div class="kp-row ' + kp.state + '">' + lvl(4, '知识点') +
+                '<span class="kpn">' + esc(kp.name) + '</span>' + stateTag(kp.state, 'kp') + dbtn('k', kKey) + '</div>';
+            }).join('') : '<span style="font-size:11px;color:var(--muted)">无细分知识点</span>') + '</div>';
+        });
+        h += '</div></div>';
+      });
+      h += '</div></div>';
+    });
+    h += '<div class="map-legend"><span>层级：课程 → 项目 → 任务 → 技能 → 知识点，逐层展开，每层可「查看详情」；项目、任务的状态按下面技能的情况汇总</span>' +
+      '<span><span class="dot done"></span>已掌握：老师评价合格</span>' +
+      '<span><span class="dot miss"></span>未达成（技能）/ 未掌握（知识点）：老师评过，还没达标</span>' +
+      '<span><span class="dot pending"></span>待完成：老师讲过，作业还没交 / 资料还没看</span>' +
+      '<span><span class="dot waiting"></span>待评价：交过了，等老师批</span>' +
+      '<span>老师还没讲到：老师还没下发考查任务，不用管</span></div></div>';
+    return h;
+  }
+  /* 节点详情抽屉（右侧）：按层级显示该节点的信息 */
+  function openDetail(key) {
+    var d = detailReg[key]; if (!d) return;
+    var body = '';
+    function sec(title, html) { return '<div class="dr-sec"><div class="dr-st">' + title + '</div>' + html + '</div>'; }
+    if (d.kind === 'course') {
+      var br = d.br, tr = d.tree;
+      body += sec('课程信息', '<div class="dr-kv">课程类别：<b>' + esc(tr.category || '—') + '</b><br>课程类型：<b>' + esc(tr.courseType || '—') + '</b></div>');
+      if (br) body += sec('三层口径（不同主体，不相除）', '<div class="dr-kv">应学（课程标准）：<b>' + br.should.sk + ' 项技能 · ' + br.should.kp + ' 个知识</b><br>老师已教：标准 ' + br.taught.stdSk + '/' + br.taught.stdKp + '，另加拓展 ' + br.taught.extSk + ' 技能 · ' + br.taught.extKp + ' 知识<br>我已掌握：<b>' + br.mastered.sk + ' 项技能 · ' + br.mastered.kp + ' 个知识</b></div>');
+      body += sec('包含项目（' + tr.groups.length + '）', '<div class="dr-list">' + tr.groups.map(function (g) { return '<div>' + esc(g.name) + ' · ' + esc(ST_TXT[g.state]) + '（' + g.tasks.length + ' 个任务）</div>'; }).join('') + '</div>');
+    } else if (d.kind === 'group') {
+      body += sec('项目信息', '<div class="dr-kv">所属课程：<b>' + esc(d.cn) + '</b><br>学习状态：<b>' + esc(ST_TXT[d.g.state]) + '</b><br>包含任务：<b>' + d.g.tasks.length + ' 个</b></div>');
+      if (d.g.result) body += sec('项目情境', '<div class="dr-kv">' + esc(d.g.result) + '</div>');
+      if (d.g.deliver) body += sec('交付成果', '<div class="dr-kv">' + esc(d.g.deliver) + '</div>');
+      body += sec('包含任务', '<div class="dr-list">' + d.g.tasks.map(function (t) { return '<div>' + esc(t.name) + ' · ' + esc(ST_TXT[t.state]) + '</div>'; }).join('') + '</div>');
+    } else if (d.kind === 'task') {
+      body += sec('任务信息', '<div class="dr-kv">所属项目：<b>' + esc(d.g.name || '课程任务') + '</b><br>学习状态：<b>' + esc(ST_TXT[d.t.state]) + '</b><br>考查技能：<b>' + d.t.skills.length + ' 项</b> · 知识点 <b>' + d.t.skills.reduce(function (a, sk) { return a + sk.kps.length; }, 0) + ' 个</b></div>');
+      if (d.t.pub) body += sec('对应作业', '<div class="dr-kv">' + esc(d.t.pub.name) + '</div><div style="margin-top:8px"><a class="lk" href="' + taskLink(d.t.pub.id) + '">去看作业 ›</a></div>');
+      body += sec('考查技能', '<div class="dr-list">' + d.t.skills.map(function (sk) { return '<div>' + esc(sk.name) + ' · ' + esc(ST_TXT[sk.state]) + '</div>'; }).join('') + '</div>');
+    } else if (d.kind === 'skill') {
+      body += sec('技能信息', '<div class="dr-kv">所属课程：<b>' + esc(d.cn) + '</b><br>所属任务：<b>' + esc(d.t.name) + '</b><br>学习状态：<b>' + esc(ST_TXT[d.sk.state]) + '</b><br>包含知识点：<b>' + d.sk.kps.length + ' 个</b></div>');
+      if (d.sk.require) body += sec('技能要求', '<div class="dr-kv">' + esc(d.sk.require) + '</div>');
+      if (d.sk.result) body += sec('达成表现', '<div class="dr-kv">' + esc(d.sk.result) + '</div>');
+      body += sec('细分知识点', '<div class="dr-list">' + (d.sk.kps.length ? d.sk.kps.map(function (kp) { return '<div>' + (kp.type ? '[' + esc(kp.type) + '] ' : '') + esc(kp.name) + ' · ' + esc(ST_TXT_KP[kp.state]) + '</div>'; }).join('') : '<div>无</div>') + '</div>');
+    } else if (d.kind === 'kp') {
+      body += sec('知识点信息', '<div class="dr-kv">所属技能：<b>' + esc(d.sk.name) + '</b><br>类型：<b>' + esc(d.kp.type || '—') + '</b><br>掌握状态：<b>' + esc(ST_TXT_KP[d.kp.state]) + '</b></div>');
+      if (d.kp.core) body += sec('要点说明', '<div class="dr-kv">' + esc(d.kp.core) + '</div>');
+      body += sec('所属课程', '<div class="dr-kv">' + esc(d.cn) + '</div>');
+    }
+    TK.drawer({ title: d.name || '详情', sub: { course: '课程', group: '项目', task: '任务', skill: '技能', kp: '知识点' }[d.kind], width: 480, body: body });
+  }
+
+  function briefOf(cn) { return (window.KSP && KSP.courseBrief) ? KSP.courseBrief(cn, S) : null; }
+
+  /* 课程基本信息：授课教师、上课时间段、地点，与「我的课表」同一份课次数据；
+     演示数据的排课未填地点时，用系统已有教室名补一个展示用样例。 */
+  var RAW = null, WD = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+  var PLACE_MOCK = { '旅行社经营与管理': '旅游规划实训室', '旅行策划': '多媒体教室 A201', '导游业务': '导游模拟实训室' };
+  function rawState() { if (!RAW) RAW = TK.load(); return RAW; }
+  function courseMeta(cn) {
+    var R = rawState(), pl = (R.plans || []).filter(function (p) { return p.course === cn; });
+    if (!pl.length) return null;
+    var pids = {}; pl.forEach(function (p) { pids[p.id] = 1; });
+    var cids = [];
+    (R.classes || []).forEach(function (c) { if ((c.students || []).indexOf(S.name) >= 0) cids.push(c.id); });
+    var tr = SK.periodRange('term', 0), tFrom = TK.fmt(tr.a, false), tTo = TK.fmt(new Date(tr.b - 864e5), false);
+    var seen = {}, slots = [], place = '';
+    (R.courses || []).filter(function (c) {
+      if (!pids[c.planId] || !c.start || c.disabled || c.source !== '排课') return false;
+      var d = c.start.slice(0, 10); if (d < tFrom || d > tTo) return false;
+      var mine = (c.classIds || []).some(function (id) { return cids.indexOf(id) >= 0; });
+      if (!mine) { var p = (R.plans || []).find(function (x) { return x.id === c.planId; }); mine = p && (p.classIds || []).some(function (id) { return cids.indexOf(id) >= 0; }); }
+      return !!mine;
+    }).sort(function (a, b) { return a.start < b.start ? -1 : 1; }).forEach(function (c) {
+      var sp = TK.periodSpan(R, c.start, c.end);
+      var w = WD[new Date(c.start.slice(0, 10) + 'T00:00:00').getDay()];
+      var txt = w + ' ' + TK.periodText(sp[0], sp[1]);
+      if (seen[txt]) return;
+      seen[txt] = 1; slots.push(txt);
+      if (!place) place = TK.placeName(R, c.place);
+    });
+    return { teacher: pl[0].teacher || '', slots: slots, place: place || PLACE_MOCK[cn] || '' };
+  }
+  function metaHtml(m) {
+    if (!m) return '';
+    var time = m.slots.length ? m.slots.slice(0, 2).join('、') + (m.slots.length > 2 ? ' 等 ' + m.slots.length + ' 个时段' : '') : '';
+    return '<span class="cc-meta">' +
+      (m.teacher ? '<span class="mi"><em>教师</em>' + esc(m.teacher) + '</span>' : '') +
+      (time ? '<span class="mi"><em>上课时间</em>' + esc(time) + '</span>' : '') +
+      (m.place ? '<span class="mi"><em>地点</em>' + esc(m.place) + '</span>' : '') + '</span>';
+  }
+  function viewHome() {
+    var h = head('我的学习地图');
+    var cs = courses();
+    // ① 一句话结论：应学/已掌握取课程标准结构
+    var sum = { sk: 0, kp: 0, msk: 0, mkp: 0 };
+    cs.forEach(function (c) {
+      var b = briefOf(c.name);
+      if (b) { sum.sk += b.should.sk; sum.kp += b.should.kp; sum.msk += b.mastered.sk; sum.mkp += b.mastered.kp; }
+    });
+    h += '<div class="sum-line"><div class="sl-cap">本学期概览</div><div class="sl1">这学期 <b>' + cs.length + '</b> 门课，课程标准要你学 <b>' + sum.sk + '</b> 项技能、<b>' + sum.kp + '</b> 个知识，你已经掌握了 <b>' + sum.msk + '</b> 项技能、<b>' + sum.mkp + '</b> 个知识。</div></div>';
+    // ② 我的课程：应学（标准结构）+ 已掌握，不放「已教」，不相除成百分比
+    h += '<div class="card pad"><div class="blk-t">我的课程<span class="sp"></span><span class="blk-note"><em>应学</em>＝课程标准要求 · <em>已掌握</em>＝老师评价通过</span></div>' +
+      (cs.length ? cs.map(function (c, ci) {
+        var b = briefOf(c.name), m = courseMeta(c.name), meta = metaHtml(m);
+        var top = '<div class="cc-top"><span class="cc-idx">' + (ci + 1) + '</span><span class="cn">' + esc(c.name) + '</span>' + meta + '</div>';
+        if (!b) return '<div class="ccard" data-course="' + esc(c.name) + '">' + top + '<div class="cc-bot"><span class="gap-txt done">暂无课程标准 ›</span></div></div>';
+        var gapSk = b.should.sk - b.mastered.sk, gapKp = b.should.kp - b.mastered.kp;
+        var rate = b.should.sk ? Math.round(b.mastered.sk / b.should.sk * 100) : 0;
+        var gap = gapSk || gapKp ? '还差 ' + (gapSk ? gapSk + ' 项技能' : '') + (gapSk && gapKp ? '、' : '') + (gapKp ? gapKp + ' 个知识' : '') + ' ›' : '已全部掌握 ›';
+        return '<div class="ccard" data-course="' + esc(c.name) + '">' + top +
+          '<div class="cc-bot"><span class="cc-should">应学 ' + b.should.sk + ' 项技能</span><span class="bar"><i style="width:' + rate + '%"></i></span><span class="cc-got">已掌握 ' + b.mastered.sk + '</span>' +
+          '<span class="gap-txt' + (gapSk || gapKp ? '' : ' done') + '">' + gap + '</span></div></div>';
+      }).join('') : '<div class="empty2">暂无课程学习记录</div>') + '</div>';
+    return h;
+  }
+
+  function viewCourse(cn) {
+    var c = courses().find(function (x) { return x.name === cn; });
+    if (!c) return head('课程', true) + '<div class="card"><div class="empty2">未找到这门课</div></div>';
+    var h = head('我在「' + cn + '」学得怎么样', true);
+    h += learnMap(cn);
+    h += courseHero(c, cn);
+    return h;
+  }
+
+  /* ── 技能 / 知识点明细（从成长中心迁移，口径一致） ── */
+  function skillRows() {
+    var sv = S.skills, sk = {};
+    S.tasks.forEach(function (t) { (t.task ? (t.task.skillIds || []) : []).forEach(function (id) { sk[id] = 1; }); });
+    var evById = {}; sv.list.forEach(function (x) { evById[x.sid] = x; });
+    return Object.keys(sk).map(function (sid) {
+      var x = evById[sid];
+      if (x) return { id: sid, name: x.name, st: x.ok ? 'ok' : 'miss', course: x.course, session: x.session, at: x.at, tid: x.tid, times: x.times };
+      var src = null;
+      for (var i = S.tasks.length - 1; i >= 0; i--) { var t = S.tasks[i]; if ((t.task ? (t.task.skillIds || []) : []).indexOf(sid) >= 0) { src = t; break; } }
+      var subSt = src ? (src.status || '') : '';
+      return { id: sid, name: TK.skillName(sid), st: subSt === '已提交' ? 'wait' : 'todo', todoKind: subSt === '已退回' ? '退回' : '未提交',
+        course: src ? (src.plan || '') : '', session: src ? (src.course || '') : '', at: '', tid: src ? src.id : '', times: 0 };
+    });
+  }
+  function kpRows() {
+    var kv = S.kps, kd = issuedKps(), seen = {}, marked = {};
+    kv.list.forEach(function (g) { g.kps.forEach(function (k) {
+      if (seen[k.id]) return; seen[k.id] = 1;
+      marked[k.id] = { id: k.id, k: k, course: g.course, task: g.task, at: g.at, tid: g.tid, st: k.miss ? 'miss' : 'ok' };
+    }); });
+    var ids = Object.keys(kd);
+    Object.keys(marked).forEach(function (id) { if (ids.indexOf(id) < 0) ids.push(id); });
+    return ids.map(function (id) {
+      if (marked[id]) return marked[id];
+      var k = { id: id, name: id, type: '', core: '', ext: 0 }, srcs = [];
+      S.tasks.forEach(function (t) {
+        if (!t.task) return;
+        var hit = TK.taskKps(t.task).filter(function (x) { return x.id === id; })[0]; if (!hit) return;
+        if (!k.name || k.name === id) k = hit;
+        srcs.push(t);
+      });
+      var waitSrc = srcs.filter(function (t) { return t.status === '已提交' || t.status === '已评价'; })[0];
+      var src = waitSrc || srcs[srcs.length - 1] || null;
+      return { id: id, k: k, course: src ? (src.plan || '') : '', task: src ? (src.task ? src.task.name : '') : '', at: '', tid: src ? src.id : '',
+        st: waitSrc ? 'wait' : 'todo', todoKind: srcs.some(function (t) { return t.status === '已退回'; }) ? '退回' : '未提交' };
+    });
+  }
+  function stPillSkill(r) {
+    return r.st === 'ok' ? '<span class="tag g">✓ 已学会</span>'
+      : r.st === 'miss' ? '<span class="tag w">✗ 还没学会</span>'
+      : r.st === 'wait' ? '<span class="tag k">● 等老师批</span><div class="blank-gap">交上去了，等老师批</div>'
+      : '<span class="tag w">◷ 还没交</span><div class="blank-gap">' + (r.todoKind === '退回' ? '被退回了，改好再交' : '还没交作业') + '</div>';
+  }
+  function stPillKp(r) {
+    return r.st === 'ok' ? '<span class="tag g">✓ 已记住</span>'
+      : r.st === 'miss' ? '<span class="tag w">✗ 还没记住</span>'
+      : r.st === 'wait' ? '<span class="tag k">● 等老师批</span><div class="blank-gap">交上去了，等老师批</div>'
+      : '<span class="tag w">◷ 还没交</span><div class="blank-gap">' + (r.todoKind === '退回' ? '被退回了，改好再交' : '还没交作业') + '</div>';
+  }
+  function skillTable(ids) {
+    var rows = skillRows().filter(function (r) { return !ids || ids.indexOf(r.id) >= 0; });
+    return '<table class="tbl2"><thead><tr><th style="width:32%">技能</th><th>学会了吗</th><th>哪门课 / 哪次课</th><th>老师批的时间</th><th>操作</th></tr></thead><tbody>' +
+      (rows.map(function (r) {
+        return '<tr><td><b>' + esc(r.name) + '</b>' + (r.times > 1 ? '<div class="blank-gap">老师批过 ' + r.times + ' 次，只要有一次学会了就算学会</div>' : '') + '</td>' +
+          '<td>' + stPillSkill(r) + '</td><td style="font-size:12px">' + esc(r.course) + '<div class="blank-gap">' + esc(r.session) + '</div></td>' +
+          '<td class="mono" style="font-size:11.5px">' + (r.at ? esc(r.at) : '—') + '</td><td>' + (r.tid ? '<a class="lk" href="' + taskLink(r.tid) + '">去看任务 ›</a>' : '—') + (r.st !== 'ok' ? '<a class="lk" style="display:block;margin-top:3px" href="' + UI.link('student-resources.html') + '&skill=' + encodeURIComponent(r.id) + '">找资料补一补 ›</a>' : '') + '</td></tr>';
+      }).join('') || '<tr><td colspan="5" class="empty2">还没有技能记录</td></tr>') + '</tbody></table>';
+  }
+  function kpTable(ids) {
+    var rows = kpRows().filter(function (r) { return !ids || ids.indexOf(r.id) >= 0; });
+    return '<table class="tbl2"><thead><tr><th style="width:32%">要记的知识</th><th>记住了吗</th><th>哪门课 / 哪个任务</th><th>老师批的时间</th><th>操作</th></tr></thead><tbody>' +
+      (rows.map(function (r) {
+        return '<tr><td><b>' + esc(r.k.name) + '</b>' + (r.k.type ? ' <small style="color:var(--muted)">' + esc(r.k.type) + '</small>' : '') + (r.k.ext ? TK.extTag() : '') + (r.k.core ? '<div class="blank-gap">' + esc(r.k.core) + '</div>' : '') + '</td>' +
+          '<td>' + stPillKp(r) + '</td><td style="font-size:12px">' + esc(r.course) + '<div class="blank-gap">' + esc(r.task) + '</div></td>' +
+          '<td class="mono" style="font-size:11.5px">' + (r.at ? esc(r.at) : '—') + '</td><td>' + (r.tid ? '<a class="lk" href="' + taskLink(r.tid) + '">去看任务 ›</a>' : '—') + '</td></tr>';
+      }).join('') || '<tr><td colspan="5" class="empty2">还没有知识记录</td></tr>') + '</tbody></table>';
+  }
+  function viewSkills() {
+    var s = skillStat();
+    var h = head('哪些技能学会了', true);
+    h += '<div class="card pad"><div class="blk-t">技能学会概览</div><div class="tiles">' +
+      '<div style="background:var(--card-2)"><div class="k">老师布置的技能</div><div class="v">' + s.total + '<small>项</small></div></div>' +
+      '<div style="background:#d1fae5"><div class="k">已学会</div><div class="v" style="color:#059669">' + s.ok + '<small>项</small></div></div>' +
+      '<div style="background:#e0e7ff"><div class="k">学会了多少</div><div class="v" style="color:#1e40af">' + s.rate + '<small>%</small></div></div></div></div>';
+    var rows = skillRows();
+    var pool = rows.filter(function (r) { return !SKF.course || (r.course || '').indexOf(SKF.course) >= 0; });
+    var cnt = { ok: 0, miss: 0, wait: 0, todo: 0 }; pool.forEach(function (r) { cnt[r.st]++; });
+    var shown = pool.filter(function (r) { return !SKF.st || SKF.st === r.st; }).sort(function (a, b) { return ({ miss: 0, todo: 1, wait: 2, ok: 3 })[a.st] - ({ miss: 0, todo: 1, wait: 2, ok: 3 })[b.st] || (a.at < b.at ? 1 : -1); });
+    h += '<div class="card pad"><div class="blk-t">技能清单</div><div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:0 0 10px">' +
+      courseBox(rows.map(function (r) { return r.course; }), SKF.course, 'skfc') + statusBox({ ok: '已学会', miss: '还没学会', wait: '等老师批', todo: '还没交' }, cnt, pool.length, SKF.st, 'skfst') + '</div>' + skillTable(shown.map(function (r) { return r.id; })) + '</div>';
+    return h;
+  }
+  function viewKps() {
+    var s = kpStat();
+    var h = head('哪些知识记住了', true);
+    h += '<div class="card pad"><div class="blk-t">知识记住概览</div><div class="tiles">' +
+      '<div style="background:var(--brand-soft)"><div class="k">老师布置的知识</div><div class="v" style="color:var(--brand)">' + s.total + '<small>个</small></div></div>' +
+      '<div style="background:#d1fae5"><div class="k">已记住</div><div class="v" style="color:#059669">' + s.ok + '<small>个</small></div></div>' +
+      '<div style="background:#e0e7ff"><div class="k">记住了多少</div><div class="v" style="color:#1e40af">' + s.rate + '<small>%</small></div></div></div></div>';
+    var rows = kpRows();
+    var pool = rows.filter(function (r) { return !KPF.course || (r.course || '').indexOf(KPF.course) >= 0; });
+    var cnt = { ok: 0, miss: 0, wait: 0, todo: 0 }; pool.forEach(function (r) { cnt[r.st]++; });
+    var shown = pool.filter(function (r) { return !KPF.st || KPF.st === r.st; }).sort(function (a, b) { return ({ miss: 0, todo: 1, wait: 2, ok: 3 })[a.st] - ({ miss: 0, todo: 1, wait: 2, ok: 3 })[b.st] || (a.at < b.at ? 1 : -1); });
+    h += '<div class="card pad"><div class="blk-t">知识清单</div><div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:0 0 10px">' +
+      courseBox(rows.map(function (r) { return r.course; }), KPF.course, 'kpfc') + statusBox({ ok: '已记住', miss: '还没记住', wait: '等老师批', todo: '还没交' }, cnt, pool.length, KPF.st, 'kpfst') + '</div>' + kpTable(shown.map(function (r) { return r.id; })) + '</div>';
+    return h;
+  }
+
+  function render() {
+    var hash = location.hash.slice(1), body = document.getElementById('body');
+    var isHome = !hash && termOff === 0;
+    var h = termBar(isHome);
+    if (termOff !== 0) h += termEmpty('学习');
+    else if (hash.indexOf('course=') === 0) h += viewCourse(decodeURIComponent(hash.slice(7)));
+    else if (hash === 'skills') h += viewSkills();
+    else if (hash === 'kps') h += viewKps();
+    else h += viewHome();
+    body.innerHTML = h;
+    if (TK.bindSearchSelect) TK.bindSearchSelect(body);
+  }
+  var body = document.getElementById('body');
+  body.addEventListener('click', function (e) {
+    var t;
+    if ((t = e.target.closest('[data-term]'))) { e.preventDefault(); termOff = +t.getAttribute('data-term'); render(); return; }
+    if ((t = e.target.closest('[data-course]'))) { location.hash = 'course=' + encodeURIComponent(t.getAttribute('data-course')); return; }
+    if ((t = e.target.closest('[data-detail]'))) { e.stopPropagation(); openDetail(t.getAttribute('data-detail')); return; }
+    if ((t = e.target.closest('[data-map]')) && !e.target.closest('a') && !e.target.closest('[data-detail]')) {
+      var kind = t.getAttribute('data-map'), key = t.getAttribute('data-k');
+      mapOpen[kind][key] = !mapOpen[kind][key];
+      var box = kind === 's' ? t : t.parentElement;
+      box.classList.toggle('open', !!mapOpen[kind][key]);
+      return;
+    }
+    if ((t = e.target.closest('[data-skfc-clear]'))) { SKF.course = ''; render(); return; }
+    if ((t = e.target.closest('[data-kpfc-clear]'))) { KPF.course = ''; render(); return; }
+  });
+  body.addEventListener('change', function (e) {
+    if (e.target.hasAttribute('data-skfst')) { SKF.st = e.target.value; render(); return; }
+    if (e.target.hasAttribute('data-kpfst')) { KPF.st = e.target.value; render(); return; }
+    if (e.target.hasAttribute('data-skfc')) { SKF.course = e.target.value.trim(); render(); return; }
+    if (e.target.hasAttribute('data-kpfc')) { KPF.course = e.target.value.trim(); render(); return; }
+  });
+  window.addEventListener('hashchange', function () { render(); window.scrollTo(0, 0); });
+  UI.boot({ portal: 'student', active: 'learning' });
+  render();
+})();
+</script>
+</body>
+</html>

@@ -53,10 +53,12 @@
 </div>
 <script src="js/mock-data.js?v=4"></script>
 <script src="js/permission.js"></script>
-<script src="js/common.js"></script>
-<script src="js/proto-notes.js?v=1"></script>
+<script src="js/common.js?v=34"></script>
+<script src="js/message-hub.js?v=1"></script>
+<script src="js/proto-notes.js?v=53"></script>
 <script src="js/assess-data.js"></script>
-<script src="js/teacher-kit.js"></script>
+<script src="js/teacher-kit.js?v=35"></script>
+<script src="js/sys-dict.js?v=3"></script>
 <script>
 (function () {
   'use strict';
@@ -69,6 +71,7 @@
     student: { key: 'edu-student', title: '学生管理', desc: '学生档案按班级维护；班级名单和老师发布任务只算在读学生；转班后从下一次发布的任务开始跟新班级走，已有记录不动；有学习记录的学生不能删除，只能改学籍状态' },
     term: { key: 'edu-term', title: '学年学期管理', desc: '课程计划按学年学期建立；停用的学期不能新建课程计划' },
     period: { key: 'edu-period', title: '节次时间管理', desc: '全校统一的上课节次和每节起止时间；排课按「第几节到第几节」选择，班级课表、教师课表按这里的节次显示。修改后，未发布课次的上课时间跟着更新，已发布的不变' },
+    place: { key: 'edu-place', title: '上课地点管理', desc: '全校统一维护一套上课地点（教室、实训室、校外基地）；排课时选填，不指定地点的课次可以留空。地点类型取自「字典管理 › 上课地点类型」；地点改名后，已排课次和教师端课次跟着显示新名称' },
     lab: { key: 'edu-lab', title: '实训资源管理', desc: '本校校内实训资源（实训室、设备、软件）及其能提供的实训条件；课程需要哪些实训条件，按知识体系里审核通过的实训需求汇总；专业建设测评的实训条件差距读这里的登记。校外基地第一阶段不在这里登记' },
     course: { key: 'edu-course', title: '课程管理', desc: '课程类型分公共基础课程、专业基础课程、专业核心课程、专业拓展课程、其他，公共基础课程默认不计入技能达成；课程与知识体系的关联由教务在图谱中心统一维护，这里只读展示' }
   };
@@ -91,6 +94,10 @@
   function classByName(n) { return S.classes.filter(function (c) { return c.name === n; })[0]; }
   function maskPhone(p) { return p ? String(p).slice(0, 3) + '****' + String(p).slice(-4) : '—'; }
   var STU_PILL = { '在读': 'good', '休学': 'warn', '毕业': 'k' };
+  // 上课地点类型：取自字典管理「上课地点类型」（DM_SDDLX），all=true 含停用项（用于筛选历史数据）
+  function placeTypes(all) {
+    try { return all ? SysDict.optsAll('DM_SDDLX') : SysDict.opts('DM_SDDLX'); } catch (e) { return []; }
+  }
   function save() { TK.save(S); }
   function me() { try { return UI.currentIdentity(DEMO.getState()).account.name; } catch (e) { return '管理员'; } }
   function now() { return TK.fmt(new Date()); }
@@ -202,6 +209,17 @@
           '<td><button class="lk" data-pdel="' + i + '"' + (PD.length <= 1 ? ' disabled' : '') + '>删除</button></td></tr>';
       }), PD.length);
       $('#foot').innerHTML = '<span>共 ' + PD.length + ' 节；节次按开始时间排序，保存时自动排好</span><span style="display:flex;gap:8px"><button class="btn-s" data-preset>撤销修改</button><button class="btn" data-psave style="height:30px">保存</button></span>';
+    },
+    place: function () {
+      $('#filters').innerHTML = filterHTML([{ k: 'q', label: '地点名称', ph: '请输入上课地点名称' },
+        { type: 'select', k: 'ty', label: '类型', all: '全部类型', options: placeTypes(true) }, STATUS]);
+      var list = TK.places(S).filter(function (x) { return (!F.q || x.name.indexOf(F.q) >= 0) && (!F.ty || x.type === F.ty) && (!F.st || x.status === F.st); });
+      var used = function (id) { return S.plans.reduce(function (n, p) { return n + (p.slots || []).filter(function (s) { return s.place === id; }).length; }, 0); };
+      table(['地点名称', '类型', '可容纳人数', '状态', '说明', '创建人', '操作'], list.map(function (x) {
+        var n = used(x.id);
+        return '<tr><td>' + esc(x.name) + '</td><td>' + esc(x.type || '—') + '</td><td>' + (x.seats ? x.seats + ' 人' : '<span class="muted">—</span>') + '</td><td>' + pill(x.status) + '</td><td class="muted">' + esc(x.desc || '—') + '</td><td>' + esc(x.by || '—') + '</td>' +
+          '<td class="ops">' + opsLink('edit', x.id, '编辑') + toggleLink(x) + (x.status === '停用' ? opsLink('del', x.id, '删除', n > 0, '已有 ' + n + ' 次排课使用这个地点，不能删除；可以停用') : '') + '</td></tr>';
+      }), list.length);
     },
     term: function () {
       $('#filters').innerHTML = filterHTML([{ type: 'select', k: 'yr', label: '学年', all: '全部学年', options: E.terms.map(function (t) { return t.year; }).filter(function (v, i, a) { return a.indexOf(v) === i; }) },
@@ -348,6 +366,15 @@
       return [{ k: 'year', label: '学年', req: true, ph: '如：2027-2028' }, { k: 'term', label: '学期', type: 'select', req: true, options: ['第一学期', '第二学期'] },
         { k: 'start', label: '开始日期', type: 'date', req: true }, { k: 'end', label: '结束日期', type: 'date', req: true }];
     },
+    place: function (x) {
+      // 地点类型来自字典管理；编辑时保留原来的类型（即便它后来被停用了）
+      var ty = placeTypes(false);
+      if (x && x.type && ty.indexOf(x.type) < 0) ty = ty.concat([x.type]);
+      return [{ k: 'name', label: '地点名称', req: true, full: true, ph: '如：导游实训楼 302' },
+        { k: 'type', label: '地点类型', type: 'select', req: true, options: ty },
+        { k: 'seats', label: '可容纳人数', type: 'number', ph: '如：60' },
+        { k: 'desc', label: '说明', type: 'textarea', full: true, ph: '如：设备维修中可写在这里' }];
+    },
     course: function () {
       return [{ k: 'name', label: '课程名称', req: true, full: true, ph: '请输入课程名称' },
         { k: 'type', label: '课程类型', type: 'select', req: true, options: COURSE_TYPES },
@@ -356,7 +383,7 @@
         { k: 'desc', label: '课程说明', type: 'textarea', full: true, ph: '请输入课程说明' }];
     }
   };
-  function listOf() { return { major: E.majors, grade: E.grades, 'class': S.classes, student: E.students, term: E.terms, course: E.courses, lab: E.labs }[view]; }
+  function listOf() { return { major: E.majors, grade: E.grades, 'class': S.classes, student: E.students, term: E.terms, course: E.courses, lab: E.labs, place: TK.places(S) }[view]; }
   function openForm(x, parent) {
     var fields = FORMS[view](x, parent), v = {};
     if (x) {
@@ -399,8 +426,9 @@
         if (!/^\d{4}-\d{4}$/.test(d.year)) { TK.toast('学年格式如：2027-2028'); return; }
         if (d.end <= d.start) { TK.toast('结束日期需晚于开始日期'); return; }
       }
-      var rec = x || { id: TK.uid({ major: 'M', grade: 'GR', 'class': 'CL', student: 'ST', term: 'TM', course: 'EC', lab: 'LAB' }[view]), status: '启用', by: me(), at: now() };
+      var rec = x || { id: TK.uid({ major: 'M', grade: 'GR', 'class': 'CL', student: 'ST', term: 'TM', course: 'EC', lab: 'LAB', place: 'PL' }[view]), status: '启用', by: me(), at: now() };
       if (view === 'lab') { rec.name = d.name; rec.type = d.type; rec.seats = d.seats; rec.location = d.location; rec.owner = d.owner; rec.desc = d.desc; rec.conds = LAB_CONDS.filter(function (c) { return d.conds.indexOf(c.name) >= 0; }).map(function (c) { return c.id; }); }
+      if (view === 'place') { rec.name = d.name; rec.type = d.type; rec.seats = d.seats; rec.desc = d.desc; }
       var oldTerm = x && view === 'term' ? termLabel(x) : '', oldName = x ? x.name : '';
       if (view === 'major') { rec.name = d.name; rec.code = d.code; rec.desc = d.desc; if (!x) rec.parentId = parent ? parent.id : null; }
       if (view === 'grade') { rec.name = d.name; rec.code = d.code; }
@@ -555,7 +583,7 @@
     else if (act === 'acct') openAccounts([x.id]);
     else if (act === 'toggle') {
       var to = x.status === '启用' ? '停用' : '启用';
-      var tip = to === '停用' ? ({ lab: '停用后不再算作本校已具备的实训条件（专业建设测评的实训条件差距同步变化）', major: '停用后新建班级、课程时不能再选这个专业', grade: '停用后新建班级时不能再选这个年级', 'class': '停用后不能再为这个班级新建课程计划', term: '停用后不能再在这个学期新建课程计划', course: '停用后不能再用这门课新建课程计划' }[view]) : '启用后可正常使用';
+      var tip = to === '停用' ? ({ lab: '停用后不再算作本校已具备的实训条件（专业建设测评的实训条件差距同步变化）', major: '停用后新建班级、课程时不能再选这个专业', grade: '停用后新建班级时不能再选这个年级', 'class': '停用后不能再为这个班级新建课程计划', term: '停用后不能再在这个学期新建课程计划', course: '停用后不能再用这门课新建课程计划', place: '停用后新排课不能再选这个地点，已排好的课次不受影响' }[view]) : '启用后可正常使用';
       var subs = [];
       if (view === 'major') {
         var up = x.parentId ? byId(E.majors, x.parentId) : null;
