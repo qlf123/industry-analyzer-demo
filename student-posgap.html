@@ -136,7 +136,7 @@
 <script src="js/permission.js"></script>
 <script src="js/common.js?v=34"></script>
 <script src="js/message-hub.js?v=1"></script>
-<script src="js/proto-notes.js?v=53"></script>
+<script src="js/proto-notes.js?v=54"></script>
 <script src="js/assess-data.js"></script>
 <script src="graph/data.js"></script>
 <script src="graph/kmap-data.js"></script>
@@ -229,7 +229,6 @@
 
   function render() {
     /* 行业筛选常驻顶部：学生先选行业，才展示该行业下的岗位对照 */
-    var curIndObj = IND.filter(function (o) { return o.name === curInd; })[0];
     var h = '<div class="pg-wrap">';
     h += '<div class="pg-ind"><div class="pg-ind-t"><b>选择行业</b><span>行业列表来自院校公开的能力图谱</span></div>' +
       '<div class="pg-ind-bar"><label class="pg-ind-lb" for="pgIndSel">行业</label>' +
@@ -238,8 +237,6 @@
         return '<option value="' + esc(o.name) + '"' + (o.name === curInd ? ' selected' : '') + '>' + esc(o.name) +
           (o.name === LIVE_IND ? '（已发布岗位对照）' : '') + '</option>';
       }).join('') + '</select>' +
-      (curIndObj ? '<span class="pg-ind-meta">' + (curIndObj.subIndustries || []).length + ' 个子行业 · ' +
-        (curInd === LIVE_IND ? '<span class="on">已发布岗位对照</span>' : '尚未发布岗位对照') + '</span>' : '') +
       '</div></div>';
     if (!curInd) {
       h += '<div class="pg-need">先在上方选择行业，再看你跟这个行业里目标岗位的差距。<br>行业和岗位要求来自院校公开的能力图谱，现状来自老师对你作业的评价。</div>';

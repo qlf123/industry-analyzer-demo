@@ -317,7 +317,6 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
   <div class="wb">
     <div class="wb-top" id="wbTop" hidden>
       <div class="t" id="wbTopTitle"></div>
-      <button class="newc" id="wbNew" type="button">＋ 新建对话</button>
       <button class="ic" id="wbSideTog" type="button" title="任务进度" aria-label="显示或隐藏任务进度">
         <svg viewBox="0 0 16 16" fill="none" stroke="#6366F1" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="12" height="4.7" rx=".7"/><rect x="2" y="9.3" width="6" height="4.7" rx=".7"/><rect x="10.7" y="9.3" width="3.3" height="4.7" rx=".7"/></svg>
       </button>
@@ -400,7 +399,7 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
 <script src="js/permission.js"></script>
 <script src="js/common.js?v=34"></script>
 <script src="js/message-hub.js?v=1"></script>
-<script src="js/proto-notes.js?v=53"></script>
+<script src="js/proto-notes.js?v=54"></script>
 <script src="js/assess-data.js"></script>
 <script src="js/teacher-kit.js"></script>
 <script>
@@ -1105,13 +1104,13 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
   });
   // 顶栏
   $('#wbSideTog').addEventListener('click', function () { var s = $('#wbSide'); s.hidden = !s.hidden; });
-  $('#wbNew').addEventListener('click', function () {
+  function resetWb() {
     clearTimeout(timer); run = null; scFlow = null; if (apiCtl) { apiCtl.abort(); apiCtl = null; } renderTasks();
     state.text = ''; state.files = []; $('#wbTa').value = '';
     $('#wbFlow').hidden = true; $('#wbFlow').innerHTML = ''; $('#wbTop').hidden = true; $('#wbSide').hidden = true;
     $('#wbHero').hidden = false; $('#wbInput').hidden = false;
     renderFiles(); renderSend();
-  });
+  }
   // 时间线交互
   $('#wbFlow').addEventListener('click', function (e) {
     var t;
@@ -1867,7 +1866,7 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
       else if (op === 'course') location.href = UI.link('teacher-tasks.html') + '&open=course:' + encodeURIComponent(I.c.id);
       else if (op === 'del') TK.confirm('确定删除任务「' + I.title + '」吗？' + (I.r ? '生成的备课资源包仍保留在智慧课堂。' : ''), function () {
         saveTasks(loadTasks().filter(function (t) { return t.id !== id; })); savePins(loadPins().filter(function (x) { return x !== id; }));
-        if (run && run.tid === id) $('#wbNew').click(); else renderTasks(); toast('已删除');
+        if (run && run.tid === id) resetWb(); else renderTasks(); toast('已删除');
       });
     });
   }
@@ -1908,7 +1907,7 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
     if (!types.length) { var m = r.name.match(/》(.+)$/), t0 = m && TYPE_RES[m[1]]; types = [t0 || '课件生成']; }
     clearTimeout(timer); if (apiCtl) { apiCtl.abort(); apiCtl = null; }
     run = { tid: r.id, ro: true, at: r.createdAt || '', topic: topic, title: r.name, text: '帮我生成关于《' + topic + '》的' + (types.length > 1 ? '教学资源包' : RES_NAME[types[0]]), types: types,
-      kp: mockKP(topic), outline: mockOutline(topic), steps: [], edit: null, failMsg: '生成失败，请点「新建对话」重新发起' };
+      kp: mockKP(topic), outline: mockOutline(topic), steps: [], edit: null, failMsg: '生成失败，请重新发起' };
     var files = function (t) { return (r.files || []).filter(function (f) { return TYPE_RES[f.type] === t; }).map(function (f) { return f.name; }); };
     var st = [
       step('start', '启动', ['备课工作台已启动']),

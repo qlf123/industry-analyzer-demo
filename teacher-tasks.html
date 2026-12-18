@@ -491,7 +491,7 @@ a.stat:hover .go{opacity:1}
 <script src="js/permission.js"></script>
 <script src="js/common.js?v=34"></script>
 <script src="js/message-hub.js?v=1"></script>
-<script src="js/proto-notes.js?v=53"></script>
+<script src="js/proto-notes.js?v=54"></script>
 <script src="js/assess-data.js"></script>
 <script src="js/teacher-kit.js?v=35"></script>
 <script src="js/ks-progress.js?v=10"></script>
@@ -1081,7 +1081,7 @@ a.stat:hover .go{opacity:1}
     }).join('');
     return h;
   }
-  var CTABS = [['lessons', '课次'], ['eval', '作业评价'], ['stat', '学情'], ['std', '课程标准']];   // 「学生」页签已隐藏（2026-11-26）：学生明细改从学情页下钻；「本课资料」页签已去掉（2026-11-25）：课程级资源汇总与资料库、课次资料重复；「改进建议」页签本期隐藏（2026-11-19），CTABS 保留 imp 渲染函数
+  var CTABS = [['lessons', '课次'], ['eval', '作业评价'], ['stat', '学情']];   // 「课程标准」页签已隐藏（2026-12-18）；「学生」页签已隐藏（2026-11-26）：学生明细改从学情页下钻；「本课资料」页签已去掉（2026-11-25）：课程级资源汇总与资料库、课次资料重复；「改进建议」页签本期隐藏（2026-11-19），CTABS 保留 imp 渲染函数
   function spaceView(pp) {
     var now = new Date();
     var list = S.courses.filter(function (c) { return c.planId === pp.id; }), pend = list.filter(function (c) { return !auditPend(c) && !rejected(c) && !c.disabled; }).reduce(function (a, c) { return a + pending(c); }, 0);
@@ -1093,7 +1093,7 @@ a.stat:hover .go{opacity:1}
     if (ctab === 'lessons') return h + lessonTimeline(pp);
     if (ctab === 'eval') return h + evalList(pp);
     if (ctab === 'stat') { statPlan = pp.id; return h + statView(true); }
-    if (ctab === 'std') return h + stdView(pp);   // 课程标准（2026-12-17）：本课程应教任务 / 技能 / 知识点 + 教学进度对照（只读）
+    if (ctab === 'std') return h + stdView(pp);   // 页签已隐藏（2026-12-18），保留渲染分支供旧链接/内部调用兼容（路由兜底已回落 lessons）
     if (ctab === 'stu') return h + stuRoster(pp);   // 页签已隐藏（2026-11-26），保留渲染分支供旧链接/内部调用兼容（路由兜底已回落 lessons）
     if (ctab === 'imp') return h + '<div class="card pad">' + improveBody(pp) + '</div>';   // 页签本期隐藏，ctab=imp 直链兜底仍可渲染
     return h;
