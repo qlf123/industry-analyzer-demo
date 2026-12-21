@@ -762,6 +762,31 @@
       page: 'student.html', portal: '学生端', module: '我的信息', target: '.pt-t', where: 'append',
       status: 'design', prio: 'P1', open: 'student.html?u=ACC-STU&pn=1',
       note: '整个模块处于设计阶段：本人信息与作业列表的字段、结构仅示意，可修改范围与信息口径待 PRD 评审后确定，暂不进入开发排期。'
+    },
+    {
+      page: 'platform/audit.html', portal: '平台管理端', module: '平台操作日志', target: '.pt-t', where: 'append', kind: 'rule',
+      title: '平台操作日志记录什么、怎么查', open: 'platform/audit.html?pn=1',
+      items: [
+        '记录平台超级管理员在平台侧做的操作：创建 / 启停院校、开通院校管理员、更新院校功能与配额、字典与图谱模板维护等；只记录平台侧操作，不含院校内日常教学操作。',
+        '每条记录展示时间、操作人、操作类型、对象和说明；日志只读留痕，不支持修改或删除。',
+        '筛选：关键词搜索院校、操作人或说明；操作类型下拉；时间范围可选全部 / 近 7 天 / 近 30 天；右上角显示当前筛选结果条数。',
+        '仅拥有平台日志查看权限的平台账号可见本页。'
+      ]
+    },
+    {
+      page: 'audit.html', portal: '管理端', module: '操作日志', target: '.pt-t', where: 'append', kind: 'rule',
+      title: '操作日志记录什么、怎么查', open: 'audit.html?u=ACC-S2-ADMIN&pn=1',
+      items: [
+        '每条记录展示时间、操作人、操作、对象、变更前、变更后和结果；结果分「成功」「被拒绝」；日志只读留痕，不能修改或删除。',
+        '必须记录 · 登录与账号安全：登录成功、登录失败；重置密码；账号启用、停用；为账号添加角色、移除角色；调整角色分配。',
+        '必须记录 · 组织架构：新增 / 编辑 / 移动 / 启用 / 停用 / 删除组织节点；新增 / 编辑 / 删除组织类型。',
+        '必须记录 · 账号与权限：新增账号、编辑账号与角色分配、批量管理账号、添加组织成员、移出组织成员；新增 / 编辑 / 删除角色、启用 / 停用角色、配置角色菜单权限。',
+        '必须记录 · 敏感数据与 AI：越权尝试（越权新增 / 编辑账号、越权新增 / 编辑 / 移动 / 删除组织节点、越权新增 / 编辑 / 删除组织类型等，结果记「被拒绝」）；敏感字段明文查看；导出学情、导出证据；AI 配额变更。',
+        '记录 · 关键发布与教学业务留痕：课次提交审核、通过课次审核、驳回课次审核、发布课次（首次及再次发布）、停用 / 启用课次；评价通过 / 退回、发起补训、发起个别辅导、回复课程反馈、提出 / 处理课程改进建议；资源发布到校本资源库、撤下资源、共享资源、撤回共享；AI 生成调用（用于追溯配额消耗）。',
+        '不记录：学生提交作业 / 撤销作业提交（留在作业业务数据中）；资源重命名、复制、不发布；普通查看、搜索、刷新等只读行为；退出登录。',
+        '筛选：按操作人、操作类型、关键词（对象或变更内容）、日期范围筛选，支持重置；列表每页 20 条，可按当前筛选结果导出 CSV。',
+        '仅拥有「审计查看」权限的院校账号可见本页。'
+      ]
     }
   ];
 
@@ -1039,7 +1064,11 @@
       if (e.target.closest && (e.target.closest('.pn-pop') || e.target.closest('[data-pn-mark]'))) return;
       closePop();
     });
-    window.addEventListener('scroll', closePop, true);
+    window.addEventListener('scroll', function (e) {
+      var t = e.target;
+      if (t && t.closest && t.closest('.pn-pop')) return;   // 在标注弹层内滚动查看规则时不关闭
+      closePop();
+    }, true);
     // 页面内容重绘 / 侧栏重渲染后补回标注
     try {
       new MutationObserver(function () { ensureMarks(); }).observe(document.body, { childList: true, subtree: true });

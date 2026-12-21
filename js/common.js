@@ -192,7 +192,7 @@
           { key: 'pv-graph-tpl', label: '图谱模板库', icon: '◇', href: 'platform/graph-templates.html', perms: ['platform:graph-template:manage'] },
           { key: 'pv-staff', label: '平台账号', icon: '▤', href: 'platform/staff.html', perms: ['platform:staff:manage'] },
           { key: 'pv-brand', label: '门户信息管理', icon: '◈', href: 'platform/brand.html' },
-          { key: 'pv-audit', label: '平台审计日志', icon: '▤', href: 'platform/audit.html', perms: ['platform:audit:view'] }
+          { key: 'pv-audit', label: '平台操作日志', icon: '▤', href: 'platform/audit.html', perms: ['platform:audit:view'] }
         ] }
       ]
     }
