@@ -7,6 +7,7 @@
 - **原型标注**：AI 不新增/不修改 js/proto-notes.js 条目、不升版本号（标注由用户自己维护）；**12-16 破例**：用户追问「没看到标注」= 明确授权，当轮起由 AI 同步标注内容与各页 `?v=` 版本号（改标注内容必升版本号，否则缓存不刷新）
 - **load 铁律**：teacher-kit.js load() 最新版直通（`DATA_V`=v25，seedDisabledConflict→seedAuditReqs→dedupe+normSkillGrades 挂在 finish()）；v13–16 升 17 后必须 return upFrom17(s)；坑 migratePubs 判 `!c.publishes.length`（[] truthy）、dedupeLessonConflicts 别删被 lessonReq.conflictId 引用的排课（isShell 豁免）
 - 调试 `?u=ACC-LI`；agent-browser 同 URL 加 `?r=N` 重载；本地服务器 run_in_background（8000 端口常驻）
+- **原型模拟用户使用（12-25 定）**：页面里不放解释性/演示性中间话术（「本原型…」「本页不模拟…」「原型边界」「接入口径 / 参数说明」「投到大屏即可」这类旁白），只留用户真正会看到的状态与操作；产品口径统一放 `js/proto-notes.js` 标注，不散落在页面上。**每次调整完必须以用户视角端到端走一遍**：从菜单 / 课次入口开始，用真实点击（`agent-browser find text … click`，不要用 eval 手动 `.click()` 代替），走完教师端 → 新标签页 → 公共屏 → 学生端，再看截图、console/errors 与数据隔离；截图用干净状态（关掉 toast / 标注开关）
 
 ## 备课资源（=资料库）
 - 只做资源管理：文件平铺每行一文件，资源包仅可选归属；知识库文档只读；列表列 文件/内容/关联技能/关联知识点/时间/操作 + 表头排序；批量操作条隐藏（数据层保留）

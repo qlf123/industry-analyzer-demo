@@ -104,11 +104,11 @@
 </div>
 <script src="js/mock-data.js?v=4"></script>
 <script src="js/permission.js"></script>
-<script src="js/common.js?v=35"></script>
+<script src="js/common.js?v=39"></script>
 <script src="js/message-hub.js?v=1"></script>
-<script src="js/proto-notes.js?v=59"></script>
+<script src="js/proto-notes.js?v=63"></script>
 <script src="js/assess-data.js"></script>
-<script src="js/teacher-kit.js?v=35"></script>
+<script src="js/teacher-kit.js?v=38"></script>
 <script>
 (function () {
   'use strict';
@@ -413,10 +413,10 @@
       if (e.target.closest('[data-gosched]')) { planDetail(p, 'sched'); return; }
       if (e.target.closest('[data-back]')) { history.pushState(null, '', location.pathname + location.search); detailP = null; detailPlan = null; render(); return; }
       var rm = e.target.closest('[data-rm]');
-      if (rm) { TK.confirm('删除这次排课？教师端对应的未发布课次会一起删除。其余课次名称保持不变（编号不重排，会出现编号空缺）。', function () { p.slots = p.slots.filter(function (s) { return s.id !== rm.dataset.rm; }); save(); paint(); }); return; }
+      if (rm) { TK.confirm('确定删除这次排课吗？教师端对应的未发布课次会一起删除，其余课次编号不重排。', function () { p.slots = p.slots.filter(function (s) { return s.id !== rm.dataset.rm; }); save(); paint(); }); return; }
       // 停用 / 启用（2026-11-19）：只针对教务排课的未发布课次；停用后时间释放（不参与冲突判定），课次保留、不计入教学进度
       var off = e.target.closest('[data-off]');
-      if (off) { TK.confirm('停用这次排课？停用后该课次时间释放，班级或老师的这个时段可以排其他课；课次保留记录、教师端显示「已停用」、不计入教学进度，可随时启用恢复。', function () {
+      if (off) { TK.confirm('停用后该课次时段释放，可以排其他课，确定停用吗？', function () {
         var sl = p.slots.filter(function (s) { return s.id === off.dataset.off; })[0], l = sl && lessonOf(p, sl);
         if (sl) sl.disabled = true; if (l) l.disabled = true;
         save(); paint(); TK.toast('已停用，该时段已释放');
@@ -473,20 +473,22 @@
     var tm = termOf(p) || {}, PS = TK.periods(S), per = PS.map(function (x, i) { return '第' + (i + 1) + '节 ' + x.start + '–' + x.end; });
     var perF = [{ k: 'pa', label: '从', type: 'select', req: true, options: per }, { k: 'pb', label: '到', type: 'select', req: true, options: per }];
     var sp0 = edit ? TK.periodSpan(S, edit.start, edit.end) : [1, Math.min(2, per.length)];
-    // 编辑时带上课次名称：显示当前名称、可改；清空则恢复自动命名（保存时按排课顺序重排）
+    // 课次名称：新增排一次课 / 编辑排课必填；默认带「课程 · 第 N 次课」建议名，可改，清空后保存会提示必填
     var les = edit ? lessonOf(p, edit) : null;
+    var nextNo = p.slots.reduce(function (a, s) { return Math.max(a, s.no || 0); }, 0) + 1;
+    var defaultName = p.course + ' · 第 ' + (edit ? (edit.no || 'N') : nextNo) + ' 次课';
     // 上课地点：院校在「教务管理 · 上课地点管理」里维护，排课时选填
     var placeList = TK.places(S);
     var placeOpts = placeList.filter(function (x) { return x.status === '启用' || (edit && edit.place === x.id); }).map(function (x) { return x.name; });
     var placeField = { k: 'place', label: '上课地点（选填）', type: 'select', full: true, options: placeOpts };
+    var nameField = { k: 'name', label: '课次名称', type: 'text', req: true, full: true, ph: '请输入课次名称' };
     var fields = weekly
       ? [{ k: 'from', label: '开始日期', type: 'date', req: true }, { k: 'to', label: '结束日期', type: 'date', req: true },
          { k: 'wd', label: '每周', type: 'select', req: true, full: true, options: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'] }].concat(perF).concat([placeField])
-      : [{ k: 'date', label: '上课日期', type: 'date', req: true, full: true }].concat(perF).concat([placeField])
-        .concat(les ? [{ k: 'name', label: '课次名称', type: 'text', full: true, ph: '留空则按「' + p.course + ' · 第 ' + (edit.no || 'N') + ' 次课」自动命名' }] : []);
+      : [{ k: 'date', label: '上课日期', type: 'date', req: true, full: true }].concat(perF).concat([placeField, nameField]);
     var today = TK.fmt(new Date(), false);
     var m = TK.modal({ title: (weekly ? '按周批量排课 · ' : edit ? '编辑排课 · ' : '排一次课 · ') + p.course, width: 520,
-      body: TK.formHTML(fields, Object.assign(weekly ? { from: today > (tm.start || '') ? today : tm.start, to: tm.end, wd: '周一', place: edit ? TK.placeName(S, edit.place) : '' } : { date: edit ? d2(edit.start) : today, name: les ? les.name || '' : '', place: edit ? TK.placeName(S, edit.place) : '' }, { pa: per[sp0[0] - 1], pb: per[sp0[1] - 1] })) +
+      body: TK.formHTML(fields, Object.assign(weekly ? { from: today > (tm.start || '') ? today : tm.start, to: tm.end, wd: '周一', place: edit ? TK.placeName(S, edit.place) : '' } : { date: edit ? d2(edit.start) : today, name: les ? les.name || defaultName : (edit ? edit.name || defaultName : defaultName), place: edit ? TK.placeName(S, edit.place) : '' }, { pa: per[sp0[0] - 1], pb: per[sp0[1] - 1] })) +
         '<div data-cfg></div>',
       foot: '<button class="btn-s" data-c>取消</button><button class="btn" data-o style="height:32px">确定</button>' });
     var cfgOf = function () { return m.body.querySelector('[data-cfg]'); };
@@ -535,8 +537,9 @@
         var t0 = at(dates[0]), q0 = conflict(p, t0.start, edit, t0.end);
         if (q0) { showCfg([{ date: dates[0], period: perTxt, why: why(q0) }]); return; }
         edit.start = t0.start; edit.end = t0.end; edit.pa = pa; edit.pb = pb; edit.place = placeId;
+        var nm = (r.v.name || '').trim();
+        edit.name = nm;
         if (les) {   // 课次名称：改名后不再随排课顺序自动更新（与教师端口径一致）；清空恢复自动命名
-          var nm = (r.v.name || '').trim();
           if (nm && nm !== les.name) { les.name = nm; les.autoName = false; }
           else if (!nm && !les.autoName) les.autoName = true;
         }
@@ -547,7 +550,8 @@
       var doAdd = function () {
         // 稳定编号（2026-11-18 方案A）：新增排课取当前最大编号+1，删除中间课次后补排不会撞号、不重排已有课次
         var mx = p.slots.reduce(function (a, s) { return Math.max(a, s.no || 0); }, 0);
-        add.sort(function (a, b) { return a.t.start < b.t.start ? -1 : 1; }).forEach(function (o) { p.slots.push({ id: TK.uid('SL'), no: ++mx, start: o.t.start, end: o.t.end, pa: pa, pb: pb, place: placeId }); });
+        var nm = (r.v.name || '').trim();
+        add.sort(function (a, b) { return a.t.start < b.t.start ? -1 : 1; }).forEach(function (o) { p.slots.push({ id: TK.uid('SL'), no: ++mx, start: o.t.start, end: o.t.end, pa: pa, pb: pb, place: placeId, name: nm }); });
         save(); m.close(); done(); TK.toast('已排 ' + add.length + ' 次课');
       };
       if (hits.length) { showCfg(hits, add, doAdd); return; }   // 有冲突：弹框不关，等调整或明确跳过
@@ -682,7 +686,7 @@
     if (act === 'view') planInfo(p);
     else if (act === 'sched') planDetail(p, 'sched');
     else if (act === 'edit') planForm(p);
-    else if (act === 'del') TK.confirm('确定删除这个课程计划？删除后不可恢复。', function () { S.plans.splice(S.plans.indexOf(p), 1); S.courses = S.courses.filter(function (c) { return c.planId !== p.id; }); S.lessonReqs = S.lessonReqs.filter(function (q) { return q.planId !== p.id; }); save(); render(); TK.toast('已删除'); });
+    else if (act === 'del') TK.confirm('确定删除这个课程计划吗？删除后不可恢复。', function () { S.plans.splice(S.plans.indexOf(p), 1); S.courses = S.courses.filter(function (c) { return c.planId !== p.id; }); S.lessonReqs = S.lessonReqs.filter(function (q) { return q.planId !== p.id; }); save(); render(); TK.toast('已删除'); });
   });
   document.addEventListener('input', function (e) { var f = e.target.closest('#filters [data-flt]'); if (f && f.tagName === 'INPUT') { F.q = f.value.trim(); delete F.ec; renderPlans(); var el = document.querySelector('[data-flt="q"]'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); } });
   document.addEventListener('change', function (e) {

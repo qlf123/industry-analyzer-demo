@@ -239,9 +239,9 @@
 <script src="js/mock-data.js?v=4"></script>
 <script src="js/permission.js"></script>
 <script src="js/member.js"></script>
-<script src="js/common.js?v=35"></script>
+<script src="js/common.js?v=39"></script>
 <script src="js/message-hub.js?v=1"></script>
-<script src="js/proto-notes.js?v=59"></script>
+<script src="js/proto-notes.js?v=63"></script>
 <script>
 (function () {
   'use strict';
@@ -265,6 +265,16 @@
   function klassById(id) { return byId('klasses', id); }
   function gradeById(id) { return byId('grades', id); }
   function roleById(id) { return byId('roles', id); }
+  // 院校管理端不展示平台端（platform）角色：平台超级管理员由平台侧维护，院校管理员不可见
+  function visibleRoles() { return (ctx.roles || []).filter(function (r) { return r.portal !== 'platform'; }); }
+  // 平台端账号不属于院校账号管理范围，列表中一并不展示（避免露出平台端角色）
+  function isPlatformAccount(a) {
+    return (ctx.assignments || []).some(function (asg) {
+      if (asg.accountId !== a.id) return false;
+      var r = roleById(asg.roleId);
+      return !!r && r.portal === 'platform';
+    });
+  }
 
   function reload() {
     ctx = DEMO.getState();
@@ -471,13 +481,13 @@
   function renderAccount() {
     var pane = $('#paneAccount');
     var parts = Perm.listFilterWithOrg(ctx, identity, 'org:account:view', 'account', ctx.accounts, ui.orgId);
-    var visible = parts.visible.filter(matchAccount);
-    var filteredOut = ui.why ? parts.filteredOut.filter(matchAccount) : [];
+    var visible = parts.visible.filter(function (a) { return !isPlatformAccount(a) && matchAccount(a); });
+    var filteredOut = ui.why ? parts.filteredOut.filter(function (a) { return !isPlatformAccount(a) && matchAccount(a); }) : [];
     lastVisibleIds = visible.map(function (a) { return a.id; });
     var rows = visible.map(function (a) { return accountRow(a, false); }).join('');
     if (ui.why) rows += filteredOut.map(function (a) { return accountRow(a, true); }).join('');
 
-    var roleOpts = ctx.roles.map(function (r) {
+    var roleOpts = visibleRoles().map(function (r) {
       return '<option value="' + esc(r.id) + '"' + (acctFilter.roleId === r.id ? ' selected' : '') + '>' + esc(r.name) + '</option>';
     }).join('');
     var majorSet = {};
@@ -1101,7 +1111,7 @@
   /* ── 成员批量操作 ── */
   /* 选人弹窗：角色 / 专业 / 组织 筛选选项 */
   function memberFilterOpts(role, major, org) {
-    var roleOpts = ctx.roles.map(function (r) {
+    var roleOpts = visibleRoles().map(function (r) {
       return '<option value="' + esc(r.id) + '"' + (role === r.id ? ' selected' : '') + '>' + esc(r.name) + '</option>';
     }).join('');
     var majorSet = {};
@@ -1245,7 +1255,7 @@
     var searchQ = '';
     var filterRole = '', filterMajor = '', filterOrg = '';
     function byAccountId(id) { return ctx.accounts.find(function (a) { return a.id === id; }); }
-    function enabledAccounts() { return ctx.accounts.filter(function (a) { return a.status === '正常'; }); }
+    function enabledAccounts() { return ctx.accounts.filter(function (a) { return a.status === '正常' && !isPlatformAccount(a); }); }
 
     var dlg = openDialog('<form style="max-height:88vh;overflow-y:auto">'
       + '<div class="aidlg-h"><h2>加入组织</h2><button type="button" class="x" data-x aria-label="关闭">×</button></div>'
@@ -1528,7 +1538,7 @@
     var searchQ = '';
     var filterRole = '', filterMajor = '', filterOrg = '';
     function byAccountId(id) { return ctx.accounts.find(function (a) { return a.id === id; }); }
-    function enabledAccounts() { return ctx.accounts.filter(function (a) { return a.status === '正常'; }); }
+    function enabledAccounts() { return ctx.accounts.filter(function (a) { return a.status === '正常' && !isPlatformAccount(a); }); }
 
     var dlg = openDialog('<form style="max-height:88vh;overflow-y:auto">'
       + '<div class="aidlg-h"><h2>批量管理账号</h2><button type="button" class="x" data-x aria-label="关闭">×</button></div>'

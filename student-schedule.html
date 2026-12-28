@@ -26,6 +26,9 @@
 .lsn .m{color:var(--muted);font-size:10.5px;margin:2px 0}
 .lsn .tch{font-size:10.5px;color:var(--ink-2);margin:1px 0 2px}
 .tt-more{font:inherit;font-size:10.5px;border:1px dashed var(--brand);background:var(--brand-soft);color:var(--brand-ink);border-radius:6px;padding:2px 6px;cursor:pointer}
+.cl-livebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--brand-soft);border:1px solid var(--brand);border-radius:9px;padding:9px 13px;margin-bottom:12px;font-size:12.5px;color:var(--ink-2)}
+.cl-livebar b{color:var(--ink)}
+.cl-livebar .sp{flex:1}
 .tip{font-size:12px;color:var(--muted);margin-top:10px}
 .term-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .term-bar button{font:inherit;font-size:12px;border:1px solid var(--rule);background:var(--card);border-radius:7px;padding:3px 10px;cursor:pointer;color:var(--ink-2)}
@@ -41,12 +44,14 @@
 </div>
 <script src="js/mock-data.js?v=4"></script>
 <script src="js/permission.js"></script>
-<script src="js/common.js?v=35"></script>
+<script src="js/common.js?v=39"></script>
 <script src="js/message-hub.js?v=1"></script>
 <script src="js/assess-data.js"></script>
-<script src="js/teacher-kit.js?v=35"></script>
+<script src="js/teacher-kit.js?v=38"></script>
 <script src="js/student-kit.js?v=6"></script>
-<script src="js/proto-notes.js?v=59"></script>
+<script src="js/classroom.js?v=2"></script>
+<script src="js/lecture.js?v=4"></script>
+<script src="js/proto-notes.js?v=63"></script>
 <script>
 (function () {
   'use strict';
@@ -68,6 +73,7 @@
     return ids;
   }
   function render() {
+    var liveLec = (typeof LEC !== 'undefined') ? LEC.load() : null;   // 互动课堂第一种：讲台讲、大屏看，课表只给只读提示，不做学生端对端互动
     var days = []; for (var i = 0; i < 7; i++) { var x = new Date(week); x.setDate(x.getDate() + i); days.push(x); }
     var today = TK.fmt(new Date(), false), from = TK.fmt(days[0], false), to = TK.fmt(days[6], false);
     var tr = termRange(), tFrom = TK.fmt(tr.a, false), tTo = TK.fmt(new Date(tr.b - 864e5), false);
@@ -92,6 +98,7 @@
     items = uniq;
     var wds = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
     var h = '<div class="crumb">我的课表</div>' + termBar() +
+      (liveLec && liveLec.live ? '<div class="cl-livebar"><span>正在上课</span><b>' + esc(liveLec.courseName) + ' · ' + esc(liveLec.lessonName) + '</b><span class="sp"></span><span>老师正在展示课件，看大屏即可</span></div>' : '') +
       '<div class="tt-bar"><button class="btn-s" data-wk="-1">‹ 上一周</button><span class="wk">' + from.replace(/-/g, '.') + ' – ' + to.replace(/-/g, '.') + '</span><button class="btn-s" data-wk="1">下一周 ›</button><button class="btn-s" data-wk="0">本周</button></div>';
     if (termOff !== 0) h += '<div class="card"><div class="empty2">' + esc(termLabel()) + '暂无课程安排。<br>目前演示数据只有本学期，<a class="lk" href="#" data-term="0">回到本学期</a>查看课表。</div></div>';
     else if (!cids.length) h += '<div class="card"><div class="empty2">未找到你所在的班级，课表由管理端排课后生成。</div></div>';
@@ -105,7 +112,7 @@
       var teacher = (p && p.teacher) || c.teacher || '';
       return { start: c.start, end: c.end, ct: custom ? 1 : 0, html: '<button type="button" class="lsn' + (custom ? ' ct' : '') + '" data-c="' + esc(c.id) + '"><b>' + esc(p ? p.course : c.name) + '</b>' +
         (teacher ? '<div class="tch">授课老师：' + esc(teacher) + '</div>' : '') +
-        '<div class="m">' + esc(timeTxt + (place ? ' · ' + place : '')) + '</div>' + '<div>' + esc(c.name) + '</div></button>' };
+        '<div class="m">' + esc(timeTxt + (place ? ' · ' + place : '')) + '</div>' + '<div>' + esc(c.name) + '</div>' + '</button>' };
     })) + '</div>';
     if (termOff === 0) h += '<div class="tip">本周共 ' + items.length + ' 次课。课表来自管理端排课，点课次查看任务与学习资源。</div>';
     document.getElementById('body').innerHTML = h;

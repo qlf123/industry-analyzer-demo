@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gen Office Web · 接入入口</title>
+<link rel="stylesheet" href="css/common.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--plane);font-family:var(--sans);color:var(--ink);padding:22px 24px}
+.wrap{max-width:760px;margin:0 auto}
+.ix-hd{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.ix-hd .tt{flex:1;min-width:240px}
+.ix-hd h1{font-size:20px;margin:0 0 5px;font-weight:600}
+.ix-hd .sub{font-size:12.5px;color:var(--ink-2);line-height:1.7}
+.ix-pg{font-family:var(--mono);font-size:12px;color:var(--brand-ink);background:var(--brand-soft);border:1px solid var(--brand);border-radius:14px;padding:4px 12px;white-space:nowrap}
+.btn-s{font:inherit;font-size:12px;border:1px solid var(--rule);background:var(--card);color:var(--ink-2);border-radius:7px;padding:8px 12px;cursor:pointer}
+.btn-s:hover{border-color:var(--brand);color:var(--brand-ink)}
+.btn-pp{font:inherit;font-size:13px;border:1px solid var(--brand);background:var(--brand);color:#fff;border-radius:8px;padding:8px 16px;cursor:pointer}
+.btn-pp:hover{opacity:.9}
+.ix-card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:20px 22px;box-shadow:var(--shadow);margin-bottom:14px}
+.ix-tag{font-size:11px;color:var(--brand-ink);background:var(--brand-soft);border-radius:5px;padding:2px 9px;display:inline-block}
+.ix-card h2{font-size:20px;margin:13px 0 12px;font-weight:600;line-height:1.45}
+.ix-kv{font-size:13px;color:var(--ink-2);line-height:2.05}
+.ix-kv b{color:var(--ink)}
+.ix-form label{display:block;font-size:12.5px;color:var(--ink-2);margin:16px 0 7px}
+.ix-form .row{display:flex;gap:8px;flex-wrap:wrap}
+.ix-form input{flex:1;min-width:220px;font:inherit;font-size:12.5px;border:1px solid var(--rule);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 11px}
+.ix-form input:focus{outline:none;border-color:var(--brand)}
+.ix-foot{display:flex;align-items:center;gap:10px;margin-top:18px;border-top:1px solid var(--rule);padding-top:16px}
+.ix-foot .sp{flex:1}
+.ix-state{font-size:11.5px;border-radius:6px;padding:2px 9px;margin-left:8px;vertical-align:2px}
+.ix-state.on{color:var(--good);background:var(--good-bg);border:1px solid var(--good)}
+.ix-state.off{color:var(--muted);background:var(--card-2);border:1px solid var(--rule)}
+.lk{color:var(--brand-ink);text-decoration:none;font-size:12.5px}
+.lk:hover{text-decoration:underline}
+.ix-back{margin-top:4px;font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap"></div>
+<script src="js/mock-data.js?v=4"></script>
+<script src="js/permission.js"></script>
+<script src="js/common.js?v=39"></script>
+<script src="js/teacher-kit.js?v=38"></script>
+<script src="js/classroom.js?v=2"></script>
+<script src="js/lecture.js?v=4"></script>
+<script>
+(function () {
+  'use strict';
+  var esc = TK.esc, $w = document.getElementById('wrap');
+  var q = new URLSearchParams(location.search);
+  var courseId = q.get('course') || '';
+  var S = LEC.load();
+  if (courseId && (!S || S.courseId !== courseId)) S = LEC.seed(courseId);
+  if (!S) { var o = LEC.lessonOpts(); if (o.length) S = LEC.seed(o[0].id); }
+
+  function hd() {
+    return '<div class="ix-hd"><div class="tt"><h1>Gen Office Web · 接入入口</h1>' +
+      '<div class="sub">课件与在线 HTML 互动展示在新标签页打开</div></div>' +
+      '<span class="ix-pg">新标签页</span></div>';
+  }
+  function lessonCard() {
+    if (!S) return '<div class="ix-card">没有可用的课次数据，请从教师端「我的课程」进入课堂。</div>';
+    return '<div class="ix-card"><span class="ix-tag">本次课</span><h2>' + esc(S.courseName) + ' · ' + esc(S.lessonName) + '</h2>' +
+      '<div class="ix-kv"><div>班级：<b>' + esc(S.className || '本课班级') + '</b>　授课老师：<b>' + esc(S.teacher || '') + '</b></div>' +
+      '<div>上课时间：' + esc(S.start || '') + '</div>' +
+      '<div>本次课主题：' + esc(LEC.topic(S).title) + '</div></div></div>';
+  }
+  function entryCard() {
+    var on = LEC.genConfigured();
+    return '<div class="ix-card"><span class="ix-tag">接入状态</span>' +
+      '<span class="ix-state ' + (on ? 'on' : 'off') + '">' + (on ? '已配置' : '待接入') + '</span>' +
+      '<h2>接入 Gen Office Web</h2>' +
+      '<div class="ix-form"><label>Gen Office Web 接入地址</label><div class="row">' +
+      '<input id="goBase" type="text" value="' + esc(LEC.genBase()) + '" placeholder="https://…（Gen Office Web 地址）">' +
+      '<button class="btn-s" data-go="save">保存地址</button>' + (on ? '<button class="btn-s" data-go="clear">清除</button>' : '') + '</div></div>' +
+      '<div class="ix-foot"><span class="sp"></span><button class="btn-pp" data-go="open">打开 Gen Office Web ↗</button></div></div>';
+  }
+  function render() {
+    $w.innerHTML = hd() + lessonCard() + entryCard() +
+      (S ? '<div class="ix-back"><a class="lk" href="teacher-lecture.html?course=' + encodeURIComponent(S.courseId) + '">‹ 返回讲台放映台</a></div>' : '');
+  }
+
+  $w.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-go]'); if (!b) return;
+    var a = b.getAttribute('data-go');
+    if (a === 'save') {
+      var v = (document.getElementById('goBase') || {}).value || '';
+      LEC.setGenBase(v); render(); TK.toast(v ? '接入地址已保存' : '已清空接入地址');
+    } else if (a === 'clear') {
+      LEC.setGenBase(''); render(); TK.toast('已清除接入地址');
+    } else if (a === 'open') {
+      if (!LEC.genConfigured()) { TK.toast('请先填写并保存 Gen Office Web 接入地址'); var el = document.getElementById('goBase'); if (el) el.focus(); return; }
+      if (S) LEC.commit(function (s) { LEC.record(s, '打开 Gen Office Web', s.teacher, '课件与互动展示 · ' + LEC.topic(s).title); });
+      window.open(LEC.genUrl(S || { courseId: '', lessonName: '' }), '_blank');
+    }
+  });
+  render();
+})();
+</script>
+</body>
+</html>

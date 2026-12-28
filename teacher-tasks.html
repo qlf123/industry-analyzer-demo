@@ -78,6 +78,50 @@
 .lt-st.cur i{border-color:var(--warn)}.lt-st.cur b,.lt-st.cur small{color:var(--warn)}
 .lt-a{display:flex;flex-direction:column;align-items:flex-end;gap:5px}.lt-a > div{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}.lt-a .del{color:var(--crit);border-color:color-mix(in srgb,var(--crit) 35%,transparent)}.lt-a .note{font-size:11.5px}
 @media(max-width:1100px){.lt-row{grid-template-columns:80px 1fr}.lt-prog,.lt-a{grid-column:1/-1}.lt-a{align-items:flex-start}}
+/* 电子教材 · 按教材给课次分配讲课内容（2026-12-25） */
+.lt-tbbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--ink-2);background:var(--brand-soft);border:1px solid color-mix(in srgb,var(--brand) 18%,transparent);border-radius:9px;padding:8px 12px;margin-bottom:10px}
+.lt-tbbar b{color:var(--brand-ink)}
+.lt-tb{font-size:11.5px;color:var(--brand-ink);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tba-sec{border-top:1px solid var(--rule-2);padding:12px 0 4px}
+.tba-sec:first-child{border-top:0;padding-top:0}
+.tba-st{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;margin-bottom:8px}
+.tba-st small{font-weight:400;color:var(--muted);font-size:11.5px}
+.tba-ch{border:1px solid var(--rule-2);border-radius:9px;margin-bottom:8px;overflow:hidden;background:var(--card)}
+.tba-chh{display:flex;align-items:center;gap:8px;background:var(--card-2);padding:7px 10px;font-size:12.5px;font-weight:600;cursor:pointer}
+.tba-chh .n{margin-left:auto;font-weight:400;font-size:11.5px;color:var(--muted)}
+.tba-secs{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px}
+.tba-sec2{display:inline-flex;align-items:center;gap:6px;font-size:12px;line-height:1.2;padding:5px 10px;border:1px solid var(--rule);border-radius:16px;cursor:pointer;color:var(--ink-2);background:var(--card)}
+.tba-sec2.on{background:var(--brand-soft);border-color:color-mix(in srgb,var(--brand) 45%,transparent);color:var(--brand-ink)}
+.tba-sec2 input,.tba-chh input,.tba-row input{width:14px;height:14px;margin:0;flex:0 0 auto;accent-color:var(--brand);cursor:pointer}
+.tba-rows{max-height:248px;overflow:auto;border:1px solid var(--rule-2);border-radius:9px;background:var(--card)}
+.tba-row{display:grid;grid-template-columns:16px 86px 1fr;align-items:center;gap:10px;padding:8px 10px;border-top:1px solid var(--rule-2);font-size:12px;cursor:pointer;margin:0}
+.tba-row:first-child{border-top:0}
+.tba-row.on{background:color-mix(in srgb,var(--brand) 5%,transparent)}
+.tba-row .d b{font-family:var(--mono);font-size:12.5px}
+.tba-row .d small{display:block;color:var(--muted);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tba-row .a{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.tba-row .a small.old{display:block;color:var(--muted);font-size:11px;overflow:hidden;text-overflow:ellipsis}
+.tba-row .a .nx{color:var(--brand-ink);font-weight:600}
+.tba-empty{font-size:12px;color:var(--muted);padding:14px;text-align:center}
+.tba-warn{font-size:11.5px;color:var(--warn-ink);background:var(--warn-bg);border-radius:7px;padding:6px 10px;margin-top:8px}
+/* 按教材分配（2026-12-28 改版）：教材搜索下拉 + 课次列表逐行确认 */
+.tba-srch{position:relative}
+.tba-srch .inp{width:100%;height:34px;font-size:12.5px}
+.tba-dd{position:absolute;left:0;right:0;top:38px;z-index:30;background:var(--card);border:1px solid var(--rule);border-radius:9px;box-shadow:0 12px 28px rgba(17,24,39,.14);max-height:240px;overflow:auto;padding:4px}
+.tba-dd button{display:block;width:100%;text-align:left;border:0;background:none;font:inherit;font-size:12.5px;padding:8px 10px;border-radius:7px;cursor:pointer;color:var(--ink)}
+.tba-dd button:hover{background:var(--card-2)}
+.tba-dd button.on{background:var(--brand-soft);color:var(--brand-ink)}
+.tba-dd button small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.tba-lh,.tba-lrow{display:grid;grid-template-columns:26px 78px minmax(0,1fr) minmax(0,1.15fr);gap:10px;align-items:center}
+.tba-lh{padding:7px 10px;font-size:11.5px;color:var(--muted);background:var(--card-2);border-radius:9px 9px 0 0}
+.tba-lt{max-height:330px;overflow:auto;border:1px solid var(--rule-2);border-top:0;border-radius:0 0 9px 9px}
+.tba-lrow{padding:9px 10px;border-top:1px solid var(--rule-2)}
+.tba-lrow:first-child{border-top:0}
+.tba-lrow .no{font-size:11.5px;color:var(--muted);text-align:center}
+.tba-lrow .dt b{display:block;font-family:var(--mono);font-size:12px}
+.tba-lrow .dt small{display:block;font-size:11px;color:var(--muted)}
+.tba-lrow .inp{width:100%;height:30px;font-size:12px}
+.tba-lrow .sel{width:100%;height:30px;font-size:12px}
 /* 课次操作收敛（2026-11-25）：主操作 + 详情 +「⋯」；列表不裁切下拉菜单 */
 .lt-list{overflow:visible}
 .lt-a .rs-more>summary{width:30px;height:26px;font-size:14px;line-height:1}
@@ -508,11 +552,11 @@ a.stat:hover .go{opacity:1}
 </div>
 <script src="js/mock-data.js?v=4"></script>
 <script src="js/permission.js"></script>
-<script src="js/common.js?v=35"></script>
+<script src="js/common.js?v=39"></script>
 <script src="js/message-hub.js?v=1"></script>
-<script src="js/proto-notes.js?v=59"></script>
+<script src="js/proto-notes.js?v=63"></script>
 <script src="js/assess-data.js"></script>
-<script src="js/teacher-kit.js?v=35"></script>
+<script src="js/teacher-kit.js?v=38"></script>
 <script src="js/ks-progress.js?v=10"></script>
 <script src="js/resource-bridge.js"></script>
 <script>
@@ -1116,7 +1160,8 @@ a.stat:hover .go{opacity:1}
     // 头部 KPI 已按用户要求去掉（2026-11-19）；待评价数 pend 仍用于「作业评价」页签红点
     var h = '<div class="sp-h"><button class="lk" data-home>‹ 我的课程</button><div class="sp-t"><h2>' + esc(pp.course) + '</h2><span>' + esc(TK.planClsTxt(S, pp)) + ' · ' + esc(pp.term) + ' · 任课 ' + esc(pp.teacher) + (kind === 'public' ? ' · 公共基础课' : kind === 'linked' ? ' · 已关联知识体系' : ' · 未关联知识体系') + '</span></div></div>';
     h += '<div class="tk-h" style="margin-bottom:12px"><span class="seg">' + CTABS.map(function (t) { var n = t[0] === 'eval' && pend ? ' <small class="dotn">' + pend + '</small>' : ''; return '<button data-ctab="' + t[0] + '" aria-pressed="' + (ctab === t[0]) + '">' + t[1] + n + '</button>'; }).join('') + '</span><span class="sp"></span>' +
-      (ctab === 'lessons' ? '<button class="btn" data-newcourse="' + pp.id + '" style="height:32px" title="管理端排的课会自动生成课次，这里用于临时加课">＋ 新建课次</button>' : '') + '</div>';
+      (ctab === 'lessons' ? '<button class="btn" data-tbassign="' + pp.id + '" style="height:32px" title="按电子教材的章节目录，给已排好的课次分配每节课讲哪一节">按教材分配讲课内容</button>' +
+        '<button class="btn-s" data-newcourse="' + pp.id + '" style="height:32px;margin-left:8px" title="管理端排的课会自动生成课次，这里用于临时加课">＋ 新建课次</button>' : '') + '</div>';
     if (ctab === 'lessons') return h + lessonTimeline(pp);
     if (ctab === 'eval') return h + evalList(pp);
     if (ctab === 'stat') { statPlan = pp.id; return h + statView(true); }
@@ -1386,6 +1431,7 @@ a.stat:hover .go{opacity:1}
     };
     var hit = function (c) { return hitCls(c, lsf); };
     var h = '<div class="rs-bar"><span class="seg">' + FL.map(function (f) { var n = all.filter(function (c) { return hitCls(c, f[0]); }).length; return '<button data-lsf="' + f[0] + '" aria-pressed="' + (lsf === f[0]) + '">' + f[1] + ' <small>' + n + '</small></button>'; }).join('') + '</span></div>';
+    h += ltTbBar(all);
     var list = all.filter(hit);
     if (!list.length) return h + '<div class="card empty2">' + (all.length ? '没有符合条件的课次' : '这门课还没有课次。管理端排课后会自动生成，也可以新建课次') + '</div>';
     // 分组（2026-11-27）：待教务审核 / 即将上课 / 已上课（纯按下课时间）；已驳回课次单独归档组，只在「已驳回」筛选出现
@@ -1429,12 +1475,15 @@ a.stat:hover .go{opacity:1}
         acts.push(mi('view', '详情'));
         more.push(mi('link', '关联资源'), mi('publish', '发布新任务'), mi('edit', '编辑'));
       }
+      // 「进入课堂」入口隐藏（2026-12-28 用户要求）；按钮与跳转逻辑保留，需要时把 SHOW_CLASSROOM 改回 true
+      if (SHOW_CLASSROOM && !rejected(c) && !auditPend(c) && !c.disabled && (c.resIds || []).length) acts.push(mi('classroom', '进入课堂'));   // 互动课堂：只从已关联备课资源的课次进入
       if (more.length) acts.push('<details class="rs-more"><summary title="更多操作">⋯</summary><div class="rs-mn">' + more.join('') + '</div></details>');
       // 最近一节待备课的课次：这门课已有覆盖下一个任务的资源时，提示直接用
       var reuseN = 0, nxtT = null;
       if (!pub && !nRes && nextOpenLesson(pp) === c) { nxtT = planNextTask(pp); reuseN = nxtT ? resForTask(pp, nxtT).length : 0; }
       return '<div class="lt-row' + (isToday ? ' today' : '') + ((c.disabled || rejected(c)) ? ' muted' : '') + (odC ? ' lt-nopub' : '') + '"><div class="lt-d"><b>' + c.start.slice(5, 10).replace('-', '/') + '</b><span>' + wd[d.getDay()] + (isToday ? ' · 今天' : '') + '</span><span class="mono">' + c.start.slice(11) + '–' + c.end.slice(11) + '</span></div>' +
         '<div class="lt-m"><div class="lt-n"><b title="' + esc(c.name) + '">' + esc(c.name) + '</b>' + (rejected(c) ? '<span class="tag k" title="教务已驳回，课次归档只读">已驳回</span>' : '') + (auditPend(c) ? '<span class="tag w">待教务审核</span>' : '') + (c.disabled ? '<span class="tag k">已停用' + (c.replaced ? '（被审核替换）' : '') + ' · 不计入进度</span>' : '') + (!rejected(c) && (c.targets ? '<span class="tag r">定向 ' + c.targets.length + ' 人</span>' : c.source === '自建课次' ? '<span class="tag">自建课次</span>' : '')) + (odC ? '<span class="tag r" title="上课时间已过，内容还没下发给学生">未下发学习内容</span>' : '') + (unread(c) ? '<span class="tag w">反馈 ' + unread(c) + '</span>' : '') + '</div>' +
+          (c.tbContent ? '<div class="lt-tb" title="' + esc((c.tbBook || '') + ' · ' + c.tbContent) + '">讲课内容 · ' + esc(c.tbContent) + '</div>' : '') +
           ((pub && ended(c) || !reuseN) ? '' : '<div class="lt-sk"><button type="button" class="lt-reuse" data-lreuse="' + c.id + '" title="' + esc('按进度这节课轮到「' + nxtT.name + '」') + '">已有 ' + reuseN + ' 份资源可用</button></div>') + '</div>' +
         prog + '<div class="lt-a"><div>' + acts.join('') + '</div></div></div>';
     }
@@ -1444,6 +1493,203 @@ a.stat:hover .go{opacity:1}
     if (rj.length) h += '<div class="rs-gh" style="margin-top:16px"><b>已驳回</b><span class="tag k">' + rj.length + '</span><span style="font-size:11.5px;color:var(--muted)">教务驳回的自建课次，已归档只读、不参与任何统计</span></div><div class="card rs-list lt-list">' + rj.map(row).join('') + '</div>';
     return h;
   }
+  /* ═══ 电子教材（2026-12-25）：按教材给已排好的课次分配讲课内容 ═══
+     教材来源：管理端「资源库管理」上传并共享给全校老师的电子教材（localStorage demoTextbooks.v1，带识别出的章节目录）；
+     使用口径：教务排好课后，老师在课程中心选教材 → 勾要讲的小节 → 按上课时间顺序自动对到课次（c.tbBook / c.tbContent）。 */
+  var TB_DEMO = [{ id: 'TB-DEMO', name: '旅游学概论（第 3 版）', course: '旅游学概论', ver: '第 3 版', share: '全校老师', stu: true, toc: [
+    { ch: '第一章 旅游概述', secs: ['第一节 旅游的概念与特征', '第二节 旅游的类型', '第三节 旅游发展简史'] },
+    { ch: '第二章 旅游者', secs: ['第一节 旅游者的定义与条件', '第二节 旅游者的行为特征'] },
+    { ch: '第三章 旅游资源', secs: ['第一节 旅游资源的分类', '第二节 旅游资源的评价', '第三节 旅游资源开发与保护'] },
+    { ch: '第四章 旅游业', secs: ['第一节 旅行社', '第二节 旅游饭店', '第三节 旅游交通'] },
+    { ch: '第五章 旅游市场与影响', secs: ['第一节 旅游市场', '第二节 旅游的影响'] }
+  ] }];
+  function sharedBooks() {
+    var arr = [];
+    try { arr = JSON.parse(localStorage.getItem('demoTextbooks.v1') || '[]') || []; } catch (e) { arr = []; }
+    return (arr && arr.length) ? arr : TB_DEMO;
+  }
+  function bookSecCount(b) { return (b.toc || []).reduce(function (a, x) { return a + (x.secs || []).length; }, 0); }
+  // 可选教材：本课程教材排前面，其余全校共享教材也列出（通用教材兜底）
+  function booksForPlan(pp) {
+    return sharedBooks().filter(function (b) { return b && b.toc && b.toc.length; }).sort(function (a, b) {
+      return (b.course === pp.course ? 1 : 0) - (a.course === pp.course ? 1 : 0);
+    });
+  }
+  // 课次列表上方：这门课用了哪本教材、分配了几节课
+  function ltTbBar(all) {
+    var withTb = all.filter(function (c) { return c.tbContent; });
+    if (!withTb.length) return '';
+    var names = [];
+    withTb.forEach(function (c) { if (c.tbBook && names.indexOf(c.tbBook) < 0) names.push(c.tbBook); });
+    return '<div class="lt-tbbar"><span>本课教材</span><b>' + esc(names.join('、') || '电子教材') + '</b><span>· 已给 ' + withTb.length + ' / ' + all.length + ' 节课分配讲课内容</span>' +
+      '<span style="flex:1"></span><button class="lk" data-tbassign="' + all[0].planId + '">调整分配</button></div>';
+  }
+  function wdOf(d) { return ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][d.getDay()]; }
+  /* 2026-12-28 改版：① 教材改带搜索的下拉；② 选中即按章节与课时把全部小节铺满所有课次；
+     ③ 直接给课次列表，逐行确认讲课内容与课次名称（名称默认按小节匹配） */
+  function bookAssign(pp) {
+    var books = booksForPlan(pp);
+    if (!books.length) { TK.toast('还没有共享的电子教材，请先在管理端「资源库管理」上传'); return; }
+    var lessons = planSeq(pp).filter(function (c) { return !auditPend(c); });
+    var ST = { bid: books[0].id, rows: [] };
+    function bk() { return books.filter(function (x) { return x.id === ST.bid; })[0] || books[0]; }
+    function secsOf(b) {
+      var out = [];
+      (b.toc || []).forEach(function (ch, ci) {
+        (ch.secs || []).forEach(function (s, si) { out.push({ key: ci + '-' + si, ci: ci, ch: ch.ch, txt: s }); });
+      });
+      return out;
+    }
+    function chName(b, ci) { return ((b.toc || [])[ci] || {}).ch || ''; }
+    // 章节 → 课次：小节少于课次时一节一课、多出课次排「章末复习与练习」；小节多于课次时按章合并成多节一课
+    function distribute(b) {
+      var secs = secsOf(b), M = lessons.length, out = [];
+      if (!secs.length || !M) return [];
+      if (M >= secs.length) {
+        var chs = [], reviewCi = {};
+        secs.forEach(function (s) { if (chs.indexOf(s.ci) < 0) chs.push(s.ci); });
+        for (var k = 0; k < M - secs.length && chs.length; k++) { var rc = chs[k % chs.length]; reviewCi[rc] = (reviewCi[rc] || 0) + 1; }
+        secs.forEach(function (s, i) {
+          out.push({ secs: [s], ci: s.ci });
+          var last = (i === secs.length - 1) || (secs[i + 1].ci !== s.ci);
+          if (last && reviewCi[s.ci]) { reviewCi[s.ci]--; out.push({ secs: [], ci: s.ci, review: true }); }
+        });
+        while (out.length > M) { var tl = out.pop(); if (tl.secs.length && out.length) out[out.length - 1].secs = out[out.length - 1].secs.concat(tl.secs); }
+        return out.slice(0, M);
+      }
+      var cap = Math.ceil(secs.length / M), units = [], cur = [];
+      secs.forEach(function (s) {
+        if (cur.length && (cur.length >= cap || cur[0].ci !== s.ci)) { units.push(cur); cur = []; }
+        cur.push(s);
+      });
+      if (cur.length) units.push(cur);
+      while (units.length > M) { var l2 = units.pop(); units[units.length - 1] = units[units.length - 1].concat(l2); }
+      while (units.length < M) {
+        var idx = 0; units.forEach(function (u, i) { if (u.length > units[idx].length) idx = i; });
+        if (units[idx].length < 2) break;
+        var u2 = units[idx], h = Math.ceil(u2.length / 2);
+        units.splice(idx, 1, u2.slice(0, h), u2.slice(h));
+      }
+      return units.map(function (u) { return { secs: u, ci: u[0].ci }; });
+    }
+    function unitName(b, u) {
+      if (!u) return '';
+      if (u.review) return chName(b, u.ci) + ' 复习与练习';
+      if (!u.secs.length) return '';
+      return u.secs.length === 1 ? u.secs[0].txt : u.secs[0].txt + ' 等 ' + u.secs.length + ' 节';
+    }
+    function unitLabel(b, u) {
+      if (!u || (!u.secs.length && !u.review)) return '';
+      if (u.review) return chName(b, u.ci) + ' · 复习与练习';
+      if (u.secs.length === 1) return u.secs[0].ch + ' · ' + u.secs[0].txt;
+      var f = u.secs[0], l = u.secs[u.secs.length - 1];
+      return f.ch + ' · ' + f.txt + ' 等 ' + u.secs.length + ' 节（至 ' + l.txt + '）';
+    }
+    function reset() {
+      var b = bk(), units = distribute(b);
+      ST.rows = lessons.map(function (c, i) {
+        var u = units[i] || { secs: [], ci: 0 };
+        var custom = c.autoName === false;
+        var def = pp.course + ' · ' + unitName(b, u);
+        return { c: c, unit: u, custom: custom, def: custom ? c.name : def, name: custom ? c.name : def };
+      });
+    }
+    var m = TK.drawer({
+      title: '按教材分配讲课内容', sub: pp.course + ' · ' + lessons.length + ' 节课次', width: 820, body: '',
+      foot: '<span style="flex:1;font-size:11.5px;color:var(--muted)">按章节顺序铺满全部课次；课次名称默认取小节名，可逐行改</span>' +
+        '<button class="btn-s" data-c type="button">取消</button><button class="btn" data-ok type="button">确认分配</button>'
+    });
+    function paint() {
+      var b = bk(), used = ST.rows.filter(function (r) { return r.unit && (r.unit.secs.length || r.unit.review); }).length;
+      var ddHTML = '<div class="tba-dd" style="display:none">' + books.map(function (x) {
+        return '<button type="button" data-tbbook="' + esc(x.id) + '"' + (x.id === b.id ? ' class="on"' : '') + '>' + esc(x.name) + (x.course === pp.course ? ' <span class="tag g">本课程教材</span>' : '') +
+          '<small>' + esc((x.course || '通用') + ' · ' + (x.ver || '—') + ' · ' + (x.toc || []).length + ' 章 ' + bookSecCount(x) + ' 节 · ' + (x.share || '全校老师')) + '</small></button>';
+      }).join('') + '</div>';
+      var rowsHTML = ST.rows.length ? ST.rows.map(function (r, i) {
+        var c = r.c, u = r.unit, d = new Date(c.start.replace(' ', 'T'));
+        var opts = '';
+        if (u && u.review) opts += '<option value="review" selected>· 章末复习与练习（默认）</option>';
+        else if (u && u.secs.length > 1) opts += '<option value="keep" selected>· ' + esc(unitName(b, u)) + '（合并）</option>';
+        else if (u && !u.secs.length) opts += '<option value="" selected>— 不分配 —</option>';
+        (b.toc || []).forEach(function (ch, ci) {
+          opts += '<optgroup label="' + esc(ch.ch) + '">';
+          (ch.secs || []).forEach(function (s, si) {
+            var k = ci + '-' + si, on = u && u.secs.length === 1 && u.secs[0].key === k;
+            opts += '<option value="' + k + '"' + (on ? ' selected' : '') + '>' + esc(s) + '</option>';
+          });
+          opts += '</optgroup>';
+        });
+        return '<div class="tba-lrow"><div class="no">' + (i + 1) + '</div>' +
+          '<div class="dt"><b>' + esc(c.start.slice(5, 10).replace('-', '/')) + '</b><small>' + wdOf(d) + ' ' + esc(c.start.slice(11)) + '</small></div>' +
+          '<div><input class="inp" data-tbname="' + i + '" value="' + esc(r.name) + '" placeholder="课次名称">' +
+            (r.custom ? '<small style="font-size:11px;color:var(--muted)">老师自定义名称，未自动改</small>' : '') + '</div>' +
+          '<select class="sel" data-tbrowsec="' + i + '">' + opts + '</select></div>';
+      }).join('') : '<div class="tba-empty">这门课还没有课次，先去管理端排课</div>';
+      m.body.innerHTML =
+        '<div class="tba-sec"><div class="tba-st">1 选择教材<small>' + (books.length > 1 ? '共 ' + books.length + ' 本共享教材' : '管理端共享') + '</small><span style="flex:1"></span><span style="font-weight:400;font-size:11.5px;color:var(--muted)">教材由管理端「资源库管理」上传并共享</span></div>' +
+          '<div class="tba-srch"><input class="inp" data-tbq value="' + esc(b.name) + '" placeholder="搜索教材名称或课程，选择后自动分配">' + ddHTML + '</div></div>' +
+        '<div class="tba-sec"><div class="tba-st">2 确认每节课讲什么<small>' + esc(b.name) + ' · ' + (b.toc || []).length + ' 章 ' + bookSecCount(b) + ' 节 → ' + lessons.length + ' 节课次，已分配 ' + used + ' 节</small><span style="flex:1"></span><button class="btn-s" data-tbreset type="button">按章节重新分配</button></div>' +
+          (lessons.length ? '<div class="tba-lh"><div>#</div><div>上课时间</div><div>课次名称（默认按小节匹配）</div><div>讲课内容</div></div><div class="tba-lt">' + rowsHTML + '</div>' : rowsHTML) + '</div>';
+    }
+    function showDd(on) {
+      var dd = m.body.querySelector('.tba-dd'); if (dd) dd.style.display = on ? 'block' : 'none';
+    }
+    m.body.addEventListener('focusin', function (e) { if (e.target.hasAttribute && e.target.hasAttribute('data-tbq')) showDd(true); });
+    m.body.addEventListener('input', function (e) {
+      var t = e.target, i = t.getAttribute && t.getAttribute('data-tbname');
+      if (i !== null && i !== undefined) { ST.rows[+i].name = t.value; return; }
+      if (t.hasAttribute && t.hasAttribute('data-tbq')) {
+        var q = t.value.trim().toLowerCase();
+        [].forEach.call(m.body.querySelectorAll('[data-tbbook]'), function (btn) {
+          btn.style.display = (!q || btn.textContent.toLowerCase().indexOf(q) >= 0) ? '' : 'none';
+        });
+        showDd(true);
+      }
+    });
+    m.body.addEventListener('change', function (e) {
+      var t = e.target, i = t.getAttribute && t.getAttribute('data-tbrowsec');
+      if (i === null || i === undefined) return;
+      var r = ST.rows[+i], b = bk(), v = t.value;
+      if (v === 'keep') return;
+      if (v === '') r.unit = { secs: [], ci: r.unit.ci };
+      else if (v === 'review') r.unit = { secs: [], ci: r.unit.ci, review: true };
+      else { var s = secsOf(b).filter(function (x) { return x.key === v; })[0]; r.unit = { secs: s ? [s] : [], ci: s ? s.ci : 0 }; }
+      if (!r.custom) { r.def = pp.course + ' · ' + unitName(b, r.unit); r.name = r.def; }
+      paint();
+    });
+    m.body.addEventListener('click', function (e) {
+      var hit = e.target.closest && e.target.closest('[data-tbbook]');
+      if (hit) { ST.bid = hit.getAttribute('data-tbbook'); reset(); paint(); return; }
+      if (!(e.target.closest && e.target.closest('.tba-srch'))) showDd(false);
+      if (e.target.closest && e.target.closest('[data-tbreset]')) { reset(); showDd(false); paint(); TK.toast('已按章节重新铺满课次'); }
+    });
+    m.foot.querySelector('[data-c]').onclick = m.close;
+    m.foot.querySelector('[data-ok]').onclick = function () {
+      if (!lessons.length) { TK.toast('这门课还没有课次，先去管理端排课'); return; }
+      var b = bk(), n = 0, nEmpty = 0, nOld = 0;
+      ST.rows.forEach(function (r) {
+        var u = r.unit;
+        if (!u || (!u.secs.length && !u.review)) { nEmpty++; return; }
+        if (r.c.tbContent && r.c.tbBook !== b.name) nOld++;
+        n++;
+      });
+      if (!n) { TK.toast('请至少给一节课分配讲课内容'); return; }
+      function go() {
+        ST.rows.forEach(function (r) {
+          var u = r.unit;
+          if (!u || (!u.secs.length && !u.review)) { r.c.tbBook = ''; r.c.tbBookId = ''; r.c.tbContent = ''; return; }
+          r.c.tbBook = b.name; r.c.tbBookId = b.id; r.c.tbContent = unitLabel(b, u);
+          if (r.name !== r.c.name) { r.c.name = r.name; if (r.name !== r.def) r.c.autoName = false; }
+        });
+        save(); m.close(); render();
+        TK.toast('已给 ' + n + ' 节课分配讲课内容' + (nEmpty ? '，' + nEmpty + ' 节未分配' : ''));
+      }
+      if (nOld) TK.confirm('有 ' + nOld + ' 节课已按其他教材分配过，确认按「' + b.name + '」覆盖吗？', go); else go();
+    };
+    reset();
+    paint();
+  }
+  var SHOW_CLASSROOM = false;   // 2026-12-28：课次列表「进入课堂」入口隐藏（跳转逻辑保留）
   var evRows = [];   // 作业评价列表当前行（批量采用 AI 初评用）
   // 2026-12-01：作业评价列表顶部「✓ 批量采用 AI 初评」隐藏（按钮逻辑与落库链路保留，需要时改回 true）
   var SHOW_BATCH_AI = false;
@@ -2231,7 +2477,7 @@ a.stat:hover .go{opacity:1}
     var issued = lc.some(function (c) { return c.status === '已发布' && pubFileIds(c).indexOf(f.id) >= 0; });
     if (issued) { TK.toast('这个文件已下发给学生，不能删除'); return; }
     if (lc.length) { TK.toast('文件已关联课次，不能删除，请先解除与课次的关联'); return; }
-    TK.confirm('删除文件「' + f.name + '」？', function () {
+    TK.confirm('确定删除文件「' + f.name + '」吗？删除后不可恢复。', function () {
       r.files = r.files.filter(function (x) { return x !== f; });
       TK.syncResTags(r);
       save(); render(); if (curR) curR.render(); TK.toast('已删除文件');
@@ -2244,7 +2490,7 @@ a.stat:hover .go{opacity:1}
     if (issued) { TK.toast('资源包内有文件已下发给学生，不能删除'); return; }
     var lc = linkedCourses(r);
     if (lc.length) { TK.toast('资源包已关联课次，不能删除，请先解除与课次的关联'); return; }
-    TK.confirm('删除「' + r.name + '」？', function () {
+    TK.confirm('确定删除资源包「' + r.name + '」吗？删除后不可恢复。', function () {
       S.resources = S.resources.filter(function (x) { return x !== r; });
       save(); render(); TK.toast('已删除');
     });
@@ -3697,7 +3943,7 @@ a.stat:hover .go{opacity:1}
       var t;
       if ((t = e.target.closest('[data-dt]'))) { dtab = t.getAttribute('data-dt'); clearTimeout(fbTimer); paint(); return; }
       if ((t = e.target.closest('[data-fbread]'))) { c.feedbacks.forEach(function (f) { f.read = true; }); save(); render(); paint(); TK.toast('课程反馈已全部标为已读'); return; }
-      if ((t = e.target.closest('[data-x]'))) { var x = t.getAttribute('data-x'); if (x === 'edit') courseForm(c); else if (x === 'prep') goPrep(c); else if (x === 'pubview') publishView(c); else if (x === 'publish') { d.close(); publishDrawer(c); } else if (x === 'link') linkResModal(c); else if (x === 'lessonOff') TK.confirm('停用课次「' + c.name + '」吗？停用后这段时间释放，其他排课可以使用；课次保留记录、不计入教学进度，可随时启用恢复。', function () { c.disabled = true; save(); audit('停用课次', c.name, { 状态: c.status }, { 状态: '已停用（时间释放）' }); paint(); render(); TK.toast('已停用，该时段已释放'); }); else if (x === 'lessonOn') { c.disabled = false; save(); audit('启用课次', c.name, { 状态: '已停用' }, { 状态: c.status }); paint(); render(); TK.toast('已启用，课次恢复正常'); } return; }
+      if ((t = e.target.closest('[data-x]'))) { var x = t.getAttribute('data-x'); if (x === 'edit') courseForm(c); else if (x === 'prep') goPrep(c); else if (x === 'pubview') publishView(c); else if (x === 'publish') { d.close(); publishDrawer(c); } else if (x === 'link') linkResModal(c); else if (x === 'lessonOff') TK.confirm('停用后该课次时段释放，其他排课可以使用，确定停用吗？', function () { c.disabled = true; save(); audit('停用课次', c.name, { 状态: c.status }, { 状态: '已停用（时间释放）' }); paint(); render(); TK.toast('已停用，该时段已释放'); }); else if (x === 'lessonOn') { c.disabled = false; save(); audit('启用课次', c.name, { 状态: '已停用' }, { 状态: c.status }); paint(); render(); TK.toast('已启用，课次恢复正常'); } return; }
       if ((t = e.target.closest('[data-unlink]'))) {
         var id = t.getAttribute('data-unlink');
         c.resIds = (c.resIds || []).filter(function (x) { return x !== id; });
@@ -4204,6 +4450,7 @@ a.stat:hover .go{opacity:1}
     if (e.target.closest('[data-rfclear]')) { RF.q = ''; RF.qtag = ''; RF.course = ''; RF.type = ''; RF.src = ''; RF.pkg = ''; RF.own = ''; render(); return; }
     if ((t = e.target.closest('[data-newextra]'))) { courseForm(null, t.getAttribute('data-newextra')); return; }
     if ((t = e.target.closest('[data-newcourse]'))) { courseForm(null, t.getAttribute('data-newcourse')); return; }   // 课程空间内新建：锁定本课程计划
+    if ((t = e.target.closest('[data-tbassign]'))) { var bp0 = plan(t.getAttribute('data-tbassign')); if (bp0) bookAssign(bp0); return; }   // 按电子教材给已排课次分配讲课内容
     if ((t = e.target.closest('[data-fview]'))) {
       var row = t.closest('.rs-row'), vr = row && res(row.getAttribute('data-rid'));
       var vf = vr && (vr.files || []).filter(function (x) { return x.id === row.getAttribute('data-fid'); })[0];
@@ -4303,7 +4550,8 @@ a.stat:hover .go{opacity:1}
     if ((t = e.target.closest('[data-cact]'))) {
       var c = course(t.getAttribute('data-id')), a = t.getAttribute('data-cact');
       if (c && rejected(c) && a !== 'del' && a !== 'view') { TK.toast('已驳回的课次是归档记录，只能查看详情或删除'); return; }
-      if (a === 'edit') courseForm(c);
+      if (a === 'classroom') location.href = UI.link('teacher-lecture.html?course=' + encodeURIComponent(c.id));
+      else if (a === 'edit') courseForm(c);
       else if (a === 'copy') courseForm(null, null, c);
       else if (a === 'del' && auditPend(c)) TK.confirm('撤回「' + c.name + '」的审核申请吗？待审核课次会一起删除。', function () { S.courses.splice(S.courses.indexOf(c), 1); S.lessonReqs.forEach(function (q) { if (q.courseId === c.id && q.status === '待审核') q.status = '已撤回'; }); save(); render(); TK.toast('已撤回审核申请'); });
       else if (a === 'del' && c.source === '排课') TK.toast('这个课次来自管理端排课，不能删除；需要取消请联系教务删除这次排课');
@@ -4314,7 +4562,7 @@ a.stat:hover .go{opacity:1}
       else if (a === 'prep') goPrep(c);
       else if (a === 'lessonOff' && c.status === '已发布') TK.toast('已发布的课次不能停用');
       else if (a === 'lessonOff' && c.source === '排课') TK.toast('这个课次来自教务排课，由教务在管理端停用 / 启用');
-      else if (a === 'lessonOff') TK.confirm('停用课次「' + c.name + '」吗？停用后这段时间释放，其他排课可以使用；课次保留记录、不计入教学进度，可随时启用恢复。', function () { c.disabled = true; save(); audit('停用课次', c.name, { 状态: c.status }, { 状态: '已停用（时间释放）' }); render(); if (typeof cur !== 'undefined' && cur && cur.c === c) cur.render(); TK.toast('已停用，该时段已释放'); });
+      else if (a === 'lessonOff') TK.confirm('停用后该课次时段释放，其他排课可以使用，确定停用吗？', function () { c.disabled = true; save(); audit('停用课次', c.name, { 状态: c.status }, { 状态: '已停用（时间释放）' }); render(); if (typeof cur !== 'undefined' && cur && cur.c === c) cur.render(); TK.toast('已停用，该时段已释放'); });
       else if (a === 'lessonOn' && c.source === '排课') TK.toast('这个课次来自教务排课，由教务在管理端停用 / 启用');
       else if (a === 'lessonOn') { c.disabled = false; save(); audit('启用课次', c.name, { 状态: '已停用' }, { 状态: c.status }); render(); if (typeof cur !== 'undefined' && cur && cur.c === c) cur.render(); TK.toast('已启用，课次恢复正常'); }
       return;

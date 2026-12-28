@@ -190,9 +190,9 @@
 </div>
 <script src="js/mock-data.js?v=4"></script>
 <script src="js/permission.js"></script>
-<script src="js/common.js?v=35"></script>
+<script src="js/common.js?v=39"></script>
 <script src="js/message-hub.js?v=1"></script>
-<script src="js/proto-notes.js?v=59"></script>
+<script src="js/proto-notes.js?v=63"></script>
 <script>
 (function () {
   'use strict';
@@ -221,6 +221,8 @@
   function klassById(id) { return byId('klasses', id); }
   function gradeById(id) { return byId('grades', id); }
   function roleById(id) { return byId('roles', id); }
+  // 院校管理端不展示平台端（platform）角色：平台超级管理员由平台侧维护，院校管理员不可见
+  function visibleRoles() { return (ctx.roles || []).filter(function (r) { return r.portal !== 'platform'; }); }
 
   function reload() {
     ctx = DEMO.getState();
@@ -440,7 +442,7 @@
     var rows = visible.map(function (a) { return accountRow(a, false); }).join('');
     if (ui.why) rows += filteredOut.map(function (a) { return accountRow(a, true); }).join('');
 
-    var roleOpts = ctx.roles.map(function (r) {
+    var roleOpts = visibleRoles().map(function (r) {
       return '<option value="' + esc(r.id) + '"' + (acctFilter.roleId === r.id ? ' selected' : '') + '>' + esc(r.name) + '</option>';
     }).join('');
     var majorSet = {};
@@ -1173,7 +1175,7 @@
       pane.innerHTML = '<div class="empty">当前身份无权访问角色管理。</div>';
       return;
     }
-    var roles = ctx.roles.slice();
+    var roles = visibleRoles().slice();
     var q = (roleState.search || '').trim().toLowerCase();
     if (q) roles = roles.filter(function (r) { return r.name.toLowerCase().indexOf(q) >= 0; });
     if (!roles.length) {
@@ -1185,7 +1187,7 @@
       roleState.selectedId = roles[0].id;
     }
     var cur = byId('roles', roleState.selectedId);
-    pane.innerHTML = '<div class="scbar"><b>角色管理</b>　共 ' + ctx.roles.length + ' 个角色；权限点细化到操作级。选中左侧角色查看详情并维护。</div>'
+    pane.innerHTML = '<div class="scbar"><b>角色管理</b>　共 ' + visibleRoles().length + ' 个角色；权限点细化到操作级。选中左侧角色查看详情并维护。</div>'
       + '<div class="role-layout">'
       + '<section class="role-list-panel">'
       + '<div class="role-toolbar"><input class="role-search" id="roleSearch" placeholder="搜索角色" value="' + esc(roleState.search) + '"><button class="btn-s" data-radd="1">+ 新增</button></div>'

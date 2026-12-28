@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>互动课堂 · 教师端</title>
+<link rel="stylesheet" href="css/common.css">
+<link rel="stylesheet" href="css/teacher.css">
+<style>
+.cl-hd{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.cl-hd .tt{flex:1;min-width:260px}
+.cl-hd h1{font-size:19px;margin:0 0 6px}
+.cl-hd .meta{font-size:12.5px;color:var(--ink-2);line-height:1.8}
+.cl-hd .ops{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cl-live{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--good);background:var(--card-2);border:1px solid var(--rule);border-radius:14px;padding:3px 10px}
+.cl-live i{width:7px;height:7px;border-radius:50%;background:var(--good);display:inline-block}
+.cl-live.off{color:var(--muted)}.cl-live.off i{background:var(--muted)}
+.cl-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;align-items:start}
+@media(max-width:1100px){.cl-grid{grid-template-columns:1fr}}
+.cl-card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:16px;margin-bottom:14px}
+.cl-card h2{font-size:14px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.cl-card h2 .sp{flex:1}
+.cl-stage{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:22px 26px;min-height:390px;display:flex;flex-direction:column}
+.cl-stage .pg-tag{font-size:11px;color:var(--brand-ink);background:var(--brand-soft);border-radius:5px;padding:2px 8px;align-self:flex-start}
+.cl-stage h3{font-size:24px;margin:18px 0 22px;font-weight:600;line-height:1.4}
+.cl-stage ul{margin:0;padding:0;list-style:none;flex:1}
+.cl-stage li{font-size:15px;line-height:2.1;color:var(--ink-2);padding-left:18px;position:relative}
+.cl-stage li:before{content:'';position:absolute;left:2px;top:13px;width:6px;height:6px;border-radius:50%;background:var(--brand)}
+.cl-stage .pg-foot{display:flex;align-items:center;gap:10px;border-top:1px solid var(--rule);padding-top:14px;margin-top:10px;font-size:12px;color:var(--muted)}
+.cl-stage .pg-foot .sp{flex:1}
+.cl-stage .pg-num{font-family:var(--mono);font-size:13px;color:var(--ink)}
+.cl-res{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.cl-res button{font:inherit;font-size:12px;border:1px solid var(--rule);background:var(--card);border-radius:18px;padding:5px 12px;cursor:pointer;color:var(--ink-2)}
+.cl-res button.on{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-ink)}
+.cl-res button:hover{border-color:var(--brand)}
+.cl-res .ty{font-size:10px;color:var(--muted);margin-left:5px}
+.cl-q{font-size:13.5px;line-height:1.8;margin:0 0 12px}
+.cl-opt{display:flex;align-items:center;gap:8px;font-size:12.5px;margin:8px 0}
+.cl-opt .lb{flex:1;min-width:0}
+.cl-opt .bar{height:7px;border-radius:4px;background:var(--brand);min-width:2px}
+.cl-opt .n{font-family:var(--mono);font-size:11.5px;color:var(--muted);width:34px;text-align:right}
+.cl-hands{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.cl-hands span{font-size:11.5px;background:var(--card-2);border:1px solid var(--rule);border-radius:12px;padding:2px 9px;color:var(--ink-2)}
+.cl-rec{max-height:260px;overflow:auto}
+.cl-rec .r{font-size:11.5px;color:var(--ink-2);padding:6px 0;border-bottom:1px dashed var(--rule);line-height:1.6}
+.cl-rec .r b{color:var(--ink);font-weight:600}
+.cl-rec .r .t{font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-right:6px}
+.cl-note{font-size:11.5px;color:var(--muted);line-height:1.8;margin-top:6px}
+.cl-empty{color:var(--muted);font-size:12.5px;padding:10px 0}
+body.screen .lnav{display:none}
+body.screen .panel{margin:0;width:100%}
+body.screen .body{padding:18px}
+body.screen .cl-hd .ops,body.screen .cl-side,body.screen .cl-res,body.screen .cl-stage .pg-foot .navs{display:none}
+body.screen .cl-grid{grid-template-columns:1fr}
+body.screen .cl-stage{min-height:62vh;padding:34px 46px}
+body.screen .cl-stage h3{font-size:34px}
+body.screen .cl-stage li{font-size:20px;line-height:2.4}
+body.screen .cl-sq{display:block}
+.cl-sq{display:none}
+body.screen .cl-sq{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:20px 26px;margin-top:14px}
+body.screen .cl-sq h2{font-size:16px;margin:0 0 10px}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="lnav" id="lnav"></aside>
+  <div class="panel"><div class="body" id="body"></div></div>
+</div>
+<script src="js/mock-data.js?v=4"></script>
+<script src="js/permission.js"></script>
+<script src="js/common.js?v=39"></script>
+<script src="js/message-hub.js?v=1"></script>
+<script src="js/assess-data.js"></script>
+<script src="js/teacher-kit.js?v=38"></script>
+<script src="js/classroom.js?v=2"></script>
+<script src="js/proto-notes.js?v=63"></script>
+<script>
+(function () {
+  'use strict';
+  var esc = TK.esc, $body = document.getElementById('body');
+  var q = new URLSearchParams(location.search);
+  var courseId = q.get('course') || '', screen = q.get('screen') === '1';
+  if (screen) document.body.className += ' screen';
+
+  function lessonOpts() {
+    var S = CL.readDemo(), out = [];
+    (S.courses || []).forEach(function (c) {
+      if (c.disabled || (c.resIds || []).length === 0) return;
+      var p = (S.plans || []).filter(function (x) { return x.id === c.planId; })[0] || {};
+      out.push({ id: c.id, label: (p.course || c.name) + ' · ' + c.name });
+    });
+    return out;
+  }
+  var S = CL.load();
+  if (courseId && (!S || S.courseId !== courseId)) S = CL.seed(courseId);
+  if (!S) { var o = lessonOpts(); if (o.length) S = CL.seed(o[0].id); }
+
+  function commit(fn) {
+    var s = CL.load() || S;
+    fn(s); CL.save(s); S = s; render();
+  }
+
+  function statChip() {
+    return '<span class="cl-live' + (S.live ? '' : ' off') + '"><i></i>' + (S.live ? '课堂进行中' : '课堂已结束') + '</span>';
+  }
+  function headHTML() {
+    var h = '<div class="cl-hd"><div class="tt"><h1>' + (screen ? '互动课堂 · 公共屏' : '互动课堂 · 控制台') + '</h1>' +
+      '<div class="meta">' + esc(S.courseName) + ' · ' + esc(S.lessonName) + '　|　' + esc(S.className || '本课班级') +
+      '　|　' + esc(S.start || '') + '　|　' + esc(S.teacher || '') + '</div></div><div class="ops">' + statChip();
+    if (!screen) {
+      h += '<select id="clLesson" style="font:inherit;font-size:12px;border:1px solid var(--rule);border-radius:7px;padding:5px 8px;background:var(--card)">' +
+        lessonOpts().map(function (o) { return '<option value="' + esc(o.id) + '"' + (o.id === S.courseId ? ' selected' : '') + '>' + esc(o.label) + '</option>'; }).join('') + '</select>';
+      h += '<button class="btn-s" data-cl="screen">公共屏展示</button>';
+      h += '<button class="btn-s" data-cl="' + (S.live ? 'end' : 'restart') + '">' + (S.live ? '结束课堂' : '重新开课') + '</button>';
+      h += '<button class="btn-s" data-cl="reset">重置演示</button>';
+    }
+    return h + '</div></div>';
+  }
+
+  function stageHTML() {
+    var p = CL.page(S), f = CL.file(S), n = CL.pageCount(S);
+    var h = '<div class="cl-stage"><span class="pg-tag">' + esc(p ? p.tag : '资源') + '</span>';
+    if (!p) h += '<h3>等待老师打开上课资源</h3><ul><li>从下方资源条选择课件或互动资源</li></ul>';
+    else {
+      h += '<h3>' + esc(p.t) + '</h3><ul>' + p.lines.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+    }
+    h += '<div class="pg-foot"><span>' + esc(f ? f.name : '未选择资源') + '</span><span class="sp"></span>';
+    if (!screen && f) h += '<span class="navs"><button class="btn-s" data-cl="prev">‹ 上一页</button> <button class="btn-s" data-cl="next">下一页 ›</button></span>';
+    h += '<span class="pg-num">' + (f ? Math.min(S.page || 1, n) + ' / ' + n : '0 / 0') + '</span></div></div>';
+    return h;
+  }
+  function resHTML() {
+    if (screen) return '';
+    return '<div class="cl-res">' + (S.resources || []).map(function (f) {
+      return '<button data-res="' + esc(f.fileId) + '" class="' + (f.fileId === S.fileId ? 'on' : '') + '">' + esc(f.type) + '<span class="ty">· ' + esc(f.name.replace(/^.*_/, '')) + '</span></button>';
+    }).join('') + '</div>';
+  }
+  function quizHTML() {
+    var z = S.quiz;
+    if (!z) return '<div class="cl-empty">还没有发起互动。选择「情景互动游戏」资源后可发起随堂题。</div>';
+    var ans = z.answers || {}, total = Object.keys(ans).length;
+    var counts = z.opts.map(function (_, i) { return Object.keys(ans).filter(function (k) { return ans[k] === i; }).length; });
+    var max = Math.max.apply(null, counts.concat([1]));
+    return '<div class="cl-q"><b>' + esc(z.q) + '</b></div>' +
+      z.opts.map(function (o, i) {
+        return '<div class="cl-opt"><span class="lb">' + String.fromCharCode(65 + i) + '. ' + esc(o) + '</span>' +
+          '<span class="bar" style="width:' + Math.round(counts[i] / max * 90) + 'px"></span><span class="n">' + counts[i] + ' 人</span></div>';
+      }).join('') +
+      '<div class="cl-note">已作答 ' + total + ' / ' + (S.students || []).length + ' 人　·　' + (z.on ? '进行中' : '已结束') + '</div>';
+  }
+  function sideHTML() {
+    var z = S.quiz, hands = CL.handList(S);
+    var interactive = (S.resources || []).filter(function (f) { return f.type === '情景互动游戏'; })[0];
+    var h = '<div class="cl-side"><div class="cl-card"><h2>课堂互动 <span class="sp"></span>' +
+      (!z || !z.on ? '<button class="btn-s" data-cl="quiz"' + (interactive ? '' : ' disabled') + '>发起互动</button>' : '<button class="btn-s" data-cl="quizstop">结束互动</button>') + '</h2>' + quizHTML() +
+      '<div class="cl-note">' + (interactive ? '互动题来自「' + esc(interactive.resName) + '」' : '本课次暂无情景互动游戏资源') + '</div></div>';
+    h += '<div class="cl-card"><h2>举手「没听懂」</h2>' + (hands.length ? '<div class="cl-hands">' + hands.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div>' : '<div class="cl-empty">暂无学生举手</div>') + '</div>';
+    h += '<div class="cl-card"><h2>课堂记录 <span class="sp"></span><span style="font-size:11px;color:var(--muted)">' + (S.records || []).length + ' 条</span></h2><div class="cl-rec">' +
+      ((S.records || []).length ? S.records.slice(0, 14).map(function (r) {
+        return '<div class="r"><span class="t">' + esc(r.at.slice(11)) + '</span><b>' + esc(r.type) + '</b>　' + esc(r.who) + '　' + esc(r.text) + '</div>';
+      }).join('') : '<div class="cl-empty">暂无记录</div>') + '</div></div>';
+    h += '<div class="cl-card"><h2>原型边界</h2><div class="cl-note">课堂互动结果只保存在本课堂会话里，不写入任务、提交、评价、成长与学习地图；课件与游戏为示意内容，不解析真实 PPT / 游戏文件；双端用同浏览器标签页模拟同步，真实实时通道不在本期。</div></div></div>';
+    return h;
+  }
+  function screenQuizHTML() {
+    var z = S.quiz;
+    if (!z || !z.on) return '';
+    var ans = z.answers || {}, counts = z.opts.map(function (_, i) { return Object.keys(ans).filter(function (k) { return ans[k] === i; }).length; });
+    var max = Math.max.apply(null, counts.concat([1]));
+    return '<div class="cl-sq"><h2>随堂互动 · ' + esc(z.q) + '</h2>' + z.opts.map(function (o, i) {
+      return '<div class="cl-opt"><span class="lb">' + String.fromCharCode(65 + i) + '. ' + esc(o) + '</span><span class="bar" style="width:' + Math.round(counts[i] / max * 160) + 'px"></span><span class="n">' + counts[i] + ' 人</span></div>';
+    }).join('') + '<div class="cl-note">已作答 ' + Object.keys(ans).length + ' / ' + (S.students || []).length + ' 人</div></div>';
+  }
+
+  function render() {
+    if (!S) { $body.innerHTML = '<div class="card"><div class="empty">没有可用的课次数据，请从「我的课程」的课次进入课堂。</div></div>'; return; }
+    $body.innerHTML = headHTML() + '<div class="cl-grid"><div>' + stageHTML() + resHTML() + '</div>' + sideHTML() + '</div>' + screenQuizHTML();
+  }
+
+  $body.addEventListener('click', function (e) {
+    if (screen) return;
+    var t = e.target.closest('[data-cl]'), r = e.target.closest('[data-res]');
+    if (r) {
+      commit(function (s) {
+        s.fileId = r.getAttribute('data-res'); s.page = 1;
+        var f = CL.file(s, s.fileId);
+        CL.record(s, '切换资源', s.teacher, '打开 ' + (f ? f.type + ' · ' + f.name : '资源'));
+      });
+      return;
+    }
+    if (!t) return;
+    var a = t.getAttribute('data-cl');
+    if (a === 'next' || a === 'prev') {
+      commit(function (s) {
+        var n = CL.pageCount(s); s.page = Math.max(1, Math.min(n, (s.page || 1) + (a === 'next' ? 1 : -1)));
+        CL.record(s, '翻页', s.teacher, '讲到第 ' + s.page + ' 页');
+      });
+    } else if (a === 'quiz') {
+      commit(function (s) {
+        var f = (s.resources || []).filter(function (x) { return x.type === '情景互动游戏'; })[0];
+        s.quiz = CL.quizFor(f, s);
+        CL.record(s, '发起互动', s.teacher, s.quiz.q);
+      });
+    } else if (a === 'quizstop') {
+      commit(function (s) { if (s.quiz) s.quiz.on = false; CL.record(s, '结束互动', s.teacher, '随堂题已结束'); });
+    } else if (a === 'end' || a === 'restart') {
+      commit(function (s) { s.live = a === 'restart'; CL.record(s, s.live ? '重新开课' : '结束课堂', s.teacher, s.live ? '课堂重新开始' : '本节课已结束'); });
+    } else if (a === 'screen') {
+      window.open(UI.link('teacher-classroom.html?course=' + encodeURIComponent(S.courseId) + '&screen=1'), '_blank');
+    } else if (a === 'reset') {
+      CL.clear(); S = CL.seed(S.courseId); render(); TK.toast('课堂演示已重置');
+    }
+  });
+  $body.addEventListener('change', function (e) {
+    if (e.target.id !== 'clLesson') return;
+    CL.clear(); S = CL.seed(e.target.value); render();
+    TK.toast('已切换到：' + S.lessonName);
+  });
+  CL.on(function (s) { if (s) { S = s; render(); } });
+  UI.boot({ portal: 'teacher', active: 'cr-courses' });
+  render();
+})();
+</script>
+</body>
+</html>

@@ -66,7 +66,7 @@
 </div>
 <script src="../js/mock-data.js?v=4"></script>
 <script src="../js/permission.js"></script>
-<script src="../js/common.js?v=35"></script>
+<script src="../js/common.js?v=38"></script>
 <script src="../js/message-hub.js?v=1"></script>
 <script src="../js/proto-notes.js?v=59"></script>
 <script src="../js/assess-data.js"></script>
@@ -225,7 +225,7 @@
     else if (e.target.closest('[data-badd]')) bannerEdit(null);
     else if ((t = e.target.closest('[data-bedit]'))) bannerEdit(V().teacher.banners.filter(function (b) { return b.id === t.dataset.bedit; })[0]);
     else if ((t = e.target.closest('[data-btog]'))) { V().teacher.banners.forEach(function (b) { if (b.id === t.dataset.btog) b.on = !b.on; }); mark(); render(); }
-    else if ((t = e.target.closest('[data-bdel]'))) { var id = t.dataset.bdel; TK.confirm('确定删除该 Banner 吗？', function () { V().teacher.banners = V().teacher.banners.filter(function (b) { return b.id !== id; }); mark(); render(); }); }
+    else if ((t = e.target.closest('[data-bdel]'))) { var id = t.dataset.bdel; TK.confirm('确定删除该 Banner 吗？删除后不可恢复。', function () { V().teacher.banners = V().teacher.banners.filter(function (b) { return b.id !== id; }); mark(); render(); }); }
     else if (e.target.closest('[data-cancel]')) { if (!dirty) return TK.toast('没有未保存的修改'); TK.confirm('放弃未保存的修改吗？', function () { W = JSON.parse(JSON.stringify(C)); dirty = false; render(); }); }
     else if (e.target.closest('[data-save]')) {
       var bad = []; W.versions.forEach(function (v, i) { ['login', 'teacher', 'student'].forEach(function (k) { if (!String(v[k].logoName || '').trim()) bad.push('版本' + (i + 1) + ' Logo 名称'); }); });

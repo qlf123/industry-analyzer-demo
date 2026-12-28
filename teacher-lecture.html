@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>互动课堂 · 讲台放映</title>
+<link rel="stylesheet" href="css/common.css">
+<link rel="stylesheet" href="css/teacher.css">
+<style>
+.lc-hd{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.lc-hd .tt{flex:1;min-width:260px}
+.lc-hd h1{font-size:19px;margin:0 0 6px}
+.lc-hd .meta{font-size:12.5px;color:var(--ink-2);line-height:1.8}
+.lc-hd .ops{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.lc-live{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--good);background:var(--card-2);border:1px solid var(--rule);border-radius:14px;padding:3px 10px}
+.lc-live i{width:7px;height:7px;border-radius:50%;background:var(--good);display:inline-block}
+.lc-live.off{color:var(--muted)}.lc-live.off i{background:var(--muted)}
+.lc-grid{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:14px;align-items:start}
+@media(max-width:1100px){.lc-grid{grid-template-columns:1fr}}
+.lc-card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:16px;margin-bottom:14px}
+.lc-card h2{font-size:14px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.lc-card h2 .sp{flex:1}
+.lc-stage{background:var(--card);border:1px solid var(--rule);border-radius:12px;display:flex;flex-direction:column;min-height:470px;overflow:hidden}
+.lc-slide{padding:30px 36px;display:flex;flex-direction:column;min-height:410px;flex:1}
+.lc-slide .pg-tag{font-size:11px;color:var(--brand-ink);background:var(--brand-soft);border-radius:5px;padding:2px 9px;align-self:flex-start}
+.lc-slide h3{font-size:27px;margin:20px 0 24px;font-weight:600;line-height:1.4}
+.lc-slide ul{margin:0;padding:0;list-style:none;flex:1}
+.lc-slide li{font-size:16px;line-height:2.2;color:var(--ink-2);padding-left:20px;position:relative}
+.lc-slide li:before{content:'';position:absolute;left:2px;top:14px;width:7px;height:7px;border-radius:50%;background:var(--brand)}
+.lc-foot{display:flex;align-items:center;gap:10px;border-top:1px solid var(--rule);padding:12px 18px;font-size:12px;color:var(--muted)}
+.lc-foot .sp{flex:1}
+.lc-num{font-family:var(--mono);font-size:13px;color:var(--ink)}
+.lc-res{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.lc-res button{font:inherit;font-size:12px;border:1px solid var(--rule);background:var(--card);border-radius:18px;padding:5px 12px;cursor:pointer;color:var(--ink-2)}
+.lc-res button.on{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-ink)}
+.lc-res button:hover{border-color:var(--brand)}
+.lc-res .ty{font-size:10px;color:var(--muted);margin-left:5px}
+.lc-res button.html{border-style:dashed;border-color:var(--brand);color:var(--brand-ink)}
+.lc-rec{max-height:250px;overflow:auto}
+.lc-rec .r{font-size:11.5px;color:var(--ink-2);padding:6px 0;border-bottom:1px dashed var(--rule);line-height:1.6}
+.lc-rec .r b{color:var(--ink);font-weight:600}
+.lc-rec .r .t{font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-right:6px}
+.lc-note{font-size:11.5px;color:var(--muted);line-height:1.8;margin-top:6px}
+.lc-empty{color:var(--muted);font-size:12.5px;padding:10px 0}
+.lc-kv{font-size:12.5px;color:var(--ink-2);line-height:2}
+.lc-kv b{color:var(--ink)}
+body.screen .lnav{display:none}
+body.screen .panel{margin:0;width:100%}
+body.screen .body{padding:16px}
+body.screen .lc-hd .ops,body.screen .lc-side,body.screen .lc-res,body.screen .lc-foot .navs,body.screen .lc-foot .goops{display:none}
+body.screen .lc-grid{grid-template-columns:1fr}
+body.screen .lc-stage{min-height:78vh}
+body.screen .lc-slide{min-height:70vh;padding:44px 60px}
+body.screen .lc-slide h3{font-size:38px}
+body.screen .lc-slide li{font-size:22px;line-height:2.5}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="lnav" id="lnav"></aside>
+  <div class="panel"><div class="body" id="body"></div></div>
+</div>
+<script src="js/mock-data.js?v=4"></script>
+<script src="js/permission.js"></script>
+<script src="js/common.js?v=39"></script>
+<script src="js/message-hub.js?v=1"></script>
+<script src="js/assess-data.js"></script>
+<script src="js/teacher-kit.js?v=38"></script>
+<script src="js/classroom.js?v=2"></script>
+<script src="js/lecture.js?v=4"></script>
+<script src="js/proto-notes.js?v=63"></script>
+<script>
+(function () {
+  'use strict';
+  var esc = TK.esc, $body = document.getElementById('body');
+  var q = new URLSearchParams(location.search);
+  var courseId = q.get('course') || '', screen = q.get('screen') === '1';
+  if (screen) document.body.className += ' screen';
+
+  var S = LEC.load();
+  if (courseId && (!S || S.courseId !== courseId)) S = LEC.seed(courseId);
+  if (!S) { var o = LEC.lessonOpts(); if (o.length) S = LEC.seed(o[0].id); }
+
+  function commit(fn) { S = LEC.commit(fn) || S; render(); }
+  function statChip() {
+    return '<span class="lc-live' + (S.live ? '' : ' off') + '"><i></i>' + (S.live ? '课堂进行中' : '课堂已结束') + '</span>';
+  }
+  function headHTML() {
+    var h = '<div class="lc-hd"><div class="tt"><h1>' + (screen ? '互动课堂 · 公共屏' : '互动课堂 · 讲台放映') + '</h1>' +
+      '<div class="meta">' + esc(S.courseName) + ' · ' + esc(S.lessonName) + '　|　' + esc(S.className || '本课班级') +
+      '　|　' + esc(S.start || '') + '　|　' + esc(S.teacher || '') + '</div></div><div class="ops">' + statChip();
+    if (!screen) {
+      h += '<select id="lcLesson" style="font:inherit;font-size:12px;border:1px solid var(--rule);border-radius:7px;padding:5px 8px;background:var(--card)">' +
+        LEC.lessonOpts().map(function (o) { return '<option value="' + esc(o.id) + '"' + (o.id === S.courseId ? ' selected' : '') + '>' + esc(o.label) + '</option>'; }).join('') + '</select>';
+      h += '<button class="btn-s" data-lc="screen">公共屏展示</button>';
+      h += '<button class="btn-pp" data-lc="open">打开 Gen Office Web ↗</button>';
+      h += '<button class="btn-s" data-lc="reset">重置演示</button>';
+    }
+    return h + '</div></div>';
+  }
+  function stageHTML() {
+    if (S.mode === 'gen') {
+      var t = LEC.topic(S);
+      return '<div class="lc-stage"><div class="lc-slide"><span class="pg-tag">Gen Office Web</span>' +
+        '<h3>课件与互动展示</h3><ul>' +
+        '<li>本次课：' + esc(t.title) + '</li>' +
+        '<li>展示已在新的标签页打开</li>' +
+        '</ul></div><div class="lc-foot"><span>Gen Office Web · 新标签页</span><span class="sp"></span>' +
+        '<span class="goops"><button class="btn-s" data-lc="go">在新标签页打开 ↗</button></span>' +
+        '<span class="lc-num">外部展示</span></div></div>';
+    }
+    var p = CL.page(S), f = CL.file(S), n = CL.pageCount(S);
+    var h = '<div class="lc-stage"><div class="lc-slide"><span class="pg-tag">' + esc(p ? p.tag : '资源') + '</span>';
+    if (!p) h += '<h3>等待老师打开上课资源</h3><ul><li>从下方资源条选择课件，或点击「Gen Office Web」入口在新标签页打开</li></ul>';
+    else h += '<h3>' + esc(p.t) + '</h3><ul>' + p.lines.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+    h += '</div><div class="lc-foot"><span>' + esc(f ? f.name : '未选择资源') + '</span><span class="sp"></span>';
+    if (!screen && f) h += '<span class="navs"><button class="btn-s" data-lc="prev">‹ 上一页</button> <button class="btn-s" data-lc="next">下一页 ›</button></span>';
+    h += '<span class="lc-num">' + (f ? Math.min(S.page || 1, n) + ' / ' + n : '0 / 0') + '</span></div></div>';
+    return h;
+  }
+  function resHTML() {
+    if (screen) return '';
+    var h = '<div class="lc-res">' + (S.resources || []).map(function (f) {
+      return '<button data-res="' + esc(f.fileId) + '" class="' + (S.mode !== 'gen' && f.fileId === S.fileId ? 'on' : '') + '">' +
+        esc(f.type) + '<span class="ty">· ' + esc(f.name.replace(/^.*_/, '')) + '</span></button>';
+    }).join('');
+    h += '<button data-lc="gen" class="html' + (S.mode === 'gen' ? ' on' : '') + '">Gen Office Web ↗<span class="ty">· ' + esc(LEC.topic(S).title.split(' · ')[0]) + '</span></button></div>';
+    return h;
+  }
+  function sideHTML() {
+    var t = LEC.topic(S), f = CL.file(S);
+    var h = '<div class="lc-side"><div class="lc-card"><h2>当前展示</h2><div class="lc-kv">' +
+      '<div><b>' + (S.mode === 'gen' ? 'Gen Office Web · 新标签页' : (f ? f.type + ' · ' + f.name : '未选择资源')) + '</b></div>' +
+      '<div>本课主题：' + esc(t.title) + '</div>' +
+      '</div></div>';
+    h += '<div class="lc-card"><h2>课堂记录 <span class="sp"></span><span style="font-size:11px;color:var(--muted)">' + (S.records || []).length + ' 条</span></h2><div class="lc-rec">' +
+      ((S.records || []).length ? S.records.slice(0, 14).map(function (r) {
+        return '<div class="r"><span class="t">' + esc(r.at.slice(11)) + '</span><b>' + esc(r.type) + '</b>　' + esc(r.who) + '　' + esc(r.text) + '</div>';
+      }).join('') : '<div class="lc-empty">暂无记录</div>') + '</div></div>';
+    return h + '</div>';
+  }
+  function render() {
+    if (!S) { $body.innerHTML = '<div class="card"><div class="empty">没有可用的课次数据，请从「我的课程」的课次进入课堂。</div></div>'; return; }
+    $body.innerHTML = headHTML() + '<div class="lc-grid"><div>' + stageHTML() + resHTML() + '</div>' + sideHTML() + '</div>';
+  }
+  function openGen() {
+    commit(function (s) {
+      s.mode = 'gen'; s.genOpenedAt = LEC.now();
+      LEC.record(s, '打开 Gen Office Web', s.teacher, '课件与互动展示 · ' + LEC.topic(s).title);
+    });
+    window.open(LEC.genUrl(S), '_blank');
+  }
+
+  $body.addEventListener('click', function (e) {
+    if (screen) return;
+    var t = e.target.closest('[data-lc]'), r = e.target.closest('[data-res]');
+    if (r) {
+      commit(function (s) {
+        s.mode = 'slides'; s.fileId = r.getAttribute('data-res'); s.page = 1;
+        var f = CL.file(s, s.fileId);
+        LEC.record(s, '打开课件', s.teacher, '放映 ' + (f ? f.type + ' · ' + f.name : '资源'));
+      });
+      return;
+    }
+    if (!t) return;
+    var a = t.getAttribute('data-lc');
+    if (a === 'next' || a === 'prev') {
+      commit(function (s) {
+        var n = CL.pageCount(s); s.page = Math.max(1, Math.min(n, (s.page || 1) + (a === 'next' ? 1 : -1)));
+        LEC.record(s, '翻页', s.teacher, '讲到第 ' + s.page + ' 页');
+      });
+    } else if (a === 'gen' || a === 'open' || a === 'go') {
+      openGen();
+    } else if (a === 'screen') {
+      window.open(UI.link('teacher-lecture.html?course=' + encodeURIComponent(S.courseId) + '&screen=1'), '_blank');
+    } else if (a === 'reset') {
+      LEC.clear(); S = LEC.seed(S.courseId); render(); TK.toast('讲台放映已重置');
+    }
+  });
+  $body.addEventListener('change', function (e) {
+    if (e.target.id !== 'lcLesson') return;
+    LEC.clear(); S = LEC.seed(e.target.value); render();
+    TK.toast('已切换到：' + S.lessonName);
+  });
+  LEC.on(function (s) {
+    if (!s) return;
+    // 结构性变化整页 render，其余（如记录更新）只刷新右侧信息
+    var structural = s.courseId !== S.courseId || s.mode !== S.mode ||
+      (s.mode === 'slides' && (s.fileId !== S.fileId || s.page !== S.page));
+    S = s;
+    if (structural) { render(); return; }
+    var side = document.querySelector('.lc-side');
+    if (side) side.outerHTML = sideHTML();
+  });
+  UI.boot({ portal: 'teacher', active: 'cr-courses' });
+  render();
+})();
+</script>
+</body>
+</html>

@@ -566,7 +566,92 @@
     }
     return ch;
   }
-  var DATA_V = 29;   // 当前演示数据版本（load 迁移链的终点）
+  /* 演示数据（2026-12-24）：CP3「旅行策划 · 导游 2024级 2班」全部课次排到未来、恢复默认课次名称。
+     所有排课与课次（含已发布、待审核）按 +14 天整体平移，保留节次、周内分布与课次审核的冲突演示关系；
+     课次名统一「旅行策划 · 第 N 次课」，按上课时间顺序重新编号 1..N，并同步审核单文案。幂等：标记 demoCp3Future */
+  function seedCp3Future(st) {
+    if (st.demoCp3Future) return false;
+    var p = (st.plans || []).filter(function (x) { return x.id === 'CP3' && x.course === '旅行策划'; })[0];
+    if (!p) return false;
+    var SHIFT = 14;
+    var shift = function (s) {
+      if (!s) return s;
+      var d = new Date(String(s).replace(' ', 'T'));
+      d.setDate(d.getDate() + SHIFT);
+      return fmt(d);
+    };
+    (p.slots || []).forEach(function (sl) {
+      if (sl.disabled) return;
+      sl.start = shift(sl.start);
+      sl.end = shift(sl.end);
+      delete sl.name;
+    });
+    var mine = (st.courses || []).filter(function (c) { return c.planId === 'CP3' && !c.disabled; });
+    mine.forEach(function (c) { c.start = shift(c.start); c.end = shift(c.end); });
+    // 按时间顺序编号 1..N；同一时间的审核冲突对，教务排课在前、老师自建在后
+    var items = (p.slots || []).filter(function (sl) { return !sl.disabled; }).map(function (sl) { return { kind: 'slot', ref: sl, start: sl.start }; })
+      .concat(mine.filter(function (c) { return !c.slotId; }).map(function (c) { return { kind: 'course', ref: c, start: c.start }; }));
+    items.sort(function (a, b) { return a.start < b.start ? -1 : a.start > b.start ? 1 : (a.kind === 'slot' ? -1 : 1); });
+    var slotName = {}, courseName = {};
+    items.forEach(function (it, i) {
+      var nm = p.course + ' · 第 ' + (i + 1) + ' 次课';
+      if (it.kind === 'slot') { it.ref.no = i + 1; slotName[it.ref.id] = nm; }
+      else courseName[it.ref.id] = nm;
+    });
+    mine.forEach(function (c) {
+      c.name = slotName[c.slotId] || courseName[c.id] || c.name;
+      c.autoName = true;
+    });
+    (st.lessonReqs || []).filter(function (q) { return q.planId === 'CP3'; }).forEach(function (q) {
+      var c = mine.filter(function (x) { return x.id === q.courseId; })[0];
+      if (c) q.course = c.name;
+      var tt = String(q.time || '').split('–');
+      if (tt[0]) q.time = shift(tt[0]) + (tt[1] ? '–' + tt[1] : '');
+      if (q.conflictId) {
+        var oc = mine.filter(function (x) { return x.id === q.conflictId; })[0];
+        if (oc) q.conflict = planClsTxt(st, p) + ' 这时有《' + p.course + '》（' + oc.start.slice(5, 16) + '–' + oc.end.slice(11) + '）';
+      }
+    });
+    st.demoCp3Future = true;
+    return true;
+  }
+  /* 演示数据（2026-12-24）：CP3「旅行策划 · 导游 2024级 2班」回到「教务刚排完课」的干净状态。
+     只保留教务排课生成的课次：清除老师自建课次（含已发布、待审核）及其课次审核单、由这些课次产生的学生成长记录；
+     剩余排课课次全部未发布、时间在未来、名称「旅行策划 · 第 N 次课」按时间顺序重编号 1..N，
+     且不关联任何备课资源 / 知识体系任务 / 技能 / 发布内容 / 提交 / 反馈 / 学习记录。幂等：标记 demoCp3Fresh */
+  function seedCp3FreshScheduled(st) {
+    if (st.demoCp3Fresh) return false;
+    var p = (st.plans || []).filter(function (x) { return x.id === 'CP3' && x.course === '旅行策划'; })[0];
+    if (!p) return false;
+    var dead = {};
+    st.courses = (st.courses || []).filter(function (c) {
+      if (c.planId !== 'CP3') return true;
+      if (c.source === '排课' && c.slotId) return true;
+      dead[c.id] = 1;
+      return false;
+    });
+    st.lessonReqs = (st.lessonReqs || []).filter(function (q) {
+      return q.planId !== 'CP3' && !dead[q.courseId] && !dead[q.conflictId];
+    });
+    Object.keys(st.stuGrowth || {}).forEach(function (who) {
+      st.stuGrowth[who] = (st.stuGrowth[who] || []).filter(function (g) { return !dead[g.tid]; });
+    });
+    var slots = (p.slots || []).slice().sort(function (a, b) { return a.start < b.start ? -1 : 1; });
+    slots.forEach(function (sl, i) {
+      var no = i + 1;
+      sl.no = no; delete sl.name; delete sl.disabled; delete sl.demoConflict;
+      var c = (st.courses || []).filter(function (x) { return x.planId === 'CP3' && x.slotId === sl.id; })[0];
+      if (!c) return;   // 课次缺失时 syncSessions 会按排课自动补一个未发布空壳
+      c.name = p.course + ' · 第 ' + no + ' 次课'; c.autoName = true; c.status = '未发布';
+      c.start = sl.start; c.end = sl.end;
+      delete c.disabled; delete c.demoConflict; delete c.swappedIn; delete c.remedy;
+      c.resIds = []; c.ktask = ''; c.ktasks = []; c.skillIds = []; c.skillsFrom = '';
+      c.publish = null; c.publishes = []; c.submissions = []; c.feedbacks = []; c.learn = {};
+    });
+    st.demoCp3Fresh = true;
+    return true;
+  }
+  var DATA_V = 31;   // 当前演示数据版本（load 迁移链的终点）
   function load() {
     // 演示数据去重：清掉 seed 误生成的「同老师/同班同时间」排课空壳（含其 slot），保证课表不再出现冲突课次；幂等
     // 技能级评价归一为两档（合格=达成/需改进=未达成）：存量 items/evidence 里的「优秀」改「合格」，任务整体 grade 三档不动；幂等
@@ -581,9 +666,9 @@
     }
     function finish(s) {
       registerCustomNodes(s);
-      var c = seedDisabledConflict(s), a = seedAuditReqs(s), d = dedupeLessonConflicts(s), n = normSkillGrades(s), p = seedSecondPub(s), sa = seedAssessAlign(s), eg = seedExtGainDemo(s), pg = seedPosgapDemo(s);
+      var c = seedDisabledConflict(s), a = seedAuditReqs(s), d = dedupeLessonConflicts(s), n = normSkillGrades(s), p = seedSecondPub(s), sa = seedAssessAlign(s), eg = seedExtGainDemo(s), pg = seedPosgapDemo(s), cf = seedCp3Future(s), fs = seedCp3FreshScheduled(s);
       var bump = (s.v || 0) < DATA_V; if (bump) s.v = DATA_V;
-      if (c || a || d || n || p || sa || eg || pg || bump) save(s);
+      if (c || a || d || n || p || sa || eg || pg || cf || fs || bump) save(s);
       return s;
     }
     try {
@@ -594,7 +679,9 @@
         migratePubs(st); seedKpSnap(st); seedKpMarks(st); seedExtEvals(st); seedExtSkills(st); seedFbDemo(st); fillResKpIds(st);
         st.v = 23; save(st); return finish(st);
       };
-      if (s && s.v === 29) { Object.keys(s.gks || {}).forEach(function (k) { registerGks(s.gks[k]); }); return finish(s); }   // 已是最新版：直接用，切勿走到下面重置演示数据
+      if (s && s.v === 31) { Object.keys(s.gks || {}).forEach(function (k) { registerGks(s.gks[k]); }); return finish(s); }   // 已是最新版：直接用，切勿走到下面重置演示数据
+      if (s && s.v === 30) { Object.keys(s.gks || {}).forEach(function (k) { registerGks(s.gks[k]); }); seedCp3FreshScheduled(s); s.v = 31; save(s); return finish(s); }   // v31：CP3 回到教务刚排完课的干净状态
+      if (s && s.v === 29) { Object.keys(s.gks || {}).forEach(function (k) { registerGks(s.gks[k]); }); seedCp3Future(s); s.v = 30; save(s); return finish(s); }   // v30：CP3 课次全部排到未来 + 默认课次名
       if (s && s.v === 28) { Object.keys(s.gks || {}).forEach(function (k) { registerGks(s.gks[k]); }); s.v = 29; save(s); return finish(s); }   // v29：拓展收获演示数据
       if (s && s.v === 27) { Object.keys(s.gks || {}).forEach(function (k) { registerGks(s.gks[k]); }); s.v = 28; save(s); return finish(s); }   // v28：能力-技能评价数据对齐
       if (s && s.v === 26) { Object.keys(s.gks || {}).forEach(function (k) { registerGks(s.gks[k]); }); seedSecondPub(s); s.v = 27; save(s); return finish(s); }   // v27：演示一课次多次发布
@@ -1068,13 +1155,13 @@
       slots.forEach(function (sl, i) {
         // 已停用的排课：时间已释放，不生成 / 不同步 / 不认领课次（2026-11-19 课次停用/启用）
         if (sl.disabled) return;
-        var name = p.course + ' · 第 ' + sl.no + ' 次课';
+        var name = sl.name || (p.course + ' · 第 ' + sl.no + ' 次课');
         var c = st.courses.filter(function (x) { return x.planId === p.id && x.slotId === sl.id; })[0];
         // 旧数据：老师按已排时间建的课次，按开始时间认领；待教务审核的冲突课次不算（时间重叠 ≠ 同一次课）；
         // 自建课次、停用课次、审核替换顶替进来的课次（swappedIn）不被认领——它们不是这次排课
         if (!c) { c = st.courses.filter(function (x) { return x.planId === p.id && !x.slotId && x.source !== '补训课次' && x.source !== '自建课次' && !x.disabled && !x.swappedIn && x.status !== '待审核' && x.start === sl.start; })[0]; if (c) { c.slotId = sl.id; c.source = '排课'; changed = true; } }
         if (!c) {
-          st.courses.push({ id: uid('CRS'), planId: p.id, slotId: sl.id, source: '排课', autoName: true, name: name, ktask: '', skillIds: [], classIds: planClassIds(st, p), major: cl.major || '', term: p.term, place: sl.place || '',
+          st.courses.push({ id: uid('CRS'), planId: p.id, slotId: sl.id, source: '排课', autoName: !sl.name, name: name, ktask: '', skillIds: [], classIds: planClassIds(st, p), major: cl.major || '', term: p.term, place: sl.place || '',
             start: sl.start, end: sl.end, status: '未发布', resIds: [], createdAt: fmt(new Date()), publish: null, publishes: [], submissions: [], feedbacks: [], learn: {} });
           changed = true; return;
         }

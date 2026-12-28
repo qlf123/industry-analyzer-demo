@@ -46,7 +46,7 @@
 </div>
 <script src="../js/mock-data.js?v=4"></script>
 <script src="../js/permission.js"></script>
-<script src="../js/common.js?v=35"></script>
+<script src="../js/common.js?v=38"></script>
 <script src="../js/message-hub.js?v=1"></script>
 <script src="../js/proto-notes.js?v=59"></script>
 <script src="../js/assess-data.js"></script>
@@ -172,9 +172,9 @@
       k = t.dataset.toggle; var x = findItem(k).it;
       if (F.p === 'admin' && k === 'menu' && !x.hidden) return TK.toast('菜单管理本身不能禁用');
       var go2 = function () { c = conf(); if (x.builtin) { var o = c[F.p].items[k] || {}; o.hidden = !x.hidden; c[F.p].items[k] = o; } else c[F.p].added.forEach(function (a) { if (a.key === k) a.hidden = !x.hidden; }); UI.saveMenuConf(c); refresh(); };
-      if (!x.hidden) TK.confirm('禁用后「' + x.label + '」在' + PORTAL[F.p] + '侧栏中隐藏，所有角色都看不到，确定禁用吗？', go2); else go2(); return;
+      var wasHidden = x.hidden; go2(); TK.toast(wasHidden ? '已启用「' + x.label + '」' : '已禁用「' + x.label + '」，在' + PORTAL[F.p] + '侧栏中隐藏'); return;
     }
-    if ((t = e.target.closest('[data-del]'))) { k = t.dataset.del; TK.confirm('确定删除该菜单吗？', function () { c = conf(); c[F.p].added = c[F.p].added.filter(function (a) { return a.key !== k; }); UI.saveMenuConf(c); refresh(); }); }
+    if ((t = e.target.closest('[data-del]'))) { k = t.dataset.del; TK.confirm('确定删除该菜单吗？删除后不可恢复。', function () { c = conf(); c[F.p].added = c[F.p].added.filter(function (a) { return a.key !== k; }); UI.saveMenuConf(c); refresh(); }); }
   });
   render();
 })();

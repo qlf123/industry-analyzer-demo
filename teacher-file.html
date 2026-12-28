@@ -56,9 +56,9 @@
 </div>
 <script src="js/mock-data.js?v=4"></script>
 <script src="js/permission.js"></script>
-<script src="js/common.js?v=35"></script>
+<script src="js/common.js?v=39"></script>
 <script src="js/message-hub.js?v=1"></script>
-<script src="js/proto-notes.js?v=59"></script>
+<script src="js/proto-notes.js?v=63"></script>
 <script src="js/assess-data.js"></script>
 <script src="js/teacher-kit.js"></script>
 <script>
@@ -368,7 +368,7 @@
     if ((t = e.target.closest('[data-view]'))) { p = curPair(); viewDrawer(p.sub, list(p.sec.k, p.sub.k).find(function (r) { return r.id === t.getAttribute('data-view'); })); return; }
     if ((t = e.target.closest('[data-del]'))) {
       p = curPair(); var rows = list(p.sec.k, p.sub.k), x = rows.find(function (r) { return r.id === t.getAttribute('data-del'); });
-      TK.confirm('确定删除「' + (x.name || x.unit || x.school || '') + '」吗？', function () { rows.splice(rows.indexOf(x), 1); save(); render(); TK.toast('已删除'); });
+      TK.confirm('确定删除「' + (x.name || x.unit || x.school || '') + '」吗？删除后不可恢复。', function () { rows.splice(rows.indexOf(x), 1); save(); render(); TK.toast('已删除'); });
     }
   });
   body.addEventListener('input', function (e) { var k = e.target.getAttribute('data-q'); if (!k) return; Q[k] = e.target.value.trim(); clearTimeout(body._t); body._t = setTimeout(function () { render(); var s = body.querySelector('.search'); if (s) { s.focus(); s.setSelectionRange(s.value.length, s.value.length); } }, 250); });

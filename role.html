@@ -63,9 +63,9 @@
 </div>
 <script src="js/mock-data.js?v=4"></script>
 <script src="js/permission.js"></script>
-<script src="js/common.js?v=35"></script>
+<script src="js/common.js?v=39"></script>
 <script src="js/message-hub.js?v=1"></script>
-<script src="js/proto-notes.js?v=59"></script>
+<script src="js/proto-notes.js?v=63"></script>
 <script src="js/assess-data.js"></script>
 <script src="js/teacher-kit.js"></script>
 <script>
@@ -75,7 +75,9 @@
   var esc = TK.esc, ctx = DEMO.getState(), identity = UI.currentIdentity(ctx);
   var F = { q: '', sel: null, tab: 'basic' };
   var PORTAL = { admin: '管理后台', teacher: '教师端', student: '学生端' };
-  function role(id) { return ctx.roles.filter(function (r) { return r.id === id; })[0]; }
+  // 院校管理端只能看到本院三端（管理后台 / 教师端 / 学生端）的角色；平台端（platform）角色由平台侧维护，院校管理员不可见
+  function visibleRoles() { return ctx.roles.filter(function (r) { return r.portal !== 'platform'; }); }
+  function role(id) { return visibleRoles().filter(function (r) { return r.id === id; })[0]; }
   function save(action, obj, before, after) { DEMO.addAudit(ctx, identity.account.id, action, obj, before, after, '成功'); DEMO.saveState(ctx); }
   function sys(r) { return r.type === '内置'; }
   function permName(code) { var p = ctx.permissions.filter(function (x) { return x.code === code; })[0]; return p ? p.name : code; }
@@ -109,8 +111,8 @@
 
   function render() {
     if (!UI.hasPerm(ctx, identity, 'org:role:define')) { document.getElementById('body').innerHTML = '<div class="card"><div class="empty3">当前身份没有「角色定义」权限</div></div>'; return; }
-    var list = ctx.roles.filter(function (r) { return !F.q || r.name.indexOf(F.q) >= 0; });
-    if (!F.sel || !role(F.sel)) F.sel = (list[0] || ctx.roles[0] || {}).id;
+    var list = visibleRoles().filter(function (r) { return !F.q || r.name.indexOf(F.q) >= 0; });
+    if (!F.sel || !list.some(function (r) { return r.id === F.sel; })) F.sel = (list[0] || visibleRoles()[0] || {}).id;
     var r = role(F.sel);
     var h = '<div class="rl"><section class="rl-list"><div class="rl-tb"><input class="inp" data-q placeholder="搜索角色" value="' + esc(F.q) + '"><button class="btn" style="height:32px" data-add>+ 新增</button></div><div class="rl-items">' +
       (list.map(function (x) {
@@ -118,11 +120,11 @@
       }).join('') || '<div class="empty3">没有匹配的角色</div>') + '</div></section><section class="rd">';
     if (r) {
       var lock = sys(r);
-      h += '<div class="rd-top"><b>' + esc(r.name) + '</b><span class="badge">' + PORTAL[r.portal] + '</span><span class="sp"></span>' +
+      h += '<div class="rd-top"><b>' + esc(r.name) + '</b><span class="badge">' + (PORTAL[r.portal] || '—') + '</span><span class="sp"></span>' +
         '<button class="btn-s" data-edit' + (lock ? ' disabled title="内置角色不能修改"' : '') + '>编辑</button><button class="btn-s" data-cfg' + (lock ? ' disabled title="内置角色拥有全部权限"' : '') + '>配置角色菜单</button><button class="btn-s" data-del style="color:var(--crit)"' + (lock ? ' disabled title="内置角色不能删除"' : '') + '>删除</button></div>' +
         '<div class="rtabs"><button data-tab="basic" class="' + (F.tab === 'basic' ? 'on' : '') + '">基础信息</button><button data-tab="perm" class="' + (F.tab === 'perm' ? 'on' : '') + '">菜单权限</button></div><div class="rpane">';
       if (F.tab === 'basic') h += '<div class="fg2"><label>角色名称<div class="ro">' + esc(r.name) + '</div></label><label>角色编码<div class="ro" style="font-family:var(--mono)">' + esc(r.code || r.id) + '</div></label>' +
-        '<label>所属端<div class="ro">' + PORTAL[r.portal] + '</div></label><label>状态<span style="display:flex;align-items:center;gap:8px;min-height:36px"><button type="button" class="sw" data-sw aria-pressed="' + (r.status === '启用') + '"' + (lock ? ' disabled' : '') + '></button><span style="font-size:12.5px;color:var(--ink-2)">' + (r.status === '启用' ? '开启' : '关闭') + '</span></span></label>' +
+        '<label>所属端<div class="ro">' + (PORTAL[r.portal] || '—') + '</div></label><label>状态<span style="display:flex;align-items:center;gap:8px;min-height:36px"><button type="button" class="sw" data-sw aria-pressed="' + (r.status === '启用') + '"' + (lock ? ' disabled' : '') + '></button><span style="font-size:12.5px;color:var(--ink-2)">' + (r.status === '启用' ? '开启' : '关闭') + '</span></span></label>' +
         '<label class="full">角色说明<div class="ro">' + esc(r.description || '—') + '</div></label>' +
         '<label>角色类型<div class="ro">' + esc(r.type) + '</div></label><label>已分配账号<div class="ro">' + userCount(r) + ' 个</div></label></div>';
       else h += '<div class="sec-t" style="margin-top:0">可见菜单</div>' + menuTree(r) + '<div class="sec-t">操作权限</div>' + opTree(r);
@@ -201,9 +203,8 @@
     if (e.target.closest('[data-edit]')) form(r);
     else if (e.target.closest('[data-cfg]')) config(r);
     else if (e.target.closest('[data-sw]')) {
-      var n = userCount(r);
-      var go = function () { var b = r.status; r.status = r.status === '启用' ? '停用' : '启用'; save(r.status === '启用' ? '启用角色' : '停用角色', r.name, { status: b }, { status: r.status }); render(); };
-      if (r.status === '启用' && n) TK.confirm('该角色已分配给 ' + n + ' 个账号，停用后这些账号失去该角色的菜单和权限，确定停用吗？', go); else go();
+      var b = r.status; r.status = r.status === '启用' ? '停用' : '启用'; save(r.status === '启用' ? '启用角色' : '停用角色', r.name, { status: b }, { status: r.status }); render();
+      TK.toast(r.status === '停用' ? '已停用，新增账号时无法再指定该角色' : '已启用');
     }
     else if (e.target.closest('[data-del]')) {
       var n2 = userCount(r);

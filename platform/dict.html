@@ -49,7 +49,7 @@
 </div>
 <script src="../js/mock-data.js?v=4"></script>
 <script src="../js/permission.js"></script>
-<script src="../js/common.js?v=35"></script>
+<script src="../js/common.js?v=38"></script>
 <script src="../js/message-hub.js?v=1"></script>
 <script src="../js/proto-notes.js?v=59"></script>
 <script src="../js/assess-data.js"></script>
@@ -278,10 +278,10 @@
     else if ((t = e.target.closest('[data-open]'))) { F.cat = t.dataset.open; F.q = F.st = F.ef = F.a = F.b = ''; render(); }
     else if (e.target.closest('[data-back]')) { F.cat = null; F.q = F.st = F.ef = F.a = F.b = ''; render(); }
     else if ((t = e.target.closest('[data-togcat]'))) {
-      var x = catById(t.dataset.togcat), go = function () { x.status = x.status === '启用' ? '停用' : '启用'; persist(); render(); };
-      if (x.status === '启用') TK.confirm('停用后「' + x.name + '」的字典项不再出现在各页面的选项中，确定停用吗？', go); else go();
+      var x = catById(t.dataset.togcat); x.status = x.status === '启用' ? '停用' : '启用'; persist(); render();
+      TK.toast(x.status === '停用' ? '已停用「' + x.name + '」，该分类下的字典项不再出现在选项中' : '已启用「' + x.name + '」');
     }
-    else if ((t = e.target.closest('[data-delcat]'))) { var y = catById(t.dataset.delcat); TK.confirm('确定删除字典分类「' + y.name + '」吗？', function () { D.cats = D.cats.filter(function (z) { return z !== y; }); persist(); render(); }); }
+    else if ((t = e.target.closest('[data-delcat]'))) { var y = catById(t.dataset.delcat); TK.confirm('确定删除字典分类「' + y.name + '」吗？删除后不可恢复。', function () { D.cats = D.cats.filter(function (z) { return z !== y; }); persist(); render(); }); }
     else if (e.target.closest('[data-import]')) importer();
     else if (e.target.closest('[data-export]')) exportAll();
     else if (e.target.closest('[data-additem]')) itemForm(null, '');
@@ -290,10 +290,14 @@
     else if ((t = e.target.closest('[data-fold]'))) { F.fold[t.dataset.fold] = !F.fold[t.dataset.fold]; render(); }
     else if ((t = e.target.closest('[data-togitem]'))) {
       var a = it(t.dataset.togitem);
-      if (a.status === '启用') { var ids = subIds(c, a.id), n = ids.length - 1; TK.confirm('停用「' + a.name + '」' + (n ? '及其 ' + n + ' 个下级字典项' : '') + '后不再出现在选项中，确定停用吗？', function () { c.items.forEach(function (z) { if (ids.indexOf(z.id) >= 0) z.status = '停用'; }); persist(); render(); }); }
-      else { var p = a.parentId && it(a.parentId); if (p && p.status === '停用') return TK.toast('上级字典项已停用，请先启用上级'); a.status = '启用'; persist(); render(); }
+      if (a.status === '启用') {
+        var ids = subIds(c, a.id), n = ids.length - 1;
+        var go = function () { c.items.forEach(function (z) { if (ids.indexOf(z.id) >= 0) z.status = '停用'; }); persist(); render(); TK.toast(n ? '已停用「' + a.name + '」，含 ' + n + ' 个下级字典项' : '已停用「' + a.name + '」，不再出现在选项中'); };
+        if (n) TK.confirm('停用「' + a.name + '」将同时停用 ' + n + ' 个下级字典项，确定停用吗？', go); else go();
+      }
+      else { var p = a.parentId && it(a.parentId); if (p && p.status === '停用') return TK.toast('上级字典项已停用，请先启用上级'); a.status = '启用'; persist(); render(); TK.toast('已启用「' + a.name + '」'); }
     }
-    else if ((t = e.target.closest('[data-delitem]'))) { var b = it(t.dataset.delitem); TK.confirm('确定删除字典项「' + b.name + '」吗？', function () { c.items = c.items.filter(function (z) { return z !== b; }); persist(); render(); }); }
+    else if ((t = e.target.closest('[data-delitem]'))) { var b = it(t.dataset.delitem); TK.confirm('确定删除字典项「' + b.name + '」吗？删除后不可恢复。', function () { c.items = c.items.filter(function (z) { return z !== b; }); persist(); render(); }); }
   });
   document.addEventListener('change', function (e) { var k = e.target.getAttribute('data-f'); if (k && k !== 'q') { F[k] = e.target.value; F.page = 1; render(); } });
   document.addEventListener('input', function (e) { if (e.target.getAttribute('data-f') === 'q') { F.q = e.target.value.trim(); F.page = 1; var pos = e.target.selectionStart; render(); var i = document.querySelector('[data-f="q"]'); i.focus(); i.setSelectionRange(pos, pos); } });

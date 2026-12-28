@@ -26,8 +26,64 @@
 .wb-hero h1{font-size:36px;font-weight:600;line-height:1.4;margin:14px 0 0;letter-spacing:-.5px;
   background:linear-gradient(223deg,#6366F1 9%,#8B5CF6 88%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .wb-hero .sub{font-size:13px;line-height:22px;color:#88859E;max-width:520px;margin-top:12px}
-/* 底部输入区 */
-.wb-input{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;padding:0 24px 32px}
+/* 底部输入区：过程中保留输入框但不隐藏，呈禁止输入状态；仅在需要老师重新输入时恢复可编辑 */
+.wb-conv{order:1}
+.wb-hero{order:2}
+#wbFlow{order:3}
+.wb-input{order:4;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;padding:0 24px 32px;margin-top:auto}
+.wb-input.locked,.wb-input.reinput{position:sticky;bottom:0;z-index:5;padding-top:8px;
+  background:linear-gradient(180deg,rgba(250,249,255,0) 0%,rgba(250,249,255,.92) 26%,#faf9ff 58%)}
+.wb-input.locked{pointer-events:none}
+.wb-input.reinput{pointer-events:auto}
+.wb-input.locked .wb-chips,.wb-input.locked .wb-prep,.wb-input.locked .wb-try,.wb-input.locked .wb-hint,
+.wb-input.reinput .wb-chips,.wb-input.reinput .wb-prep,.wb-input.reinput .wb-try,.wb-input.reinput .wb-hint{display:none}
+.wb-input.locked .wb-box{background:#f7f7fb;border-color:#e8e8ef;box-shadow:none}
+.wb-input.locked .wb-ta{color:#b0b5bd;background:transparent}
+.wb-input.locked .wb-ta::placeholder{color:#b8bcc6}
+.wb-input.locked .wb-plus{background:#d8d5ee}
+.wb-input.locked .wb-tool{opacity:.55}
+.wb-input.locked .wb-send-btn{background:#d7d7ee}
+.wb-input.locked *{cursor:not-allowed!important}
+.wb-conv{flex:1;width:100%;max-width:680px;margin:0 auto;padding:28px 24px 8px;overflow-y:auto}
+.wb-conv[hidden]{display:none}
+.wb-conv .fq span{max-width:78%}
+.wb-conv .fmsg{border:1px solid #eef0f4;background:#fff;border-radius:10px;padding:10px 12px}
+.wb-conv .fmsg .say,.fmsg .say{font-size:13px;line-height:1.75;color:var(--ink-2);margin:0}
+/* 知识检索：按知识点检索出的知识库片段 */
+.wbkb-box{margin-top:8px}
+.wbkb-list{display:flex;flex-direction:column;gap:8px;max-height:360px;overflow-y:auto;margin-top:8px;padding-right:2px}
+.wbkb-item{border:1px solid #eef0f4;border-radius:9px;padding:9px 11px;background:#fbfbff}
+.wbkb-h{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.wbkb-kp{font-size:11.5px;color:#5b4fe0;background:#f0eefe;border-radius:6px;padding:1px 7px;line-height:18px}
+.wbkb-sim{font-size:11px;color:#99a1af;margin-left:auto;white-space:nowrap}
+.wbkb-txt{font-size:12.5px;line-height:1.7;color:#364153}
+.wbkb-src{font-size:11px;color:#99a1af;margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wbkb-foot{font-size:11.5px;color:#99a1af;margin-top:8px}
+/* 图片素材生成结果：对话里直接预览 / 下载 */
+.wbimg-box{margin-top:8px}
+.wbimg-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.wbimg-item{display:flex;align-items:center;gap:12px;border:1px solid #eef0f4;border-radius:10px;padding:10px;background:#fbfbff}
+.wbimg-thumb{width:108px;height:64px;border-radius:8px;overflow:hidden;flex:0 0 108px;cursor:pointer;border:1px solid #e6e4fb;background:#f3f2ff}
+.wbimg-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.wbimg-info{flex:1;min-width:0}
+.wbimg-nm{font-size:12.5px;color:#364153;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wbimg-meta{font-size:11px;color:#99a1af;margin-top:4px}
+/* 图片部分成功：失败项占位 */
+.wbimg-thumb.ph{display:flex;align-items:center;justify-content:center;background:#f7f7fa;border-style:dashed;border-color:#e3e2ea;cursor:default}
+.wbimg-thumb.ph span{font-size:11.5px;color:#b0b5bd}
+.wbimg-meta.err{color:#e5484d}
+.wbimg-fail{background:#fcfcfd}
+.wbimg-actions{display:flex;gap:10px;flex:0 0 auto}
+.img-act{font:inherit;font-size:12px;color:#6366f1;background:none;border:0;cursor:pointer;padding:0 2px}
+.img-act:hover{text-decoration:underline}
+.wbimg-ov{position:fixed;inset:0;z-index:2100;background:rgba(15,18,40,.55);display:flex;align-items:center;justify-content:center;padding:24px}
+.wbimg-dlg{width:min(760px,100%);background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(15,18,40,.3);overflow:hidden}
+.wbimg-dlg-h{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #eef0f4}
+.wbimg-dlg-h b{flex:1;font-size:13.5px;color:#0A0A0A;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wbimg-x{background:none;border:0;color:#99a1af;font-size:16px;cursor:pointer;padding:2px 6px}
+.wbimg-dlg-b{padding:16px;background:#f7f6ff;display:flex;justify-content:center}
+.wbimg-dlg-b img{max-width:100%;max-height:60vh;border-radius:10px;box-shadow:0 6px 24px rgba(99,102,241,.18)}
+.wbimg-dlg-f{display:flex;justify-content:flex-end;gap:10px;padding:12px 16px;border-top:1px solid #eef0f4}
 .wb-try{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:#99a1af}
 .wb-try button{height:26px;padding:0 10px;border-radius:13px;border:1px solid #e6e4fb;background:#fff;color:#45556c;font-size:12px;cursor:pointer}
 .wb-try button:hover{border-color:#a5a1f5;color:#6366f1}
@@ -50,6 +106,11 @@
 .wb-chip.on{background:#ece9fe;color:#5b4fe0;border-color:#ddd8fd}
 .wb-chip.on .dot{display:block}
 .wb-chip:hover{color:#6366f1}
+/* 资源类型缺失：在对话里补选资源类型 */
+.fmsg .pick-h{font-size:12px;color:#62748e;margin-top:12px}
+.fmsg .pick-f{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px dashed #eef0f4}
+.fmsg .pick-n{font-size:12px;color:#99a1af}
+.fmsg .pick-f .btn-p{flex:0 0 auto}
 .wb-prep{width:100%;max-width:780px;background:#fafaff;border:1px solid #e6e4fb;border-radius:14px;padding:12px 16px;margin-bottom:12px}
 .wb-prep .ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 .wb-prep .ph .t{font-size:12px;font-weight:600;color:#6366f1}
@@ -70,9 +131,6 @@
 #rhtFull .tb{white-space:nowrap;flex:none;font:inherit;font-size:12px;color:#6366f1;background:#fff;border:1px solid #e3e0fb;border-radius:6px;padding:3px 10px;cursor:pointer}
 #rhtFull .tb:hover{background:#f4f2ff}
 .sum-row .tb{font-size:11.5px;color:#6366f1;background:none;border:none;cursor:pointer;padding:0 2px}
-/* 备课范围复述：生成结果顶部一行，说明系统理解的范围，可点「改」回到输入 */
-.fnote{display:flex;align-items:center;gap:8px;font-size:12px;color:#62748e;background:#f7f6ff;border:1px solid #eeecfb;border-radius:8px;padding:6px 10px;margin-bottom:10px}
-.fnote button{font:inherit;font-size:11.5px;color:#6366f1;background:none;border:0;cursor:pointer;padding:0;text-decoration:underline}
 /* 横版树状图：上级链路 → 当前节点 → 下级各层，自左向右展开 */
 .htree{overflow:auto;max-height:340px;background:#fff;border:1px solid #eeecfb;border-radius:8px;padding:12px 14px}
 .ht-node{display:flex;align-items:center}
@@ -217,6 +275,7 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
 .tag{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:4px;font-size:10.5px}
 .tag.done{background:#f0fdf4;color:#2ba954}.tag.run{background:#f4f0ff;color:#615fff}
 .tag.wait{background:#fffbeb;color:#d99a06;border:1px solid #fee685}.tag.fail{background:#fee2e2;color:#ef4444}
+.tag.partial{background:#fffbeb;color:#d99a06}
 .fmsg li.err{color:#ef4444}.fmsg li.err::before{background:#ef4444}
 .pk-tip{font-size:11.5px;color:#99a1af;padding:0 14px 12px}.tag.idle{background:#f3f4f6;color:#99a1af}
 .fbox{background:#fff;border:1px solid #eef0f4;border-radius:10px;box-shadow:0 1px 4px rgba(15,15,40,.03)}
@@ -232,6 +291,8 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
 .fcard-f{display:flex;justify-content:flex-end;gap:10px;padding:12px 14px;border-top:1px solid #f3f4f6}
 .btn-p{height:30px;padding:0 16px;border-radius:6px;background:#6366f1;border:1px solid #6366f1;color:#fff;font-size:12.5px;cursor:pointer}
 .btn-p:hover{background:#5458e8}
+.btn-p[disabled]{background:#e7e7f5;border-color:#e7e7f5;color:#a9adc9;cursor:not-allowed}
+.btn-p[disabled]:hover{background:#e7e7f5}
 .btn-g{height:30px;padding:0 16px;border-radius:6px;background:#fff;border:1px solid #dcdfe6;color:#364153;font-size:12.5px;cursor:pointer}
 .btn-g:hover{border-color:#6366f1;color:#6366f1}
 /* 知识点确认 */
@@ -253,6 +314,19 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
 .ol-row .op.del{color:#ef4444}
 .ol-row .op:hover{background:#eef0ff}
 .ol-add{margin:8px 0 6px;width:100%;height:32px;border:1px dashed #c9c4f7;border-radius:6px;background:#fff;color:#6366f1;font-size:12px;cursor:pointer}
+/* 教案生成模块：外层固定位置，内部子步骤（大纲 → 确认 → 内容）原位更新 */
+.lmod-body{margin-top:2px}
+.lsub{border-left:2px solid #eeecfb;margin:8px 0 0 2px;padding-left:12px}
+.lsub-h{display:flex;align-items:center;gap:8px;font-size:12px;color:#62748e;margin:0 0 4px}
+.lsub-h .lsub-nm{font-weight:600;color:#364153}
+/* 课件主题模板选择 */
+.tpl-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.tpl-opt{display:flex;align-items:center;gap:10px;width:100%;border:1px solid #eef0f4;border-radius:10px;padding:8px 10px;background:#fff;cursor:pointer;text-align:left;font:inherit}
+.tpl-opt:hover{border-color:#c7c4f7;background:#fbfaff}
+.tpl-opt[aria-pressed="true"]{border-color:#6366f1;box-shadow:0 0 0 2px rgba(99,102,241,.12)}
+.tpl-sw{width:52px;height:36px;border-radius:6px;flex:0 0 52px;border:1px solid #e6e4fb}
+.tpl-nm{font-size:12.5px;color:#364153;font-weight:600}
+.tpl-desc{font-size:11.5px;color:#99a1af;margin-top:2px}
 /* 资源包 */
 .pk{padding:12px 14px}
 .pk-row{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid #f5f5f7}
@@ -276,6 +350,7 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
 .ps .rl{display:flex;flex-direction:column;align-items:center;width:14px;flex:0 0 14px}
 .ps .dt{width:8px;height:8px;border-radius:50%;background:#d1d5db;margin-top:8px;box-shadow:0 0 0 4px #f3f4f6}
 .ps .dt.done{background:#2ba954;box-shadow:0 0 0 4px #f0fdf4}.ps .dt.run{background:#615fff;box-shadow:0 0 0 4px #f4f0ff}
+.ps .dt.partial{background:#d99a06;box-shadow:0 0 0 4px #fffbeb}
 .ps .dt.wait{background:#f5b40b;box-shadow:0 0 0 4px #fffbeb}
 .ps .ln{width:1px;flex:1;background:#e5e7eb;margin-top:6px}
 .ps .bd{flex:1;min-width:0;padding-bottom:12px}
@@ -323,6 +398,8 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
     </div>
     <div class="wb-main">
       <div class="wb-center" id="wbCenter">
+        <!-- 对话记录（输入校验等轻量对话） -->
+        <div class="wb-conv" id="wbConv" hidden></div>
         <!-- 首页：欢迎区 + 输入区 -->
         <div class="wb-hero" id="wbHero">
           <img src="assets/prep-hero.png" alt="">
@@ -397,9 +474,9 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
 
 <script src="js/mock-data.js?v=4"></script>
 <script src="js/permission.js"></script>
-<script src="js/common.js?v=35"></script>
+<script src="js/common.js?v=39"></script>
 <script src="js/message-hub.js?v=1"></script>
-<script src="js/proto-notes.js?v=59"></script>
+<script src="js/proto-notes.js?v=63"></script>
 <script src="js/assess-data.js"></script>
 <script src="js/teacher-kit.js"></script>
 <script>
@@ -503,6 +580,41 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
     lessonMode: 'standard', lesson: LESSON_PRESETS.standard.slice(),
     imgCount: 1, imgStyle: '默认风格', imgRatio: '16:9'
   };
+  var wbLocked = false;
+  function setWbInputLocked(locked, hint) {
+    wbLocked = !!locked;
+    var box = $('#wbInput'); if (!box) return;
+    box.hidden = false;
+    box.classList.toggle('locked', wbLocked);
+    if (!wbLocked) box.classList.remove('reinput');
+    var ta = $('#wbTa');
+    if (ta) {
+      ta.disabled = wbLocked;
+      if (wbLocked) ta.placeholder = hint || '任务处理中，暂不可输入…';
+    }
+    ['#wbUpload', '#wbLesson', '#wbImgCfg', '#wbSess'].forEach(function (s) { var el = $(s); if (el) el.disabled = wbLocked; });
+    if (wbLocked) {
+      var lp = $('#wbLessonPop'), ip = $('#wbImgPop');
+      if (lp) lp.classList.remove('open');
+      if (ip) ip.classList.remove('open');
+    } else {
+      renderChips();
+    }
+    renderSend();
+  }
+  /* 流程中需要老师重新输入主题：底部输入框保持原位并切为可输入状态，不离开当前流程页 */
+  function setWbInputReinput(hint) {
+    wbLocked = false;
+    var box = $('#wbInput'); if (!box) return;
+    box.hidden = false;
+    box.classList.remove('locked');
+    box.classList.add('reinput');
+    var ta = $('#wbTa');
+    if (ta) { ta.disabled = false; ta.placeholder = hint || '请输入新的教学主题，例如：太和殿的建筑特色'; }
+    ['#wbUpload', '#wbLesson', '#wbImgCfg', '#wbSess'].forEach(function (s) { var el = $(s); if (el) el.disabled = false; });
+    renderSend();
+    setTimeout(function () { var t = $('#wbTa'); if (t && !t.disabled && box.classList.contains('reinput')) t.focus(); }, 30);
+  }
 
   function extStyle(n) {
     var e = (n.split('.').pop() || '').toLowerCase();
@@ -610,6 +722,7 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
     }).join('');
     // 提示跟随当前选中类型：单选给该类型示例，多选说明会同时生成哪些内容（2026-12-08）
     $('#wbTa').placeholder = prep && prep.scope ? '请先在上方选择本次备课范围' :
+      !state.selected.length ? '请先选择要生成的资源类型，再描述这次的教学需求' :
       state.selected.length === 1 ? (PLACEHOLDER[state.selected[0]] || PLACEHOLDER['课件生成']) :
       '描述这次的教学需求，将同时生成：' + state.selected.map(function (t) { return RES_NAME[t] || t; }).join('、');
   }
@@ -619,7 +732,7 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
     $('#wbLessonVal').textContent = ({ lite: '精简', standard: '标准', full: '完整', custom: '自定义' }[state.lessonMode]) + '（' + state.lesson.length + '项）';
     $('#wbImgVal').textContent = state.imgRatio + '，' + state.imgStyle + '，' + state.imgCount + '张';
   }
-  function renderSend() { $('#wbSend').disabled = !state.text.trim() || !!(prep && prep.scope); }
+  function renderSend() { $('#wbSend').disabled = wbLocked || !state.text.trim() || !!(prep && prep.scope); }
   function renderFiles() {
     var box = $('#wbFiles');
     box.hidden = !state.files.length;
@@ -673,7 +786,7 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
 
   /* ═══ 任务过程（mock 推进）═══ */
   var run = null;   // {topic, title, steps:[], skipConfirm, kp:[], outline:[], files:[]}
-  var timer = null;
+  var timer = null, modTimers = {};
   function topicOf(text) {
     if (prep && !prep.auto && (prep.theme || prep.current)) return prep.theme || prep.current.name;
     var t = text.trim().replace(/^(请|麻烦)?(帮我|给我|为我)?(做|生成|写|制作|设计)?(一份|一个|一节|个|份|节)?/, '')
@@ -698,47 +811,175 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
     ])];
   }
   function step(key, name, msgs, opt) { return Object.assign({ key: key, name: name, msgs: msgs || [], shown: 0, status: 'idle', open: true }, opt || {}); }
+  function buildLessonOutline() {
+    return (state.lesson || []).map(function (name) { return { t: name }; });
+  }
+  function buildGamePlan(topic) {
+    return [
+      '游戏主题：围绕「' + topic + '」的情景互动挑战',
+      '情景设定：真实岗位工作场景重现',
+      '角色与任务：学生扮演岗位角色完成指定任务',
+      '关卡设计：3 个递进关卡，由浅入深',
+      '规则与评价：按任务完成度与操作规范评分'
+    ];
+  }
+  function buildTemplates(topic) {
+    return [
+      { id: 't1', name: '简约学术蓝', desc: '清爽留白，适合知识讲解', c1: '#eef2ff', c2: '#6366f1' },
+      { id: 't2', name: '活力课堂橙', desc: '高对比配色，适合互动课堂', c1: '#fff7ed', c2: '#f97316' },
+      { id: 't3', name: '国风雅致绿', desc: '传统纹样，适合文化类主题', c1: '#ecfdf5', c2: '#16a34a' }
+    ];
+  }
+  function buildVideoScript(topic) {
+    return [
+      '【开场】以「' + topic + '」的真实工作场景导入，提出本节要解决的问题',
+      '【讲解】结合核心知识点，分步骤讲解关键流程与操作要点',
+      '【演示】展示典型案例，标注易错点与规范要求',
+      '【总结】回顾重点内容，布置课后练习与拓展任务'
+    ];
+  }
+  // 资源生成顺序：图片先生成（无需确认），再处理教案等其余资源
+  var RES_ORDER = ['图片素材生成', '课件生成', '教案生成', '情景互动游戏生成', '视频素材生成'];
+  function orderedTypes(list) {
+    var arr = (list || []).slice();
+    var out = [];
+    RES_ORDER.forEach(function (t) { if (arr.indexOf(t) >= 0) out.push(t); });
+    arr.forEach(function (t) { if (out.indexOf(t) < 0) out.push(t); });
+    return out;
+  }
   function fromMap() { return !!(prep && !prep.auto && !prep.session && (prep.ks || (prep.tree || []).length)); }
   function buildSteps(topic) {
     var resTxt = state.selected.map(function (t) { return t; }).join('、');
+    var needMsgs = resTxt
+      ? ['正在校验核心字段：资源类型与教学主题...', '资源类型：' + resTxt + '，校验通过', '教学主题：「' + topic + '」，校验通过', '正在为您细化各任务的配置要求...', '已识别到教学主题「' + topic + '」，准备为您生成 ' + resTxt + ' 等备课资源', '正在为您创建备课任务...', '备课任务创建完成', '需求分析任务完成']
+      : ['正在校验核心字段：资源类型与教学主题...'];
     var hasRef = state.files.length;
+    var kpsForKb = run.matchedKps && run.matchedKps.length ? run.matchedKps : run.kp;
+    var kpN = kpsForKb.length;
+    run.kbFragments = buildKbFragments(kpsForKb, topic);
+    var kbN = run.kbFragments.length;
+    var kbChars = run.kbFragments.reduce(function (a, f) { return a + (f.content || '').length; }, 0);
     var s = [
       step('start', '启动', ['备课工作台已启动']),
-      step('need', '需求分析', ['正在智能分析您的教学内容...', '正在为您细化各任务的配置要求...', '已识别到教学主题「' + topic + '」，准备为您生成 ' + resTxt + ' 等备课资源', '正在为您创建备课任务...', '备课任务创建完成', '需求分析任务完成']),
+      step('understand', '需求理解', ['正在理解您的教学需求...', '正在识别教学主题与期望生成的资源...', '需求理解完成'], { failOnce: true, failMsg: '需求理解失败，请重试' }),
+      step('need', '需求分析', needMsgs),
       // 从能力地图带着图谱树来的（老师已在图谱上选定节点和子树）不再确认知识点；工作台直接输入匹配到的、课次带入的仍需确认
       run.intro ? step('kp', '备课范围', ['按「' + run.intro + '」专业导论课生成，不绑定具体技能'], { doneTag: '专业导论' }) : run.direct ? step('kp', '备课范围', (prep && (prep.tree || []).length ? ['已按需求匹配到知识体系，按匹配到的技能与知识点生成'] : ['不关联知识体系，按需求「' + topic + '」直接生成']), { doneTag: '按需求生成', map: !!(prep && (prep.tree || []).length) }) : run.nomatch ? step('kp', '知识体系', ['没有匹配到知识体系里的内容，按需求「' + topic + '」直接生成'], { doneTag: '直接生成' }) : prep && prep.picked && !fromMap() ? step('kp', '知识体系', ['已按你选择的「' + prep.pickName + '」生成，包含其下的技能和知识点'], { doneTag: '已选定', map: true }) : fromMap() ? step('kp', '能力地图', ['已带入能力地图选定的' + (prep.multi ? ' ' + (prep.selected || []).length + ' 个节点' : '「' + ((prep.current && prep.current.name) || topic) + '」') + '及下级节点，按选定范围生成'], { doneTag: '已带入', map: true }) : step('kp', '知识体系', [], { confirm: 'kp', doneTag: '已确认' }),
-      step('search', '知识检索', ['正在为您检索相关知识点...', '已为您检索到 ' + run.kp.length * 3 + ' 条相关知识点，共 ' + (run.kp.length * 1260).toLocaleString() + ' 个字符', '知识检索完成']),
+      step('search', '知识检索', ['正在基于匹配到的 ' + kpN + ' 个知识点检索知识库片段...', '已基于 ' + kpN + ' 个知识点检索到 ' + kbN + ' 条知识库片段，共 ' + kbChars.toLocaleString() + ' 个字符', '知识库片段检索完成']),
       step('ref', '参考文件解析', hasRef ? ['开始执行'].concat(state.files.map(function (f) { return '正在解析《' + f.name + '》...'; }), ['已解析 ' + state.files.length + ' 个参考文件', '参考文件解析完成']) : ['开始执行', '无参考文件，跳过', '参考文件解析完成（无文件）'])
     ];
-    state.selected.forEach(function (t) {
+    orderedTypes(state.selected).forEach(function (t) {
       var r = RES_NAME[t];
       if (t === '课件生成') {
         // 调用课件生成接口时，接口直接按知识体系生成课件，不经过大纲生成与人工确认
         if (!run.ks) {
-          s.push(step('outline', '课件大纲生成', ['正在为您生成课件大纲...', '正在调用AI生成课件大纲', '课件大纲已生成', '课件大纲生成完成'], { res: t }));
-          s.push(step('olc', '等待人工确认课件大纲', [], { res: t, confirm: 'outline', doneTag: '已确认' }));
+          if (!run.templates) { run.templates = buildTemplates(topic); run.tplPick = run.tplPick || run.templates[0].name; }
+          s.push(step('outline', '课件大纲生成', ['正在为您生成课件大纲...', '正在调用AI生成课件大纲', '课件大纲已生成', '课件大纲生成完成'], { res: t, module: 'ppt', pptOutlineFail: true }));
+          s.push(step('olc', '等待人工确认课件大纲', [], { res: t, module: 'ppt', confirm: 'outline', doneTag: '已确认' }));
+          s.push(step('tpl', '推荐主题模板', ['正在根据教学大纲推荐主题模板...', '正在匹配配色与版式风格...', '已为您推荐 ' + run.templates.length + ' 套主题模板'], { res: t, module: 'ppt' }));
+          s.push(step('tplc', '等待选择主题模板', [], { res: t, module: 'ppt', confirm: 'template', doneTag: '已确认' }));
+          s.push(step('ppt', '生成PPT', ['正在根据大纲生成课件页面...', '正在匹配版式与配图...', '正在生成课件讲稿...', 'PPT 生成完成'], { res: t, module: 'ppt', pptFail: true, out: ['《' + topic + '》课件.pptx', '《' + topic + '》课件讲稿.docx'] }));
+        } else {
+          s.push(step('ppt', '课件生成', ['已提交课件生成任务：主题「' + run.theme + '」，知识体系 ' + run.ksCount + ' 个节点，所属专业「' + ((prep.ks.tree && prep.ks.tree.name) || '') + '」', '正在生成课件，请稍候...', '课件生成完成'], { res: t, api: true, out: [] }));
         }
-        if (run.ks) s.push(step('ppt', '课件生成', ['已提交课件生成任务：主题「' + run.theme + '」，知识体系 ' + run.ksCount + ' 个节点，所属专业「' + ((prep.ks.tree && prep.ks.tree.name) || '') + '」', '正在生成课件，请稍候...', '课件生成完成'], { res: t, api: true, out: [] }));
-        else s.push(step('ppt', '课件生成', ['正在根据大纲生成课件页面...', '正在匹配版式与配图...', '正在生成课件讲稿...', '课件生成完成'], { res: t, out: ['《' + topic + '》课件.pptx', '《' + topic + '》课件讲稿.docx'] }));
       } else if (t === '教案生成') {
-        s.push(step('lesson', '教案生成', ['正在按「' + ({ lite: '精简', standard: '标准', full: '完整', custom: '自定义' }[state.lessonMode]) + '」结构生成教案（' + state.lesson.length + ' 项）...', '正在编写' + state.lesson.slice(0, 3).join('、') + '等内容...', '教案生成完成'], { res: t, out: ['《' + topic + '》教案.docx'] }));
+        if (!run.lessonOutline) run.lessonOutline = buildLessonOutline();
+        var lm = ({ lite: '精简', standard: '标准', full: '完整', custom: '自定义' }[state.lessonMode]);
+        var lsNames = run.lessonOutline.slice(0, 3).map(function (x) { return x.t; }).join('、') || '教案内容';
+        s.push(step('loutline', '教案大纲生成', ['正在按「' + lm + '」结构生成教案大纲（' + run.lessonOutline.length + ' 项）...', '正在组织' + lsNames + '等内容...', '教案大纲已生成'], { res: t, module: 'lesson', lessonOutlineFail: true }));
+        s.push(step('lolc', '等待人工确认教案大纲', [], { res: t, module: 'lesson', confirm: 'lessonOutline', doneTag: '已确认' }));
+        s.push(step('lesson', '教案内容生成', ['正在根据确认后的教案大纲生成教案内容...', '正在编写' + lsNames + '等内容...', '正在排版教案文档...', '教案内容生成完成'], { res: t, module: 'lesson', lessonFail: true, out: ['《' + topic + '》教案.docx'] }));
       } else if (t === '情景互动游戏生成') {
-        s.push(step('game', '情景互动游戏生成', ['正在设计游戏情景与角色...', '正在生成互动关卡...', '情景互动游戏生成完成'], { res: t, out: ['《' + topic + '》情景互动游戏.html'] }));
+        if (!run.gamePlan) run.gamePlan = buildGamePlan(topic);
+        s.push(step('gplan', '游戏方案生成', ['正在根据教学主题设计游戏方案...', '正在规划情景、角色与关卡...', '游戏方案已生成'], { res: t, module: 'game', gamePlanFail: true }));
+        s.push(step('golc', '等待人工确认游戏方案', [], { res: t, module: 'game', confirm: 'gamePlan', doneTag: '已确认' }));
+        s.push(step('game', '游戏内容生成', ['正在根据确认后的游戏方案生成互动内容...', '正在配置关卡与交互逻辑...', '情景互动游戏生成完成', '游戏内容生成完成'], { res: t, module: 'game', gameFail: true, out: ['《' + topic + '》情景互动游戏.html'] }));
       } else if (t === '图片素材生成') {
-        var imgs = []; for (var i = 1; i <= state.imgCount; i++) imgs.push(topic + '-素材图' + i + '.png');
-        s.push(step('img', '图片素材生成', ['正在按 ' + state.imgRatio + '、' + state.imgStyle + ' 生成 ' + state.imgCount + ' 张图片...', '图片素材生成完成'], { res: t, out: imgs }));
+        s.push(step('img', '图片素材生成', ['正在按 ' + state.imgRatio + '、' + state.imgStyle + ' 生成 ' + state.imgCount + ' 张图片...', '正在生成画面构图与细节...', '正在校验生成结果...'], { res: t, imgFail: true, out: [], imgTotal: state.imgCount, imgRatio: state.imgRatio, imgStyle: state.imgStyle }));
       } else if (t === '视频素材生成') {
-        s.push(step('vscript', '视频脚本生成', ['正在为您生成讲解视频脚本...', '视频脚本生成完成'], { res: t }));
-        s.push(step('vsc', '等待人工确认视频脚本', [], { res: t, confirm: 'script', doneTag: '已确认' }));
-        s.push(step('video', '讲解视频生成', ['正在合成配音与画面...', '正在渲染视频...', '讲解视频生成完成'], { res: t, out: ['《' + topic + '》讲解视频.mp4', '《' + topic + '》视频脚本.docx'] }));
+        if (!run.videoScript) run.videoScript = buildVideoScript(topic);
+        s.push(step('vscript', '视频脚本生成', ['正在根据教学主题生成视频脚本...', '正在编排讲解节奏与画面提示...', '视频脚本已生成'], { res: t, module: 'video', videoScriptFail: true }));
+        s.push(step('vsc', '等待人工确认视频脚本', [], { res: t, module: 'video', confirm: 'script', doneTag: '已确认' }));
+        s.push(step('video', '生成视频', ['正在合成配音与画面...', '正在渲染视频...', '生成讲解视频完成'], { res: t, module: 'video', videoFail: true, out: ['《' + topic + '》讲解视频.mp4', '《' + topic + '》视频脚本.docx'] }));
       }
       void r;
     });
-    s.push(step('pack', '资源打包', ['正在为您整理备课资源...', '资源包已生成'], { pack: true }));
     return s;
+  }
+  /* 第一层：前置硬规则校验（不调用 AI）。有效字符不足 2 个、纯符号/表情/数字直接拦截；仅保留极少数合法单字与单字母课程特例 */
+  var TOPIC_SINGLE_OK = { '茶': 1, '礼': 1, '诗': 1, '词': 1, '画': 1, '书': 1, '琴': 1, '棋': 1, 'C': 1, 'R': 1 };
+  var convMsgs = [], pendingHist = [];
+  function clearWbInput() { state.text = ''; var ta = $('#wbTa'); if (ta) ta.value = ''; renderSend(); }
+  function convBubbles(list) {
+    return (list || []).map(function (m) {
+      return '<div class="fq"><span>' + esc(m.q) + '</span></div>' +
+        '<div class="fs">' + AV + '<div class="bd"><div class="hd">AIGC 智课 <span class="nm">备课助手</span></div>' +
+        '<div class="fbox"><div class="fmsg"><p class="say">' + esc(m.a) + '</p></div></div></div></div>';
+    }).join('');
+  }
+  function renderConv() {
+    var el = $('#wbConv'); if (!el) return;
+    el.innerHTML = convBubbles(convMsgs);
+    el.scrollTop = el.scrollHeight;
+  }
+  function topicBlockMsg(raw) {
+    var s = String(raw || '').trim();
+    var core = s.replace(/[\s\u3000]+/g, '')
+      .replace(/[\u200d\ufe0f\u20e3]/g, '')
+      .replace(/[\u{1F000}-\u{1FAFF}]/gu, '')
+      .replace(/[\p{P}\p{S}]/gu, '');
+    if (!core) return '我这边还没太看懂你想准备什么内容～可以再用文字说说具体的教学主题吗？比如“太和殿的建筑特色”。';
+    if (!/[A-Za-z\u4e00-\u9fff]/.test(core)) return '只有数字或符号的话，我还不太确定你想备什么课。可以说说具体的教学主题吗？比如“太和殿的建筑特色”。';
+    if (core.length < 2 && !TOPIC_SINGLE_OK[core]) return '再多说一点点吧～请告诉我具体的教学主题（至少 2 个字），我就能开始帮你备课了。';
+    return '';
+  }
+  /* 核心字段校验 · 教学主题：去掉资源类型词和通用请求词后，看是否还剩下具体主题；剩下的只是“帮我做个课件”这类泛化描述就算缺少主题 */
+  var THEME_NOISE = /(请|麻烦|帮我|给我|为我|帮忙|我想|我要|需要|想|做|制作|生成|写|设计|准备|整理|出|备|一份|一个|一节|一套|一张|一下|关于|有关|备课|教学|资源|资料|内容|材料|课程|这节课|这节|课时|课件|教案|情景互动游戏|互动游戏|游戏|图片素材|图片|视频素材|讲解视频|视频|的|吧|呀|啊|呢|嘛|和|与|及|等|个|份|节|套|张|次|课)/g;
+  function themeMissingOf(raw) {
+    var core = String(raw || '').replace(/[\s\u3000]+/g, '').replace(/[\u200d\ufe0f\u20e3]/g, '')
+      .replace(/[\u{1F000}-\u{1FAFF}]/gu, '').replace(/[\p{P}\p{S}]/gu, '');
+    var rest = core.replace(THEME_NOISE, '');
+    if (!rest) return true;
+    if (rest.length < 2 && !TOPIC_SINGLE_OK[rest]) return true;
+    return false;
+  }
+  /* 核心字段校验 · 无效主题：主题字段识别到了，但不是可用于备课的有效教学主题
+     覆盖：占位 / 无意义词、寒暄闲聊、重复字符（哈哈哈）、键盘乱敲的字母串、无元音乱码 */
+  var INVALID_THEME_WORDS = /^(测试|测试主题|无效主题|随便|无所谓|不知道|不清楚|暂无|没有|无|空|null|undefined|test|demo|xxx+|哈哈+|呵呵+|嘿嘿+|嗯+|哦+|啊+|你好|您好|在吗|在不在|你是谁|今天天气.*|天气怎么样|讲个笑话|随便聊聊)$/i;
+  function themeInvalidOf(t) {
+    var s = String(t || '').trim();
+    if (!s) return false;
+    if (INVALID_THEME_WORDS.test(s)) return true;
+    if (/(.)\1{2,}/.test(s) && s.replace(/(.)\1+/g, '$1').length <= 2) return true;   // 同一个字 / 字母反复出现
+    if (/^(asdf|sdfg|qwer|zxcv|hjkl|uiop|vbnm|lkjh)/i.test(s)) return true;           // 键盘乱敲
+    if (/^[a-z]{4,}$/i.test(s) && !/[aeiouy]/i.test(s)) return true;                  // 无元音的字母串
+    return false;
   }
   function send() {
     var text = state.text.trim(); if (!text || (prep && prep.scope)) return;
+    var blockMsg = topicBlockMsg(text);
+    if (blockMsg) {
+      // 流程中重新输入时命中第一层校验：把这一轮对话追加到流程顶部的历史对话里，不离开当前流程
+      if (run && $('#wbFlow') && !$('#wbFlow').hidden) {
+        run.history = (run.history || []).slice();
+        run.history.push({ q: text, a: blockMsg });
+        if (run.needRetheme) pendingHist = run.history.slice();
+        clearWbInput();
+        render();
+        var tai = $('#wbTa'); if (tai && !tai.disabled) tai.focus();
+        return;
+      }
+      convMsgs.push({ q: text, a: blockMsg });
+      $('#wbHero').hidden = true;
+      var cv = $('#wbConv'); if (cv) cv.hidden = false;
+      renderConv();
+      clearWbInput();
+      var ta0 = $('#wbTa'); if (ta0) ta0.focus();
+      return;
+    }
+    var hist = convMsgs.slice(); if (!hist.length && pendingHist.length) hist = pendingHist.slice(); pendingHist = [];
+    convMsgs = []; var cv0 = $('#wbConv'); if (cv0) { cv0.hidden = true; cv0.innerHTML = ''; }
+    clearWbInput();
     scFlow = null;
     if (prep && prep.pickTaskId) markPrepDone(prep.pickKsId, prep.pickTaskId);   // 记下这个任务已备过，下次同课程进来不再优先推荐
     // 直接输入：生成课件时先按需求匹配知识范围；范围过大先选范围，范围合适直接带上知识体系生成
@@ -760,20 +1001,30 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
           prep = scopeAsMatched(m, keep); directAuto = false;
         } else {
           // 匹配不到具体任务 / 技能：把推荐放进对话流程，老师选完范围继续生成
-          startScopeFlow(m, keep, text); return;
+          startScopeFlow(m, keep, text, hist); return;
         }
       } else if (m) { prep = m; renderPrep(prep); }
       if (directAuto) directAuto = false;
     }
     var topic = topicOf(text);
+    // 主题识别完成后匹配知识体系：没有按节点名命中时，按主题关键词匹配知识体系节点及其知识点
+    var noTree = !prep || (prep.session && !prep.ks && !(prep.tree || []).length);
+    if (noTree && !sgDirect && !sgIntroName && !themeMissingOf(text) && !themeInvalidOf(topic)) {
+      var tm = buildThemePrep(topic);
+      if (tm) { if (prep && prep.session) tm.session = prep.session; prep = tm; renderPrep(prep); }
+    }
     var res = state.selected.length === 1 ? RES_NAME[state.selected[0]] : '备课资源';
-    run = { tid: 'WT' + Date.now().toString(36), at: TKfmt(), topic: topic, title: '《' + topic + '》' + res, text: text, skipConfirm: false, kp: mockKP(topic), outline: mockOutline(topic), steps: [], edit: null };
+    run = { tid: 'WT' + Date.now().toString(36), at: TKfmt(), topic: topic, title: '《' + topic + '》' + res, text: text, history: hist, skipConfirm: false, parked: {}, retried: {}, kp: mockKP(topic), outline: mockOutline(topic), steps: [], edit: null };
+    // 需求分析的核心字段校验：主题是否识别失败 / 识别为无效主题；从备课带入时走「推荐主题」，直接输入时提示缺失
+    run.themeMissing = themeMissingOf(text);
+    run.themeInvalid = !run.themeMissing && themeInvalidOf(run.topic);
+    run.fromPrep = !!(prep && (prep.session || prep.current || prep.ks || (prep.tree || []).length));
     // 从能力图谱带入了知识体系且要生成课件：调用课件生成接口（发起即调用，流程推进到「课件生成」时等待结果）
     if (prep && prep.ks && state.selected.indexOf('课件生成') >= 0) {
       run.ks = knowledgeSystem(prep); run.theme = prep.theme || (prep.current && prep.current.name) || topic; run.desc = genDesc(text, prep);
       run.ksCount = ksSize(run.ks);
     }
-    run.types = state.selected.slice();
+    run.types = orderedTypes(state.selected);
     // 复述确认：把系统理解到的备课范围写在任务顶部（不阻断生成，可点「改」回到输入）
     // 刚选完主题就问一次：这一步还没确认技能 / 知识点，先不展示数量
     if (prep && !prep.scope && !prep.fromPick) {
@@ -787,25 +1038,80 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
     if (sgIntroName) { run.intro = sgIntroName; run.scopeNote = { name: sgIntroName + '专业导论课', skills: 0, kps: 0 }; sgIntroName = ''; sgDirect = false; }
     else if (sgDirect) { run.direct = true; sgDirect = false; }
     else if (!prep || (prep.session && !prep.ks && !(prep.tree || []).length)) run.nomatch = true;   // 匹配不到知识体系：按需求直接生成，不确认知识点
-    if (prep && !prep.scope && (prep.tree || []).length) { var pc = prepCounts(prep), rt = htRoot(JSON.parse(JSON.stringify(prep))), op = {}; htWalk(rt, '0', function (n, id) { if (n.anc || n.cur) op[id] = true; }); run.map = { root: rt, open: op, total: pc.total, counts: pc.counts, title: fromMap() ? '带入的图谱树' : '知识体系', fromMap: fromMap(), picked: !!prep.picked }; }
+    if (prep && !prep.scope && (prep.tree || []).length) {
+      var pc = prepCounts(prep), rt = htRoot(JSON.parse(JSON.stringify(prep))), op = {};
+      htWalk(rt, '0', function (n, id) {
+        if (n.anc || n.cur) op[id] = true;
+        if (prep.themeMatched && id.split('.').length <= 2 && (n.children || []).length) op[id] = true;   // 默认展开两级，其余逐层点击查看
+      });
+      run.map = { root: rt, open: op, total: pc.total, counts: pc.counts, title: fromMap() ? '带入的图谱树' : '知识体系', fromMap: fromMap(), picked: !!prep.picked, themeMatched: !!prep.themeMatched, fallback: !!prep.fallback };
+      var kpList = kpsOfPrep(prep);
+      if (kpList.length) {
+        run.matchedKps = kpList.map(function (k) { return { id: k.id, name: k.name, core: k.core || '', type: k.type || '' }; });
+        run.kp = run.matchedKps.map(function (k) { return { name: k.name, on: true }; });
+      }
+    }
     run.steps = buildSteps(topic);
-    if (run.ks) callGenPpt();
-    $('#wbHero').hidden = true; $('#wbInput').hidden = true;
+    if (run.ks && !run.themeMissing) callGenPpt();
+    $('#wbHero').hidden = true; setWbInputLocked(true, '任务处理中，暂不可输入…');
     $('#wbFlow').hidden = false; $('#wbTop').hidden = false; $('#wbSide').hidden = false;
     $('#wbTopTitle').textContent = run.title;
     advance();
   }
   // 推进：当前步骤逐条出消息；需确认的步骤停下等待
-  function cur() { return run.steps.find(function (s) { return s.status === 'run' || s.status === 'wait' || s.status === 'fail'; }); }
+  function cur() {
+    return run.steps.find(function (s) {
+      if (s.detached) return false;
+      if (s.module && isModParked(s.module) && s.status !== 'done') return false;
+      return s.status === 'run' || s.status === 'wait' || s.status === 'fail';
+    });
+  }
   function advance() {
     clearTimeout(timer);
     var s = cur();
     if (!s) {
-      s = run.steps.find(function (x) { return x.status === 'idle'; });
+      s = run.steps.find(function (x) { return x.status === 'idle' && !(x.module && isModParked(x.module)); });
       if (!s) { render(); return; }
       s.status = 'run';
     }
     if (s.status === 'wait' || s.status === 'fail') { render(); return; }
+    // 演示场景：需求理解首次执行时模拟一次失败，老师点击「重试」后继续
+    if (s.key === 'understand' && s.failOnce && s.shown >= 2) { s.status = 'fail'; render(); return; }
+    // 阶段一 · 需求分析：核心字段校验（资源类型 → 教学主题）
+    if (s.key === 'need' && !s.fieldChecked) {
+      s.fieldChecked = true;
+      var resList = run.types || [];
+      if (!resList.length) { s.status = 'fail'; s.failField = 'res'; s.shown = 1; render(); return; }
+      if (run.themeMissing) {
+        if (run.fromPrep) {
+          run.themeRecs = themeRecsOf(); run.themeInput = '';
+          s.status = 'wait'; s.themePick = true; s.shown = 0; render(); return;
+        }
+        s.status = 'fail'; s.failField = 'theme'; s.shown = 1; armReinput('theme'); render(); return;
+      }
+      if (run.themeInvalid) { s.status = 'fail'; s.failField = 'invalid'; s.shown = 1; armReinput('invalid'); render(); return; }
+    }
+    // 异常场景：图片生成结果校验——全部成功 / 部分成功（保留已成功，记录待补生张数）/ 全部失败（可重跑全部）
+    if (s.key === 'img' && s.imgFail && !s.imgTried && s.shown >= 2 && canSimulateFail()) {
+      var total = s.imgTotal || 1, allNames = imgNamesOf(total);
+      if (total >= 2) {
+        // 部分成功：保留成功图片，剩余待补生（不阻塞后续资源）
+        var okN = Math.max(1, Math.floor(total / 2));
+        s.out = allNames.slice(0, okN);
+        s.imgOk = okN; s.imgPending = total - okN;
+        s.msgs[s.msgs.length - 1] = '图片生成结果：' + total + ' 张中成功 ' + okN + ' 张，' + (total - okN) + ' 张没生成出来';
+        s.shown = s.msgs.length; s.status = 'done'; s.doneTag = '部分成功'; s.open = true;
+        render(); timer = setTimeout(advance, 600); return;
+      }
+      // 全部失败：标记图片失败-可重试，子任务结束
+      s.out = []; s.imgOk = 0; s.imgPending = total;
+      s.msgs[s.msgs.length - 1] = total <= 1 ? '图片生成结果：没有生成成功' : '图片生成结果：' + total + ' 张都没生成出来';
+      s.status = 'fail'; s.detached = true; render(); timer = setTimeout(advance, 500); return;
+    }
+    // 异常场景：资源模块子任务首次生成失败（标记失败-可重试）；模块原位等待重试，其他资源继续
+    if (s.module && failFlagFor(s) && !s.failTried && s.shown >= 2 && canSimulateFail()) {
+      s.status = 'fail'; parkModule(s.module); render(); timer = setTimeout(advance, 500); return;
+    }
     if (s.confirm) {
       if (run.skipConfirm && s.confirm !== 'kp') { s.status = 'done'; s.doneTag = '已跳过确认'; s.open = false; }
       else s.status = 'wait';
@@ -818,16 +1124,99 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
         : [{ name: fileNameOf(run.api.url, run.theme + '.pptx'), url: run.api.url }];
     }
     if (s.shown < s.msgs.length) { s.shown++; render(); timer = setTimeout(advance, 650); return; }
-    s.status = 'done'; s.open = !!(s.pack);
-    if (s.pack) linkSession();
+    s.status = 'done'; s.open = !!(s.key === 'search' || s.key === 'img');
     render();
     timer = setTimeout(advance, 400);
   }
-  function confirmStep(skipAll) {
-    var s = cur(); if (!s || s.status !== 'wait') return;
-    if (skipAll) run.skipConfirm = true;
+  /* 资源模块（课件 / 教案 / 游戏 / 视频）：外层位置固定，内部子步骤原位推进；
+     某个子任务失败时模块停在原位等待重试，其他资源继续，重试只更新本模块不改变全局时间线顺序 */
+  var MODULE_META = {
+    lesson: { title: '教案生成', toast: '教案已重新生成' },
+    game: { title: '情景互动游戏生成', toast: '情景互动游戏已重新生成' },
+    ppt: { title: '课件生成', toast: '课件已重新生成' },
+    video: { title: '视频素材生成', toast: '视频素材已重新生成' }
+  };
+  function moduleSteps(mod) { return ((run && run.steps) || []).filter(function (x) { return x.module === mod; }); }
+  function moduleCur(mod) { return moduleSteps(mod).find(function (x) { return x.status !== 'done'; }); }
+  // 资源生成异常配额：一个任务里最多模拟 2 个子任务失败，其余资源正常完成（批量生成时不会全部失败）
+  var RES_FAIL_LIMIT = 2;
+  function canSimulateFail() {
+    if (!run) return false;
+    run.failCount = run.failCount || 0;
+    if (run.failCount >= RES_FAIL_LIMIT) return false;
+    run.failCount++;
+    return true;
+  }
+  function parkModule(mod) { if (!mod) return; run.parked = run.parked || {}; run.parked[mod] = true; }
+  function isModParked(mod) { return !!(mod && run && run.parked && run.parked[mod]); }
+  function setModTimer(mod, ms) {
+    clearTimeout(modTimers[mod]);
+    modTimers[mod] = setTimeout(function () { moduleAdvance(mod); }, ms);
+  }
+  function failFlagFor(s) {
+    if (s.key === 'loutline') return !!s.lessonOutlineFail;
+    if (s.key === 'lesson') return !!s.lessonFail;
+    if (s.key === 'gplan') return !!s.gamePlanFail;
+    if (s.key === 'game') return !!s.gameFail;
+    if (s.key === 'outline') return !!s.pptOutlineFail;
+    if (s.key === 'ppt') return !!s.pptFail;
+    if (s.key === 'vscript') return !!s.videoScriptFail;
+    if (s.key === 'video') return !!s.videoFail;
+    return false;
+  }
+  function confirmStepFor(s, skipAll) {
+    if (!s || s.status !== 'wait') return;
+    if (skipAll) { run.skipConfirm = true; s.doneTag = '已跳过确认'; }
     s.status = 'done'; run.edit = null;
-    render(); timer = setTimeout(advance, 400);
+    var keep = !!(s.module && isModParked(s.module));
+    render(keep);
+    if (s.module && isModParked(s.module)) setModTimer(s.module, 400);
+    else timer = setTimeout(advance, 400);
+  }
+  function confirmStep(skipAll) { confirmStepFor(cur(), skipAll); }
+  // 当前任务里第一个需要老师人工确认的步骤（跳过全部资源确认按钮只在它上面出现）
+  function firstConfirmStep() {
+    return run && run.steps.filter(function (x) { return !!x.confirm; })[0];
+  }
+  function toastModuleDone(mod) {
+    var meta = MODULE_META[mod] || { toast: '资源已重新生成' };
+    var t = document.createElement('div'); t.className = 'toast';
+    t.innerHTML = '<span>' + esc(meta.toast) + '</span><button type="button" style="margin-left:10px;background:none;border:0;color:#c7d2fe;font:inherit;cursor:pointer;padding:0;text-decoration:underline">查看</button>';
+    var b = t.querySelector('button'); if (b) b.onclick = function () { t.remove(); var el = document.querySelector('#wbFlow .lmod[data-mod="' + mod + '"]'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+    document.body.appendChild(t);
+    setTimeout(function () { if (t.parentNode) t.remove(); }, 4500);
+  }
+  function moduleAdvance(mod) {
+    if (!run) return;
+    clearTimeout(modTimers[mod]);
+    var s = moduleCur(mod);
+    if (!s) {
+      if (isModParked(mod)) {
+        run.parked[mod] = false; render(true);
+        if (run.retried && run.retried[mod]) { run.retried[mod] = false; toastModuleDone(mod); }
+      }
+      return;
+    }
+    if (s.status === 'idle') s.status = 'run';
+    if (s.status === 'wait' || s.status === 'fail') { render(true); return; }
+    if (failFlagFor(s) && !s.failTried && s.shown >= 2 && canSimulateFail()) { s.status = 'fail'; parkModule(mod); render(true); return; }
+    if (s.confirm) {
+      if (run.skipConfirm) { s.status = 'done'; s.doneTag = '已跳过确认'; s.open = false; render(true); setModTimer(mod, 400); return; }
+      s.status = 'wait'; render(true); return;
+    }
+    if (s.shown < s.msgs.length) { s.shown++; render(true); setModTimer(mod, 500); return; }
+    s.status = 'done'; s.open = false;
+    if (!s.doneTag) s.doneTag = '已完成';
+    render(true);
+    if (!moduleCur(mod)) {
+      if (isModParked(mod)) {
+        run.parked[mod] = false;
+        if (run.retried && run.retried[mod]) { run.retried[mod] = false; toastModuleDone(mod); }
+        render(true);
+      }
+      return;
+    }
+    setModTimer(mod, 400);
   }
 
   /* ── 渲染：时间线 ── */
@@ -839,20 +1228,75 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
     if (s.status === 'fail') return '<span class="tag fail">失败</span>';
     return '<span class="tag idle">等待中</span>';
   }
-  function render() {
-    var h = run.scopeNote ? '<div class="fnote">按《' + esc(run.scopeNote.name) + '》备课 · 技能 ' + run.scopeNote.skills + ' · 知识点 ' + run.scopeNote.kps + '<button type="button" data-scope-edit>改</button></div>' : '';
+  function modFailCard(msg, btn) {
+    return '<div class="fbox fmsg"><ul><li class="err">' + esc(msg) + '</li></ul>' +
+      '<div style="margin-top:8px"><button class="btn-p" data-act="retrymod" data-key="' + btn.key + '" type="button">' + esc(btn.label) + '</button></div></div>';
+  }
+  function stepBody(s, i) {
+    if (s.confirm === 'kp') return s.status === 'fail' ? kpFailCard() : (run.map ? kpTreeCard(s) : kpCard(s));
+    if (s.key === 'need' && s.themePick) return themePickCard();
+    if (s.key === 'search' && s.status === 'fail') return searchFailCard();
+    if (s.key === 'search' && run.kbFragments) return msgBox(s, s.msgs.slice(0, s.shown), i);
+    if (s.key === 'img' && s.status === 'done') return msgBox(s, s.msgs, i) + imgResultCard(s);
+    // 课件 / 教案 / 游戏 / 视频生成成功：产物直接在对话流里展示
+    if (s.status === 'done' && (s.key === 'ppt' || s.key === 'lesson' || s.key === 'game' || s.key === 'video')) return msgBox(s, s.msgs, i) + resOutCard(s);
+    if (s.map && run.map) return msgBox(s, s.msgs.slice(0, s.shown), i) + mapTreeCard(run.map);
+    if (s.confirm === 'outline') return s.status === 'wait' ? outlineCard(s) : outlinePreviewCard();
+    if (s.confirm === 'lessonOutline') return s.status === 'wait' ? lessonOutlineCard(s) : lessonOutlinePreview();
+    if (s.confirm === 'gamePlan') return s.status === 'wait' ? gamePlanCard(s) : gamePlanPreview();
+    if (s.confirm === 'template') return s.status === 'wait' ? templateCard(s) : templatePreview();
+    if (s.confirm === 'script') return s.status === 'wait' ? scriptCard(s) : scriptPreview();
+    if (s.key === 'outline' && s.status === 'fail') return modFailCard('课件大纲生成失败：未能生成课件大纲，可点击重试。', { key: 'outline', label: '重试生成课件大纲' });
+    if (s.key === 'ppt' && s.module && s.status === 'fail') return modFailCard('PPT 生成失败：未能生成课件文件，可点击重试。', { key: 'ppt', label: '重试生成PPT' });
+    if (s.key === 'gplan' && s.status === 'fail') return modFailCard('游戏方案生成失败：未能生成游戏方案，可点击重试。', { key: 'gplan', label: '重试生成游戏方案' });
+    if (s.key === 'game' && s.status === 'fail') return modFailCard('游戏内容生成失败：未能生成情景互动游戏内容，可点击重试。', { key: 'game', label: '重试生成游戏内容' });
+    if (s.key === 'vscript' && s.status === 'fail') return modFailCard('视频脚本生成失败：未能生成视频脚本，可点击重试。', { key: 'vscript', label: '重试生成视频脚本' });
+    if (s.key === 'video' && s.status === 'fail') return modFailCard('视频生成失败：未能生成讲解视频，可点击重试。', { key: 'video', label: '重试生成视频' });
+    return msgBox(s, s.msgs.slice(0, s.shown), i);
+  }
+  function moduleTag(modSteps) {
+    if (modSteps.some(function (x) { return x.status === 'fail'; })) return '<span class="tag fail">失败</span>';
+    if (modSteps.some(function (x) { return x.status === 'wait'; })) return '<span class="tag wait">等待确认</span>';
+    if (modSteps.every(function (x) { return x.status === 'done'; })) return '<span class="tag done">已完成</span>';
+    return '<span class="tag run">进行中</span>';
+  }
+  function subName(ms) {
+    if (ms.status === 'done') {
+      if (ms.confirm === 'outline' || ms.confirm === 'lessonOutline') return '大纲预览';
+      if (ms.confirm === 'gamePlan') return '游戏方案预览';
+      if (ms.confirm === 'template') return '已选主题模板';
+      if (ms.confirm === 'script') return '视频脚本预览';
+    }
+    return ms.name;
+  }
+  function render(keep) {
+    var c0 = $('#wbCenter'), prevTop = c0 ? c0.scrollTop : 0;
+    var h = convBubbles(run.history);
     h += run.text ? '<div class="fq"><span>' + esc(run.text) + '</span></div>' : '';
-    run.steps.forEach(function (s, i) {
-      if (s.status === 'idle') return;
-      h += '<div class="fs">' + AV + '<div class="bd"><div class="hd">AIGC 智课 <span class="nm">' + esc(s.name) + '</span>' + tagOf(s) + '</div>';
-      if (s.confirm === 'kp') h += run.map ? kpTreeCard(s) : kpCard(s);
-      else if (s.map && run.map) h += msgBox(s, s.msgs.slice(0, s.shown), i) + mapTreeCard(run.map);
-      else if (s.confirm === 'outline') h += s.status === 'wait' ? outlineCard() : msgBox(s, ['大纲已确认，共 ' + run.outline[0].kids.length + ' 个一级章节'], i);
-      else if (s.confirm === 'script') h += s.status === 'wait' ? scriptCard() : msgBox(s, ['视频脚本已确认'], i);
-      else if (s.pack && s.status === 'done') h += msgBox(s, s.msgs, i) + '<div style="height:10px"></div>' + packCard();
-      else h += msgBox(s, s.msgs.slice(0, s.shown), i);
-      h += '</div></div>';
-    });
+    for (var i = 0; i < run.steps.length; i++) {
+      var s = run.steps[i];
+      if (s.pack) continue;
+      // 课件 / 教案 / 游戏 / 视频：同一资源的多个子步骤收在一个固定模块里，原位更新
+      if (s.module) {
+        var mod = s.module;
+        var modAll = run.steps.filter(function (x) { return x.module === mod; });
+        var modSteps = modAll.filter(function (x) { return x.status !== 'idle'; });
+        if (modSteps.length) {
+          var meta = MODULE_META[mod] || { title: mod };
+          h += '<div class="fs lmod" data-mod="' + mod + '">' + AV + '<div class="bd"><div class="hd">AIGC 智课 <span class="nm">' + esc(meta.title) + '</span>' + moduleTag(modAll) + '</div><div class="lmod-body">';
+          modSteps.forEach(function (ms) {
+            var mi = run.steps.indexOf(ms);
+            h += '<div class="lsub"><div class="lsub-h"><span class="lsub-nm">' + esc(subName(ms)) + '</span>' + tagOf(ms) + '</div>' + stepBody(ms, mi) + '</div>';
+          });
+          h += '</div></div></div>';
+        }
+        while (i + 1 < run.steps.length && run.steps[i + 1].module === mod) i++;
+        continue;
+      }
+      if (s.status === 'idle') continue;
+      h += '<div class="fs">' + AV + '<div class="bd"><div class="hd">AIGC 智课 <span class="nm">' + esc(s.name) + '</span>' + tagOf(s) + '</div>' + stepBody(s, i) + '</div></div>';
+    }
+    if (packReady()) h += '<div style="margin:4px 0 18px 34px">' + packCard() + '</div>';
     $('#wbFlow').innerHTML = h;
     // 带入的图谱树：第一次显示时滚到当前节点（与带入面板一致），之后保持老师自己的滚动位置
     var rb = document.querySelector('[data-rhtbox]');
@@ -862,7 +1306,7 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
       rb.onscroll = function () { run.map.sl = rb.scrollLeft; run.map.st = rb.scrollTop; };
     }
     renderProg(); if (!run.ro) saveTask();
-    var c = $('#wbCenter'); if (!run.edit) c.scrollTop = c.scrollHeight;
+    var c = $('#wbCenter'); if (c && !run.edit) c.scrollTop = keep ? prevTop : c.scrollHeight;
   }
   // 从能力地图带入的图谱树：根 = 选定节点（多选时为各选中节点），默认展开一层，可逐级展开
   // 从能力地图带入的图谱树：与带入面板同样的横向树（上级链路虚线框、当前节点高亮，可展开 / 收起）
@@ -898,18 +1342,191 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
     paint(); document.body.appendChild(ov); focusCur();
   }
   function msgBox(s, msgs, i) {
-    if (s.status === 'fail') return '<div class="fbox fmsg"><ul>' + msgs.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') +
+    if (s.status === 'fail') {
+      if (s.key === 'understand') return '<div class="fbox fmsg"><ul>' + msgs.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') +
+        '<li class="err">' + esc(s.failMsg || '需求理解失败，请重试') + '</li></ul>' +
+        '<div style="margin-top:8px"><button class="btn-p" data-act="retryunder" type="button">重试</button></div></div>';
+      if (s.key === 'need' && s.failField === 'res') {
+        var picks = run.resPick || [];
+        return '<div class="fbox fmsg">' +
+          '<p class="say">这次还没有选择要生成的资源类型～选好之后我接着往下做。</p>' +
+          '<div class="pick-h">要生成的内容（可多选）</div>' +
+          '<div class="wb-chips" style="justify-content:flex-start;margin:8px 0 0">' +
+          TYPES.map(function (t) { return '<span class="wb-chip' + (picks.indexOf(t) >= 0 ? ' on' : '') + '" data-respick="' + esc(t) + '"><span class="dot"></span>' + esc(t) + '</span>'; }).join('') +
+          '</div>' +
+          '<div class="pick-f">' +
+          '<span class="pick-n">' + (picks.length ? '已选 ' + picks.length + ' 项 · 教学主题沿用「' + esc(run.topic) + '」' : '至少选择一种资源类型') + '</span>' +
+          '<button class="btn-p" data-act="resok" type="button"' + (picks.length ? '' : ' disabled') + '>继续生成</button></div></div>';
+      }
+      if (s.key === 'need' && s.failField === 'theme') return '<div class="fbox fmsg"><ul><li>正在校验核心字段：资源类型与教学主题...</li>' +
+        '<li>资源类型：' + esc((run.types || []).join('、')) + '，校验通过</li>' +
+        '<li class="err">教学主题缺失：没有识别到具体的教学主题，本次任务未创建。请重新描述你要备课的主题。</li></ul>' +
+        '<div style="margin-top:8px"><button class="btn-p" data-act="backinput" data-reason="theme" type="button">重新输入主题</button></div></div>';
+      if (s.key === 'need' && s.failField === 'invalid') return '<div class="fbox fmsg"><ul><li>正在校验核心字段：资源类型与教学主题...</li>' +
+        '<li>资源类型：' + esc((run.types || []).join('、')) + '，校验通过</li>' +
+        '<li class="err">教学主题无效：识别到的主题「' + esc(run.topic) + '」不是有效的教学主题，本次任务未创建。请重新描述你要备课的具体教学内容。</li></ul>' +
+        '<div style="margin-top:8px"><button class="btn-p" data-act="backinput" data-reason="invalid" type="button">重新输入主题</button></div></div>';
+      if (s.key === 'img') {
+        var imN = s.imgTotal || 1;
+        var imBtn = imN <= 1 ? '重试' : '重试生成 ' + imN + ' 张';
+        return '<div class="fbox fmsg"><ul>' + msgs.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') +
+          '<li class="err">图片生成失败，请稍后重试</li></ul>' +
+          '<div style="margin-top:8px"><button class="btn-p" data-act="retryimg" type="button">' + esc(imBtn) + '</button></div></div>';
+      }
+      if (s.key === 'loutline') return '<div class="fbox fmsg"><ul>' + msgs.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') +
+        '<li class="err">教案大纲生成失败：未能生成完整的教案大纲，可点击重试。</li></ul>' +
+        '<div style="margin-top:8px"><button class="btn-p" data-act="retrymod" data-key="loutline" type="button">重试生成教案大纲</button></div></div>';
+      if (s.key === 'lesson') return '<div class="fbox fmsg"><ul>' + msgs.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') +
+        '<li class="err">教案内容生成失败：未能生成完整教案内容，可点击重试。</li></ul>' +
+        '<div style="margin-top:8px"><button class="btn-p" data-act="retrymod" data-key="lesson" type="button">重试生成教案内容</button></div></div>';
+      return '<div class="fbox fmsg"><ul>' + msgs.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') +
       '<li class="err">' + (run.ro ? esc(run.failMsg) : '课件生成失败：' + esc(run.api.err)) + '</li></ul>' + (run.ro ? '' : '<div style="margin-top:8px"><button class="btn-p" data-act="retry" type="button">重新生成</button></div>') + '</div>';
+    }
     var live = s.status === 'run';
     if (!s.open && !live) return '<div class="fbox fmsg"><button class="tog" data-tog="' + i + '" type="button">查看详情 - ' + msgs.length + ' 条消息 ⌄</button></div>';
     return '<div class="fbox fmsg"><ul>' + msgs.map(function (m, k) {
       return '<li' + (live && k === msgs.length - 1 ? ' class="live"' : '') + '>' + esc(m) + (k === 0 && !live ? ' <button class="tog" data-tog="' + i + '" type="button" style="display:inline">⌃</button>' : '') + '</li>';
     }).join('') + '</ul></div>';
   }
+  /* 需求分析 · 教学主题缺失（从备课进入）：推荐主题 → 选择推荐主题或人工输入主题 */
+  function themeRecsOf() {
+    kmIndex();
+    var out = [], seen = {};
+    function add(name, sub, why) {
+      name = String(name || '').trim();
+      if (!name || seen[name] || out.length >= 3) return;
+      seen[name] = 1; out.push({ name: name, sub: sub || '', why: why || '' });
+    }
+    var kc = null;
+    var ch = ((prep && prep.chain) || []).filter(function (x) { return x.type === '课程'; })[0];
+    if (ch) kc = KM.order.map(function (id) { return KM.course[id]; }).filter(function (c) { return c.name === ch.name || c.name.indexOf(ch.name) >= 0 || ch.name.indexOf(c.name) >= 0; })[0];
+    if (!kc && prep && prep.session && window.TK) {
+      try {
+        var S = TK.load(), c = S.courses.filter(function (x) { return x.id === prep.session.id; })[0];
+        var pl = c && S.plans.filter(function (x) { return x.id === c.planId; })[0];
+        if (pl) kc = KM.course[TK.planKsId(S, pl)];
+      } catch (e) {}
+    }
+    if (kc) kc.tasks.forEach(function (t) { add(t.name, '《' + kc.name + '》', '课程任务'); });
+    var ctx = prep && (prep.theme || (prep.current && prep.current.name) || prep.pickName);
+    if (ctx) add(ctx, '', '从备课带入');
+    if (out.length < 3) {
+      var oldSG = SG;
+      try {
+        SG = { text: (run && run.text) || '' };
+        sgBuild(prep || {}).forEach(function (o) { if (o && o.task) add(o.task.name, o.course ? '《' + o.course.name + '》' : '', o.why || ''); });
+      } catch (e2) {} finally { SG = oldSG; }
+    }
+    return out;
+  }
+  function themePickCard() {
+    var recs = run.themeRecs || [];
+    var h = '<div class="fbox"><div class="fcard-h"><b>推荐主题</b><span class="s">选一个主题，或自己输入</span></div>' +
+      '<div class="fmsg" style="margin-bottom:8px"><ul><li>没有识别到明确的教学主题，可以参考下面这些主题，也可以直接输入。</li></ul></div>';
+    if (recs.length) h += '<div class="sg-list">' + recs.map(function (r, i) {
+      return '<button type="button" class="sg-opt" data-theme-rec="' + i + '"><span class="rd"></span><span class="tx"><div class="t1">' + esc(r.name) + '</div>' + (r.sub ? '<div class="t2">' + esc(r.sub) + '</div>' : '') + '</span>' + (r.why ? '<span class="why">' + esc(r.why) + '</span>' : '') + '</button>';
+    }).join('') + '</div>';
+    h += '<div class="sg-q">都不是？<input id="wbThemeQ" placeholder="请输入教学主题，例如：太和殿的建筑特色" value="' + esc(run.themeInput || '') + '"></div>' +
+      '<div class="fcard-f"><button class="btn-p" data-act="themeok" type="button">确认主题，继续生成</button></div></div>';
+    return h;
+  }
+  function applyRunTheme(theme) {
+    if (!run) return;
+    var old = run.topic;
+    run.topic = theme; run.theme = theme;
+    run.title = '《' + theme + '》' + (run.types && run.types.length === 1 ? RES_NAME[run.types[0]] : '备课资源');
+    run.outline = mockOutline(theme); if (!run.matchedKps) run.kp = mockKP(theme);
+    run.steps.forEach(function (x) {
+      if (old && old !== theme) {
+        x.msgs = (x.msgs || []).map(function (m) { return String(m).split(old).join(theme); });
+        if (x.out) x.out = x.out.map(function (f) { return typeof f === 'string' ? f.split(old).join(theme) : f; });
+      }
+    });
+    var t = $('#wbTopTitle'); if (t) t.textContent = run.title;
+  }
+  function pickTheme(theme) {
+    theme = String(theme || '').trim();
+    if (!theme) { toast('请选择推荐主题，或输入一个教学主题'); return; }
+    if (themeMissingOf(theme)) { toast('这个主题还不够具体，可以再补充一下，比如“太和殿的建筑特色”'); return; }
+    applyRunTheme(theme);
+    var s = run && run.steps.filter(function (x) { return x.key === 'need'; })[0];
+    if (!s) return;
+    s.themePick = false; s.status = 'run'; s.fieldChecked = true; s.failField = ''; s.shown = 0;
+    if (run.ks && !run.api) callGenPpt();
+    render(); advance();
+  }
+  /* 资源类型缺失补选后：沿用当前教学主题与已完成的步骤，只重建后续资源步骤，就地继续 */
+  function resumeWithRes(picks) {
+    if (!run || !picks.length) return;
+    var idx = -1;
+    run.steps.forEach(function (x, i) { if (x.key === 'need') idx = i; });
+    if (idx < 0) return;
+    var nd = run.steps[idx];
+    nd.status = 'run'; nd.shown = 0; nd.fieldChecked = false; nd.failField = ''; nd.open = true;
+    run.types = picks.slice();
+    state.selected = picks.slice();
+    run.resPick = picks.slice();
+    run.parked = {};
+    var keepKey = { start: 1, understand: 1, need: 1 };
+    var tail = buildSteps(run.topic).filter(function (x) { return !keepKey[x.key]; });
+    run.steps = run.steps.slice(0, idx + 1).concat(tail);
+    render(); advance();
+  }
+  /* 主题校验未通过：不离开当前流程，把这一轮失败对话并入历史记录，底部输入框在原位切为可输入，等待老师重新输入主题 */
+  function armReinput(kind) {
+    if (!run) return;
+    var msg = kind === 'invalid'
+      ? '识别到的教学主题不太像一个有效的教学内容，任务没有创建。可以换个具体的教学主题再发我一次，比如“太和殿的建筑特色”。'
+      : '这次没有识别到具体的教学主题，任务没有创建。可以换个更具体的说法再发我一次，比如“太和殿的建筑特色”。';
+    run.history = (run.history || []).slice();
+    if (run.text) { run.history.push({ q: run.text, a: msg }); run.text = ''; }
+    run.needRetheme = true;
+    pendingHist = run.history.slice();
+    setWbInputReinput('请输入新的教学主题，例如：太和殿的建筑特色');
+  }
+  /* 核心字段校验未通过（本次任务未创建）：回到输入界面，保留老师刚才的话术与对话历史，方便修改后重新发送 */
+  function backToInput(reason) {
+    if (!run) return;
+    var hist = (run.history || []).slice();
+    var msg = reason === 'res'
+      ? '这次还没有选择要生成的资源类型，任务没有创建。选好资源类型后再发我一次就好。'
+      : reason === 'invalid'
+        ? '识别到的教学主题不太像一个有效的教学内容，任务没有创建。可以换个具体的教学主题再发我一次，比如“太和殿的建筑特色”。'
+        : '这次没有识别到具体的教学主题，任务没有创建。可以换个更具体的说法再发我一次，比如“太和殿的建筑特色”。';
+    if (run.text) hist.push({ q: run.text, a: msg });
+    var text = run.text || state.text;
+    clearTimeout(timer); if (apiCtl) { apiCtl.abort(); apiCtl = null; }
+    run = null; scFlow = null;
+    $('#wbFlow').hidden = true; $('#wbFlow').innerHTML = ''; $('#wbTop').hidden = true; $('#wbSide').hidden = true;
+    setWbInputLocked(false);
+    hint = null; renderHint();
+    $('#wbTa').value = text; state.text = text;
+    convMsgs = hist;
+    var cv = $('#wbConv'); if (cv) { cv.hidden = !hist.length; renderConv(); }
+    $('#wbHero').hidden = !!hist.length;
+    renderChips(); renderTools(); renderSend();
+    var ta = $('#wbTa'); if (ta) { ta.focus(); ta.setSelectionRange(text.length, text.length); }
+  }
   // 直接输入匹配到知识体系时的确认：显示匹配到的知识体系树（专业 › 课程分类 › 课程 › 任务 › 技能 › 下级），与能力地图带入的树同一种展示，可全屏
+  function kpFailCard() {
+    return '<div class="fbox fmsg"><ul><li>正在根据教学主题匹配知识体系...</li>' +
+      '<li class="err">知识体系匹配失败：知识体系查找失败，请点击重试。</li></ul>' +
+      '<div style="margin-top:8px"><button class="btn-p" data-act="retrykp" type="button">重试知识体系匹配</button></div></div>';
+  }
+  function searchFailCard() {
+    var kpN = run.matchedKps ? run.matchedKps.length : run.kp.length;
+    return '<div class="fbox fmsg"><ul><li>正在基于匹配到的 ' + kpN + ' 个知识点检索知识库片段...</li>' +
+      '<li class="err">知识检索失败：知识库检索失败，请点击重试。</li></ul>' +
+      '<div style="margin-top:8px"><button class="btn-p" data-act="retrysearch" type="button">重试知识检索</button></div></div>';
+  }
   function kpTreeCard(s) {
-    return '<div class="fbox"><div class="fcard-h"><b>知识点确认</b></div>' + mapTreeCard(run.map) +
-      (s.status === 'wait' ? '<div style="margin-top:8px;font-size:12px;color:#8a90a0">确认后按此知识体系检索资料并生成；范围不对可以修改需求后重新发送。</div><div class="fcard-f"><button class="btn-p" data-act="confirm" type="button">确认知识体系，继续生成</button></div>' : '') + '</div>';
+    var n = run.matchedKps ? run.matchedKps.length : ((run.map && run.map.counts && run.map.counts['知识点']) || 0);
+    var hint = (run.map && run.map.fallback ? '未直接命中主题关键词，已按通用知识范围匹配；' : '') +
+      '确认后将基于这 ' + n + ' 个知识点检索知识库片段并生成资源。';
+    return '<div class="fbox"><div class="fcard-h"><b>知识点确认</b><span class="s">匹配到 ' + n + ' 个知识点</span></div>' + mapTreeCard(run.map) +
+      (s.status === 'wait' ? '<div style="margin-top:8px;font-size:12px;color:#8a90a0">' + esc(hint) + '</div><div class="fcard-f">' +
+        (firstConfirmStep() === s ? '<button class="btn-g" data-act="skipall" type="button">跳过全部资源确认</button>' : '') +
+        '<button class="btn-p" data-act="confirm" type="button">确认知识体系，继续生成</button></div>' : '') + '</div>';
   }
   function kpCard(s) {
     var kp = run.kp, n = kp.length, W = 560, H = 280, cx = W / 2, cy = H / 2;
@@ -928,9 +1545,154 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
     var on = kp.filter(function (k) { return k.on; }).length;
     return '<div class="fbox"><div class="fcard-h"><b>知识点确认</b><span class="s">已选 ' + on + '/' + n + ' 个知识点</span></div><div class="kp">' + g +
       (s.status === 'wait' ? '<div class="hint">点击知识点可取消或恢复选择；确认后将按选中的知识点检索资料并生成。</div>' : '') + '</div>' +
-      (s.status === 'wait' ? '<div class="fcard-f"><button class="btn-p" data-act="confirm" type="button"' + (on ? '' : ' disabled') + '>确认知识点，继续生成</button></div>' : '') + '</div>';
+      (s.status === 'wait' ? '<div class="fcard-f">' +
+        (firstConfirmStep() === s ? '<button class="btn-g" data-act="skipall" type="button">跳过全部资源确认</button>' : '') +
+        '<button class="btn-p" data-act="confirm" type="button"' + (on ? '' : ' disabled') + '>确认知识点，继续生成</button></div>' : '') + '</div>';
   }
-  function outlineCard() {
+  /* 知识检索：基于匹配到的知识点，从知识库检索出片段（演示环境用知识点数据生成稳定的片段内容与来源） */
+  function kpMetaOf(kp) {
+    kmIndex();
+    var found = null;
+    if (kp && kp.id) {
+      Object.keys(KM.skill).some(function (sid) {
+        var x = KM.skill[sid];
+        return (x.s.kps || []).some(function (k) {
+          if (k.id === kp.id) { found = { kp: k, skill: x.s, task: x.task, course: x.course }; return true; }
+          return false;
+        });
+      });
+    }
+    if (!found && kp && kp.name) {
+      KM.order.some(function (cid) {
+        var c = KM.course[cid];
+        return c.tasks.some(function (t) {
+          return t.skills.some(function (s) {
+            return (s.kps || []).some(function (k) { if (k.name === kp.name) { found = { kp: k, skill: s, task: t, course: c }; return true; } return false; });
+          });
+        });
+      });
+    }
+    return found;
+  }
+  function buildKbFragments(kps, topic) {
+    var out = [];
+    (kps || []).forEach(function (kpObj, i) {
+      var meta = kpMetaOf(kpObj);
+      var kp = meta ? meta.kp : (kpObj || {});
+      var nm = kp.name || (kpObj && kpObj.name) || topic || '教学主题';
+      var courseName = meta ? meta.course.name : '专业教学资源库';
+      var taskName = meta ? shortUnit(meta.task.name) : '岗位任务';
+      var skillName = meta ? meta.skill.name : '岗位核心能力';
+      var tName = taskName.length > 20 ? taskName.slice(0, 18) + '…' : taskName;
+      var core = String(kp.core || ('围绕「' + nm + '」的基本概念、关键要点与岗位应用')).replace(/[。；;]+$/, '');
+      var typeLbl = kp.type || '核心知识点';
+      out.push({
+        kpId: kp.id || nm, kpName: nm,
+        sim: Math.max(82, 96 - i * 2),
+        source: '旅游管理专业教学资源库',
+        doc: '《' + courseName + '》知识点精讲',
+        section: typeLbl + ' · ' + nm,
+        content: '「' + nm + '」的核心要点：' + core + '。该知识点是完成「' + tName + '」任务、形成「' + skillName + '」的基础。'
+      });
+      out.push({
+        kpId: kp.id || nm, kpName: nm,
+        sim: Math.max(78, 92 - i * 2),
+        source: '导游实务案例集',
+        doc: '《' + courseName + '》典型案例与情境素材',
+        section: '情境案例 · ' + nm,
+        content: '教学案例：在「' + tName + '」的实际工作场景中，可结合「' + nm + '」设计讲解或服务情境，引导学生在真实任务中理解' + core + '。'
+      });
+      out.push({
+        kpId: kp.id || nm, kpName: nm,
+        sim: Math.max(74, 88 - i * 2),
+        source: '旅游管理专业教学资源库',
+        doc: '《' + courseName + '》重难点与易错点解析',
+        section: '要点辨析 · ' + nm,
+        content: '要点提示：教学与实操中需注意把握「' + nm + '」的关键条件与常见误区，建议结合课堂提问、情景演练与课后练习进行巩固，避免概念混淆。'
+      });
+    });
+    return out;
+  }
+  /* 图片素材生成成功：在对话步骤里展示缩略图，支持预览大图与下载 */
+  function xmlEsc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function mockImgUrl(topic, idx, ratio, style) {
+    var w = 640, h = 360;
+    if (ratio === '4:3') h = 480; else if (ratio === '1:1') { w = 520; h = 520; } else if (ratio === '3:4') { w = 480; h = 640; }
+    var rawT = String(topic || '教学图片');
+    var t = xmlEsc(rawT.length > 12 ? rawT.slice(0, 12) + '…' : rawT);
+    var st = xmlEsc(style || '默认风格');
+    var hue = (208 + idx * 38) % 360;
+    var c1 = 'hsl(' + hue + ',72%,62%)', c2 = 'hsl(' + ((hue + 38) % 360) + ',76%,48%)';
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' +
+      '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '"/></linearGradient></defs>' +
+      '<rect width="' + w + '" height="' + h + '" fill="url(#g)"/>' +
+      '<circle cx="' + (w * 0.78) + '" cy="' + (h * 0.24) + '" r="' + (Math.min(w, h) * 0.14) + '" fill="#fff" opacity=".38"/>' +
+      '<path d="M0 ' + (h * 0.72) + ' L' + (w * 0.2) + ' ' + (h * 0.44) + ' L' + (w * 0.38) + ' ' + (h * 0.64) + ' L' + (w * 0.58) + ' ' + (h * 0.4) + ' L' + (w * 0.8) + ' ' + (h * 0.62) + ' L' + w + ' ' + (h * 0.46) + ' L' + w + ' ' + h + ' L0 ' + h + ' Z" fill="#fff" opacity=".22"/>' +
+      '<path d="M0 ' + (h * 0.82) + ' L' + (w * 0.25) + ' ' + (h * 0.62) + ' L' + (w * 0.48) + ' ' + (h * 0.78) + ' L' + (w * 0.72) + ' ' + (h * 0.58) + ' L' + w + ' ' + (h * 0.76) + ' L' + w + ' ' + h + ' L0 ' + h + ' Z" fill="#1e1b4b" opacity=".22"/>' +
+      '<rect x="' + (w * 0.08) + '" y="' + (h * 0.1) + '" width="' + (w * 0.38) + '" height="' + (Math.min(w, h) * 0.08) + '" rx="10" fill="#fff" opacity=".28"/>' +
+      '<text x="' + (w * 0.5) + '" y="' + (h * 0.48) + '" text-anchor="middle" font-family="PingFang SC,Microsoft YaHei,sans-serif" font-size="' + Math.round(Math.min(w, h) * 0.09) + '" font-weight="700" fill="#fff">' + t + '</text>' +
+      '<text x="' + (w * 0.5) + '" y="' + (h * 0.6) + '" text-anchor="middle" font-family="PingFang SC,Microsoft YaHei,sans-serif" font-size="' + Math.round(Math.min(w, h) * 0.042) + '" fill="#fff" opacity=".9">AI 生成示意图 · 第 ' + (idx + 1) + ' 张 · ' + ratio + ' · ' + st + '</text>' +
+      '</svg>';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+  function imgNamesOf(n) {
+    var a = [], tp = (run && run.topic) ? run.topic : '教学图片';
+    for (var i = 0; i < n; i++) a.push(tp + '-素材图' + (i + 1) + '.png');
+    return a;
+  }
+  function imgResultCard(s) {
+    var names = (s.out || []).filter(function (x) { return typeof x === 'string'; });
+    var pending = s.imgPending || 0;
+    if (!names.length && !pending) return '';
+    var ratio = s.imgRatio || '16:9', style = s.imgStyle || '默认风格';
+    var total = s.imgTotal || (names.length + pending);
+    var meta = '共 ' + total + ' 张 · 成功 ' + names.length + ' 张' + (pending ? ' · ' + pending + ' 张生成失败' : '') + ' · ' + esc(ratio) + ' · ' + esc(style);
+    var h = '<div class="fbox wbimg-box"><div class="fcard-h"><b>图片素材</b><span class="s">' + meta + '</span></div><div class="wbimg-list">';
+    names.forEach(function (name, idx) {
+      var url = mockImgUrl(run.topic || '', idx, ratio, style);
+      h += '<div class="wbimg-item"><div class="wbimg-thumb" data-act="imgprev" data-idx="' + idx + '" role="button" tabindex="0" title="点击预览"><img src="' + url + '" alt="' + esc(name) + '"></div>' +
+        '<div class="wbimg-info"><div class="wbimg-nm" title="' + esc(name) + '">' + esc(name) + '</div><div class="wbimg-meta">已生成 · ' + esc(ratio) + '</div></div>' +
+        '<div class="wbimg-actions"><button class="img-act" data-act="imgprev" data-idx="' + idx + '" type="button">预览</button><button class="img-act" data-act="imgdl" data-f="' + esc(name) + '" type="button">下载</button></div></div>';
+    });
+    // 失败的图片：占位展示，可单独重试（只补生剩余张数，已成功的不重复生成）
+    for (var k = 0; k < pending; k++) {
+      var fname = (run.topic || '教学图片') + '-素材图' + (names.length + k + 1) + '.png';
+      h += '<div class="wbimg-item wbimg-fail"><div class="wbimg-thumb ph"><span>生成失败</span></div>' +
+        '<div class="wbimg-info"><div class="wbimg-nm" title="' + esc(fname) + '">' + esc(fname) + '</div><div class="wbimg-meta err">未生成 · 可重试</div></div>' +
+        '<div class="wbimg-actions"><button class="img-act" data-act="retryimg" type="button">重试</button></div></div>';
+    }
+    h += '</div>';
+    if (pending) h += '<div style="margin-top:8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button class="btn-p" data-act="retryimg" type="button">补生剩余 ' + pending + ' 张</button><span style="font-size:12px;color:#8a90a0">已成功的 ' + names.length + ' 张会保留，不重复生成</span></div>';
+    return h + '</div>';
+  }
+  function openImgPreview(name, url) {
+    var ov = document.createElement('div'); ov.className = 'wbimg-ov';
+    ov.innerHTML = '<div class="wbimg-dlg" role="dialog" aria-label="图片预览"><div class="wbimg-dlg-h"><b>' + esc(name) + '</b><button type="button" class="wbimg-x" data-imgclose aria-label="关闭">✕</button></div>' +
+      '<div class="wbimg-dlg-b"><img src="' + url + '" alt="' + esc(name) + '"></div>' +
+      '<div class="wbimg-dlg-f"><button class="btn-g" data-imgclose type="button">关闭</button><button class="btn-p" data-imgdlq type="button">下载图片</button></div></div>';
+    function close() { document.removeEventListener('keydown', onKey); ov.remove(); }
+    function onKey(e) { if (e.key === 'Escape') close(); }
+    ov.addEventListener('click', function (e) {
+      if (e.target === ov || e.target.closest('[data-imgclose]')) { close(); return; }
+      if (e.target.closest('[data-imgdlq]')) { toast('演示环境：' + name + ' 下载为示意'); }
+    });
+    document.addEventListener('keydown', onKey);
+    document.body.appendChild(ov);
+  }
+  function kbCard() {
+    var fs = run.kbFragments || [];
+    if (!fs.length) return '';
+    var kpNames = [];
+    fs.forEach(function (f) { if (kpNames.indexOf(f.kpName) < 0) kpNames.push(f.kpName); });
+    return '<div class="fbox wbkb-box"><div class="fcard-h"><b>知识库片段</b><span class="s">' + fs.length + ' 条 · 覆盖 ' + kpNames.length + ' 个知识点</span></div>' +
+      '<div class="wbkb-list">' + fs.map(function (f) {
+        return '<div class="wbkb-item"><div class="wbkb-h"><span class="wbkb-kp">知识点 · ' + esc(f.kpName) + '</span><span class="wbkb-sim">相似度 ' + f.sim + '%</span></div>' +
+          '<div class="wbkb-txt">' + esc(f.content) + '</div>' +
+          '<div class="wbkb-src" title="' + esc(f.source + ' · ' + f.doc + ' · ' + f.section) + '">来源：' + esc(f.source) + ' · ' + esc(f.doc) + ' · ' + esc(f.section) + '</div></div>';
+      }).join('') + '</div>' +
+      '<div class="wbkb-foot">已基于匹配到的 ' + kpNames.length + ' 个知识点检索到 ' + fs.length + ' 条知识库片段，将作为后续资源生成的参考资料。</div></div>';
+  }
+  function outlineCard(s) {
     var h = '<div class="fbox"><div class="fcard-h"><b>大纲确认</b><span class="s">- ' + esc(run.topic) + '</span></div><div class="ol">';
     function rows(list, lv, path) {
       list.forEach(function (n, i) {
@@ -947,21 +1709,128 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
     }
     rows(run.outline, 1, []);
     return h + '<button class="ol-add" data-ol-add1 type="button">＋ 添加一级</button></div>' +
-      '<div class="fcard-f"><button class="btn-g" data-act="skipall" type="button">跳过全部资源确认</button><button class="btn-p" data-act="confirm" type="button">确认大纲，继续生成</button></div></div>';
+      '<div class="fcard-f">' +
+      (firstConfirmStep() === s ? '<button class="btn-g" data-act="skipall" type="button">跳过全部资源确认</button>' : '') +
+      '<button class="btn-p" data-act="confirm" type="button">确认大纲，继续生成</button></div></div>';
   }
-  function scriptCard() {
-    var lines = ['【开场】以' + run.topic + '的真实工作场景导入，提出本节要解决的问题', '【讲解一】' + run.topic + '的核心概念与要点', '【讲解二】操作流程演示与注意事项', '【小结】回顾要点，布置课后练习'];
-    return '<div class="fbox"><div class="fcard-h"><b>视频脚本确认</b><span class="s">- ' + esc(run.topic) + '</span></div><div class="fmsg"><ul>' +
-      lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul></div>' +
-      '<div class="fcard-f"><button class="btn-g" data-act="skipall" type="button">跳过全部资源确认</button><button class="btn-p" data-act="confirm" type="button">确认脚本，继续生成</button></div></div>';
+  /* 教案大纲确认：老师可确认 / 修改大纲，确认后变为只读的大纲预览 */
+  function lessonOutlineCard(s) {
+    var arr = run.lessonOutline || [];
+    var h = '<div class="fbox"><div class="fcard-h"><b>教案大纲确认</b><span class="s">共 ' + arr.length + ' 个部分</span></div><div class="ol">';
+    arr.forEach(function (n, i) {
+      var editing = run.edit === ('ls-' + i);
+      h += '<div class="ol-row"><span class="no">' + (i + 1) + '</span>' +
+        (editing ? '<input data-ls-input="' + i + '" value="' + esc(n.t) + '">' : '<span class="tx" title="' + esc(n.t) + '">' + esc(n.t) + '</span>') +
+        '<button class="op" data-ls-edit="' + i + '" type="button" title="编辑">✎</button>' +
+        '<button class="op del" data-ls-del="' + i + '" type="button" title="删除">🗑</button></div>';
+    });
+    h += '<button class="ol-add" data-ls-add type="button">＋ 添加教案部分</button></div>' +
+      '<div style="margin-top:8px;font-size:12px;color:#8a90a0">可修改教案大纲后再确认，确认后将按此大纲生成完整教案。</div>' +
+      '<div class="fcard-f">' +
+      (firstConfirmStep() === s ? '<button class="btn-g" data-act="skipall" type="button">跳过全部资源确认</button>' : '') +
+      '<button class="btn-p" data-act="confirm" type="button"' + (arr.length ? '' : ' disabled') + '>确认教案大纲，继续生成</button></div></div>';
+    return h;
+  }
+  function lessonOutlinePreview() {
+    var arr = run.lessonOutline || [];
+    var h = '<div class="fbox"><div class="fcard-h"><b>教案大纲预览</b><span class="s">共 ' + arr.length + ' 个部分</span></div><div class="ol">';
+    arr.forEach(function (n, i) {
+      h += '<div class="ol-row"><span class="no">' + (i + 1) + '</span><span class="tx" title="' + esc(n.t) + '">' + esc(n.t) + '</span></div>';
+    });
+    return h + '</div></div>';
+  }
+  /* 人工确认大纲后：原确认模块变为只读的「大纲预览」，可按层级展开查看 */
+  function outlinePreviewCard() {
+    var chapters = (run.outline[0] && run.outline[0].kids) || [];
+    var h = '<div class="fbox"><div class="fcard-h"><b>大纲预览</b><span class="s">共 ' + chapters.length + ' 个一级章节</span></div><div class="ol">';
+    function rows(list, lv, path) {
+      list.forEach(function (n, i) {
+        var p = path.concat(i), id = p.join('-'), hasKids = n.kids.length;
+        h += '<div class="ol-row l' + lv + '" style="padding-left:' + ((lv - 1) * 18) + 'px">' +
+          '<button class="ar" data-ol-open="' + id + '" type="button" ' + (hasKids ? '' : 'style="visibility:hidden"') + '>' + (n.open || lv === 1 ? '▼' : '▶') + '</button>' +
+          '<span class="tx" title="' + esc(n.t.replace(/\*\*/g, '')) + '">' + esc(n.t.replace(/\*\*/g, '')) + '</span></div>';
+        if (hasKids && (n.open || lv === 1)) rows(n.kids, lv + 1, p);
+      });
+    }
+    rows(chapters, 1, [0]);
+    return h + '</div></div>';
+  }
+  /* 情景互动游戏 · 游戏方案确认与预览 */
+  function gamePlanCard(s) {
+    var arr = run.gamePlan || [];
+    var h = '<div class="fbox"><div class="fcard-h"><b>游戏方案确认</b><span class="s">共 ' + arr.length + ' 项</span></div><div class="ol">';
+    arr.forEach(function (line, i) {
+      h += '<div class="ol-row" style="height:auto;padding:4px 6px"><span class="no">' + (i + 1) + '</span><input data-gp-input="' + i + '" value="' + esc(line) + '" style="height:28px"><button class="op del" data-gp-del="' + i + '" type="button" title="删除">🗑</button></div>';
+    });
+    h += '<button class="ol-add" data-gp-add type="button">＋ 添加游戏方案项</button></div>' +
+      '<div style="margin-top:8px;font-size:12px;color:#8a90a0">可修改游戏方案后再确认，确认后将按此方案生成情景互动游戏内容。</div>' +
+      '<div class="fcard-f">' +
+      (firstConfirmStep() === s ? '<button class="btn-g" data-act="skipall" type="button">跳过全部资源确认</button>' : '') +
+      '<button class="btn-p" data-act="confirm" type="button"' + (arr.length ? '' : ' disabled') + '>确认游戏方案，继续生成</button></div></div>';
+    return h;
+  }
+  function gamePlanPreview() {
+    var arr = run.gamePlan || [];
+    var h = '<div class="fbox"><div class="fcard-h"><b>游戏方案预览</b><span class="s">共 ' + arr.length + ' 项</span></div><div class="ol">';
+    arr.forEach(function (line, i) { h += '<div class="ol-row"><span class="no">' + (i + 1) + '</span><span class="tx" title="' + esc(line) + '">' + esc(line) + '</span></div>'; });
+    return h + '</div></div>';
+  }
+  /* 课件 · 主题模板选择与已选结果 */
+  function templateCard(s) {
+    var tpls = run.templates || [];
+    var h = '<div class="fbox"><div class="fcard-h"><b>选择主题模板</b><span class="s">共 ' + tpls.length + ' 套模板</span></div><div class="tpl-list">';
+    tpls.forEach(function (tp) {
+      var on = run.tplPick === tp.name;
+      h += '<button class="tpl-opt" data-tpl="' + esc(tp.name) + '" aria-pressed="' + on + '" type="button"><span class="tpl-sw" style="background:linear-gradient(135deg,' + tp.c1 + ',' + tp.c2 + ')"></span>' +
+        '<span><span class="tpl-nm">' + esc(tp.name) + '</span><span class="tpl-desc" style="display:block">' + esc(tp.desc) + '</span></span></button>';
+    });
+    h += '</div><div style="margin-top:8px;font-size:12px;color:#8a90a0">已选模板：<b style="color:#6366f1">' + esc(run.tplPick || '默认模板') + '</b>，确认后按该模板生成课件。</div>' +
+      '<div class="fcard-f">' +
+      '<button class="btn-g" data-act="tpldef" type="button" title="模板推荐异常时降级采用默认模板">使用默认模板</button>' +
+      (firstConfirmStep() === s ? '<button class="btn-g" data-act="skipall" type="button">跳过全部资源确认</button>' : '') +
+      '<button class="btn-p" data-act="confirm" type="button">确认模板，生成PPT</button></div></div>';
+    return h;
+  }
+  function templatePreview() {
+    var tp = (run.templates || []).filter(function (x) { return x.name === run.tplPick; })[0] || { name: run.tplPick || '默认模板' };
+    return '<div class="fbox"><div class="fcard-h"><b>已选主题模板</b><span class="s">' + esc(tp.name) + '</span></div>' +
+      '<div style="padding:8px 2px;font-size:12.5px;color:#62748e">将按「' + esc(tp.name) + '」模板生成课件。</div></div>';
+  }
+  /* 视频素材 · 脚本确认（可修改）与预览 */
+  function scriptCard(s) {
+    var lines = run.videoScript || buildVideoScript(run.topic);
+    var h = '<div class="fbox"><div class="fcard-h"><b>视频脚本确认</b><span class="s">共 ' + lines.length + ' 段</span></div><div class="ol">';
+    lines.forEach(function (l, i) {
+      h += '<div class="ol-row" style="height:auto;padding:4px 6px"><span class="no">' + (i + 1) + '</span><input data-vs-input="' + i + '" value="' + esc(l) + '" style="height:28px"></div>';
+    });
+    h += '</div><div style="margin-top:8px;font-size:12px;color:#8a90a0">可修改脚本内容后再确认，确认后将按脚本生成讲解视频。</div>' +
+      '<div class="fcard-f">' +
+      (firstConfirmStep() === s ? '<button class="btn-g" data-act="skipall" type="button">跳过全部资源确认</button>' : '') +
+      '<button class="btn-p" data-act="confirm" type="button">确认脚本，继续生成</button></div></div>';
+    return h;
+  }
+  function scriptPreview() {
+    var lines = run.videoScript || [];
+    var h = '<div class="fbox"><div class="fcard-h"><b>视频脚本预览</b><span class="s">共 ' + lines.length + ' 段</span></div><div class="ol">';
+    lines.forEach(function (l, i) { h += '<div class="ol-row" style="height:auto;padding:5px 6px"><span class="no">' + (i + 1) + '</span><span class="tx" title="' + esc(l) + '">' + esc(l) + '</span></div>'; });
+    return h + '</div></div>';
   }
   function outFiles() {
-    var out = []; run.steps.forEach(function (s) { (s.out || []).forEach(function (f) { out.push(typeof f === 'string' ? { name: f, res: s.res } : { name: f.name, url: f.url, res: s.res }); }); });
+    var out = []; run.steps.forEach(function (s) { if (s.status !== 'done') return; (s.out || []).forEach(function (f) { out.push(typeof f === 'string' ? { name: f, res: s.res } : { name: f.name, url: f.url, res: s.res }); }); });
     return out;
   }
-  /* 从任务中心「去备课」进入时：资源打包完成后，建一个备课资源包，记下来源技能，并关联回该课次 */
+  // 资源生成结束后展示下载区；失败模块的后续等待步骤不阻塞其他已生成资源打包下载
+  function packReady() {
+    if (!run || !outFiles().length) return false;
+    return !run.steps.some(function (s) {
+      if (s.pack) return false;
+      if (s.status === 'run' || s.status === 'wait') return true;
+      return s.status === 'idle' && !(s.module && isModParked(s.module));
+    });
+  }
+  /* 点击「下载资源包」时：建一个备课资源包，记下来源技能；有课次来源时关联回该课次 */
   var RES_TYPE = { '课件生成': '课件', '教案生成': '教案', '情景互动游戏生成': '情景互动游戏', '图片素材生成': '图片', '视频素材生成': '视频' };
-  // 生成完成：资源包存入备课资源；有课次（从课次带入或在工具栏选了课次）时关联到该课次，没有则之后在任务中心关联
+  // 点击下载资源包：资源包存入备课资源；有课次时关联到该课次，没有则之后在任务中心关联
   function linkSession() {
     if (run.linked || run.saved || !window.TK) return;
     var ss = session || chosenSess;
@@ -986,10 +1855,22 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
     run.linked = { id: c.id, name: c.name, res: r.id };
   }
   function sizeOf(n) { var e = n.split('.').pop(); return { pptx: '8.6 MB', docx: '236 KB', html: '1.2 MB', png: '1.8 MB', mp4: '46.3 MB' }[e] || '120 KB'; }
+  // 单个资源生成成功后：把产物直接展示在对话流里（可预览、下载），失败重试成功同样展示
+  function resOutCard(s) {
+    var fs = (s.out || []).map(function (f) { return typeof f === 'string' ? { name: f } : f; });
+    if (!fs.length) return '';
+    return '<div class="fbox" style="margin-top:8px"><div class="fcard-h"><b>生成文件</b><span class="s">共 ' + fs.length + ' 个</span></div><div class="pk">' +
+      fs.map(function (f) {
+        if (f.url) return '<div class="pk-row">' + extTag(f.name) + '<span class="nm" title="' + esc(f.name) + '">' + esc(f.name) + '</span><span class="sz"></span>' +
+          '<a class="a" href="' + esc(f.url) + '" target="_blank" rel="noopener" style="text-decoration:none">下载</a></div>';
+        return '<div class="pk-row">' + extTag(f.name) + '<span class="nm" title="' + esc(f.name) + '">' + esc(f.name) + '</span><span class="sz">' + sizeOf(f.name) + '</span>' +
+          '<button class="a" data-act="preview" data-f="' + esc(f.name) + '" type="button">预览</button><button class="a" data-act="dl" data-f="' + esc(f.name) + '" type="button">下载</button></div>';
+      }).join('') + '</div></div>';
+  }
   function packCard() {
     var fs = outFiles();
-    return '<div class="fbox"><div class="pk-sum"><span class="ic">📦</span><div><b>' + esc(run.title) + ' · 资源包</b><div class="s">共 ' + fs.length + ' 个文件</div></div>' +
-      '<span style="flex:1"></span><button class="btn-p" data-act="dlall" type="button">全部下载</button></div><div class="pk">' +
+    return '<div class="fbox"><div class="pk-sum"><span class="ic">📦</span><div><b>' + esc(run.title) + (run.packed ? ' · 资源包' : ' · 生成资源') + '</b><div class="s">共 ' + fs.length + ' 个文件' + (run.packed ? ' · 已打包' : '') + '</div></div>' +
+      '<span style="flex:1"></span><button class="btn-p" data-act="dlall" type="button">下载资源包</button></div><div class="pk">' +
       fs.map(function (f) {
         if (f.url) return '<div class="pk-row">' + extTag(f.name) + '<span class="nm" title="' + esc(f.name) + '">' + esc(f.name) + '</span><span class="sz"></span>' +
           '<a class="a" href="' + esc(f.url) + '" target="_blank" rel="noopener" style="text-decoration:none">下载</a></div>';
@@ -997,29 +1878,33 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
           '<button class="a" data-act="preview" data-f="' + esc(f.name) + '" type="button">预览</button><button class="a" data-act="dl" data-f="' + esc(f.name) + '" type="button">下载</button></div>';
       }).join('') + '</div>' +
       (run.linked ? '<div class="pk-tip" style="color:#2ba954">已关联到课次「' + esc(run.linked.name) + '」。<a href="' + esc(UI.link('teacher-tasks.html')) + '&open=course:' + esc(run.linked.id) + '">去智慧课堂发布 ›</a></div>' : '') +
-      (run.saved ? '<div class="pk-tip" style="color:#2ba954">已存入备课资源，暂未关联课次，可在智慧课堂的课次里「关联备课资源」。<a href="' + esc(UI.link('teacher-tasks.html')) + '">去智慧课堂 ›</a></div>' : '') +
       (fs.some(function (f) { return f.url && expiresMin(f.url); }) ? '<div class="pk-tip">课件下载链接 ' + expiresMin(fs.find(function (f) { return f.url; }).url) + ' 分钟内有效</div>' : '') + '</div>';
   }
 
   /* ── 渲染：右侧任务进度 ── */
   function renderProg() {
     var st = function (k) { var s = run.steps.find(function (x) { return x.key === k; }); return s ? s.status : 'idle'; };
-    var all = run.steps.every(function (s) { return s.status === 'done'; }), failed = run.steps.some(function (s) { return s.status === 'fail'; });
-    var waiting = run.steps.some(function (s) { return s.status === 'wait'; });
+    var progSteps = run.steps.filter(function (s) { return !s.pack; });
+    var all = progSteps.every(function (s) { return s.status === 'done'; }), failed = progSteps.some(function (s) { return s.status === 'fail'; });
+    var waiting = progSteps.some(function (s) { return s.status === 'wait'; });
+    var kpN = run.matchedKps ? run.matchedKps.length : ((run.map && run.map.counts && run.map.counts['知识点']) || 0);
     var nodes = [
       { name: '需求分析', s: st('need'), sub: st('need') === 'done' ? ['已完成 ' + (run.types || state.selected).length + ' 个'].concat((run.types || state.selected).map(function (t) { return '《' + run.topic + '》' + RES_NAME[t]; })) : [] },
-      { name: run.map && run.map.fromMap ? '能力地图' : '知识体系', s: st('kp'), sub: [] }
+      { name: run.map && run.map.fromMap ? '能力地图' : '知识体系', s: st('kp'), sub: st('kp') !== 'idle' && kpN ? ['匹配到 ' + kpN + ' 个知识点'] : [] }
     ];
     (run.types || state.selected).forEach(function (t) {
       var ss = run.steps.filter(function (x) { return x.res === t; });
-      var s = ss.every(function (x) { return x.status === 'done'; }) ? 'done' : ss.some(function (x) { return x.status === 'wait'; }) ? 'wait' : ss.some(function (x) { return x.status !== 'idle'; }) ? 'run' : 'idle';
+      var s = ss.every(function (x) { return x.status === 'done'; }) ? 'done' : ss.some(function (x) { return x.status === 'fail'; }) ? 'fail' : ss.some(function (x) { return x.status === 'wait'; }) ? 'wait' : ss.some(function (x) { return x.status !== 'idle'; }) ? 'run' : 'idle';
       var files = []; ss.forEach(function (x) { if (x.status === 'done') files = files.concat((x.out || []).map(function (f) { return typeof f === 'string' ? f : f.name; })); });
-      nodes.push({ name: t, s: s, sub: files.length ? ['已完成 ' + files.length + ' 个'].concat(files) : [] });
+      var imgSt = ss.filter(function (x) { return x.key === 'img'; })[0];
+      var head = files.length ? ['已完成 ' + files.length + ' 个'].concat(files) : [];
+      if (imgSt && imgSt.imgPending) { s = 'partial'; head[0] = '成功 ' + files.length + ' 张 · 待补生 ' + imgSt.imgPending + ' 张'; }
+      nodes.push({ name: t, s: s, sub: head });
     });
-    nodes.push({ name: '资源打包', s: st('pack'), sub: [] });
-    var tag = function (s) { return s === 'done' ? '<span class="tag done">已完成</span>' : s === 'wait' ? '<span class="tag wait">等待确认</span>' : s === 'run' ? '<span class="tag run">生成中</span>' : '<span class="tag idle">等待中</span>'; };
+    var imgPendingN = run.steps.reduce(function (a, x) { return a + (x.imgPending || 0); }, 0);
+    var tag = function (s) { return s === 'partial' ? '<span class="tag partial">部分成功</span>' : s === 'done' ? '<span class="tag done">已完成</span>' : s === 'fail' ? '<span class="tag fail">失败</span>' : s === 'wait' ? '<span class="tag wait">等待确认</span>' : s === 'run' ? '<span class="tag run">生成中</span>' : '<span class="tag idle">等待中</span>'; };
     $('#wbProg').innerHTML = '<div class="h">任务进度</div><div class="tk"><b title="' + esc(run.title) + '">' + esc(run.title) + '</b>' +
-      (all ? '<span class="tag done">已完成</span>' : failed ? '<span class="tag fail">失败</span>' : waiting ? '<span class="tag wait">等待确认</span>' : '<span class="tag run">生成中</span>') + '</div>' +
+      (all ? (imgPendingN ? '<span class="tag partial">部分成功</span>' : '<span class="tag done">已完成</span>') : failed ? '<span class="tag fail">失败</span>' : waiting ? '<span class="tag wait">等待确认</span>' : '<span class="tag run">生成中</span>') + '</div>' +
       '<div class="res">生成资源：' + esc((run.types || state.selected).join('、')) + '</div>' +
       nodes.map(function (n, i) {
         return '<div class="ps"><div class="rl"><span class="dt ' + n.s + '"></span>' + (i < nodes.length - 1 ? '<span class="ln"></span>' : '') + '</div><div class="bd"><div class="rw">' + esc(n.name) + tag(n.s) + '</div>' +
@@ -1034,6 +1919,21 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
     if (!run || !run.edit) return;
     var inp = document.querySelector('[data-ol-input]');
     if (inp) { var v = inp.value.trim(); var n = nodeAt(run.edit); if (v) n.t = v; else parentList(run.edit).splice(+run.edit.split('-').pop(), 1); }
+    var linp = document.querySelector('[data-ls-input]');
+    if (linp && run.lessonOutline) {
+      var li = +linp.getAttribute('data-ls-input'), lv = linp.value.trim();
+      if (lv) run.lessonOutline[li].t = lv; else run.lessonOutline.splice(li, 1);
+    }
+    var ginps = document.querySelectorAll('[data-gp-input]');
+    if (ginps.length && run.gamePlan) {
+      var garr = []; Array.prototype.forEach.call(ginps, function (el) { var v = el.value.trim(); if (v) garr.push(v); });
+      if (garr.length) run.gamePlan = garr;
+    }
+    var vinps = document.querySelectorAll('[data-vs-input]');
+    if (vinps.length && run.videoScript) {
+      var varr = []; Array.prototype.forEach.call(vinps, function (el) { var v = el.value.trim(); if (v) varr.push(v); });
+      if (varr.length) run.videoScript = varr;
+    }
     run.edit = null;
   }
 
@@ -1041,7 +1941,7 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
   $('#wbChips').addEventListener('click', function (e) {
     var c = e.target.closest('.wb-chip'); if (!c) return;
     var t = c.getAttribute('data-t'), i = state.selected.indexOf(t);
-    if (i >= 0) { if (state.selected.length > 1) state.selected.splice(i, 1); } else state.selected.push(t);
+    if (i >= 0) state.selected.splice(i, 1); else state.selected.push(t);
     renderChips(); renderTools();
   });
   $('#wbTa').addEventListener('input', function () {
@@ -1108,7 +2008,8 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
     clearTimeout(timer); run = null; scFlow = null; if (apiCtl) { apiCtl.abort(); apiCtl = null; } renderTasks();
     state.text = ''; state.files = []; $('#wbTa').value = '';
     $('#wbFlow').hidden = true; $('#wbFlow').innerHTML = ''; $('#wbTop').hidden = true; $('#wbSide').hidden = true;
-    $('#wbHero').hidden = false; $('#wbInput').hidden = false;
+    convMsgs = []; pendingHist = []; var cv = $('#wbConv'); if (cv) { cv.hidden = true; cv.innerHTML = ''; }
+    $('#wbHero').hidden = false; setWbInputLocked(false);
     renderFiles(); renderSend();
   }
   // 时间线交互
@@ -1118,7 +2019,7 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
       var tx = (run && run.text) || '';
       run = null;
       $('#wbFlow').hidden = true; $('#wbFlow').innerHTML = ''; $('#wbTop').hidden = true; $('#wbSide').hidden = true;
-      $('#wbInput').hidden = false; $('#wbHero').hidden = false;
+      setWbInputLocked(false); $('#wbHero').hidden = false;
       prep = null; hint = null; renderPrep(null); renderHint();
       $('#wbTa').value = tx; state.text = tx; renderChips(); renderTools(); renderSend(); $('#wbTa').focus();
       return;
@@ -1127,6 +2028,20 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
     if ((t = e.target.closest('[data-rht]')) && run.map) { var rid = t.getAttribute('data-rht'); run.map.open[rid] = !run.map.open[rid]; run.edit = 'x'; render(); run.edit = null; return; }
     if ((t = e.target.closest('[data-tog]'))) { var s = run.steps[+t.getAttribute('data-tog')]; s.open = !s.open; run.edit = 'x'; render(); run.edit = null; return; }
     if ((t = e.target.closest('[data-kp]'))) { var st = cur(); if (!st || st.confirm !== 'kp') return; var k = run.kp[+t.getAttribute('data-kp')]; k.on = !k.on; run.edit = 'x'; render(); run.edit = null; return; }
+    if ((t = e.target.closest('[data-ls-edit]'))) { commitEdit(); run.edit = 'ls-' + t.getAttribute('data-ls-edit'); keep(); var li0 = document.querySelector('[data-ls-input]'); if (li0) { li0.focus(); li0.select(); } return; }
+    if ((t = e.target.closest('[data-ls-del]'))) { commitEdit(); run.lessonOutline.splice(+t.getAttribute('data-ls-del'), 1); keep(); return; }
+    if (e.target.closest('[data-ls-add]')) {
+      commitEdit(); run.lessonOutline.push({ t: '新的教案部分' });
+      run.edit = 'ls-' + (run.lessonOutline.length - 1); keep();
+      var li1 = document.querySelector('[data-ls-input]'); if (li1) { li1.focus(); li1.select(); } return;
+    }
+    if ((t = e.target.closest('[data-gp-del]'))) { commitEdit(); run.gamePlan.splice(+t.getAttribute('data-gp-del'), 1); keep(); return; }
+    if (e.target.closest('[data-gp-add]')) {
+      commitEdit(); run.gamePlan.push('新的游戏方案项');
+      keep();
+      var gpi = document.querySelectorAll('[data-gp-input]'); if (gpi.length) { gpi[gpi.length - 1].focus(); gpi[gpi.length - 1].select(); } return;
+    }
+    if ((t = e.target.closest('[data-tpl]'))) { run.tplPick = t.getAttribute('data-tpl'); keep(); return; }
     if ((t = e.target.closest('[data-ol-open]'))) { var n = nodeAt(t.getAttribute('data-ol-open')); n.open = !n.open; keep(); return; }
     if ((t = e.target.closest('[data-ol-edit]'))) { commitEdit(); run.edit = t.getAttribute('data-ol-edit'); keep(); var inp = document.querySelector('[data-ol-input]'); if (inp) { inp.focus(); inp.select(); } return; }
     if ((t = e.target.closest('[data-ol-del]'))) { commitEdit(); var id = t.getAttribute('data-ol-del'); parentList(id).splice(+id.split('-').pop(), 1); keep(); return; }
@@ -1139,26 +2054,126 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
       commitEdit(); var root = run.outline[0]; root.kids.push({ t: (root.kids.length + 1) + '. 新的章节', open: false, kids: [] });
       run.edit = '0-' + (root.kids.length - 1); keep(); var i3 = document.querySelector('[data-ol-input]'); if (i3) { i3.focus(); i3.select(); } return;
     }
+    if ((t = e.target.closest('[data-theme-rec]'))) {
+      if (!run || !run.themeRecs) return;
+      var rec = run.themeRecs[+t.getAttribute('data-theme-rec')];
+      if (rec) pickTheme(rec.name);
+      return;
+    }
+    if ((t = e.target.closest('[data-respick]'))) {
+      var rp = t.getAttribute('data-respick');
+      run.resPick = run.resPick || [];
+      var ri = run.resPick.indexOf(rp);
+      if (ri >= 0) run.resPick.splice(ri, 1); else run.resPick.push(rp);
+      render(true); return;
+    }
     if ((t = e.target.closest('[data-act]'))) {
       var a = t.getAttribute('data-act');
-      if (a === 'confirm') { commitEdit(); confirmStep(false); }
-      else if (a === 'skipall') { commitEdit(); confirmStep(true); }
+      if (a === 'resok') { resumeWithRes((run && run.resPick) || []); }
+      else if (a === 'themeok') { pickTheme($('#wbThemeQ') ? $('#wbThemeQ').value : (run && run.themeInput) || ''); }
+      else if (a === 'backinput') {
+        var rsn = t.getAttribute('data-reason');
+        if (rsn === 'theme' || rsn === 'invalid') {
+          var bi = $('#wbInput'); if (bi && !bi.classList.contains('reinput')) setWbInputReinput();
+          var tai2 = $('#wbTa'); if (tai2) tai2.focus();
+        } else backToInput(rsn);
+      }
+      else if (a === 'confirm') {
+        commitEdit();
+        var lme = t.closest('.lmod'), lmod = lme ? lme.getAttribute('data-mod') : null;
+        var lw = lmod ? run.steps.filter(function (x) { return x.module === lmod && x.status === 'wait'; })[0] : null;
+        if (lw) confirmStepFor(lw, false); else confirmStep(false);
+      }
+      else if (a === 'skipall') {
+        commitEdit();
+        var lme2 = t.closest('.lmod'), lmod2 = lme2 ? lme2.getAttribute('data-mod') : null;
+        var lw2 = lmod2 ? run.steps.filter(function (x) { return x.module === lmod2 && x.status === 'wait'; })[0] : null;
+        if (lw2) confirmStepFor(lw2, true); else confirmStep(true);
+      }
+      else if (a === 'tpldef') {
+        var tplc = run && run.steps.filter(function (x) { return x.key === 'tplc'; })[0];
+        if (tplc && tplc.status === 'wait') { run.tplPick = '默认模板'; tplc.doneTag = '已采用默认模板'; confirmStepFor(tplc, false); }
+      }
       else if (a === 'retry') { var fs0 = cur(); if (fs0 && fs0.api) { fs0.status = 'run'; fs0.shown = fs0.msgs.length - 1; callGenPpt(); render(); } }
+      else if (a === 'retryunder') {
+        var nd = run && run.steps.filter(function (x) { return x.key === 'understand'; })[0];
+        if (nd && nd.status === 'fail') { nd.status = 'run'; nd.shown = 0; nd.failOnce = false; render(); advance(); }
+      }
+      else if (a === 'retrykp') {
+        var kd = run && run.steps.filter(function (x) { return x.key === 'kp'; })[0];
+        if (kd && kd.status === 'fail' && kd.matchFail) { kd.status = 'run'; render(); advance(); }
+      }
+      else if (a === 'retrysearch') {
+        var sd = run && run.steps.filter(function (x) { return x.key === 'search'; })[0];
+        if (sd && sd.status === 'fail' && sd.searchFail) { sd.status = 'run'; sd.shown = 0; render(); advance(); }
+      }
+      else if (a === 'retryimg') {
+        var imd = run && run.steps.filter(function (x) { return x.key === 'img'; })[0];
+        if (!imd) return;
+        var c0 = $('#wbCenter'), top0 = c0 ? c0.scrollTop : 0;
+        if (imd.status === 'fail' && imd.imgFail) {
+          // 全部失败：重跑全部 N 张
+          imd.imgTried = true; imd.detached = false; imd.status = 'done'; imd.doneTag = '已完成'; imd.open = true;
+          imd.out = imgNamesOf(imd.imgTotal || 1); imd.imgPending = 0; imd.imgOk = imd.out.length;
+          imd.msgs[imd.msgs.length - 1] = imd.out.length <= 1 ? '图片生成成功' : '图片生成完成：' + imd.out.length + ' 张都生成好了';
+          imd.shown = imd.msgs.length;
+          render(); if (c0) c0.scrollTop = top0;
+          toast('图片已重新生成');
+        } else if (imd.status === 'done' && imd.imgPending) {
+          // 部分成功：仅补生剩余张数，已成功的图片保留
+          var need = imd.imgPending;
+          imd.out = imgNamesOf(imd.imgTotal || 1); imd.imgPending = 0; imd.imgOk = imd.out.length; imd.doneTag = '已补齐';
+          imd.msgs[imd.msgs.length - 1] = '已补生剩余 ' + need + ' 张图片，当前 ' + imd.out.length + ' 张全部生成成功';
+          render(); if (c0) c0.scrollTop = top0;
+          toast('已补生剩余 ' + need + ' 张图片');
+        }
+      }
+      else if (a === 'retrymod') {
+        var rk = t.getAttribute('data-key');
+        var rs = run && run.steps.filter(function (x) { return x.key === rk; })[0];
+        if (rs && rs.status === 'fail') {
+          var rm = rs.module;
+          var lc0 = $('#wbCenter'), lt0 = lc0 ? lc0.scrollTop : 0;
+          rs.status = 'run'; rs.shown = 0; rs.failTried = true;
+          if (rm) { parkModule(rm); run.retried = run.retried || {}; run.retried[rm] = true; render(); if (lc0) lc0.scrollTop = lt0; moduleAdvance(rm); }
+        }
+      }
+      else if (a === 'imgprev') {
+        var ims = run && run.steps.filter(function (x) { return x.key === 'img'; })[0];
+        var imIdx = +(t.getAttribute('data-idx') || 0);
+        if (ims && ims.out && ims.out[imIdx]) openImgPreview(ims.out[imIdx], mockImgUrl(run.topic || '', imIdx, ims.imgRatio || '16:9', ims.imgStyle || '默认风格'));
+      }
+      else if (a === 'imgdl') toast('演示环境：' + t.getAttribute('data-f') + ' 下载为示意');
       else if (a === 'dlall') {
+        // 只在老师主动下载时打包并保存资源，不在生成流程中自动创建资源包
+        linkSession();
+        run.packed = true;
         var real = outFiles().filter(function (f) { return f.url; });
+        render(true);
         real.forEach(function (f) { window.open(f.url, '_blank', 'noopener'); });
-        toast(real.length ? '已打开课件下载链接；其余文件为演示示意' : '演示环境：资源包下载为示意');
+        toast(real.length ? '资源包已打包，已打开课件下载链接；其余文件为演示示意' : '资源包已打包，演示环境下载为示意');
       }
       else if (a === 'dl') toast('演示环境：' + t.getAttribute('data-f') + ' 下载为示意');
       else if (a === 'preview') toast('演示环境：' + t.getAttribute('data-f') + ' 预览为示意');
     }
   });
+  $('#wbFlow').addEventListener('input', function (e) {
+    var el = e.target; if (!el || !el.hasAttribute) return;
+    if (el.hasAttribute('data-gp-input') && run && run.gamePlan) run.gamePlan[+el.getAttribute('data-gp-input')] = el.value;
+    if (el.hasAttribute('data-vs-input') && run && run.videoScript) run.videoScript[+el.getAttribute('data-vs-input')] = el.value;
+  });
   $('#wbFlow').addEventListener('keydown', function (e) {
-    if (!e.target.hasAttribute('data-ol-input')) return;
+    if (!e.target.hasAttribute('data-ol-input') && !e.target.hasAttribute('data-ls-input')) return;
     if (e.key === 'Enter') { e.preventDefault(); commitEdit(); keep(); }
     if (e.key === 'Escape') { run.edit = null; keep(); }
   });
-  $('#wbFlow').addEventListener('focusout', function (e) { if (e.target.hasAttribute && e.target.hasAttribute('data-ol-input')) setTimeout(function () { if (run && run.edit && !document.activeElement.hasAttribute('data-ol-input')) { commitEdit(); keep(); } }, 120); });
+  $('#wbFlow').addEventListener('focusout', function (e) {
+    if (!e.target.hasAttribute || (!e.target.hasAttribute('data-ol-input') && !e.target.hasAttribute('data-ls-input'))) return;
+    setTimeout(function () {
+      var ae = document.activeElement;
+      if (run && run.edit && !ae.hasAttribute('data-ol-input') && !ae.hasAttribute('data-ls-input')) { commitEdit(); keep(); }
+    }, 120);
+  });
   function keep() { var c = $('#wbCenter'), top = c.scrollTop, ed = run.edit; run.edit = ed || 'x'; render(); run.edit = ed; c.scrollTop = top; }
 
   /* ── 带入备课：读取能力图谱传来的「完整链路 + 直接子节点」 ── */
@@ -1428,17 +2443,18 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
   }
   /* 匹配不到具体内容时：把推荐直接放进对话流程里，老师选完范围就继续生成 */
   var scFlow = null;
-  function startScopeFlow(p, keep, text) {
-    scFlow = { p: p, keep: keep || null, text: text };
+  function startScopeFlow(p, keep, text, hist) {
+    pendingHist = hist || [];
+    scFlow = { p: p, keep: keep || null, text: text, hist: hist || [] };
     SG = { p: p, text: text, pick: 0, q: '', res: [] };
-    $('#wbHero').hidden = true; $('#wbInput').hidden = true; $('#wbSide').hidden = true;
+    $('#wbHero').hidden = true; setWbInputLocked(true, '请先在上方确认备课主题…'); $('#wbSide').hidden = true;
     $('#wbFlow').hidden = false; $('#wbTop').hidden = false;
     $('#wbTopTitle').textContent = '《' + topicOf(text) + '》备课资源';
     renderScopeFlow();
   }
   function renderScopeFlow() {
     if (!scFlow) return;
-    $('#wbFlow').innerHTML = '<div class="fq"><span>' + esc(scFlow.text) + '</span></div>' +
+    $('#wbFlow').innerHTML = convBubbles(scFlow.hist) + '<div class="fq"><span>' + esc(scFlow.text) + '</span></div>' +
       '<div class="fs">' + AV + '<div class="bd"><div class="hd" id="wbScHd">AIGC 智课 <span class="nm">确认备课主题</span><span class="tag wait">等待确认</span></div>' +
       '<div id="wbScopeFlow">' + scopeHTML(scFlow.p) + '</div></div></div>';
     var q = $('#wbScopeFlow').querySelector('[data-sg="q"]');
@@ -1568,6 +2584,7 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
     skipMatch = true; send(); skipMatch = false;
   });
   $('#wbFlow').addEventListener('input', function (e) {
+    if (e.target.id === 'wbThemeQ' && run) { run.themeInput = e.target.value; return; }
     if (!scFlow || !SG || e.target.id !== 'sgQ') return;
     SG.q = e.target.value.trim(); renderSgRes();
   });
@@ -1686,6 +2703,114 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
       idx[x.task.id].full = level.length === x.task.skills.length;   // 任务下技能不全时，不按整个任务带入
     });
     return majors;
+  }
+  /* ── 主题 → 知识体系匹配（含知识点）：按主题关键词匹配知识点，再沿 专业 › 课程分类 › 课程 › 任务 › 技能 组装成匹配树 ── */
+  var THEME_GEN = { '旅游':1,'服务':1,'管理':1,'文化':1,'知识':1,'能力':1,'工作':1,'教学':1,'课程':1,'学习':1,'基础':1,'相关':1,'内容':1,'方法':1,'过程':1,'要求':1,'规范':1,'分析':1,'应用':1,'处理':1,'问题':1,'基本':1,'主要':1,'特点':1,'特色':1,'设计':1,'策划':1,'实施':1,'操作':1,'运用':1,'结合':1,'进行':1,'通过':1,'以及':1,'包括':1,'理解':1,'掌握':1,'了解':1,'能够':1,'具有':1,'具备':1,'形成':1,'建立':1,'标准':1,'流程':1,'游客':1,'景区':1,'活动':1,'人员':1,'职业':1,'行业':1,'专业':1,'系统':1,'信息':1,'技术':1,'产品':1,'市场':1,'企业':1,'发展':1,'建设':1,'维护':1,'安全':1,'应急':1,'突发':1,'事件':1,'情景':1,'传统':1,'中国':1,'地方':1,'区域':1,'全国':1,'常见':1,'典型':1 };
+  function normTopicForMatch(topic) {
+    var s = String(topic || '').replace(/[\s\u3000]+/g, '').replace(/[\p{P}\p{S}]/gu, '').replace(/的/g, '');
+    return s.replace(/^(请|麻烦)?(帮我|给我|为我)?(做|制作|生成|写|设计|准备|整理|出)?(一份|一个|一节|一套|一张)?/, '')
+      .replace(/(课件|教案|情景互动游戏|互动游戏|游戏|图片素材|图片|视频素材|讲解视频|视频|备课|教学)?$/, '');
+  }
+  function commonSub(a, b) {
+    if (!a || !b) return '';
+    var best = '';
+    for (var i = 0; i < a.length; i++) {
+      for (var L = Math.min(a.length - i, 8); L > best.length; L--) {
+        if (b.indexOf(a.substr(i, L)) >= 0) { best = a.substr(i, L); break; }
+      }
+    }
+    return best;
+  }
+  function themeHitScore(t, text, weight) {
+    var h = commonSub(t, text || '');
+    if (!h || h.length < 2) return 0;
+    if (h.length === 2 && THEME_GEN[h]) return 0;
+    return h.length * weight;
+  }
+  function matchThemeKps(topic) {
+    kmIndex();
+    var t = normTopicForMatch(topic);
+    if (!t || t.length < 2) return [];
+    var hits = [];
+    KM.order.forEach(function (cid) {
+      var kc = KM.course[cid]; if (!kc) return;
+      kc.tasks.forEach(function (task) {
+        task.skills.forEach(function (sk) {
+          (sk.kps || []).forEach(function (kp) {
+            var sc = 0;
+            sc += themeHitScore(t, kp.name, 4);
+            sc += themeHitScore(t, kp.core || '', 2);
+            sc += themeHitScore(t, sk.name, 3);
+            sc += themeHitScore(t, task.name, 1.5);
+            sc += themeHitScore(t, kc.name, 1);
+            if (sc >= 6) hits.push({ skillId: sk.id, kp: kp, score: sc });
+          });
+        });
+      });
+    });
+    hits.sort(function (a, b) { return b.score - a.score; });
+    var out = [], seen = {};
+    hits.forEach(function (h) {
+      var key = h.skillId + '|' + (h.kp.id || h.kp.name);
+      if (seen[key] || out.length >= 10) return;
+      seen[key] = 1; out.push(h);
+    });
+    if (!out.length) {
+      // 未直接命中主题关键词：按通用知识范围兜底，仍然给出可确认的知识体系树
+      var c0 = KM.course[KM.order[0]];
+      if (c0) c0.tasks.forEach(function (task) {
+        task.skills.forEach(function (sk) { (sk.kps || []).forEach(function (kp) { if (out.length < 4) out.push({ skillId: sk.id, kp: kp, score: 0, fallback: true }); }); });
+      });
+    }
+    return out;
+  }
+  function buildThemePrep(topic) {
+    var hits = matchThemeKps(topic);
+    if (!hits.length) return null;
+    var majors = [], idx = {}, kpList = [], seenKp = {}, fallback = !!hits[0].fallback;
+    hits.forEach(function (h) {
+      var x = KM.skill[h.skillId]; if (!x || !x.s) return;
+      var seg = x.s.path.split('--');
+      var ids = ['M' + sha1(seg[0]).slice(0, 10), 'G' + sha1(seg.slice(0, 2).join('--')).slice(0, 10), x.course.id, x.task.id];
+      var level = majors;
+      ['专业', '课程分类', '课程', '任务'].forEach(function (type, i) {
+        if (!idx[ids[i]]) { idx[ids[i]] = { id: ids[i], type: type, name: seg[i], children: [] }; level.push(idx[ids[i]]); }
+        level = idx[ids[i]].children;
+      });
+      var skNode = idx[h.skillId];
+      if (!skNode) { skNode = idx[h.skillId] = { id: h.skillId, type: '技能', name: x.s.name, children: [] }; level.push(skNode); }
+      var kp = h.kp, kid = kp.id || kp.name;
+      if (!skNode.children.some(function (k) { return k.id === kid; })) skNode.children.push({ id: kid, type: '知识点', name: kp.name, children: [], core: kp.core || '', kpType: kp.type || '' });
+      if (!seenKp[kid]) { seenKp[kid] = 1; kpList.push(kp); }
+    });
+    var root = majors[0]; if (!root) return null;
+    return {
+      auto: true, themeMatched: true, fallback: fallback,
+      from: [{ type: '主题', name: topic }], theme: topic, pickName: topic,
+      current: { type: root.type, name: root.name, id: root.id },
+      chain: [{ type: root.type, name: root.name }],
+      tree: root.children || [],
+      matchedKps: kpList
+    };
+  }
+  /* 取一次备课实际用到的知识点：优先主题匹配结果，其次树里的末级知识点，最后按树里的技能补齐该技能下的知识点 */
+  function kpsOfPrep(p) {
+    if (!p) return [];
+    if (p.matchedKps && p.matchedKps.length) return p.matchedKps.slice();
+    kmIndex();
+    var out = [], seen = {};
+    function addKp(k) { if (!k || !k.name) return; var key = k.id || k.name; if (seen[key]) return; seen[key] = 1; out.push(k); }
+    function walk(l) { (l || []).forEach(function (n) { if (n.type === '知识点') addKp(n); walk(n.children); }); }
+    walk(p.tree);
+    if (!out.length && p.ks && p.ks.tree) walk([p.ks.tree]);
+    if (!out.length) {
+      var skills = [];
+      function w(l) { (l || []).forEach(function (n) { if (n.type === '技能' && KM.skill[n.id]) skills.push(n.id); w(n.children); }); }
+      w(p.tree); if (p.ks && p.ks.tree) w([p.ks.tree]);
+      if (!skills.length && p.skills) skills = p.skills.slice();
+      skills.forEach(function (sid) { var x = KM.skill[sid]; if (x) (x.s.kps || []).forEach(addKp); });
+    }
+    return out;
   }
   function matchScope(text) {
     var km = kmIndex(), hits = [];
@@ -1828,8 +2953,8 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
     var t = loadTasks().filter(function (x) { return x.id === id; })[0]; if (!t) return;
     if (run && run.tid === id) return;
     clearTimeout(timer); if (apiCtl) { apiCtl.abort(); apiCtl = null; }
-    run = t.run;
-    $('#wbHero').hidden = true; $('#wbInput').hidden = true;
+    run = t.run; pendingHist = []; if (run) run.needRetheme = false;
+    $('#wbHero').hidden = true; setWbInputLocked(true, '当前任务暂不可输入…');
     $('#wbFlow').hidden = false; $('#wbTop').hidden = false; $('#wbSide').hidden = false;
     $('#wbTopTitle').textContent = run.title;
     render();
@@ -1919,8 +3044,7 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
       if (t === '课件生成') { st.push(step('outline', '课件大纲生成', ['正在为您生成课件大纲...', '课件大纲生成完成'], { res: t })); st.push(step('olc', '等待人工确认课件大纲', [], { res: t, confirm: 'outline', doneTag: '已确认' })); }
       st.push(step(t, t, ['正在生成' + RES_NAME[t] + '...', t + '完成'], { res: t, out: files(t) }));
     });
-    st.push(step('pack', '资源打包', ['正在为您整理备课资源...', '资源包已生成'], { pack: true }));
-    st.forEach(function (x) { x.status = 'done'; x.shown = x.msgs.length; x.open = !!x.pack; });
+    st.forEach(function (x) { x.status = 'done'; x.shown = x.msgs.length; x.open = false; });
     if (r.status === '生成中' || r.status === '生成失败') {
       // 最后一个有产出的生成步骤之后的还没完成：生成中停在下一步，失败的标为失败
       var gi = st.map(function (x) { return !!x.res && !x.confirm; }), last = -1, next = -1;
@@ -1931,8 +3055,8 @@ select.wb-tool{max-width:220px;outline:none;appearance:auto}
     }
     var c = S.courses.filter(function (x) { return (x.resIds || []).indexOf(r.id) >= 0 || (x.resFileIds || []).some(function (k) { return k.split('|')[0] === r.id; }); })[0];
     if (c) run.linked = { id: c.id, name: c.name, res: r.id }; else run.saved = { res: r.id };
-    run.steps = st;
-    $('#wbHero').hidden = true; $('#wbInput').hidden = true;
+    run.steps = st; pendingHist = [];
+    $('#wbHero').hidden = true; setWbInputLocked(true, '当前任务暂不可输入…');
     $('#wbFlow').hidden = false; $('#wbTop').hidden = false; $('#wbSide').hidden = false;
     $('#wbTopTitle').textContent = run.title;
     render(); renderTasks();

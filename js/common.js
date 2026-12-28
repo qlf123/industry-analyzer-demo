@@ -69,8 +69,8 @@
     admin: {
       title: 'AIGC 智慧课堂<br>教学平台 · 管理端',
       groups: [
-        // 一级菜单顺序：数据概览 → 教务管理 → 课程计划管理 → 专业建设测评 → 图谱中心 → 行业分析 → 账号与角色 → 系统配置
-        // （先放教务日常，再放专业建设与图谱，最后是平台管理）；「教学达成分析」是数据概览内的二级详情页，不在侧栏单独成菜单
+        // 一级菜单顺序：数据概览 → 教务管理 → 课程计划管理 → 资源库管理 → 专业建设测评 → 图谱中心 → 行业分析 → 账号与角色 → 系统配置
+        // （先放教务日常，再放资源与专业建设，最后是平台管理）；「教学达成分析」是数据概览内的二级详情页，不在侧栏单独成菜单
         { key: 'top', label: '', items: [
           { key: 'dash', label: '数据概览', icon: '▤', href: 'dashboard.html' }
         ] },
@@ -79,16 +79,20 @@
           { key: 'edu-major', label: '专业管理', icon: '▤', href: 'edu-base.html?t=major', perms: ['edu:base:manage'], landing: false },
           { key: 'edu-grade', label: '年级管理', icon: '▤', href: 'edu-base.html?t=grade', perms: ['edu:base:manage'], landing: false },
           { key: 'edu-class', label: '班级管理', icon: '▤', href: 'edu-base.html?t=class', perms: ['edu:base:manage'], landing: false },
-          { key: 'edu-student', label: '学生管理', icon: '▤', href: 'edu-base.html?t=student', perms: ['edu:base:manage'], landing: false },
+          { key: 'edu-student', label: '学生管理', icon: '▤', href: 'edu-base.html?t=student', perms: ['edu:base:manage'], landing: false, hidden: true },
           { key: 'edu-term', label: '学年学期管理', icon: '▤', href: 'edu-base.html?t=term', perms: ['edu:base:manage'], landing: false },
           { key: 'edu-period', label: '节次时间管理', icon: '▤', href: 'edu-base.html?t=period', perms: ['edu:base:manage'], landing: false },
           { key: 'edu-place', label: '上课地点管理', icon: '▤', href: 'edu-base.html?t=place', perms: ['edu:base:manage'], landing: false },
           { key: 'edu-course', label: '课程管理', icon: '▤', href: 'edu-base.html?t=course', perms: ['edu:base:manage'], landing: false },
           // 实训资源：管理员维护（权限「实训资源维护」，可在角色管理里配给其他角色）
-          { key: 'edu-lab', label: '实训资源管理', icon: '▤', href: 'edu-base.html?t=lab', perms: ['edu:lab:manage'], landing: false }
+          { key: 'edu-lab', label: '实训资源管理', icon: '▤', href: 'edu-base.html?t=lab', perms: ['edu:lab:manage'], landing: false, hidden: true }
         ] },
         { label: '课程计划管理', items: [
           { key: 'plan', label: '课程计划', icon: '▤', href: 'course-plan.html', perms: ['edu:base:manage'], landing: false }
+        ] },
+        // 资源库管理：单列一级菜单（全校资源统一入口：AI 生成资源、老师上传素材、学校统一教材与电子教材分发）
+        { key: 'top-res', label: '', items: [
+          { key: 'res-lib', label: '资源库管理', icon: '▤', href: 'resource-lib.html', perms: ['edu:base:manage'], landing: false }
         ] },
         { key: 'top-assess', label: '', items: [
           { key: 'assess', label: '专业建设测评', icon: '◈', href: 'assess.html', feature: 'majorAssess',
@@ -161,6 +165,7 @@
       groups: [
         { label: '', items: [
           { key: 'tasks', label: '我的任务', icon: '▤', href: 'student-tasks.html' },
+          { key: 'classroom', label: '课堂互动', icon: '▤', href: 'student-classroom.html', hidden: true },
           { key: 'schedule', label: '我的课表', icon: '▤', href: 'student-schedule.html' },
           { key: 'resources', label: '我的学习资源', icon: '▤', href: 'student-resources.html' },
           { key: 'assess', label: '能力测评', icon: '◈', href: 'student-assess.html', hidden: true },

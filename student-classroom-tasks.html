@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>课堂互动（更新中）</title>
+<link rel="stylesheet" href="css/common.css">
+<link rel="stylesheet" href="css/teacher.css">
+<style>
+.stats6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:16px}
+@media(max-width:1100px){.stats6{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.stats6{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat.on{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-soft)}
+.stat{cursor:pointer}
+.ccard{cursor:pointer}
+.ccard.hit{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-soft)}
+.ccard .bar.s-待提交{background:linear-gradient(90deg,#f59e0b,#f97316)}
+.ccard .bar.s-已提交{background:linear-gradient(90deg,#3b82f6,#6366f1)}
+.ccard .bar.s-已退回{background:linear-gradient(90deg,#ef4444,#f43f5e)}
+.ccard .bar.s-已评价{background:linear-gradient(90deg,#10b981,#14b8a6)}
+.star{font-size:11.5px;color:#d97706;background:#fef3c7;border-radius:10px;padding:1px 8px;font-family:var(--mono);white-space:nowrap}
+.due-late{color:var(--crit)}
+.back{display:inline-flex;align-items:center;gap:8px;font-size:18px;font-weight:700;margin-bottom:14px}
+.back button{width:28px;height:28px;border-radius:50%;border:1px solid var(--rule);background:var(--card);cursor:pointer;color:var(--ink-2)}
+.hd{display:flex;gap:14px;align-items:flex-start}
+.hd .ic{width:42px;height:42px;border-radius:11px;background:linear-gradient(135deg,#7c3aed,#6366f1);color:#fff;display:grid;place-items:center;font-size:18px;flex:0 0 42px}
+.hd .tt{flex:1;min-width:0}
+.hd .tt b{font-size:17px}
+.hd .meta{font-size:12px;color:var(--ink-2);margin-top:5px;line-height:1.7}
+.hd .acts{display:flex;gap:8px;flex-wrap:wrap}
+.mini{display:flex;gap:10px;margin-top:12px}
+.mini>div{background:var(--card-2);border-radius:9px;padding:7px 12px;min-width:90px}
+.mini .k{font-size:11px;color:var(--muted)}
+.mini .v{font-size:15px;font-family:var(--mono);font-weight:600}
+.pack{display:flex;align-items:center;font-size:12.5px;color:var(--ink-2);padding:6px 2px 8px}
+.pack .sp{flex:1}
+.fx{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px}
+.fx:hover{background:var(--card-2)}
+.fx .fi{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:#fff;font-size:11px;flex:0 0 32px}
+.fx .fn{flex:1;min-width:0;font-size:13px}
+.fx .fn small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.fx .fn small .ok{color:var(--good)}
+.taskbox{background:linear-gradient(135deg,var(--brand-soft),var(--card-2));border-radius:11px;padding:13px 16px}
+.taskbox b{font-size:13.5px}
+.taskbox p{font-size:12.5px;color:var(--ink-2);line-height:1.75;margin:6px 0}
+.taskbox .m{font-size:11.5px;color:var(--muted)}
+.subm{background:var(--card-2);border-radius:11px;padding:12px 14px;margin-bottom:10px}
+.subm-h{display:flex;align-items:center;gap:10px;cursor:pointer}
+.subm-h b{font-size:13.5px}
+.subm-h span{font-size:11.5px;color:var(--muted)}
+.subm-h .sp{flex:1}
+.subm .fitem{margin-top:6px}
+.retn{border-left:3px solid var(--crit);background:var(--crit-bg);border-radius:8px;padding:9px 12px;margin-top:10px;font-size:12.5px}
+.retn .k{font-size:11.5px;color:var(--crit);margin-bottom:3px}
+.evbox{background:var(--card);border:1px solid var(--rule-2);border-radius:10px;padding:11px 14px;margin-top:10px;font-size:12.5px}
+.evbox .k{font-weight:700;margin-bottom:6px}
+.evbox .sc{font-size:18px;font-weight:700;font-family:var(--mono);margin-right:8px}
+.mtabs{display:flex;gap:22px;border-bottom:1px solid var(--rule);margin:12px 0}
+.mtabs button{font:inherit;font-size:12.5px;background:none;border:0;border-bottom:2px solid transparent;padding:6px 2px 8px;cursor:pointer;color:var(--ink-2);display:flex;flex-direction:column;align-items:center;gap:2px}
+.mtabs button[aria-pressed="true"]{color:var(--brand-ink);border-color:var(--brand)}
+.mtabs button em{font-style:normal;font-size:10.5px;color:var(--good)}
+.warn-bar{background:var(--crit-bg);color:var(--crit);font-size:12.5px;border-radius:9px;padding:9px 12px;margin:10px 0}
+.aidet-wrap{border:1px solid var(--rule);border-radius:11px;padding:10px 12px;margin-top:14px;background:var(--card-2)}
+.aidet-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.aidet-bar .nk{font-size:12.5px;font-weight:700}
+.aidet-bar .nt{font-size:11.5px;color:var(--muted)}
+.aidet-bar .sp{flex:1}
+.aidet-card{margin-top:10px;background:var(--card);border:1px solid var(--rule-2);border-radius:10px;padding:10px 12px}
+.aidet-card .ah{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.aidet-card .ah b{font-size:12.5px}
+.aidet-card .ah .sp{flex:1}
+.aidet-card .ah .nt{font-size:11px;color:var(--muted)}
+.aidet-card .sc-g{font-size:11.5px;color:var(--muted);margin:10px 0 4px}
+.aidet-card .sc-row{display:flex;align-items:flex-start;gap:8px;font-size:12.5px;padding:3px 0}
+.aidet-card .sc-st{flex:0 0 16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:11px;color:#fff;margin-top:1px}
+.aidet-card .sc-st.ok{background:var(--good)}
+.aidet-card .sc-st.todo{background:#f59e0b}
+.aidet-card .sc-st.unknown{background:var(--muted)}
+.aidet-card .sc-t{color:var(--ink)}
+.aidet-card .sc-tip{font-size:11.5px;color:var(--muted);margin-left:2px}
+.aidet-card .atip{font-size:12px;color:var(--ink-2);line-height:1.7;margin-top:10px;padding-top:8px;border-top:1px dashed var(--rule)}
+.rec2{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:center}
+.recbtn{width:64px;height:64px;border-radius:50%;border:0;background:#f43f5e;color:#fff;font-size:22px;cursor:pointer;display:block;margin:0 auto 8px}
+.recbtn.on{animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(244,63,94,.18)}}
+.stars{display:inline-flex;gap:3px}
+.stars button{background:none;border:0;padding:0;font-size:20px;line-height:1;color:var(--rule);cursor:pointer}
+.stars button.on{color:#f59e0b}
+.stars.sm button{font-size:16px}
+.fbk{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.fbk>div,.fbtop{border:1px solid var(--rule);border-radius:11px;padding:10px 14px}
+.fbtop{display:flex;align-items:center;background:var(--brand-soft);border-color:transparent}
+.fbtop .sp{flex:1}
+.fbk b,.fbtop b{font-size:12.5px;display:block;margin-bottom:5px}
+.pv{background:var(--card-2);border:1px solid var(--rule-2);border-radius:10px;min-height:220px;display:grid;place-items:center;color:var(--muted);font-size:12.5px;text-align:center;padding:20px}
+.pv .big{font-size:40px;margin-bottom:8px}
+.crit{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+.crit th,.crit td{border:1px solid var(--rule-2);padding:6px 8px;vertical-align:top;text-align:left;line-height:1.6}
+.crit th{background:var(--card-2);font-weight:600;white-space:nowrap}
+.crit .sn{font-weight:600}
+.items{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:12.5px}
+.items .skill-pill{display:inline-flex;align-items:center;gap:6px;background:var(--card-2);border:1px solid var(--rule-2);border-radius:999px;padding:3px 8px 3px 11px}
+.items .skill-pill .sp-nm{font-size:12px;color:var(--ink)}
+.items .kp-row{flex:0 0 100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
+
+/* 详情页：情景任务 左列表 + 右详情（2026-12-09） */
+.td-split{display:flex;gap:14px;align-items:flex-start}
+.td-list{flex:0 0 208px;display:flex;flex-direction:column;gap:8px;position:sticky;top:12px}
+.td-main{flex:1;min-width:0}
+.tsel{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--rule);border-radius:11px;padding:11px 13px;cursor:pointer;font:inherit;transition:border-color .15s,background .15s}
+.tsel:hover{border-color:var(--brand)}
+.tsel.active{border-color:var(--brand);background:var(--brand-soft);box-shadow:0 0 0 2px var(--brand-soft)}
+.tsel .th{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.tsel .th b{font-size:13px}
+.tsel .th .sp{flex:1}
+.tsel .tm{font-size:11px;color:var(--muted);line-height:1.6}
+.tsel .tag{font-size:10px;padding:0 6px;border-radius:8px;line-height:16px}
+@media(max-width:760px){.td-split{flex-direction:column}.td-list{flex-direction:row;overflow-x:auto;position:static;flex:0 0 auto}.tsel{flex:0 0 auto;min-width:160px}}
+/* 课堂互动（更新中）：复用现有任务链路，叠加课堂工具条与课上标记 */
+.wip-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--brand-soft);border:1px solid var(--rule-2);border-radius:11px;padding:10px 14px;margin-bottom:14px;font-size:12px;color:var(--ink-2)}
+.wip-bar .w-tag{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--brand);color:#fff;white-space:nowrap}
+.wip-bar .sp{flex:1}
+.cl-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);border-radius:11px;padding:11px 14px;margin-bottom:14px}
+.cl-bar .cl-live{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--ink)}
+.cl-bar .cl-dot{width:8px;height:8px;border-radius:50%;background:var(--good)}
+.cl-bar .cl-dot.off{background:var(--muted)}
+.cl-bar .cl-sub{font-size:11.5px;color:var(--muted)}
+.cl-bar .sp{flex:1}
+.cl-act{border:1px solid var(--rule);background:var(--card);border-radius:8px;padding:5px 11px;font:inherit;font-size:12px;cursor:pointer;color:var(--ink)}
+.cl-act:hover{border-color:var(--brand);color:var(--brand-ink)}
+.cl-act.on{background:#fff1e6;border-color:#fdba74;color:#c2410c}
+.cl-tip{background:var(--card-2);border:1px dashed var(--rule);border-radius:9px;padding:8px 12px;font-size:11.5px;color:var(--ink-2);margin-bottom:12px;line-height:1.6}
+.cl-when{display:inline-block;font-size:10px;padding:1px 7px;border-radius:8px;line-height:16px;margin-right:5px}
+.cl-when.in{background:#eef2ff;color:#4338ca}
+.cl-when.out{background:var(--card-2);color:var(--muted);border:1px solid var(--rule-2)}
+.cl-tag{font-size:10px;padding:1px 7px;border-radius:8px;background:var(--card-2);border:1px solid var(--rule-2);color:var(--muted)}
+.cl-quiz{background:var(--card);border:1px solid var(--brand);border-radius:11px;padding:13px 15px;margin-bottom:14px}
+.cl-quiz .qh{display:flex;align-items:center;gap:8px;font-size:12.5px;margin-bottom:8px}
+.cl-quiz .qh .sp{flex:1}
+.cl-quiz .qt{font-size:13px;line-height:1.7;margin-bottom:9px}
+.cl-opt{display:block;width:100%;text-align:left;background:var(--card-2);border:1px solid var(--rule);border-radius:8px;padding:7px 11px;margin-bottom:6px;font:inherit;font-size:12.5px;cursor:pointer;color:var(--ink)}
+.cl-opt[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-soft)}
+.cl-opt .pc{float:right;font-size:11.5px;color:var(--muted)}
+.cl-hands{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--ink-2);margin-top:8px}
+.cl-hands .chip{background:#fff1e6;color:#c2410c;border-radius:999px;padding:2px 9px}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="lnav" id="lnav"></aside>
+  <div class="panel"><div class="body" id="body"></div></div>
+</div>
+<script src="js/mock-data.js?v=4"></script>
+<script src="js/permission.js"></script>
+<script src="js/common.js?v=39"></script>
+<script src="js/message-hub.js?v=1"></script>
+<script src="js/proto-notes.js?v=63"></script>
+<script src="js/assess-data.js"></script>
+<script src="js/platform-kit.js?v=18"></script>
+<script src="js/teacher-kit.js?v=38"></script>
+<script src="js/student-kit.js?v=6"></script>
+<script>
+(function () {
+  'use strict';
+  var esc = TK.esc, S = SK.view();
+  // 从「我的学习地图」课程详情带课程名跳来时，预置课程筛选
+  var F = { q: '', course: new URLSearchParams(location.search).get('course') || '', status: '', major: '', stat: '' }, page = 1;
+  /* 课堂互动（更新中）：学生端只呈现学生看到与参与的内容，课堂态存独立 key，不写回现有任务数据 */
+  var CL_KEY = 'classroom.demo.v2';
+  function clLoad() {
+    try { return JSON.parse(localStorage.getItem(CL_KEY) || '{}'); } catch (e) { return {}; }
+  }
+  function clSave() { try { localStorage.setItem(CL_KEY, JSON.stringify(CL)); } catch (e) {} }
+  function clSeed() {
+    var pubs = allPubs();
+    return {
+      live: true,                    // 课堂进行中（由教师端控制，学生端只读呈现）
+      when: pubs.slice(0, 2).reduce(function (m, p) { m[p.pubId] = 'in'; return m; }, {}), // 教师标记的课上任务
+      quiz: { q: '客户咨询接待的第一步应做什么？', opts: ['核对接待计划与团队信息', '直接安排餐饮', '先安排住宿'], votes: {} }, // 教师已发布的随堂题
+      myHand: false                  // 本人是否举手「没听懂」
+    };
+  }
+  var CL = clLoad();
+  if (!CL.when) CL.when = clSeed().when;
+  if (!CL.quiz) CL.quiz = clSeed().quiz;
+  if (CL.myHand == null) CL.myHand = false;
+  if (CL.live == null) CL.live = true;
+  function isWhen(p) { return CL.when[p.pubId] || 'out'; }
+  function isInClass(p) { return isWhen(p) === 'in'; }
+  function whenTag(p) {
+    var w = isWhen(p);
+    return '<span class="cl-when ' + (w === 'in' ? 'in' : 'out') + '">' + (w === 'in' ? '课上完成' : '课后完成') + '</span>';
+  }
+  var STATUS = ['待提交', '已提交', '已退回', '已评价'];
+  var TAGC = { '待提交': 'w', '已提交': '', '已退回': 'r', '已评价': 'g', '': 'k' };
+  var GRADEC = { '优秀': 'g', '合格': '', '需改进': 'w' };
+  var MODE_IC = { '文字': '✎', '图片': '▧', '语音': '◉', '文档': '▤' };
+  var DIMS = ['讲授内容', '教学方式', '互动体验', '学习收获'];
+  var FB_TAGS = ['内容清楚易懂', '重点讲解到位', '学习资源有帮助', '案例贴近实际', '情景任务有代入感', '互动参与感强', '学习收获明显', '希望多讲真实案例', '希望增加实操演示', '任务要求再明确些', '学习资源还可优化', '讲解节奏可以慢一点', '专业术语希望能多解释', '希望增加练习巩固'];
+  function byId(id) { return S.tasks.find(function (t) { return t.id === id; }); }
+  function byPub(cid, pid) {
+    var t = byId(cid), p = t && (t.pubs || []).find(function (x) { return x.pubId === pid; });
+    if (!p) return pid ? SK.pubView(cid, pid) : null;
+    p.files = t.files; p.pubs = t.pubs;   // 详情里的学习资源按课次并集展示
+    return p;
+  }
+  function allPubs() { var a = []; S.tasks.forEach(function (t) { (t.pubs && t.pubs.length ? t.pubs : [t]).forEach(function (p) { a.push(p); }); }); return a; }
+  function filesAll(t) { var m = {}, out = []; (t.pubs && t.pubs.length ? t.pubs : [t]).forEach(function (p) { p.files.forEach(function (f) { if (!m[f.id]) { m[f.id] = 1; out.push(f); } }); }); return out; }
+  function refresh() { S = SK.view(); }
+  function stTxt(t) { return t.status || '学习资源'; }
+  function textLen(it) { return it.text ? it.text.length : parseInt(it.size, 10) || 0; }
+  function ext(n) { return (String(n).split('.').pop() || '').slice(0, 4).toUpperCase(); }
+  function icon(type, name) { return '<span class="fi" style="background:' + (TK.FT_COLOR[type] || '#7f63d8') + '">' + (type === '文字' ? '✎' : esc(ext(name))) + '</span>'; }
+
+  /* ═══ 学生端课堂状态条（更新中，独立演示） ═══ */
+  function clBarHTML() {
+    var h = '<div class="wip-bar"><span class="w-tag">更新中</span><span>这是「发布任务的课堂模式」预览：同一份任务，教师标记「课上完成」的排在前面、当堂提交与评价仍走原有链路。发题、点名与课上/课后标记由教师端操作，这里只呈现学生看到和参与的部分。</span><span class="sp"></span><button class="lk" data-clreset>重置演示</button></div>';
+    h += '<div class="cl-bar"><span class="cl-live"><i class="cl-dot' + (CL.live ? '' : ' off') + '"></i>' + (CL.live ? '课堂进行中' : '课堂未开始') + '</span>' +
+      '<span class="cl-sub">' + (CL.live ? '课上任务已置顶，作答与举手即时记录' : '等待老师开始上课') + '</span><span class="sp"></span>' +
+      '<button class="cl-act' + (CL.myHand ? ' on' : '') + '" data-clhand' + (CL.live ? '' : ' disabled') + '>' + (CL.myHand ? '已举手「没听懂」' : '举手「没听懂」') + '</button></div>';
+    if (CL.quiz) {
+      var q = CL.quiz, rows = q.opts.map(function (o, i) {
+        return '<button class="cl-opt" data-clvote="' + i + '" aria-pressed="' + (q.votes[S.name] === i) + '"' + (CL.live ? '' : ' disabled') + '>' +
+          esc(o) + (q.votes[S.name] === i ? '<span class="pc">已选</span>' : '') + '</button>';
+      }).join('');
+      h += '<div class="cl-quiz"><div class="qh"><span class="cl-tag">随堂题</span><b>' + esc(q.q) + '</b><span class="sp"></span>' +
+        '<span class="cl-sub">老师已发布</span>' + '</div>' + rows +
+        (q.votes[S.name] != null ? '<div class="cl-sub">已作答，可改选。演示数据不写入现有提交记录。</div>' : '') + '</div>';
+    }
+    if (CL.myHand) h += '<div class="cl-tip">你已举手「没听懂」，等待老师回应。' + (CL.live ? '<button class="lk" data-clhandclr>取消举手</button>' : '') + '</div>';
+    return h;
+  }
+
+  /* ═══ 列表 ═══ */
+  function stats() {
+    var all = allPubs();
+    var unl = S.tasks.reduce(function (s, t) { return s + filesAll(t).filter(function (f) { return !f.learnedAt; }).length; }, 0);
+    return [
+      ['todo', '待提交任务', all.filter(function (t) { return t.status === '待提交'; }).length, '#f97316', '▤'],
+      ['soon', '即将超时', all.filter(function (t) { return SK.canSubmit(t) && SK.soon(t); }).length, '#ef4444', '◷'],
+      ['late', '已超时', all.filter(function (t) { return t.status === '待提交' && SK.overdue(t); }).length, '#e11d48', '!'],
+      ['eval', '待查看评价', all.filter(function (t) { return t.status === '已评价' && !t.evalSeen; }).length, '#6366f1', '★'],
+      ['ret', '已退回任务', all.filter(function (t) { return t.status === '已退回'; }).length, '#f59e0b', '↺'],
+      ['unl', '未学习资源', unl, '#8b5cf6', '▶']
+    ];
+  }
+  var STAT_FN = {
+    todo: function (t) { return t.status === '待提交'; }, soon: function (t) { return SK.canSubmit(t) && SK.soon(t); },
+    late: function (t) { return t.status === '待提交' && SK.overdue(t); }, eval: function (t) { return t.status === '已评价' && !t.evalSeen; },
+    ret: function (t) { return t.status === '已退回'; }, unl: function (t) { return SK.learned(t) < t.files.length; }
+  };
+  // 待办优先排序：已退回 > 待提交(已超时) > 待提交(即将超时) > 待提交 > 新评价 > 已提交 > 已评价 > 仅学习资源；同级内按发布时间倒序
+  function prio(t) {
+    if (t.status === '已退回') return 0;
+    if (t.status === '待提交') return SK.overdue(t) ? 1 : SK.soon(t) ? 2 : 3;
+    if (t.status === '已评价') return t.evalSeen ? 6 : 4;
+    if (t.status === '已提交') return 5;
+    return 7;
+  }
+  // 卡片小结展示状态：待提交拆成 已超时/即将超时/待提交，与统计卡 soon/overdue 口径一致
+  function dispStatus(p) {
+    if (p.status === '待提交') {
+      if (SK.overdue(p)) return '已超时';
+      if (SK.soon(p)) return '即将超时';
+      return '待提交';
+    }
+    return p.status;
+  }
+  function matchPub(p) {
+    return (!F.q || p.course.indexOf(F.q) >= 0) && (!F.course || (p.plan || '').indexOf(F.course) >= 0) && (!F.status || p.status === F.status) && (!F.major || p.major === F.major) && (!F.stat || STAT_FN[F.stat](p));
+  }
+  function gprio(t) { return Math.min.apply(null, (t.pubs && t.pubs.length ? t.pubs : [t]).map(prio).concat([9])); }
+  function filtered() {
+    return S.tasks.filter(function (t) { return (t.pubs && t.pubs.length ? t.pubs : [t]).some(matchPub); }).sort(function (a, b) {
+      // 课堂模式下「课上完成」的课次置顶，其余仍按原待办优先排序
+      if (CL.live) {
+        var ia = (a.pubs && a.pubs.length ? a.pubs : [a]).some(isInClass) ? 0 : 1;
+        var ib = (b.pubs && b.pubs.length ? b.pubs : [b]).some(isInClass) ? 0 : 1;
+        if (ia !== ib) return ia - ib;
+      }
+      var d = gprio(a) - gprio(b);
+      return d !== 0 ? d : (a.publishAt < b.publishAt ? 1 : -1);
+    });
+  }
+  function viewList() {
+    var majors = S.tasks.map(function (t) { return t.major; }).filter(function (m, i, a) { return a.indexOf(m) === i; });
+    var courses = S.tasks.map(function (t) { return t.plan; }).filter(function (m, i, a) { return m && a.indexOf(m) === i; });
+    var h = clBarHTML() + '<div class="tk-h"><h2>课堂互动 · 我的任务</h2><span style="font-size:11.5px;color:var(--muted);margin-left:10px">同一份发布任务，课上/课后标记；课堂态为演示数据，不改动现有页面与任务</span></div><div class="stats6">' + stats().map(function (s) {
+      return '<div class="stat' + (F.stat === s[0] ? ' on' : '') + '" data-stat="' + s[0] + '" title="点击筛选"><div class="k">' + s[1] + '</div><div class="v" style="color:' + s[3] + '">' + s[2] + '</div><span class="ic" style="background:' + s[3] + '">' + s[4] + '</span></div>';
+    }).join('') + '</div>';
+    h += '<div class="card filters">' +
+      '<input class="inp search" data-f="q" placeholder="搜索课次名称" value="' + esc(F.q) + '">' +
+      '<label>任务状态<select class="sel" data-f="status"><option value="">全部</option>' + STATUS.map(function (s) { return '<option' + (F.status === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></label>' +
+      '<label>所属专业<select class="sel" data-f="major"><option value="">全部</option>' + majors.map(function (s) { return '<option' + (F.major === s ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') + '</select></label>' +
+      '<label>课程<input class="inp" list="courseList" data-f="course" placeholder="全部课程" value="' + esc(F.course) + '"><datalist id="courseList">' + courses.map(function (s) { return '<option value="' + esc(s) + '">'; }).join('') + '</datalist></label>' +
+      (F.course ? '<button class="lk" data-clearcourse>清除「' + esc(F.course) + '」课程筛选</button>' : '') +
+      (F.stat ? '<button class="lk" data-clearstat>清除「' + stats().find(function (s) { return s[0] === F.stat; })[1] + '」筛选</button>' : '') + '</div>';
+    var list = filtered(), per = 9, pages = Math.max(1, Math.ceil(list.length / per)); page = Math.min(page, pages);
+    h += list.length ? '<div class="cgrid">' + list.slice((page - 1) * per, page * per).map(card).join('') + '</div>' : '<div class="card empty2">没有符合条件的任务</div>';
+    var taskN = list.reduce(function (n, t) { return n + (t.pubs && t.pubs.length ? t.pubs.length : 1); }, 0);
+    h += '<div class="pager">共 ' + list.length + ' 节课 · ' + taskN + ' 个任务 · 每页 ' + per + ' 节　' + (pages > 1 ? Array.apply(null, Array(pages)).map(function (_, i) { return '<button class="btn-s" data-page="' + (i + 1) + '"' + (page === i + 1 ? ' style="border-color:var(--brand);color:var(--brand-ink)"' : '') + '>' + (i + 1) + '</button>'; }).join('') : '') + '</div>';
+    return h;
+  }
+  function card(t) {
+    var pubs = (t.pubs && t.pubs.length ? t.pubs.slice() : [t]).sort(function (a, b) { return a.publishAt > b.publishAt ? 1 : -1; });
+    var hit = pubs.filter(matchPub), top = (hit.length ? hit : pubs).slice().sort(function (a, b) { return prio(a) - prio(b); })[0];
+    var fs = filesAll(t), learned = fs.filter(function (f) { return f.learnedAt; }).length, star = 0;
+    pubs.forEach(function (p) { star += SK.maxStars(p); });
+    // 摘要统一显示：有任务给「N 个任务：x 待提交 · y 已评价」，没任务显示「仅学习资源」——有无任务卡片结构一致
+    var taskPubs = pubs.filter(function (p) { return p.task; });
+    var filtering = !!(F.q || F.course || F.status || F.major || F.stat);
+    var hitIds = {}; hit.forEach(function (p) { hitIds[p.pubId] = 1; });
+    var hitTaskN = taskPubs.filter(function (p) { return hitIds[p.pubId]; }).length;
+    var isHit = filtering && hitTaskN > 0;
+    var summary, order = ['已超时', '即将超时', '待提交', '已退回', '已提交', '已评价'];
+    if (!taskPubs.length) summary = '仅学习资源';
+    else if (isHit) {
+      // 筛选命中态：命中任务高亮列出，未命中的置灰附后（均按展示状态拆分，待提交细分为已超时/即将超时/待提交）
+      var hc = {}, mc = {};
+      taskPubs.forEach(function (p) { var st = dispStatus(p); (hitIds[p.pubId] ? hc : mc)[st] = ((hitIds[p.pubId] ? hc : mc)[st] || 0) + 1; });
+      var hp = order.filter(function (s) { return hc[s]; }).map(function (s) { return hc[s] + ' ' + s; });
+      var mp = order.filter(function (s) { return mc[s]; }).map(function (s) { return mc[s] + ' ' + s; });
+      summary = '命中 ' + hitTaskN + '/' + taskPubs.length + '：' + hp.join(' · ') + (mp.length ? '<span style="color:var(--muted)"> · 另有 ' + mp.join(' · ') + '</span>' : '');
+    }
+    else {
+      var cnt = {}; taskPubs.forEach(function (p) { var st = dispStatus(p); cnt[st] = (cnt[st] || 0) + 1; });
+      var parts = order.filter(function (s) { return cnt[s]; }).map(function (s) { return cnt[s] + ' ' + s; });
+      summary = taskPubs.length + ' 个任务' + (parts.length ? '：' + parts.join(' · ') : '');
+    }
+    // 课次级徽标：任一任务命中即显示；左上角不再展示单任务状态，状态由卡片小结汇总承担
+    var hasNewEval = pubs.some(function (p) { return p.status === '已评价' && !p.evalSeen; });
+    var hasSoon = pubs.some(function (p) { return SK.canSubmit(p) && SK.soon(p); });
+    var badges = (hasNewEval ? '<span class="tag r">新评价</span>' : '') + (hasSoon ? '<span class="tag r">即将超时</span>' : '');
+    var wTag = whenTag(top);
+    return '<div class="ccard' + (isHit ? ' hit' : '') + '"><div class="bar s-' + top.status + '"></div><div class="cb">' +
+      '<div class="ct">' + wTag + badges + '<span class="sp" style="flex:1"></span><span class="star">★ +' + star + '</span></div>' +
+      '<div class="ct"><b title="' + esc(t.course) + '">' + esc(t.course) + '</b></div>' +
+      '<div class="ln">' + esc(t.teacher) + ' · ' + esc(t.plan || t.major) + '</div>' +
+      '<div class="ln">' + esc(summary) + '</div>' +
+      '<div class="ln"><span class="mk">学习资源：</span>已学 ' + learned + '/' + fs.length + '</div>' +
+      '</div><div class="cf"><button class="btn-s" data-open="' + t.id + '/' + top.pubId + '">查看任务</button></div></div>';
+  }
+
+  /* ═══ 详情 ═══ */
+  // 详情是「课次任务总览」：顶部课次概览，下面「情景任务」用左列表 + 右详情切换；学习资源跟随任务（每次发布下发的资源），不再按课次统一展示（2026-12-09）
+  function viewDetail(c) {
+    var pubs = (c.pubs && c.pubs.length ? c.pubs.slice() : [c]).sort(function (a, b) { return a.publishAt > b.publishAt ? 1 : -1; });
+    // 从指定任务进入时，标记该次评价已读；其余任务保持未读徽标
+    if (c._selPub) { var sp = pubs.find(function (p) { return p.pubId === c._selPub; }); if (sp && sp.status === '已评价' && !sp.evalSeen) { SK.seen(c.id, sp.pubId); sp.evalSeen = true; } }
+    var fs = c.files || [], learned = fs.filter(function (f) { return f.learnedAt; }).length;
+    var star = pubs.reduce(function (s, p) { return s + SK.maxStars(p); }, 0);
+    var got = S.growth.filter(function (g) { return g.tid === c.id; }).reduce(function (s, g) { return s + g.stars; }, 0);
+    var taskPubs = pubs.filter(function (p) { return p.task; });
+    var h = '<div class="back"><button data-back aria-label="返回任务列表">‹</button>任务详情</div>';
+    // 课次概览（不再展示课次级资源进度，资源归任务）
+    h += '<div class="card pad" style="margin-bottom:14px"><div class="hd"><span class="ic">▶</span><div class="tt"><b>' + esc(c.course) + '</b>' +
+      '<div class="meta">授课老师：' + esc(c.teacher) + ' · 课程：' + esc(c.plan || c.major) + ' · 共 ' + taskPubs.length + ' 个任务</div>' +
+      '<div class="mini"><div><div class="k">可获成长值</div><div class="v" style="color:#d97706">+' + star + '</div></div>' +
+      '<div><div class="k">已获成长值</div><div class="v" style="color:var(--good)">+' + got + '</div></div></div></div>' +
+      '<div class="acts">' + (c.feedbackOn ? '<button class="btn-s" data-fb="' + c.id + '">' + (c.feedback ? '已反馈 · 查看' : '课程反馈') + '</button>' : '') + '</div></div></div>';
+    // 情景任务：多任务用「左列表 + 右详情」切换，单任务直接全宽展示
+    h += '<div class="blk-t" style="margin:4px 2px 10px">情景任务（共 ' + taskPubs.length + ' 个）</div>';
+    if (!taskPubs.length) {
+      // 没有任务时，兜底展示课次资源（仅学习资源的课次）
+      h += '<div class="card pad" style="margin-bottom:14px"><div class="blk-t">学习资源<span class="sp"></span><button class="lk" data-dlall>⤓ 全部下载</button></div>' +
+        '<div style="font-size:11.5px;color:var(--muted)">预览即记为已学习，每个资源 +' + SK.STAR.learn + ' 星</div>' +
+        (fs.length ? '' : '<div class="empty2">本堂课没有下发学习资源</div>') +
+        fs.map(function (f, i) {
+          return (i === 0 || fs[i - 1].pack !== f.pack ? '<div class="pack"><span>' + esc(f.pack) + '</span></div>' : '') + '<div class="fx">' + icon(f.type, f.name) + '<div class="fn">' + esc(f.name) + (f.addedAt ? '<span style="display:inline-block;margin-left:6px;font-size:10.5px;padding:0 6px;border-radius:8px;background:#fff1e6;color:#c2410c">新增 · ' + esc(f.addedAt.slice(5, 16)) + '</span>' : '') + '<small>' + esc(f.size) + ' · ' + (f.learnedAt ? '<span class="ok">已学习 ' + esc(f.learnedAt) + '</span>' : '未学习') + '</small></div>' +
+            (String(f.id).indexOf('kb:') === 0 ? '<span class="note" style="font-size:11px;color:var(--muted)">知识库 · 只读</span>' : '<button class="lk" data-dl="' + f.id + '" title="下载">⤓</button>') + '<button class="btn-s" data-pv="' + f.id + '">' + (f.type === '视频' ? '▶ 播放' : '◉ 预览') + '</button></div>';
+        }).join('') + '</div>';
+    }
+    else {
+      var activeId = c._selPub && taskPubs.some(function (p) { return p.pubId === c._selPub; }) ? c._selPub : taskPubs[0].pubId;
+      if (taskPubs.length > 1) {
+        // 多任务：左列表 + 右详情
+        h += '<div class="td-split"><div class="td-list">' + taskPubs.map(function (p, i) {
+          return '<button class="tsel' + (p.pubId === activeId ? ' active' : '') + '" data-selpub="' + p.pubId + '">' +
+            '<div class="th"><b>第 ' + (i + 1) + ' 次</b>' +
+            (p.status === '已评价' && !p.evalSeen ? '<span class="tag r new-eval">新</span>' : '') +
+            '<span class="sp"></span><span class="tag ' + TAGC[p.status] + '">' + stTxt(p) + '</span></div>' +
+            '<div class="tm">' + esc(p.publishAt.slice(5, 16)) + (p.due ? ' · 截止 ' + esc(p.due.slice(5, 16)) : '') + '</div></button>';
+        }).join('') + '</div><div class="td-main">' +
+          taskPubs.map(function (p, i) { return pubDetail(p, c, i + 1, p.pubId === activeId); }).join('') +
+        '</div></div>';
+      } else {
+        // 单任务：全宽展示，不列左列表
+        h += taskPubs.map(function (p, i) { return pubDetail(p, c, i + 1, true); }).join('');
+      }
+    }
+    return h;
+  }
+  // 单个任务的学习资源（该次发布下发的文件）
+  function pubFiles(p) {
+    var fs = p.files || [];
+    if (!fs.length) return '<div class="empty2" style="margin:8px 0">本次没有下发学习资源</div>';
+    return '<div class="blk-t">学习资源<span class="sp"></span><button class="lk" data-dlall>⤓ 全部下载</button></div>' +
+      '<div style="font-size:11.5px;color:var(--muted)">预览即记为已学习，每个资源 +' + SK.STAR.learn + ' 星</div>' +
+      fs.map(function (f, i) {
+        return (i === 0 || fs[i - 1].pack !== f.pack ? '<div class="pack"><span>' + esc(f.pack) + '</span></div>' : '') + '<div class="fx">' + icon(f.type, f.name) + '<div class="fn">' + esc(f.name) + (f.addedAt ? '<span style="display:inline-block;margin-left:6px;font-size:10.5px;padding:0 6px;border-radius:8px;background:#fff1e6;color:#c2410c">新增 · ' + esc(f.addedAt.slice(5, 16)) + '</span>' : '') + '<small>' + esc(f.size) + ' · ' + (f.learnedAt ? '<span class="ok">已学习 ' + esc(f.learnedAt) + '</span>' : '未学习') + '</small></div>' +
+          (String(f.id).indexOf('kb:') === 0 ? '<span class="note" style="font-size:11px;color:var(--muted)">知识库 · 只读</span>' : '<button class="lk" data-dl="' + f.id + '" title="下载">⤓</button>') + '<button class="btn-s" data-pv="' + f.id + '">' + (f.type === '视频' ? '▶ 播放' : '◉ 预览') + '</button></div>';
+      }).join('');
+  }
+  // 单个发布任务的详情块（非选中块加 hidden，由左列表切换控制显示）
+  function pubDetail(p, c, i, active) {
+    var late = SK.overdue(p), sb = '';
+    if (p.status === '已退回') sb = '<button class="btn" data-submit="' + c.id + ':' + p.pubId + '" style="height:32px">重新提交</button>';
+    else if (p.status === '待提交' && p.task) sb = '<button class="btn" data-submit="' + c.id + ':' + p.pubId + '" style="height:32px">' + (late ? '补交任务' : '提交任务') + '</button>';
+    var h = '<div class="card pad" style="margin-bottom:14px" data-pubblock="' + p.pubId + '" data-tabpanel' + (active ? '' : ' hidden') + '>';
+    h += '<div class="blk-t">' + whenTag(p) + '<span style="font-size:13px">第 ' + i + ' 次任务</span> <span class="tag ' + TAGC[p.status] + '">' + stTxt(p) + '</span>' +
+      (p.status === '已评价' && !p.evalSeen ? '<span class="tag r">新评价</span>' : '') +
+      (SK.canSubmit(p) && SK.soon(p) ? '<span class="tag r">即将超时</span>' : '') +
+      '<span class="sp"></span> ' + sb + '</div>';
+    h += '<div class="taskbox"><b>' + esc(p.task.name) + '</b><p>' + esc(p.task.desc) + '</p>' +
+      '<div class="m">提交方式：' + p.task.modes.join('、') + '</div>' +
+      '<div class="m" style="margin-top:4px">发布时间：' + esc(p.publishAt) + (p.due ? '　·　截止时间：<span class="' + (late && SK.canSubmit(p) ? 'due-late' : '') + '">' + esc(p.due) + '</span>' : '') + '</div>' +
+      '</div>';
+    h += '<div style="margin-top:12px">' + pubFiles(p) + '</div>';
+    if ((p.task.skillIds || []).length || TK.taskKps(p.task).length) {
+      h += '<div class="blk-t" style="margin-top:12px">本次考查的技能</div><div style="font-size:12.5px;line-height:2">' +
+        ((p.task.skillIds || []).length ? p.task.skillIds.map(function (id) { return '<span class="tag">' + esc(TK.skillName(id)) + '</span>'; }).join(' ') : '<span style="color:var(--muted)">没有考查技能</span>') + '</div>' +
+        '<div class="blk-t" style="margin-top:10px">本次考查的知识点</div><div style="font-size:12.5px;line-height:2">' +
+        (TK.taskKps(p.task).length ? TK.taskKps(p.task).map(function (k) { return '<span class="tag"' + (k.core ? ' title="' + esc(k.core) + '"' : '') + '>' + esc(k.name) + '</span>'; }).join(' ') : '<span style="color:var(--muted)">没有考查知识点</span>') + '</div>';
+    }
+    h += '<div class="blk-t" style="margin-top:12px">我的提交与评价记录</div>';
+    if (!p.submissions.length) h += '<div class="empty2">还没有提交。' + (sb ? '点右上角「' + (late ? '补交任务' : '提交任务') + '」提交情景任务。' : '') + '</div>';
+    p.submissions.slice().reverse().forEach(function (s, idx) {
+      var latest = idx === 0;
+      h += '<div class="subm"><div class="subm-h" data-fold><b>第' + s.n + '次提交</b>' + (s.late ? '<span class="tag r">超时提交</span>' : '') + '<span>提交时间：' + esc(s.at) + '</span><span class="sp"></span><span>' + (latest ? '收起 ▴' : '展开 ▾') + '</span></div><div' + (latest ? '' : ' hidden') + '>' +
+        s.items.map(function (it, k) {
+          var sz = it.type === '文字' ? '共 ' + textLen(it) + ' 字' : it.size;
+          return '<div class="fitem">' + icon(it.type, it.name) + '<span class="fn">' + esc(it.type === '文字' ? '文字提交_' + textLen(it) + '字' : it.name) + '<small>' + esc(sz) + '</small></span><button class="lk" data-item="' + p.pubId + ':' + s.n + ':' + k + '">' + (it.type === '语音' ? '▶ 播放' : '预览') + '</button></div>';
+        }).join('') +
+        (s.returned ? '<div class="retn"><div class="k">退回记录 · ' + esc(s.returned.at) + '</div>' + esc(s.returned.reason) + itemsHTML(p, s.grades, s.kpMarks) + '</div>' : '') +
+        (s.eval ? '<div class="evbox"><div class="k">评价记录</div><div><span style="font-size:12.5px">整体等级 </span><span class="tag ' + GRADEC[s.eval.grade] + '">' + s.eval.grade + '</span><span style="font-size:11.5px;color:var(--muted);margin-left:10px">' + esc(s.eval.at) + '</span></div>' + itemsHTML(p, s.eval.items, s.eval.kpMarks) + (s.eval.comment ? '<div style="margin-top:8px;line-height:1.75;color:var(--ink-2)"><b style="color:var(--ink)">老师评语：</b>' + esc(s.eval.comment) + '</div>' : '') + '</div>'
+          : !s.returned ? '<div class="evbox"><div class="k">当前评价记录</div><span class="tag w">待评价</span>　<span style="color:var(--muted)">暂无评价记录，等待老师评价</span></div>' : '') +
+        '</div></div>';
+    });
+    h += '</div>';
+    return h;
+  }
+
+  // 逐项评价结果：技能、知识点各自胶囊化展示，标注达成/掌握状态（2026-12-09）
+  function itemsHTML(t, items, kpMarks) {
+    if (!items || !items.length) return '';
+    var nm = {}; t.task.criteria.forEach(function (x) { nm[x.sid] = x.name; });
+    var allow = (t.task.kpIds && t.task.kpIds.length) ? t.task.kpIds : null;
+    var ks = TK.taskKps(t.task);
+    // 归一化知识点掌握状态 {kpId: 'master'|'miss'}：优先提交级 kpMarks，存量从逐技能 items[].kps 合并
+    var marks = {};
+    if (kpMarks && Object.keys(kpMarks).length) {
+      Object.keys(kpMarks).forEach(function (id) { if (!allow || allow.indexOf(id) >= 0) marks[id] = kpMarks[id]; });
+    } else {
+      (items || []).forEach(function (x) { Object.keys(x.kps || {}).forEach(function (id) { if (marks[id] == null && (!allow || allow.indexOf(id) >= 0)) marks[id] = x.kps[id]; }); });
+    }
+    var kpList = ks.filter(function (k) { return !allow || allow.indexOf(k.id) >= 0; });
+    var skillPills = items.map(function (x) {
+      var ok = x.grade !== '需改进';   // 技能级两档：达成（含 legacy 优秀/合格）/ 未达成；任务整体等级仍三档（2026-12-03）
+      return '<span class="skill-pill"><span class="sp-nm">' + esc(nm[x.sid] || TK.skillName(x.sid)) + '</span>' +
+        '<span class="tag ' + (ok ? 'g' : GRADEC['需改进']) + '">' + (ok ? '✓ 达成' : '✗ 未达成') + '</span></span>';
+    }).join('');
+    // 知识点和技能同样式：全部列出，标注 已掌握 / 未掌握 / 未考核
+    var kpPills = kpList.map(function (k) {
+      var st = marks[k.id], ok = st === 'ok' || st === 'master', known = ok || st === 'miss';
+      var label = ok ? '已掌握' : (st === 'miss' ? '未掌握' : '未考核');
+      var cls = ok ? 'g' : (st === 'miss' ? GRADEC['需改进'] : 'k');
+      return '<span class="skill-pill"><span class="sp-nm">' + esc(k.name + (k.ext ? '（拓展）' : '')) + '</span>' +
+        '<span class="tag ' + cls + '">' + (known ? (ok ? '✓ ' : '✗ ') : '') + label + '</span></span>';
+    }).join('');
+    return '<div class="items">' + skillPills +
+      (kpList.length && Object.keys(marks).length ? '<div class="kp-row">' + kpPills + '</div>' : '') + '</div>';
+  }
+
+  /* ── 预览 ── */
+  function previewFile(t, f) {
+    var big = { '课件': '▤', '教案': '▤', '图片': '▧', '视频': '▶', '情景互动游戏': '◈' }[f.type] || '▤';
+    var m = TK.modal({ title: f.name, width: 640, body: '<div class="pv"><div><div class="big">' + big + '</div>' + esc(f.type) + ' · ' + esc(f.size) + '<br>在线' + (f.type === '视频' ? '播放' : '预览') + '区域</div></div>', foot: '<button class="btn-s" data-c>关闭</button>' });
+    m.foot.querySelector('[data-c]').onclick = m.close;
+    if (SK.learn(t.id, f.id, f.name)) { refresh(); TK.toast('已学习，成长星 +' + SK.STAR.learn); render(); }
+  }
+  function previewItem(it) {
+    var body = it.type === '文字' ? '<div style="display:flex;font-size:12px;color:var(--muted);margin-bottom:8px">文字提交_' + textLen(it) + '字<span style="flex:1"></span><button class="lk" data-copy>复制</button></div><div style="font-size:13px;line-height:1.85">' + esc(it.text || '') + '</div>'
+      : it.type === '语音' ? '<div class="pv" style="min-height:120px"><div><div class="big">◉</div>' + esc(it.name) + ' · ' + esc(it.size) + '<div class="prog" style="width:280px;margin:12px auto 0"><i style="width:35%;background:var(--brand)"></i></div></div></div>'
+      : '<div class="pv"><div><div class="big">' + (it.type === '图片' ? '▧' : '▤') + '</div>' + esc(it.name) + ' · ' + esc(it.size) + '<br>在线预览区域</div></div>';
+    var m = TK.modal({ title: it.type === '文字' ? '文字预览' : it.type === '语音' ? '语音播放' : it.name, width: 600, body: body, foot: '<button class="btn-s" data-c>关闭</button>' });
+    m.foot.querySelector('[data-c]').onclick = m.close;
+    var cp = m.body.querySelector('[data-copy]');
+    if (cp) cp.onclick = function () { try { navigator.clipboard.writeText(it.text); } catch (e) {} TK.toast('已复制'); };
+  }
+
+  /* ── 提交情景任务 ── */
+  // 提交前自查（2026-12-08）：对照任务要求逐条定位原文，只说明「文中提到/未提到」，由学生自己确认是否写全；不评分、不阻断
+  function reqItems(desc) {   // 任务要求：取描述里「：」后的交付要素清单
+    var m = String(desc || '').match(/[：:](.+)$/);
+    if (!m) return [];
+    return m[1].split(/[、，,；;]|和(?=[^和]{2,})/).map(function (s) { return s.replace(/[。.]$/, '').trim(); }).filter(function (s) { return s.length >= 2; }).slice(0, 5);
+  }
+  function findKw(txt, s) {   // 找最贴边的关键词：先整词，再任意 2 字片段
+    var toks = String(s).split(/[与和、，,。；;：:\s的]+/).filter(function (x) { return x.length >= 2; });
+    if (!toks.length) toks = [String(s)];
+    var i, k;
+    for (k = 0; k < toks.length; k++) { i = txt.indexOf(toks[k]); if (i >= 0) return { kw: toks[k], i: i }; }
+    for (k = 0; k < toks.length; k++) for (var j = 0; j + 2 <= toks[k].length; j++) {
+      var w = toks[k].slice(j, j + 2); i = txt.indexOf(w); if (i >= 0) return { kw: w, i: i };
+    }
+    return null;
+  }
+  function snip(txt, i, len) {
+    var a = Math.max(0, i - 10), b = Math.min(txt.length, i + len + 10);
+    return (a > 0 ? '…' : '') + txt.slice(a, b) + (b < txt.length ? '…' : '');
+  }
+  function selfCheck(t, draft) {
+    var txt = draft['文字'].replace(/\s/g, '');
+    var reqs = reqItems(t.task.desc).map(function (r) {
+      if (!txt) return { t: r, st: 'unknown', tip: '上传文件内容无法读取，请自行核对' };
+      var f = findKw(txt, r);
+      return f ? { t: r, st: 'ok', tip: '文中提到「' + f.kw + '」：' + snip(txt, f.i, f.kw.length) } : { t: r, st: 'todo', tip: '文中未找到相关表述，请确认是否需要补充' };
+    });
+    var checks = [], clen = txt.length;
+    if (clen && clen < 60) checks.push({ t: '内容篇幅', st: 'todo', tip: '文字只有 ' + clen + ' 字，偏简略，建议写清过程和依据' });
+    else if (clen) checks.push({ t: '内容篇幅', st: 'ok', tip: '文字共 ' + clen + ' 字' });
+    checks.push({ t: '提交方式', st: 'ok', tip: '已选择：' + [clen ? '文字' : '', draft['图片'].length ? '图片' : '', draft['语音'].length ? '语音' : '', draft['文档'].length ? '文档' : ''].filter(Boolean).join('、') });
+    return { reqs: reqs, checks: checks };
+  }
+  function submitDrawer(t) {
+    var modes = t.task.modes, cur = modes[0];
+    var draft = { '文字': '', '图片': [], '语音': [], '文档': [] }, recOn = false, chk = null;
+    // 平台端「功能与配额」下发的上传限制（演示口径：取 demo 院校），带默认值兜底
+    var UL = (function () {
+      try {
+        var demo = (PF.list ? PF.list() : []).find(function (s) { return s.demo; });
+        return PF.uploadLimitsOf(demo);
+      } catch (e) { return PF.defaultUploadLimits(); }
+    })();
+    var d = TK.drawer({ title: '提交情景任务', sub: t.status === '已退回' ? '第 ' + (t.submissions.length + 1) + ' 次提交' : '', width: 620, foot: '<button class="btn-s" data-c>取消</button><button class="btn" data-ok style="height:32px">➤ 确认提交</button>' });
+    function count() { return (draft['文字'].trim() ? 1 : 0) + draft['图片'].length + draft['语音'].length + draft['文档'].length; }
+    function list(k) { return '<div class="flist">' + draft[k].map(function (x, i) { return '<div class="fitem">' + icon(k, x.name) + '<span class="fn">' + esc(x.name) + '<small>' + esc(x.size) + '</small></span><button class="lk del" data-rm="' + k + ':' + i + '">删除</button></div>'; }).join('') + '</div>'; }
+    function upl(k, accept, tip, multi) { return '<label class="upl" style="display:block;padding:26px 14px">⤒ 点击或拖拽文件到此区域上传<br><span style="font-size:11px">' + tip + '</span><input type="file" hidden data-up="' + k + '" accept="' + accept + '"' + (multi ? ' multiple' : '') + '></label>'; }
+    function paint() {
+      var h = '<div class="blk-t" style="font-size:12.5px">情景任务</div><div class="taskbox"><b>' + esc(t.task.name) + '</b><p>' + esc(t.task.desc) + '</p></div>' +
+        '<div class="mtabs">' + modes.map(function (k) { var n = k === '文字' ? (draft[k].trim() ? 1 : 0) : draft[k].length; return '<button data-mode="' + k + '" aria-pressed="' + (cur === k) + '">' + MODE_IC[k] + '<span>' + k + '</span>' + (n ? '<em>已添加</em>' : '') + '</button>'; }).join('') + '</div>';
+      if (cur === '文字') h += '<div class="ff"><span>文字内容</span><textarea data-text maxlength="3000" style="min-height:180px" placeholder="请输入">' + esc(draft['文字']) + '</textarea><span style="text-align:right;font-size:11px;color:var(--muted)" data-cnt>' + draft['文字'].length + ' / 3000</span></div>';
+      if (cur === '图片') h += '<div class="ff"><span>图片上传</span>' + upl('图片', 'image/png,image/jpeg,image/gif', '支持 JPG / PNG / GIF，单张不超过 ' + UL.image.maxMB + 'MB，最多 ' + UL.image.maxCount + ' 张', true) + list('图片') + '</div>';
+      if (cur === '语音') h += '<div class="ff"><span>语音录制 / 语音上传</span><div class="rec2"><div style="text-align:center"><button class="recbtn' + (recOn ? ' on' : '') + '" data-rec>' + (recOn ? '■' : '◉') + '</button><div style="font-size:12px;color:var(--muted)">' + (recOn ? '录音中，点击结束' : '点击开始实时录音') + '</div></div>' + upl('语音', 'audio/*', '支持 MP3 / WAV / WebM / OGG / M4A，单个不超过 ' + UL.audio.maxMB + 'MB、时长不超过 ' + (UL.audio.maxSeconds || 60) + ' 秒') + '</div>' +
+        '<span style="font-size:11px;color:var(--muted)">最多可录制或上传 ' + UL.audio.maxCount + ' 个录音，单个不超过 ' + UL.audio.maxMB + 'MB、时长不超过 ' + (UL.audio.maxSeconds || 60) + ' 秒</span>' + list('语音') + '</div>';
+      if (cur === '文档') h += '<div class="ff"><span>文档上传</span>' + upl('文档', '.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx', '支持 PDF / Word / PPT / Excel，单个不超过 ' + UL.doc.maxMB + 'MB，最多可上传 ' + UL.doc.maxCount + ' 个文档') + list('文档') + '</div>';
+      // 提交前自查：对照任务要求逐条核对，只提示不评分、不阻断
+      h += '<div class="aidet-wrap"><div class="aidet-bar"><span class="nk">提交前自查</span><span class="nt">对照任务要求检查内容是否完整，结果仅本人可见</span><span class="sp"></span><button type="button" class="btn-s" data-selfcheck' + (count() ? '' : ' disabled style="opacity:.45"') + '>◈ ' + (chk ? '重新自查' : '开始自查') + '</button></div>' +
+        (chk ? (function () {
+          var miss = chk.reqs.filter(function (r) { return r.st === 'todo'; }).length, unk = chk.reqs.filter(function (r) { return r.st === 'unknown'; }).length;
+          return '<div class="aidet-card"><div class="ah"><b>' + (miss ? '有 ' + miss + ' 项要求未在文中找到' : unk ? '上传文件无法读取内容，请自行核对' : '各项要求都已在文中定位到') + '</b><span class="sp"></span><span class="nt">共 ' + (chk.reqs.length + chk.checks.length) + ' 项核对</span></div>' +
+            (chk.reqs.length ? '<div class="sc-g">任务要求</div>' + chk.reqs.map(function (r) {
+              return '<div class="sc-row"><span class="sc-st ' + r.st + '">' + (r.st === 'ok' ? '✓' : r.st === 'todo' ? '！' : '？') + '</span><span class="sc-t">' + esc(r.t) + '</span>' + (r.tip ? '<span class="sc-tip">' + esc(r.tip) + '</span>' : '') + '</div>';
+            }).join('') : '') +
+            '<div class="sc-g">内容完整度</div>' + chk.checks.map(function (c) {
+              return '<div class="sc-row"><span class="sc-st ' + c.st + '">' + (c.st === 'ok' ? '✓' : '！') + '</span><span class="sc-t">' + esc(c.t) + '</span>' + (c.tip ? '<span class="sc-tip">' + esc(c.tip) + '</span>' : '') + '</div>';
+            }).join('') +
+            '<div class="atip">自查结果基于点击时的内容，修改后建议重新自查；仅为提示，不影响老师评分，可直接提交。</div></div>';
+        })() : '') + '</div>';
+      d.body.innerHTML = h;
+      d.foot.querySelector('[data-ok]').disabled = !count();
+    }
+    d.body.addEventListener('click', function (e) {
+      var x;
+      if ((x = e.target.closest('[data-mode]'))) { cur = x.getAttribute('data-mode'); paint(); }
+      else if ((x = e.target.closest('[data-rm]'))) { var p = x.getAttribute('data-rm').split(':'); draft[p[0]].splice(+p[1], 1); chk = null; paint(); }
+      else if (e.target.closest('[data-selfcheck]')) {
+        if (recOn) { TK.toast('请先结束录音'); return; }
+        if (!count()) return;
+        chk = selfCheck(t, draft);
+        paint();
+      }
+      else if (e.target.closest('[data-rec]')) {
+        if (!recOn && draft['语音'].length >= UL.audio.maxCount) { TK.toast('最多 ' + UL.audio.maxCount + ' 个录音，请先删除已有录音'); return; }
+        recOn = !recOn;
+        if (!recOn) { var n = new Date(); draft['语音'] = [{ name: '语音录制_' + TK.fmt(n).slice(11).replace(':', '') + '.wav', size: '186KB' }]; TK.toast('录音已保存'); }
+        paint();
+      }
+    });
+    d.body.addEventListener('input', function (e) { if (e.target.hasAttribute('data-text')) { draft['文字'] = e.target.value; d.body.querySelector('[data-cnt]').textContent = e.target.value.length + ' / 3000'; d.foot.querySelector('[data-ok]').disabled = !count(); } });
+    d.body.addEventListener('change', function (e) {
+      var k = e.target.getAttribute('data-up'); if (!k) return;
+      var limKey = { '图片': 'image', '语音': 'audio', '文档': 'doc' }[k];
+      var max = limKey ? UL[limKey].maxCount : 1;
+      [].forEach.call(e.target.files, function (f) { if (draft[k].length < max) draft[k].push({ name: f.name, size: f.size > 1048576 ? (f.size / 1048576).toFixed(1) + 'MB' : Math.ceil(f.size / 1024) + 'KB' }); else TK.toast(k + '最多 ' + max + ' 个'); });
+      paint();
+    });
+    d.foot.querySelector('[data-c]').onclick = d.close;
+    d.foot.querySelector('[data-ok]').onclick = function () {
+      if (recOn) { TK.toast('请先结束录音'); return; }
+      if (!count()) return;
+      var items = [];
+      if (draft['文字'].trim()) items.push({ type: '文字', name: '文字提交', size: draft['文字'].trim().length + ' 字', text: draft['文字'].trim() });
+      ['图片', '语音', '文档'].forEach(function (k) { draft[k].forEach(function (x) { items.push({ type: k, name: x.name, size: x.size }); }); });
+      var r = SK.submit(t.id, items, t.pubId);
+      refresh(); d.close();
+      TK.toast(r.first ? '提交成功，成长星 +' + r.stars : '已重新提交，等待老师评价');
+      render();
+    };
+    paint();
+  }
+
+  /* ── 课程反馈 ── */
+  function feedbackModal(t) {
+    var ro = !!t.feedback, v = t.feedback ? JSON.parse(JSON.stringify(t.feedback)) : { overall: 0, scores: { '讲授内容': 0, '教学方式': 0, '互动体验': 0, '学习收获': 0 }, tags: [], text: '' };
+    function stars(k, n, sm) { var h = '<span class="stars' + (sm ? ' sm' : '') + '">'; for (var i = 1; i <= 5; i++) h += '<button type="button" data-st="' + k + ':' + i + '" class="' + (i <= n ? 'on' : '') + '"' + (ro ? ' disabled' : '') + ' aria-label="' + i + ' 星">★</button>'; return h + '</span>'; }
+    var m = TK.modal({ title: '课程反馈 · ' + t.course, width: 600, foot: ro ? '<span class="sp" style="font-size:11.5px;color:var(--muted)">提交于 ' + esc(t.feedback.at) + '</span><button class="btn-s" data-c>关闭</button>' : '<span class="sp" data-tip style="font-size:11.5px;color:var(--crit)"></span><button class="btn-s" data-c>取消</button><button class="btn" data-ok style="height:32px">提交反馈</button>' });
+    function paint() {
+      m.body.innerHTML = '<div class="fbtop"><div><b>整体评分</b><span style="font-size:11.5px;color:var(--muted)">你对这堂课的整体感受</span></div><span class="sp"></span>' + stars('overall', v.overall) + '</div>' +
+        '<div class="fbk">' + DIMS.map(function (k) { return '<div><b>' + k + '</b>' + stars(k, v.scores[k], true) + '</div>'; }).join('') + '</div>' +
+        '<div style="font-size:12.5px;color:var(--ink-2);margin:12px 0 8px">反馈（可多选）</div><div class="chips2">' + FB_TAGS.map(function (x) { return '<button type="button" data-tag aria-pressed="' + (v.tags.indexOf(x) >= 0) + '"' + (ro ? ' disabled' : '') + '>' + x + '</button>'; }).join('') + '</div>' +
+        '<div class="ff" style="margin-top:12px"><textarea data-fbt maxlength="500" placeholder="说说你对这堂课的具体建议，例如课程、资源、互动体验等…"' + (ro ? ' readonly' : '') + '>' + esc(v.text) + '</textarea><span style="text-align:right;font-size:11px;color:var(--muted)" data-cnt>' + v.text.length + ' / 500</span></div>' +
+        (ro && v.reply ? '<div style="margin-top:14px;border:1px solid var(--brand);border-radius:10px;padding:11px 13px;background:var(--brand-soft)"><div style="font-size:12.5px;font-weight:600;color:var(--brand-ink);margin-bottom:4px">老师回复' + (v.replyAt ? '<span style="font-weight:400;color:var(--muted);margin-left:8px">' + esc(v.replyAt) + '</span>' : '') + '</div><div style="font-size:12.5px;line-height:1.7;color:var(--ink)">' + esc(v.reply) + '</div></div>' : '');
+    }
+    m.body.addEventListener('click', function (e) {
+      if (ro) return;
+      var x, tip = m.foot.querySelector('[data-tip]');
+      if ((x = e.target.closest('[data-st]'))) { var p = x.getAttribute('data-st').split(':'); if (p[0] === 'overall') v.overall = +p[1]; else v.scores[p[0]] = +p[1]; if (tip) tip.textContent = ''; paint(); }
+      else if ((x = e.target.closest('[data-tag]'))) { var i = v.tags.indexOf(x.textContent); if (i >= 0) v.tags.splice(i, 1); else v.tags.push(x.textContent); x.setAttribute('aria-pressed', i < 0); if (tip) tip.textContent = ''; }
+    });
+    m.body.addEventListener('input', function (e) { if (e.target.hasAttribute('data-fbt')) { v.text = e.target.value; m.body.querySelector('[data-cnt]').textContent = v.text.length + ' / 500'; var tip = m.foot.querySelector('[data-tip]'); if (tip) tip.textContent = ''; } });
+    m.foot.querySelector('[data-c]').onclick = m.close;
+    if (!ro) m.foot.querySelector('[data-ok]').onclick = function () {
+      if (!v.overall || DIMS.some(function (k) { return !v.scores[k]; })) { m.foot.querySelector('[data-tip]').textContent = '请完成整体评分和 4 个单项评分'; return; }
+      SK.feedback(t.id, v); refresh(); m.close(); TK.toast('感谢反馈，成长星 +' + SK.STAR.feedback); render();
+    };
+    paint();
+  }
+
+  /* ═══ 学生端课堂互动事件（独立演示态） ═══ */
+  function clReset() { CL = clSeed(); clSave(); render(); TK.toast('课堂演示已重置'); }
+
+  /* ═══ 路由与事件 ═══ */
+  function cur() {
+    var m = location.hash.match(/^#task\/([\w-]+)(?:\/([\w-]+))?/);
+    if (!m) return null;
+    var c = byId(m[1]);
+    if (c) c._selPub = m[2] || '';   // 详情总是按课次展示全部任务，_selPub 用于定位到指定那次
+    return c;
+  }
+  function render() {
+    var t = cur();
+    document.getElementById('body').innerHTML = t ? viewDetail(t) : viewList();
+    // 从指定任务进入时，滚动并高亮到对应任务块（在 hashchange 的 scrollTo(0,0) 之后执行）
+    if (t && t._selPub) setTimeout(function () { var b = document.querySelector('[data-pubblock="' + t._selPub + '"]'); if (b) b.scrollIntoView({ block: 'start' }); }, 0);
+  }
+  var body = document.getElementById('body');
+  body.addEventListener('click', function (e) {
+    var x, t = cur();
+    if (e.target.closest('[data-clreset]')) { clReset(); return; }
+    if ((x = e.target.closest('[data-clvote]'))) {
+      if (!CL.quiz || !CL.live) return;
+      CL.quiz.votes[S.name] = +x.getAttribute('data-clvote'); clSave(); render(); TK.toast('已记录作答（演示）'); return;
+    }
+    if (e.target.closest('[data-clhand]')) {
+      if (!CL.live) return;
+      CL.myHand = true; clSave(); render(); TK.toast('已举手「没听懂」，等待老师回应'); return;
+    }
+    if (e.target.closest('[data-clhandclr]')) { CL.myHand = false; clSave(); render(); return; }
+    if ((x = e.target.closest('[data-stat]'))) { var k = x.getAttribute('data-stat'); F.stat = F.stat === k ? '' : k; page = 1; render(); return; }
+    if (e.target.closest('[data-clearstat]')) { F.stat = ''; render(); return; }
+    if (e.target.closest('[data-clearcourse]')) { F.course = ''; page = 1; render(); return; }
+    if ((x = e.target.closest('[data-page]'))) { page = +x.getAttribute('data-page'); render(); return; }
+    if ((x = e.target.closest('[data-submit]'))) { var sp = x.getAttribute('data-submit').split(':'); submitDrawer(byPub(sp[0], sp[1]) || byId(sp[0])); return; }
+    if ((x = e.target.closest('[data-open]'))) { location.hash = 'task/' + x.getAttribute('data-open'); return; }
+    if (e.target.closest('[data-back]')) { location.hash = ''; return; }
+    if ((x = e.target.closest('[data-fb]'))) { feedbackModal(byId(x.getAttribute('data-fb'))); return; }
+    if ((x = e.target.closest('[data-pv]'))) { previewFile(t, t.files.find(function (f) { return f.id === x.getAttribute('data-pv'); })); return; }
+    if ((x = e.target.closest('[data-dl]'))) { TK.toast('已开始下载'); return; }
+    if (e.target.closest('[data-dlall]')) { TK.toast('已开始打包下载'); return; }
+    if ((x = e.target.closest('[data-item]'))) { var p = x.getAttribute('data-item').split(':'), pub = (t.pubs || []).find(function (z) { return z.pubId === p[0]; }) || t; previewItem(pub.submissions.find(function (s) { return s.n === +p[1]; }).items[+p[2]]); return; }
+    if ((x = e.target.closest('[data-selpub]'))) {
+      location.hash = 'task/' + t.id + '/' + x.getAttribute('data-selpub');
+      return;
+    }
+    if ((x = e.target.closest('[data-fold]'))) { var c = x.nextElementSibling; c.hidden = !c.hidden; x.lastElementChild.textContent = c.hidden ? '展开 ▾' : '收起 ▴'; return; }
+    // 整卡可点：点卡片空白区等同「查看」（按钮类操作已在上面分支处理并 return）
+    if ((x = e.target.closest('.ccard'))) { var b = x.querySelector('.cf [data-open]') || x.querySelector('[data-open]'); if (b) location.hash = 'task/' + b.getAttribute('data-open'); }
+  });
+  body.addEventListener('input', function (e) { if (e.target.getAttribute('data-f') === 'q') { F.q = e.target.value.trim(); page = 1; var pos = e.target.selectionStart; render(); var i = body.querySelector('[data-f="q"]'); i.focus(); i.setSelectionRange(pos, pos); } });
+  body.addEventListener('change', function (e) { var k = e.target.getAttribute('data-f'); if (k && k !== 'q') { F[k] = e.target.value; page = 1; render(); } });
+  window.addEventListener('hashchange', function () { render(); window.scrollTo(0, 0); });
+  UI.boot({ portal: 'student', active: 'classroom' });
+  var open = new URLSearchParams(location.search).get('open');
+  if (open && byId(open) && !location.hash) location.hash = 'task/' + open;
+  render();
+})();
+</script>
+</body>
+</html>

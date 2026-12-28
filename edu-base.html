@@ -21,7 +21,7 @@
 .tg-btn{border:0;background:none;color:var(--muted);cursor:pointer;width:16px;padding:0;font-size:11px}
 .lk{color:var(--brand-ink);cursor:pointer;background:none;border:0;padding:0;font:inherit;font-size:12.5px}
 .lk:hover{text-decoration:underline}
-.lk.dis{color:var(--muted);cursor:not-allowed;text-decoration:none}
+.lk.dis,.lk:disabled{color:var(--muted);cursor:not-allowed;text-decoration:none}
 .eb-foot{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-top:1px solid var(--rule-2);font-size:12px;color:var(--muted)}
 .ks-tag{font-size:11.5px;color:var(--good)}
 .ks-tag.no{color:var(--warn-ink)}
@@ -53,11 +53,11 @@
 </div>
 <script src="js/mock-data.js?v=4"></script>
 <script src="js/permission.js"></script>
-<script src="js/common.js?v=35"></script>
+<script src="js/common.js?v=39"></script>
 <script src="js/message-hub.js?v=1"></script>
-<script src="js/proto-notes.js?v=59"></script>
+<script src="js/proto-notes.js?v=63"></script>
 <script src="js/assess-data.js"></script>
-<script src="js/teacher-kit.js?v=35"></script>
+<script src="js/teacher-kit.js?v=38"></script>
 <script src="js/sys-dict.js?v=3"></script>
 <script>
 (function () {
@@ -282,7 +282,6 @@
   function isMajorCourse(t) { return t === '专业基础课程' || t === '专业核心课程' || t === '专业拓展课程' || t === '专业课'; }
   // 课程的知识体系状态：已关联 / 未关联（专业课程需关联）/ 不计入技能达成（公共基础课程默认）
   function ksState(c) { return c.ks ? '已关联' : isPublicCourse(c.type) ? '不计入技能达成' : '未关联（需关联）'; }
-  function viaText(c) { return c.ksVia === '预置' ? '专业知识体系' : c.ksVia === '专业知识体系' ? '专业知识体系' + (c.ksBy ? ' · ' + c.ksBy : '') + (c.ksAt ? ' · ' + c.ksAt.slice(0, 10) : '') : (c.ksVia ? c.ksVia : '') + (c.ksBy ? ' · ' + c.ksBy : '') + (c.ksAt ? ' · ' + c.ksAt : ''); }
   function usedMajor(id) { return S.classes.some(function (c) { return c.majorId === id; }) || E.courses.some(function (c) { return c.majorId === id; }); }
 
   /* ── 课程关联的知识体系课程：预置知识体系的课程，或图谱中心为该课程建的课程知识体系 ── */
@@ -397,19 +396,9 @@
     if (view === 'student' && !x) { v.status = '在读'; v.org = (ORGS.filter(function (o) { return o.id === 'ORG-GUIDE-ROOM'; })[0] || ORGS[0] || {}).name; if (F.cl) v.cl = F.cl; }
     var title = (x ? '编辑' : parent ? '添加子专业 · ' + parent.name : '新增') + (x || parent ? '' : V.title.replace('管理', '').replace('与学年', ''));
     if (view === 'term' && !x) title = '新增学期';
-    var extra = '';
-    if (view === 'course') {
-      if (!x) v.type = '专业核心课程';
-      // 关联知识体系由教务在图谱中心统一维护（一课一体系），课程侧只读展示、不再提供编辑
-      var ksLabel = x && x.ks ? (ksOptions().filter(function (o) { return o.v === x.ks; })[0] || { label: x.ksName || x.ks }).label : '';
-      var ksLink = '<a class="lk" href="' + esc(UI.link('graph/knowledge-system.html', 'admin')) + '">去图谱中心 关联知识体系 ›</a>';
-      extra = '<div class="fgrid" style="margin-top:4px"><div class="ff full"><span class="lh"><span>关联知识体系</span></span>' +
-        (x && x.ks
-          ? '<div style="font-size:13px;padding:8px 10px;border:1px solid var(--rule-2);border-radius:8px"><b>' + esc(ksLabel) + '</b><span style="color:var(--muted);font-size:12px;margin-left:8px">来源：' + esc(viaText(x)) + '</span></div>'
-          : '<div style="padding:2px 0 0">' + ksLink + '</div>') +
-        '</div></div>';
-    }
-    var m = TK.modal({ title: title, width: 560, body: (parent ? '<div class="scbar" style="margin:0 0 10px">上级专业：<b>' + esc(TK.majorPath(E, parent.id)) + '</b></div>' : '') + TK.formHTML(fields, v) + extra,
+    if (view === 'course' && !x) v.type = '专业核心课程';
+    // 关联知识体系由教务在图谱中心统一维护，新增/编辑课程弹框不再展示该区块（课程详情里仍只读展示）
+    var m = TK.modal({ title: title, width: 560, body: (parent ? '<div class="scbar" style="margin:0 0 10px">上级专业：<b>' + esc(TK.majorPath(E, parent.id)) + '</b></div>' : '') + TK.formHTML(fields, v),
       foot: '<button class="btn-s" data-c>取消</button><button class="btn" data-o style="height:32px">保存</button>' });
     TK.bindForm(m.body);
     if (view === 'student' && x && TK.studentHasRecords(S, x.name)) m.body.querySelector('[data-f="name"]').disabled = true;
@@ -583,18 +572,33 @@
     else if (act === 'acct') openAccounts([x.id]);
     else if (act === 'toggle') {
       var to = x.status === '启用' ? '停用' : '启用';
-      var tip = to === '停用' ? ({ lab: '停用后不再算作本校已具备的实训条件（专业建设测评的实训条件差距同步变化）', major: '停用后新建班级、课程时不能再选这个专业', grade: '停用后新建班级时不能再选这个年级', 'class': '停用后不能再为这个班级新建课程计划', term: '停用后不能再在这个学期新建课程计划', course: '停用后不能再用这门课新建课程计划', place: '停用后新排课不能再选这个地点，已排好的课次不受影响' }[view]) : '启用后可正常使用';
-      var subs = [];
+      var nm = x.name || termLabel(x);
       if (view === 'major') {
         var up = x.parentId ? byId(E.majors, x.parentId) : null;
         if (to === '启用' && up && up.status === '停用') { TK.toast('上级专业「' + up.name + '」已停用，请先启用上级'); return; }
-        // 停用上级时，启用中的下级一起停用
-        if (to === '停用') subs = TK.majorSubIds(E, x.id).slice(1).map(function (id) { return byId(E.majors, id); }).filter(function (m) { return m.status === '启用'; });
-        if (subs.length) tip = '将同时停用 ' + subs.length + ' 个下级专业（' + subs.map(function (m) { return m.name; }).join('、') + '）。已有的班级、课程、课程计划保留，新建时不能再选这些专业';
+        // 停用上级时连带停用下级，保留确认
+        var subs = to === '停用' ? TK.majorSubIds(E, x.id).slice(1).map(function (id) { return byId(E.majors, id); }).filter(function (m) { return m.status === '启用'; }) : [];
+        if (subs.length) {
+          TK.confirm('停用「' + nm + '」将同时停用 ' + subs.length + ' 个下级专业，确定停用吗？', function () {
+            x.status = to; subs.forEach(function (m) { m.status = '停用'; }); save(); render();
+            TK.toast('已停用「' + nm + '」，含 ' + subs.length + ' 个下级专业');
+          });
+          return;
+        }
       }
-      TK.confirm('确定' + to + '「' + (x.name || termLabel(x)) + '」？' + tip + '。', function () { x.status = to; subs.forEach(function (m) { m.status = '停用'; }); if (view === 'term') syncTerms(); save(); render(); TK.toast('已' + to + (subs.length ? '，含 ' + subs.length + ' 个下级专业' : '')); });
+      var stopTip = {
+        'class': '已停用，无法再为该班级新建课程计划或添加学生',
+        lab: '已停用，不再算作本校已具备的实训条件',
+        major: '已停用，新建班级、课程时不能再选这个专业',
+        grade: '已停用，新建班级时不能再选这个年级',
+        term: '已停用，不能再在这个学期新建课程计划',
+        course: '已停用，不能再用这门课新建课程计划',
+        place: '已停用，新排课不能再选这个地点'
+      }[view] || '已停用';
+      x.status = to; if (view === 'term') syncTerms(); save(); render();
+      TK.toast(to === '停用' ? stopTip : '已启用');
     } else if (act === 'del') {
-      TK.confirm('确定删除「' + (x.name || termLabel(x)) + '」？删除后不可恢复。', function () { var l = listOf(); l.splice(l.indexOf(x), 1); if (view === 'term') syncTerms(); if (view === 'student') { delete SEL[x.id]; TK.syncRoster(S); } save(); render(); TK.toast('已删除'); });
+      TK.confirm('确定删除「' + (x.name || termLabel(x)) + '」吗？删除后不可恢复。', function () { var l = listOf(); l.splice(l.indexOf(x), 1); if (view === 'term') syncTerms(); if (view === 'student') { delete SEL[x.id]; TK.syncRoster(S); } save(); render(); TK.toast('已删除'); });
     }
   });
   document.addEventListener('input', function (e) { var f = e.target.closest('[data-flt]'); if (f && f.tagName === 'INPUT' && f.type !== 'date') { F[f.dataset.flt] = f.value.trim(); R[view](); var el = document.querySelector('[data-flt="' + f.dataset.flt + '"]'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); } });

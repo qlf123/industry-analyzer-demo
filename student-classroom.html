@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>互动课堂 · 学生端</title>
+<link rel="stylesheet" href="css/common.css">
+<link rel="stylesheet" href="css/teacher.css">
+<style>
+.cl-hd{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.cl-hd .tt{flex:1;min-width:240px}
+.cl-hd h1{font-size:19px;margin:0 0 6px}
+.cl-hd .meta{font-size:12.5px;color:var(--ink-2);line-height:1.8}
+.cl-live{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--good);background:var(--card-2);border:1px solid var(--rule);border-radius:14px;padding:4px 11px}
+.cl-live i{width:7px;height:7px;border-radius:50%;background:var(--good);display:inline-block}
+.cl-live.off{color:var(--muted)}.cl-live.off i{background:var(--muted)}
+.cl-stage{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:22px 26px;min-height:360px;display:flex;flex-direction:column}
+.cl-stage .pg-tag{font-size:11px;color:var(--brand-ink);background:var(--brand-soft);border-radius:5px;padding:2px 8px;align-self:flex-start}
+.cl-stage h3{font-size:23px;margin:18px 0 22px;font-weight:600;line-height:1.4}
+.cl-stage ul{margin:0;padding:0;list-style:none;flex:1}
+.cl-stage li{font-size:14.5px;line-height:2.1;color:var(--ink-2);padding-left:18px;position:relative}
+.cl-stage li:before{content:'';position:absolute;left:2px;top:13px;width:6px;height:6px;border-radius:50%;background:var(--brand)}
+.cl-stage .pg-foot{display:flex;align-items:center;border-top:1px solid var(--rule);padding-top:13px;margin-top:10px;font-size:11.5px;color:var(--muted)}
+.cl-stage .pg-foot .sp{flex:1}
+.cl-stage .pg-num{font-family:var(--mono);font-size:13px;color:var(--ink)}
+.cl-card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:16px;margin-top:14px}
+.cl-card h2{font-size:14px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.cl-q{font-size:14px;line-height:1.8;margin:0 0 12px}
+.cl-opts{display:flex;flex-direction:column;gap:8px}
+.cl-opts button{font:inherit;font-size:13px;text-align:left;border:1px solid var(--rule);background:var(--card);border-radius:9px;padding:10px 13px;cursor:pointer;color:var(--ink-2);line-height:1.6}
+.cl-opts button:hover{border-color:var(--brand)}
+.cl-opts button.on{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-ink)}
+.cl-done{font-size:12.5px;color:var(--good);margin-top:10px}
+.cl-hand{font:inherit;font-size:13px;border:1px solid var(--rule);background:var(--card);border-radius:9px;padding:9px 16px;cursor:pointer;color:var(--ink-2)}
+.cl-hand.on{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-ink)}
+.cl-note{font-size:11.5px;color:var(--muted);line-height:1.8;margin-top:10px}
+.cl-empty{color:var(--muted);font-size:12.5px;padding:10px 0}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="lnav" id="lnav"></aside>
+  <div class="panel"><div class="body" id="body"></div></div>
+</div>
+<script src="js/mock-data.js?v=4"></script>
+<script src="js/permission.js"></script>
+<script src="js/common.js?v=39"></script>
+<script src="js/message-hub.js?v=1"></script>
+<script src="js/assess-data.js"></script>
+<script src="js/teacher-kit.js?v=38"></script>
+<script src="js/student-kit.js?v=6"></script>
+<script src="js/classroom.js?v=2"></script>
+<script src="js/proto-notes.js?v=63"></script>
+<script>
+(function () {
+  'use strict';
+  var esc = TK.esc, $body = document.getElementById('body');
+  var SV = SK.view(), me = SV.name || '我';
+  var S = CL.load();
+
+  function commit(fn) {
+    var s = CL.load() || S;
+    if (!s) return;
+    fn(s); CL.save(s); S = s; render();
+  }
+  function headHTML() {
+    return '<div class="cl-hd"><div class="tt"><h1>互动课堂</h1>' +
+      '<div class="meta">' + esc(S.courseName) + ' · ' + esc(S.lessonName) + '　|　' + esc(S.className || '') + '　|　' + esc(S.teacher || '') + '　|　当前：' + esc(me) + '</div></div>' +
+      '<span class="cl-live' + (S.live ? '' : ' off') + '"><i></i>' + (S.live ? '课堂进行中' : '课堂已结束') + '</span></div>';
+  }
+  function stageHTML() {
+    var p = CL.page(S), f = CL.file(S), n = CL.pageCount(S);
+    var h = '<div class="cl-stage"><span class="pg-tag">' + esc(p ? p.tag : '资源') + '</span>';
+    if (!p) h += '<h3>等待老师打开上课资源</h3><ul><li>老师打开课件或互动资源后，这里会同步显示</li></ul>';
+    else h += '<h3>' + esc(p.t) + '</h3><ul>' + p.lines.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+    h += '<div class="pg-foot"><span>' + esc(f ? f.name : '未选择资源') + '</span><span class="sp"></span><span class="pg-num">' +
+      (f ? Math.min(S.page || 1, n) + ' / ' + n : '0 / 0') + '</span></div></div>';
+    return h;
+  }
+  function quizHTML() {
+    var z = S.quiz;
+    if (!z) return '<div class="cl-card"><h2>随堂互动</h2><div class="cl-empty">老师还没有发起互动，先听老师讲解。</div></div>';
+    var mine = (z.answers || {})[me];
+    var h = '<div class="cl-card"><h2>随堂互动 <span class="sp"></span><span style="font-size:11px;color:var(--muted)">' + (z.on ? '进行中' : '已结束') + '</span></h2>' +
+      '<div class="cl-q"><b>' + esc(z.q) + '</b></div><div class="cl-opts">';
+    h += z.opts.map(function (o, i) {
+      return '<button data-opt="' + i + '" class="' + (mine === i ? 'on' : '') + '"' + (z.on ? '' : ' disabled') + '>' + String.fromCharCode(65 + i) + '. ' + esc(o) + '</button>';
+    }).join('') + '</div>';
+    if (mine != null) h += '<div class="cl-done">已提交你的选择，交卷前可以改。</div>';
+    if (!z.on) h += '<div class="cl-note">本次互动已结束，作答结果留在课堂记录里。</div>';
+    return h + '</div>';
+  }
+  function handHTML() {
+    var up = !!(S.hands || {})[me];
+    return '<div class="cl-card"><h2>课堂反馈</h2>' +
+      '<button class="cl-hand' + (up ? ' on' : '') + '" data-hand="1"' + (S.live ? '' : ' disabled') + '>' + (up ? '已举手「没听懂」· 点此取消' : '举手「没听懂」') + '</button>' +
+      '<div class="cl-note">' + (up ? '老师会看到你的举手，等待回应。' : '有没听懂的地方可以举手，老师端会看到。') + '</div></div>';
+  }
+  function render() {
+    if (!S) {
+      $body.innerHTML = '<div class="card"><div class="empty">老师还没有开始上课。<br>请从「我的课表」里正在上课的课次进入课堂。</div></div>';
+      return;
+    }
+    $body.innerHTML = headHTML() + stageHTML() + quizHTML() + handHTML() +
+      '<div class="cl-note">课堂参与记录只保存在这节课里，不影响我的任务提交、评价与成长记录；课后仍按原有任务完成学习。</div>';
+  }
+  $body.addEventListener('click', function (e) {
+    var o = e.target.closest('[data-opt]'), h = e.target.closest('[data-hand]');
+    if (o) {
+      var i = +o.getAttribute('data-opt');
+      commit(function (s) {
+        if (!s.quiz || !s.quiz.on) return;
+        s.quiz.answers = s.quiz.answers || {};
+        var before = s.quiz.answers[me];
+        s.quiz.answers[me] = i;
+        CL.record(s, before == null ? '作答' : '改答', me, '选择 ' + String.fromCharCode(65 + i));
+      });
+    } else if (h) {
+      commit(function (s) {
+        s.hands = s.hands || {};
+        var up = !s.hands[me];
+        s.hands[me] = up;
+        CL.record(s, up ? '举手' : '取消举手', me, up ? '标记「没听懂」' : '取消「没听懂」');
+      });
+    }
+  });
+  CL.on(function (s) { if (s) { S = s; render(); } });
+  UI.boot({ portal: 'student', active: 'classroom' });
+  render();
+})();
+</script>
+</body>
+</html>
