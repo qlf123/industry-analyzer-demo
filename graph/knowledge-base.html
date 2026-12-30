@@ -13,8 +13,18 @@
       .kb-toolbar select,.kb-toolbar input{height:32px;padding:0 10px;border:1px solid #dfe6ef;border-radius:6px;font-size:13px;}
       .kb-toolbar input{min-width:200px;}
       .kb-toolbar select{min-width:120px;}
-      .kb-create-btn{display:flex;align-items:center;gap:6px;height:36px;padding:0 16px;border:1px solid #5149e9;border-radius:8px;background:#fff;color:#5149e9;font-size:14px;cursor:pointer;transition:all .15s;margin-bottom:16px;}
+      .kb-create-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px;}
+      .kb-create-btn{display:flex;align-items:center;gap:6px;height:36px;padding:0 16px;border:1px solid #5149e9;border-radius:8px;background:#fff;color:#5149e9;font-size:14px;cursor:pointer;transition:all .15s;}
       .kb-create-btn:hover{background:#5149e9;color:#fff;}
+      .kb-create-btn.ghost{border-color:#dfe6ef;color:#475467;}
+      .kb-create-btn.ghost:hover{background:#f5f7fa;border-color:#5149e9;color:#5149e9;}
+      .kb-form-field{margin-bottom:14px;}
+      .kb-form-field label{display:block;font-size:13px;font-weight:600;color:#31425e;margin-bottom:6px;}
+      .kb-form-field input,.kb-form-field textarea{width:100%;border:1px solid #dfe6ef;border-radius:8px;padding:9px 12px;font-size:13px;font-family:inherit;color:#31425e;background:#fff;}
+      .kb-form-field input:focus,.kb-form-field textarea:focus{outline:none;border-color:#5149e9;box-shadow:0 0 0 3px #eef0ff;}
+      .kb-form-field textarea{min-height:76px;resize:vertical;}
+      .kb-form-err{font-size:12px;color:#d92d20;min-height:16px;margin-bottom:8px;}
+      .kb-form-tip{font-size:12px;color:#8b99ac;line-height:1.7;background:#f9fafb;padding:10px 12px;border-radius:8px;}
       .kb-card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;}
       .kb-card{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:20px;box-shadow:0 2px 8px rgba(30,49,82,.06);transition:.2s;cursor:pointer;position:relative;min-height:180px;display:flex;flex-direction:column;}
       .kb-card:hover{box-shadow:0 6px 20px rgba(30,49,82,.1);border-color:#c7d2fe;transform:translateY(-1px);}
@@ -80,10 +90,10 @@
 </head>
   <body>
     <aside class="lnav gc-lnav" id="lnav"></aside>
-<!-- 左侧菜单与其它页面共用 ../js/common.js?v=38 -->
-<script src="../js/mock-data.js?v=4"></script>
+<!-- 左侧菜单与其它页面共用 ../js/common.js?v=43 -->
+<script src="../js/mock-data.js?v=7"></script>
 <script src="../js/permission.js"></script>
-<script src="../js/common.js?v=38"></script>
+<script src="../js/common.js?v=43"></script>
 <script src="../js/message-hub.js?v=1"></script>
 <script src="../js/proto-notes.js?v=59"></script>
 <script src="gc-shell.js"></script>
@@ -93,7 +103,10 @@
       <section class="page-heading">
         <div><h1>知识库</h1></div>
       </section>
-      <button class="kb-create-btn" onclick="createKb()">+ 创建知识库</button>
+      <div class="kb-create-row">
+        <button class="kb-create-btn" onclick="createKb()">+ 创建知识库</button>
+        <button class="kb-create-btn ghost" onclick="openEmptyKbModal()">+ 创建一个空知识库</button>
+      </div>
       <div class="kb-toolbar">
         <select id="kbOwnerFilter"><option value="all">全部可见</option><option value="mine">我创建的</option><option value="shared">与我共享</option></select>
         <select id="kbBaseFilter"><option value="all">所有知识库</option><option value="tourism">旅游类</option><option value="hotel">酒店类</option><option value="test">测试</option></select>
@@ -132,10 +145,62 @@
         </div>
       </div>
     </div>
+
+    <div class="kb-modal" id="kbEmptyModal" aria-hidden="true">
+      <div class="kb-modal-backdrop" onclick="closeEmptyKbModal()"></div>
+      <div class="kb-dialog" style="width:min(520px,96%)">
+        <div class="kb-dialog-head">
+          <div><h2>创建空知识库</h2><p>先创建一个空知识库，之后再上传文件</p></div>
+          <button class="kb-close" onclick="closeEmptyKbModal()" aria-label="关闭">×</button>
+        </div>
+        <div class="kb-dialog-body">
+          <div class="kb-form-field"><label for="kbEmptyName">知识库名称 <span style="color:#F04438">*</span></label><input type="text" id="kbEmptyName" maxlength="60" placeholder="例如：导游实务课程知识库" /></div>
+          <div class="kb-form-field"><label for="kbEmptyDesc">描述（可选）</label><textarea id="kbEmptyDesc" maxlength="200" placeholder="简要说明这个知识库的用途或范围"></textarea></div>
+          <div class="kb-form-err" id="kbEmptyErr"></div>
+        </div>
+        <div class="kb-dialog-actions">
+          <button class="ghost-button" onclick="closeEmptyKbModal()">取消</button>
+          <button class="primary-button" onclick="saveEmptyKb()">创建</button>
+        </div>
+      </div>
+    </div>
     <script>
       function toast(text){var t=document.getElementById('toast');t.textContent=text;t.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(function(){t.classList.remove('show')},2200)}
 
       function createKb(){location.href=GC.url('knowledge-base-create.html');}
+
+      function openEmptyKbModal(){
+        document.getElementById('kbEmptyName').value='';
+        document.getElementById('kbEmptyDesc').value='';
+        document.getElementById('kbEmptyErr').textContent='';
+        var m=document.getElementById('kbEmptyModal');
+        m.classList.add('open'); m.setAttribute('aria-hidden','false');
+        setTimeout(function(){document.getElementById('kbEmptyName').focus();},0);
+      }
+      function closeEmptyKbModal(){
+        var m=document.getElementById('kbEmptyModal');
+        m.classList.remove('open'); m.setAttribute('aria-hidden','true');
+      }
+      function saveEmptyKb(){
+        var nameEl=document.getElementById('kbEmptyName'), errEl=document.getElementById('kbEmptyErr');
+        var name=nameEl.value.trim(), desc=document.getElementById('kbEmptyDesc').value.trim();
+        if(!name){ errEl.textContent='请输入知识库名称'; nameEl.focus(); return; }
+        if(kbList.some(function(k){return k.name===name;})){
+          errEl.textContent='已有同名知识库，请换一个名称'; nameEl.focus(); return;
+        }
+        var id='KBN'+Date.now().toString(36).toUpperCase();
+        var now=new Date(), p=function(n){return (n<10?'0':'')+n;}, day=now.getFullYear()+'-'+p(now.getMonth()+1)+'-'+p(now.getDate());
+        var entry={id:id,name:name,desc:desc,icon:'doc',creator:KB_CURRENT_USER,sharedTo:[],createdAt:day,editTime:'刚刚',updateTime:day,docs:0,views:0,tags:[],category:'all',kbBody:'',empty:true};
+        var prev=[]; try{ prev=JSON.parse(sessionStorage.getItem('gc_kbs_new')||'[]'); }catch(e){}
+        try{
+          sessionStorage.setItem('gc_kbs_new',JSON.stringify([entry].concat(prev)));
+          sessionStorage.setItem('gc_kb_owner_'+id,KB_CURRENT_USER);
+        }catch(e){}
+        closeEmptyKbModal();
+        location.href=GC.url('knowledge-base-detail.html?id='+encodeURIComponent(id));
+      }
+      document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeEmptyKbModal(); });
+      document.getElementById('kbEmptyName').onkeydown=function(e){ if(e.key==='Enter') saveEmptyKb(); };
 
       var KB_CURRENT_USER = GC.me();
 

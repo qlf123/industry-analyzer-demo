@@ -1,0 +1,55 @@
+/* 知识体系导入 / 导出（ks-io.js 配套样式，独立于列表页与详情页） */
+.ksio-mask{position:fixed;inset:0;z-index:120;background:rgba(15,23,42,.42);display:flex;align-items:center;justify-content:center;padding:20px;}
+.ksio-box{width:min(880px,96vw);max-height:90vh;background:#fff;border-radius:14px;box-shadow:0 24px 64px rgba(16,24,40,.24);display:flex;flex-direction:column;overflow:hidden;}
+.ksio-box.narrow{width:min(480px,94vw);}
+.ksio-head{display:flex;align-items:flex-start;justify-content:space-between;padding:18px 24px 14px;border-bottom:1px solid #edf1f5;}
+.ksio-head h2{margin:0;font-size:17px;color:#2f405d;}
+.ksio-head p{margin:5px 0 0;font-size:12px;color:#8190a6;line-height:1.6;}
+.ksio-x{border:0;background:transparent;font-size:22px;line-height:1;color:#9aa7ba;cursor:pointer;}
+.ksio-x:hover{color:#5149e9;}
+.ksio-body{padding:18px 24px;overflow-y:auto;flex:1;}
+.ksio-foot{display:flex;align-items:center;gap:10px;justify-content:flex-end;padding:14px 24px 18px;border-top:1px solid #edf1f5;}
+.ksio-btn{height:34px;padding:0 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;border:1px solid #dfe6ef;background:#fff;color:#546681;}
+.ksio-btn:hover{border-color:#5149e9;color:#5149e9;}
+.ksio-btn.pri{border-color:#5149e9;background:#5149e9;color:#fff;}
+.ksio-btn.pri:hover{background:#4038c0;border-color:#4038c0;}
+.ksio-btn.pri:disabled{background:#c7c2f5;border-color:#c7c2f5;cursor:default;}
+.ksio-note{font-size:12px;color:#5a6a85;background:#f5f7fb;border:1px solid #e6ebf3;border-radius:8px;padding:10px 12px;line-height:1.7;margin-bottom:14px;}
+.ksio-note b{color:#31425e;font-weight:600;}
+.ksio-warn{font-size:12px;color:#8a5a00;background:#fff8e8;border:1px solid #f7e3b5;border-radius:8px;padding:10px 12px;line-height:1.7;margin-bottom:14px;}
+.ksio-field{display:block;margin-bottom:14px;}
+.ksio-field > span{display:block;font-size:12px;font-weight:600;color:#5a6a85;margin-bottom:6px;}
+.ksio-field select,.ksio-field input{width:100%;height:36px;border:1px solid #dfe6ef;border-radius:8px;padding:0 10px;font-size:13px;color:#2f405d;background:#fff;font-family:inherit;}
+.ksio-field .ksio-hint{display:block;font-size:11px;font-weight:400;color:#8b99ac;margin-top:5px;line-height:1.6;}
+.ksio-drop{border:1px dashed #c7d2fe;border-radius:10px;background:#fafbff;padding:22px 16px;text-align:center;cursor:pointer;transition:.15s;}
+.ksio-drop:hover{border-color:#5149e9;background:#f5f6ff;}
+.ksio-drop .up{font-size:22px;color:#5149e9;line-height:1;display:block;margin-bottom:6px;}
+.ksio-drop .main{display:block;font-size:13px;color:#31425e;font-weight:600;}
+.ksio-drop .sub{display:block;font-size:11px;color:#8b99ac;margin-top:5px;line-height:1.7;}
+.ksio-drop input{display:none;}
+.ksio-stats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+.ksio-stat{font-size:12px;padding:4px 10px;border-radius:6px;background:#f1f4f9;color:#60718a;}
+.ksio-stat.add{background:#e7f7ee;color:#12805a;}
+.ksio-stat.same{background:#f1f4f9;color:#7a8799;}
+.ksio-stat.conf{background:#fff5e6;color:#b06d0a;}
+.ksio-table{border:1px solid #e8ecf3;border-radius:8px;overflow:hidden;max-height:320px;overflow-y:auto;}
+.ksio-tr{display:grid;grid-template-columns:1fr 88px 150px;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid #f0f2f6;font-size:12px;}
+.ksio-tr:last-child{border-bottom:0;}
+.ksio-tr.head{background:#f7f9fc;color:#60718a;font-weight:600;position:sticky;top:0;z-index:1;}
+.ksio-path{color:#31425e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.ksio-tag{display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:600;}
+.ksio-tag.add{background:#e7f7ee;color:#12805a;}
+.ksio-tag.same{background:#f1f4f9;color:#7a8799;}
+.ksio-tag.conf{background:#fff5e6;color:#b06d0a;}
+.ksio-tr select{height:28px;border:1px solid #dfe6ef;border-radius:6px;padding:0 6px;font-size:11.5px;color:#31425e;background:#fff;font-family:inherit;}
+.ksio-tr select:disabled{background:#f6f8fb;color:#98a2b3;}
+.ksio-radio{display:flex;gap:10px;margin-bottom:14px;}
+.ksio-radio label{flex:1;border:1px solid #dfe6ef;border-radius:8px;padding:11px 12px;cursor:pointer;font-size:12.5px;color:#31425e;background:#fff;}
+.ksio-radio label.active{border-color:#5149e9;background:#f5f4ff;}
+.ksio-radio label input{accent-color:#5149e9;margin-right:6px;}
+.ksio-radio label small{display:block;font-size:11px;color:#8b99ac;margin:4px 0 0 20px;line-height:1.5;}
+.ksio-err{font-size:12px;color:#c72c2a;margin-top:8px;min-height:16px;}
+.ksio-result{text-align:center;padding:10px 0 2px;}
+.ksio-result .big{font-size:32px;color:#12805a;line-height:1;margin-bottom:10px;}
+.ksio-result h3{margin:0 0 8px;font-size:16px;color:#2f405d;}
+.ksio-result p{margin:0;font-size:12.5px;color:#60718a;line-height:1.8;}

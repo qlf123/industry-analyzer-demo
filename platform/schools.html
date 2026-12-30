@@ -6,6 +6,18 @@
 <title>院校管理</title>
 <link rel="stylesheet" href="../css/common.css">
 <link rel="stylesheet" href="platform.css?v=6">
+<style>
+/* 院校工具授权弹窗 */
+.sg-note{margin:10px 0 12px;padding:9px 12px;border-radius:8px;background:var(--card-2);border:1px solid var(--rule-2);font-size:11.5px;color:var(--muted);line-height:1.7}
+.sg-bar{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:12px;color:var(--ink-2)}
+.sg-bar .sp{flex:1}
+.sg-groups{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;max-height:46vh;overflow:auto;padding-right:4px}
+.sg-grp{border:1px solid var(--rule-2);border-radius:9px;padding:9px 11px;background:var(--card-2)}
+.sg-grp h4{margin:0 0 6px;font-size:12px;color:var(--ink)}
+.sg-opt{display:flex;align-items:flex-start;gap:7px;padding:4px 0;font-size:12px;color:var(--ink-2);cursor:pointer;line-height:1.45}
+.sg-opt input{margin-top:2px;accent-color:var(--brand)}
+.sg-opt small{display:block;font-size:11px;color:var(--muted);margin-top:1px}
+</style>
 </head>
 <body>
 <div class="app">
@@ -22,13 +34,14 @@
     <div class="body" id="body"></div>
   </div>
 </div>
-<script src="../js/mock-data.js?v=4"></script>
+<script src="../js/mock-data.js?v=7"></script>
 <script src="../js/permission.js"></script>
-<script src="../js/common.js?v=38"></script>
+<script src="../js/common.js?v=43"></script>
 <script src="../js/message-hub.js?v=1"></script>
 <script src="../js/proto-notes.js?v=59"></script>
 <script src="../js/sys-dict.js?v=3"></script>
 <script src="../js/platform-kit.js?v=18"></script>
+<script src="../js/tool-lib-data.js?v=7"></script>
 <script>
 (function () {
   'use strict';
@@ -141,11 +154,12 @@
     document.getElementById('pfStatus').addEventListener('change', function (e) { F.status = e.target.value; renderList(); });
     document.querySelector('[data-new]').addEventListener('click', openCreate);
     document.getElementById('list').addEventListener('click', function (e) {
-      var b = e.target.closest('[data-edit],[data-toggle]');
+      var b = e.target.closest('[data-edit],[data-toggle],[data-tools]');
       if (!b) return;
       var school = PF.byId(b.getAttribute('data-id'));
       if (!school) return;
       if (b.hasAttribute('data-edit')) openEdit(school);
+      else if (b.hasAttribute('data-tools')) openToolGrant(school);
       else toggleStatus(school);
     });
     renderList();
@@ -184,6 +198,7 @@
         '<button class="btn-s" type="button" data-edit data-id="' + esc(s.id) + '">编辑</button>' +
         '<a class="btn-s" href="' + link('school-menu.html?schoolId=' + encodeURIComponent(s.id)) + '">配置菜单</a>' +
         '<a class="btn-s" href="' + link('features.html?id=' + encodeURIComponent(s.id)) + '">功能与配额</a>' +
+        '<button class="btn-s" type="button" data-tools data-id="' + esc(s.id) + '">工具授权</button>' +
         '<button class="btn-s" type="button" data-toggle data-id="' + esc(s.id) + '">' + (s.status === '启用' ? '停用' : '启用') + '</button>' +
         '</div></td></tr>';
     });
@@ -213,12 +228,12 @@
       '<div class="sec">门户信息</div>' +
       fieldRadio('门户版本', 'portalVersion', portalVersionOpts(), portalVerConf().active + 1) +
       '<div class="sec">管理员账号信息</div>' +
-      field('管理员姓名', 'adminName', '', { ph: '院校超级管理员' }) +
+      field('管理员姓名', 'adminName', '', { ph: '管理员' }) +
       field('管理员账号', 'adminAccount', '', { ph: '登录账号，留空自动生成' }) +
       field('管理员手机号', 'adminPhone', '', { ph: '请输入' }) +
-      field('初始密码', 'initPassword', '', { ph: '请输入初始密码' }) +
+      '<label class="full"><span>初始密码</span><input value="平台统一初始密码" disabled></label>' +
       '</div>' +
-      '<div class="pf-note">管理员信息可暂不填写，开通后在「院校账号」中创建；若填写管理员信息，则账号与初始密码必填。</div>' +
+      '<div class="pf-note">管理员信息可暂不填写，开通后在「院校账号」中创建；初始密码由平台统一提供，请通过短信、邮件或线下告知本人，本人首次登录必须修改密码。</div>' +
       '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:2px">' +
       '<button type="button" class="btn ghost" data-cancel>取消</button>' +
       '<button type="button" class="btn" data-submit>开通院校</button>' +
@@ -234,10 +249,9 @@
       var bad = [];
       if (!d.name) bad.push('name');
       if (!d.code) bad.push('code');
-      var wantAdmin = !!(d.adminName || d.adminAccount || d.adminPhone || d.initPassword);
+      var wantAdmin = !!(d.adminName || d.adminAccount || d.adminPhone);
       if (wantAdmin) {
         if (!d.adminAccount) bad.push('adminAccount');
-        if (!d.initPassword) bad.push('initPassword');
       }
       if (bad.length) return markBad(dlg, bad, '请填写必填项');
       if (codeExists(d.code)) return markBad(dlg, ['code'], '院校编码已存在');
@@ -249,7 +263,7 @@
         admin: { name: d.adminName, phone: d.adminPhone, accountId: d.adminAccount, initPassword: d.initPassword }
       }, identity.account.name);
       dlg.close();
-      toast('已开通院校：' + school.name);
+      toast('已开通院校：' + school.name + (school.admin ? '，请告知管理员统一初始密码，首次登录须修改' : ''));
       renderList();
     });
   }
@@ -301,6 +315,61 @@
       dlg.close();
       toast('已保存');
       renderList();
+    });
+  }
+
+  /* ── 院校工具授权：默认勾选平台全部「已接入」工具；取消勾选即对该校收窄 ── */
+  function openToolGrant(school) {
+    var TD = window.ToolLibData;
+    if (!TD) return toast('工具库数据未加载');
+    var D = TD.load();
+    var on = D.items.filter(function (x) { return x.status === '已接入'; });
+    var picked = {};
+    TD.granted(D, school.id).forEach(function (x) { picked[x.code] = true; });
+    var dlg = document.createElement('dialog');
+    dlg.className = 'aidlg pf-dlg';
+    dlg.innerHTML = '<form>' +
+      '<h2>工具授权 · ' + esc(school.name) + '</h2>' +
+      '<div class="sg-note">默认勾选平台全部已接入工具，该校端自动可用；如需收窄，取消勾选对应工具即可。后续平台新接入的工具也会默认对该校可用。</div>' +
+      '<div class="sg-bar"><span class="pf-mono" id="sgCount"></span><span class="sp"></span>' +
+      '<button type="button" class="btn-s" data-all>全选</button><button type="button" class="btn-s" data-none>清空</button></div>' +
+      '<div class="sg-groups">' + TD.CATS.map(function (c) {
+        var list = on.filter(function (x) { return x.cat === c.key; });
+        if (!list.length) return '';
+        return '<div class="sg-grp"><h4>' + esc(c.name) + '</h4>' + list.map(function (x) {
+          return '<label class="sg-opt"><input type="checkbox" data-code="' + esc(x.code) + '"' + (picked[x.code] ? ' checked' : '') + '>' +
+            '<span>' + esc(x.code + ' ' + x.name) + '<small>' + esc(x.who + ' · ' + x.solve) + '</small></span></label>';
+        }).join('') + '</div>';
+      }).join('') + '</div>' +
+      '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">' +
+      '<button type="button" class="btn ghost" data-cancel>取消</button>' +
+      '<button type="button" class="btn" data-submit>保存授权</button>' +
+      '</div></form>';
+    document.body.appendChild(dlg);
+    dlg.showModal();
+    dlg.addEventListener('close', function () { dlg.remove(); });
+    function checkedCodes() {
+      return [].filter.call(dlg.querySelectorAll('[data-code]'), function (i) { return i.checked; }).map(function (i) { return i.getAttribute('data-code'); });
+    }
+    function syncCount() {
+      dlg.querySelector('#sgCount').textContent = '已勾选 ' + checkedCodes().length + ' / ' + on.length + ' 项已接入工具';
+    }
+    syncCount();
+    dlg.addEventListener('change', syncCount);
+    dlg.querySelector('[data-all]').addEventListener('click', function () {
+      [].forEach.call(dlg.querySelectorAll('[data-code]'), function (i) { i.checked = true; });
+      syncCount();
+    });
+    dlg.querySelector('[data-none]').addEventListener('click', function () {
+      [].forEach.call(dlg.querySelectorAll('[data-code]'), function (i) { i.checked = false; });
+      syncCount();
+    });
+    dlg.querySelector('[data-cancel]').addEventListener('click', function () { dlg.close(); });
+    dlg.querySelector('[data-submit]').addEventListener('click', function () {
+      var codes = checkedCodes();
+      TD.setGrants(D, school.id, codes);
+      dlg.close();
+      toast('已保存「' + school.name + '」的工具授权：' + codes.length + ' 项');
     });
   }
 

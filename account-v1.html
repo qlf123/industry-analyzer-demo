@@ -48,7 +48,13 @@
 .mem-table .mname .rtag{margin-left:4px}
 .mem-table .msub{color:var(--muted);white-space:nowrap}
 .act-table{overflow-x:auto}
-.act-table .dt-row{min-width:1190px}
+.act-table .dt-row{min-width:1520px}
+.act-table .dt-row > div{min-width:0}
+.act-table .dt-num{white-space:nowrap}
+.lk{color:var(--brand-ink);cursor:pointer;background:none;border:0;padding:0;font:inherit;font-size:12.5px}
+.lk:hover{text-decoration:underline}
+.act-table .dacts{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;white-space:nowrap}
+.act-table .dacts .lk{flex:0 0 auto}
 .cell-list{font-size:11px;color:var(--ink-2);line-height:1.55;word-break:break-all}
 /* 成员批量操作：勾选列 + 批量栏 + 提示条 */
 .chkcell{display:flex;align-items:center;justify-content:center}
@@ -236,10 +242,10 @@
     </div>
   </div>
 </div>
-<script src="js/mock-data.js?v=4"></script>
+<script src="js/mock-data.js?v=7"></script>
 <script src="js/permission.js"></script>
 <script src="js/member.js"></script>
-<script src="js/common.js?v=39"></script>
+<script src="js/common.js?v=43"></script>
 <script src="js/message-hub.js?v=1"></script>
 <script src="js/proto-notes.js?v=63"></script>
 <script>
@@ -250,7 +256,7 @@
 
   var TYPE_ORDER = ['内置', '预设', '部门模板', '自定义'];
   var ORG_SCOPED = { orgAdmin: 1, counselor: 1, academic: 1, studentAffairs: 1, supervisor: 1, info: 1, majorLead: 1 };
-  var COL_GRID_BASE = 'minmax(150px,1.4fr) minmax(106px,1.1fr) minmax(160px,1.7fr) minmax(104px,1.1fr) minmax(82px,0.9fr) minmax(126px,1.3fr) minmax(118px,1.2fr) 62px minmax(102px,1fr) minmax(216px,auto)';
+  var COL_GRID_BASE = 'minmax(140px,1.1fr) minmax(160px,1.2fr) minmax(150px,1.2fr) minmax(170px,1.4fr) minmax(118px,1fr) minmax(86px,.7fr) minmax(126px,1fr) minmax(150px,1.2fr) 68px minmax(132px,1fr) minmax(220px,auto)';
   var COL_GRID = '28px ' + COL_GRID_BASE;
 
   function esc(s) {
@@ -259,6 +265,17 @@
     });
   }
   function $(sel, root) { return (root || document).querySelector(sel); }
+  /* 完整时分秒时间戳（按入库先后，逐条可加秒偏移避免同秒） */
+  function nowStamp(offsetSec) {
+    var d = new Date(Date.now() + (offsetSec || 0) * 1000);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')
+      + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ':' + String(d.getSeconds()).padStart(2, '0');
+  }
+  /* 默认排序：创建时间（完整时分秒）倒序，最近创建的排最前 */
+  function createdDesc(a, b) {
+    var x = String(a.createdAt || ''), y = String(b.createdAt || '');
+    return x === y ? 0 : (x < y ? 1 : -1);
+  }
   function byId(col, id) { return (ctx[col] || []).find(function (o) { return o.id === id; }); }
   function orgById(id) { return byId('orgs', id); }
   function majorById(id) { return byId('majors', id); }
@@ -267,6 +284,23 @@
   function roleById(id) { return byId('roles', id); }
   // 院校管理端不展示平台端（platform）角色：平台超级管理员由平台侧维护，院校管理员不可见
   function visibleRoles() { return (ctx.roles || []).filter(function (r) { return r.portal !== 'platform'; }); }
+  // 院校端不可创建或授予「超级管理员」角色：仅平台开通的院校管理员拥有
+  function isSuperRole(r) { return !!r && r.key === 'super'; }
+  function superRoleId() {
+    var r = (ctx.roles || []).find(isSuperRole);
+    return r ? r.id : 'R-SUPER';
+  }
+  function isSuperAccount(a) {
+    var sid = superRoleId();
+    return !!(a && (ctx.assignments || []).some(function (asg) {
+      return asg.accountId === a.id && asg.roleId === sid;
+    }));
+  }
+  /* 平台开通的院校管理员（超级管理员）：院校端只读，编辑/停用/重置密码统一归平台管理端 */
+  function lockedByPlatform(a) { return isSuperAccount(a) || !!(a && a.platformProvisioned === true); }
+  function assignableRoles() {
+    return (ctx.roles || []).filter(function (r) { return !isSuperRole(r) && r.status === '启用'; });
+  }
   // 平台端账号不属于院校账号管理范围，列表中一并不展示（避免露出平台端角色）
   function isPlatformAccount(a) {
     return (ctx.assignments || []).some(function (asg) {
@@ -418,33 +452,33 @@
 
   function accountRow(a, filtered) {
     var idn = accountIdentity(a);
-    var canEditMain = Perm.check(ctx, identity, 'org:account:edit', a, 'account').allowed;
-    var canAssign = can('org:account:assign');
-    var isProtected = a.platformProvisioned === true;
+    var isProtected = lockedByPlatform(a);
+    var canEditMain = Perm.check(ctx, identity, 'org:account:edit', a, 'account').allowed && !isProtected;
+    var canAssign = can('org:account:assign') && !isProtected;
     var hasChk = false; // 列表勾选列已隐藏
     var chkCell = hasChk ? '<div class="chkcell"><input type="checkbox" data-accchk="' + esc(a.id) + '"'
       + (selectedIds[a.id] ? ' checked' : '') + '></div>' : '';
-    var acts = '<button class="btn-s" data-adetail="' + esc(a.id) + '">详情</button>';
+    var acts = '<button type="button" class="lk" data-adetail="' + esc(a.id) + '">详情</button>';
     if (canEditMain && !isProtected) {
-      acts += ' <button class="btn-s" data-aedit="' + esc(a.id) + '">编辑</button> '
+      acts += '<button type="button" class="lk" data-aedit="' + esc(a.id) + '">编辑</button>'
         + (a.status === '停用'
-          ? '<button class="btn-s" data-aenable="' + esc(a.id) + '">启用</button>'
-          : '<button class="btn-s" data-adisable="' + esc(a.id) + '">停用</button>') + ' '
-        + '<button class="btn-s" data-apwd="' + esc(a.id) + '">重置密码</button>';
+          ? '<button type="button" class="lk" data-aenable="' + esc(a.id) + '">启用</button>'
+          : '<button type="button" class="lk" data-adisable="' + esc(a.id) + '">停用</button>');
     }
+    if (canEditMain) acts += '<button type="button" class="lk" data-apwd="' + esc(a.id) + '">重置密码</button>';
     if (canAssign && !canEditMain && !isProtected) {
-      acts += ' <button class="btn-s" data-aassign="' + esc(a.id) + '">分配角色</button>';
+      acts += '<button type="button" class="lk" data-aassign="' + esc(a.id) + '">分配角色</button>';
     }
-    if (isProtected) acts += ' <span class="cell-s" title="平台预置管理员，院校不可停用或删除">受平台保护</span>';
     if (ui.why) acts += '<button class="whyq" data-awhy="' + esc(a.id) + '">?</button>';
-    var nameCell = '<div class="cell-t">' + esc(a.name)
-      + (isProtected ? '<span class="pill" style="background:var(--brand-soft);color:var(--brand-ink);margin-left:6px">平台预置</span>' : '')
-      + '<span class="cell-s">' + esc(a.id) + '</span></div>';
+    var userCell = '<div class="cell-t">' + esc(a.name)
+      + (isProtected ? '<span class="pill" style="background:var(--brand-soft);color:var(--brand-ink);margin-left:6px" title="平台开通的院校管理员，账号信息不支持在此修改">平台预置</span>' : '')
+      + '</div>';
+    var accountCell = '<div class="cell-t mono">' + esc(a.id) + '</div>';
     var orgCell = '<div class="cell-t">' + accountOrgNameCell(a)
       + (filtered ? '<span class="cell-s">有权限，被当前组织过滤</span>' : '') + '</div>';
     return '<div class="dt-row' + (filtered ? ' filt' : '') + '" data-acc="' + esc(a.id) + '" style="grid-template-columns:' + (hasChk ? COL_GRID : COL_GRID_BASE) + '">'
       + chkCell
-      + nameCell + orgCell
+      + userCell + accountCell + orgCell
       + '<div>' + accountRoleCell(a) + '</div>'
       + cellList(idn.majors)
       + cellList(idn.grades)
@@ -481,8 +515,8 @@
   function renderAccount() {
     var pane = $('#paneAccount');
     var parts = Perm.listFilterWithOrg(ctx, identity, 'org:account:view', 'account', ctx.accounts, ui.orgId);
-    var visible = parts.visible.filter(function (a) { return !isPlatformAccount(a) && matchAccount(a); });
-    var filteredOut = ui.why ? parts.filteredOut.filter(function (a) { return !isPlatformAccount(a) && matchAccount(a); }) : [];
+    var visible = parts.visible.filter(function (a) { return !isPlatformAccount(a) && matchAccount(a); }).sort(createdDesc);
+    var filteredOut = ui.why ? parts.filteredOut.filter(function (a) { return !isPlatformAccount(a) && matchAccount(a); }).sort(createdDesc) : [];
     lastVisibleIds = visible.map(function (a) { return a.id; });
     var rows = visible.map(function (a) { return accountRow(a, false); }).join('');
     if (ui.why) rows += filteredOut.map(function (a) { return accountRow(a, true); }).join('');
@@ -513,7 +547,7 @@
     if (parts.denied.length) countNote += (countNote ? ' · ' : '') + '无权限 ' + parts.denied.length + ' 条';
 
     var filterHtml = '<div class="act-filter">'
-      + '<input class="f-search" id="acctSearch" placeholder="搜索姓名 / 账号" value="' + esc(acctFilter.q) + '">'
+      + '<input class="f-search" id="acctSearch" placeholder="搜索用户名 / 账号" value="' + esc(acctFilter.q) + '">'
       + '<select id="acctRole" aria-label="角色筛选"><option value="">全部角色</option>' + roleOpts + '</select>'
       + '<select id="acctStatus" aria-label="状态筛选">' + statusOpts + '</select>'
       + '<select id="acctMajor" aria-label="专业筛选"><option value="">全部专业</option>' + majorOpts + '</select>'
@@ -560,7 +594,7 @@
       + memberHint
       + batchZone
       + '<div class="dtable act-table">'
-      + '<div class="dt-row dt-head" style="grid-template-columns:' + (hasChk ? COL_GRID : COL_GRID_BASE) + '">' + headChk + '<div>账号</div><div>所属组织</div><div>角色</div><div>所属专业</div><div>所属年级</div><div>所属班级</div><div>可授课程</div><div>状态</div><div class="dt-num">最近登录</div><div class="dt-num">操作</div></div>'
+      + '<div class="dt-row dt-head" style="grid-template-columns:' + (hasChk ? COL_GRID : COL_GRID_BASE) + '">' + headChk + '<div>用户名</div><div>账号</div><div>所属组织</div><div>角色</div><div>所属专业</div><div>所属年级</div><div>所属班级</div><div>可授课程</div><div>状态</div><div class="dt-num">最近登录</div><div class="dt-num">操作</div></div>'
       + (rows || '<div class="empty">暂无可见账号</div>')
       + '</div>'
       + '</div>';
@@ -598,7 +632,7 @@
   var PORTAL_ORDER = ['admin', 'teacher', 'student'];
   function portalCn(p) { return p === 'admin' ? '管理端' : (p === 'teacher' ? '教师端' : (p === 'student' ? '学生端' : p)); }
   function kindForRole(role) {
-    var m = { super: '超管', orgAdmin: '管理员', teacher: '教师', headTeacher: '班主任', counselor: '辅导员', student: '学生',
+    var m = { super: '管理员', orgAdmin: '管理员', teacher: '教师', headTeacher: '班主任', counselor: '辅导员', student: '学生',
       academic: '教务', studentAffairs: '学工', supervisor: '督导', info: '信息中心', enterprise: '企业导师', majorLead: '专业负责人' };
     return m[role.key] || role.name;
   }
@@ -681,6 +715,7 @@
 
   /* ── 新建 / 编辑账号弹窗（方式1：组织、角色分别多选，组合全部生效） ── */
   function openAccountForm(account, assignOnly) {
+    if (account && lockedByPlatform(account)) { toast('平台开通的院校管理员不支持在此修改'); return; }
     editAccount = account;
     var isAdd = !account;
     var canAssign = can('org:account:assign');
@@ -814,7 +849,7 @@
       if (!locked) {
         var opts = '';
         PORTAL_ORDER.forEach(function (p) {
-          var roles = ctx.roles.filter(function (r) { return r.portal === p && r.status === '启用'; });
+          var roles = assignableRoles().filter(function (r) { return r.portal === p; });
           if (!roles.length) return;
           opts += '<optgroup label="' + esc(portalCn(p)) + '">';
           roles.forEach(function (r) {
@@ -869,7 +904,8 @@
       + '<div class="aidlg-h"><h2>' + esc(title) + (account ? ' · ' + esc(account.name) : '') + '</h2>'
       + '<button type="button" class="x" data-x aria-label="关闭">×</button></div>'
       + (isStopped ? '<div class="note" style="color:var(--crit);font-weight:600">账号已停用，分配已失效</div>' : '')
-      + '<label>姓名<input name="name" value="' + esc(editDraft.name) + '"' + (basicReadonly ? ' disabled' : '') + '></label>'
+      + (isAdd ? '<div class="note">新建账号使用平台统一初始密码，请通过短信、邮件或线下告知本人；本人首次登录必须修改密码。</div>' : '')
+      + '<label>用户名<input name="name" value="' + esc(editDraft.name) + '"' + (basicReadonly ? ' disabled' : '') + '></label>'
       + '<label>手机号<input name="phone" value="' + esc(editDraft.phone) + '" placeholder="11 位手机号"' + (basicReadonly ? ' disabled' : '') + '></label>'
       + '<div class="sec-h">所属组织 <span style="color:var(--crit)">*</span></div><div id="orgSec">' + orgSectionHtml() + '</div>'
       + '<div class="sec-h">角色 <span style="color:var(--crit)">*</span></div><div id="roleSec">' + roleSectionHtml() + '</div>'
@@ -950,11 +986,14 @@
       if (isStopped) return;
       var name = basicReadonly ? editDraft.name : dlg.querySelector('[name=name]').value.trim();
       var phone = basicReadonly ? editDraft.phone : dlg.querySelector('[name=phone]').value.trim();
-      if (!name) { err.textContent = '姓名不能为空'; return; }
+      if (!name) { err.textContent = '用户名不能为空'; return; }
 
       if (!locked) {
         if (!editDraft.orgIds.length) { err.textContent = '请至少选择一个组织'; return; }
         if (!editDraft.roleIds.length) { err.textContent = '请至少选择一个角色'; return; }
+        if (editDraft.roleIds.some(function (rid) { return isSuperRole(roleById(rid)); })) {
+          err.textContent = '院校端不能授予「管理员（超级管理员）」角色，该角色仅由平台开通'; return;
+        }
         if (!editDraft.primaryOrgId) { err.textContent = '必须有一个主组织'; return; }
       }
 
@@ -962,9 +1001,7 @@
       if (granteeId === identity.account.id) { err.textContent = '不能给自己分配角色'; return; }
 
       var operator = identity.account ? identity.account.name : '系统';
-      var now = new Date();
-      var stamp = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0')
-        + ' ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+      var stamp = nowStamp();
 
       var newAssigns = [];
       if (!locked) {
@@ -1015,11 +1052,11 @@
         var newAcc = { id: granteeId, name: name, orgId: primaryOrgId,
           partOrgIds: editDraft.orgIds.filter(function (x) { return x !== primaryOrgId; }),
           kind: kind, status: '正常', studentId: null, phone: phone || null, lastLoginAt: null,
-          createdAt: stamp, createdBy: operator, updatedAt: stamp, updatedBy: operator };
+          createdAt: stamp, createdBy: operator, updatedAt: stamp, updatedBy: operator, mustChangePassword: true };
         ctx.accounts.push(newAcc);
         if (!locked) newAssigns.forEach(function (a) { ctx.assignments.push(makeAssign(genId('A'), granteeId, a)); });
         audit('新增账号', name, null, { id: granteeId, orgId: primaryOrgId, kind: kind, phone: phone || null, orgs: orgNamesList(editDraft.orgIds), roles: roleNamesList(editDraft.roleIds) }, '成功', primaryOrgId);
-        toast('已新增账号「' + name + '」');
+        toast('已新增账号「' + name + '」，请通过短信、邮件或线下告知本人统一初始密码，首次登录须修改');
       } else {
         var bsnap2 = beforeSnap();
         editAccount.name = name;
@@ -1044,7 +1081,7 @@
     dlg.addEventListener('close', function () { dlg.remove(); });
   }
   function toggleStatus(a) {
-    if (a.platformProvisioned === true) { toast('平台预置管理员不可停用'); return; }
+    if (lockedByPlatform(a)) { toast('平台开通的院校管理员不支持在此修改'); return; }
     var before = { status: a.status };
     a.status = a.status === '停用' ? '正常' : '停用';
     audit(a.status === '正常' ? '启用账号' : '停用账号', a.name, before, { status: a.status }, '成功', a.orgId);
@@ -1052,9 +1089,11 @@
     render();
   }
   function resetPassword(a) {
-    if (a.platformProvisioned === true) { toast('平台预置管理员密码由平台重置'); return; }
-    audit('重置密码', a.name, null, { passwordReset: true }, '成功', a.orgId);
-    toast('已重置「' + a.name + '」的密码');
+    if (lockedByPlatform(a)) { toast('平台开通的院校管理员不支持在此修改'); return; }
+    if (!confirm('确定将「' + a.name + '」的密码恢复为平台统一初始密码吗？原密码将立即失效，请通过短信、邮件或线下告知本人，本人下次登录必须修改密码。')) return;
+    a.mustChangePassword = true;
+    audit('重置密码', a.name, null, { passwordReset: true, detail: '已恢复为平台统一初始密码，下次登录需修改' }, '成功', a.orgId);
+    toast('已恢复「' + a.name + '」的初始密码，请告知本人，下次登录须修改');
   }
 
   /* 账号详情（只读抽屉） */
@@ -1067,7 +1106,7 @@
       + '<div class="sec-h detail-sec">基础信息</div>'
       + '<div class="kv2">'
       + kv('账号编号', a.id)
-      + kv('姓名', a.name)
+      + kv('用户名', a.name)
       + kv('登录账号', a.id)
       + kv('手机号', a.phone || '—')
       + kv('账号类型', a.kind)
@@ -1086,9 +1125,9 @@
       + '</div>'
       + '<div class="sec-h detail-sec">系统信息</div>'
       + '<div class="kv2">'
-      + kv('创建人', a.createdBy || '—')
+      + kv('创建人', lockedByPlatform(a) ? '—' : (a.createdBy || '—'))
       + kv('创建时间', a.createdAt || '—')
-      + kv('最近修改人', a.updatedBy || '—')
+      + kv('最近修改人', lockedByPlatform(a) ? '—' : (a.updatedBy || '—'))
       + kv('最近修改时间', a.updatedAt || '—')
       + '</div>'
       + '<div class="acts" style="margin-top:16px"><button type="button" class="btn ghost" data-x>关闭</button></div>'
@@ -1280,7 +1319,7 @@
     function rolePickHtml() {
       var opts = '';
       PORTAL_ORDER.forEach(function (p) {
-        var roles = ctx.roles.filter(function (r) { return r.portal === p && r.status === '启用'; });
+        var roles = assignableRoles().filter(function (r) { return r.portal === p; });
         if (!roles.length) return;
         opts += '<optgroup label="' + esc(portalCn(p)) + '">';
         roles.forEach(function (r) { opts += '<option value="' + esc(r.id) + '">' + esc(r.name) + '</option>'; });
@@ -1329,7 +1368,7 @@
       var rows = list.map(function (a) {
         var inOrg = draft.orgIds.some(function (oid) { return Member.memberOrgIds(ctx, a).indexOf(oid) >= 0; });
         var isMe = a.id === meId;
-        var dis = inOrg || isMe;
+        var dis = inOrg || isMe || lockedByPlatform(a);
         var checked = draft.accountIds.indexOf(a.id) >= 0;
         var info = memberKeyInfo(a);
         return '<tr' + (dis ? ' class="dis"' : '') + '>'
@@ -1383,7 +1422,7 @@
 
     function openNewAccountForm() {
       var nd = openDialog('<form><h2>新建账号</h2>'
-        + '<label style="display:block;margin-bottom:6px">姓名<input name="name" required></label>'
+        + '<label style="display:block;margin-bottom:6px">用户名<input name="name" required></label>'
         + '<label style="display:block;margin-bottom:6px">手机号<input name="phone" placeholder="11 位手机号"></label>'
         + '<div class="note" id="nErr" style="color:var(--crit)"></div>'
         + '<div class="acts"><button type="button" class="btn ghost" data-x>取消</button><button type="submit" class="btn">确定</button></div></form>');
@@ -1393,7 +1432,7 @@
         ev.preventDefault();
         var name = nd.querySelector('[name=name]').value.trim();
         var phone = nd.querySelector('[name=phone]').value.trim();
-        if (!name) { nErr.textContent = '姓名不能为空'; return; }
+        if (!name) { nErr.textContent = '用户名不能为空'; return; }
         var existing = phone ? ctx.accounts.find(function (a) { return a.phone && a.phone === phone; }) : null;
         if (existing) {
           if (draft.accountIds.indexOf(existing.id) < 0) draft.accountIds.push(existing.id);
@@ -1488,6 +1527,7 @@
         var a = byAccountId(aid);
         if (!a) { skipped.push({ name: aid, reason: '账号不存在' }); return; }
         if (a.status !== '正常') { skipped.push({ name: a.name, reason: '账号已停用' }); return; }
+        if (lockedByPlatform(a)) { skipped.push({ name: a.name, reason: '平台开通的账号' }); return; }
         var before = { 组织: Member.memberOrgIds(ctx, a).map(orgName), 角色: Member.accountRoleIds(ctx, a).map(roleName) };
         Member.addOrgs(ctx, a, draft.orgIds);
         Member.addRoles(ctx, a, draft.roleIds);
@@ -1495,20 +1535,20 @@
         audit('添加组织成员', a.name, before, after, '成功', draft.orgIds[0] || null);
         ok.push({ name: a.name });
       });
-      draft.newAccounts.forEach(function (n) {
+      draft.newAccounts.forEach(function (n, idx) {
         var existing = n.phone ? ctx.accounts.find(function (a) { return a.phone && a.phone === n.phone; }) : null;
         var accId;
         if (existing) accId = existing.id;
         else {
           accId = genId('ACC');
           var firstRole = roleById(draft.roleIds[0]);
-          var stamp = new Date().toISOString().slice(0, 10);
+          var stamp = nowStamp(idx);
           ctx.accounts.push({
             id: accId, name: n.name, orgId: draft.orgIds[0],
             partOrgIds: draft.orgIds.slice(1),
             kind: firstRole ? kindForRole(firstRole) : '管理员', status: '正常', studentId: null,
             phone: n.phone || null, lastLoginAt: null,
-            createdAt: stamp, createdBy: identity.account.name, updatedAt: stamp, updatedBy: identity.account.name
+            createdAt: stamp, createdBy: identity.account.name, updatedAt: stamp, updatedBy: identity.account.name, mustChangePassword: true
           });
           audit('新建账号', n.name, null, { id: accId, 组织: orgName(draft.orgIds[0]) }, '成功', draft.orgIds[0]);
         }
@@ -1573,7 +1613,7 @@
     function rolePickHtml() {
       var opts = '';
       PORTAL_ORDER.forEach(function (p) {
-        var roles = ctx.roles.filter(function (r) { return r.portal === p && r.status === '启用'; });
+        var roles = assignableRoles().filter(function (r) { return r.portal === p; });
         if (!roles.length) return;
         opts += '<optgroup label="' + esc(portalCn(p)) + '">';
         roles.forEach(function (r) { opts += '<option value="' + esc(r.id) + '">' + esc(r.name) + '</option>'; });
@@ -1622,7 +1662,7 @@
       var rows = list.map(function (a) {
         var inOrg = draft.orgIds.some(function (oid) { return Member.memberOrgIds(ctx, a).indexOf(oid) >= 0; });
         var isMe = a.id === meId;
-        var dis = isMe || inOrg;
+        var dis = isMe || inOrg || lockedByPlatform(a);
         var checked = draft.accountIds.indexOf(a.id) >= 0;
         var info = memberKeyInfo(a);
         return '<tr' + (dis ? ' class="dis"' : '') + '>'
@@ -1728,6 +1768,7 @@
         var a = byAccountId(aid);
         if (!a) { skipped.push({ name: aid, reason: '账号不存在' }); return; }
         if (a.status !== '正常') { skipped.push({ name: a.name, reason: '账号已停用' }); return; }
+        if (lockedByPlatform(a)) { skipped.push({ name: a.name, reason: '平台开通的账号' }); return; }
         var before = { 组织: Member.memberOrgIds(ctx, a).map(orgName), 角色: Member.accountRoleIds(ctx, a).map(roleName) };
         if (draft.orgIds.length) Member.addOrgs(ctx, a, draft.orgIds);
         if (draft.roleIds.length) Member.addRoles(ctx, a, draft.roleIds);
@@ -1751,9 +1792,9 @@
     var meId = identity.account.id;
     var draft = { roleIds: [] };
     var rolePool = isAdd
-      ? ctx.roles.filter(function (r) { return r.status === '启用'; })
+      ? ctx.roles.filter(function (r) { return r.status === '启用' && !isSuperRole(r); })
       : ctx.roles.filter(function (r) {
-          return targets.some(function (a) { return Member.accountRoleIds(ctx, a).indexOf(r.id) >= 0; });
+          return !isSuperRole(r) && targets.some(function (a) { return Member.accountRoleIds(ctx, a).indexOf(r.id) >= 0; });
         });
 
     function rolePickHtml() {
@@ -1937,22 +1978,22 @@
       var aedit = e.target.closest('[data-aedit]');
       if (aedit) {
         var ae = byId('accounts', aedit.getAttribute('data-aedit'));
-        if (ae && Perm.check(ctx, identity, 'org:account:edit', ae, 'account').allowed) openAccountForm(ae);
+        if (ae && !lockedByPlatform(ae) && Perm.check(ctx, identity, 'org:account:edit', ae, 'account').allowed) openAccountForm(ae);
         else if (ae) { audit('越权尝试·编辑账号', ae.name, null, { reason: '范围未覆盖主组织' }, '被拒绝', ae.orgId); toast('越权尝试已记录：范围未覆盖主组织'); }
         return;
       }
       var aassign = e.target.closest('[data-aassign]');
       if (aassign) {
         var ag = byId('accounts', aassign.getAttribute('data-aassign'));
-        if (ag && can('org:account:assign')) openAccountForm(ag, true);
+        if (ag && !lockedByPlatform(ag) && can('org:account:assign')) openAccountForm(ag, true);
         return;
       }
       var adisable = e.target.closest('[data-adisable]');
-      if (adisable) { var ad = byId('accounts', adisable.getAttribute('data-adisable')); if (ad && Perm.check(ctx, identity, 'org:account:edit', ad, 'account').allowed) toggleStatus(ad); return; }
+      if (adisable) { var ad = byId('accounts', adisable.getAttribute('data-adisable')); if (ad && !lockedByPlatform(ad) && Perm.check(ctx, identity, 'org:account:edit', ad, 'account').allowed) toggleStatus(ad); return; }
       var aenable = e.target.closest('[data-aenable]');
-      if (aenable) { var an = byId('accounts', aenable.getAttribute('data-aenable')); if (an && Perm.check(ctx, identity, 'org:account:edit', an, 'account').allowed) toggleStatus(an); return; }
+      if (aenable) { var an = byId('accounts', aenable.getAttribute('data-aenable')); if (an && !lockedByPlatform(an) && Perm.check(ctx, identity, 'org:account:edit', an, 'account').allowed) toggleStatus(an); return; }
       var apwd = e.target.closest('[data-apwd]');
-      if (apwd) { var ap = byId('accounts', apwd.getAttribute('data-apwd')); if (ap && Perm.check(ctx, identity, 'org:account:edit', ap, 'account').allowed) resetPassword(ap); return; }
+      if (apwd) { var ap = byId('accounts', apwd.getAttribute('data-apwd')); if (ap && !lockedByPlatform(ap) && Perm.check(ctx, identity, 'org:account:edit', ap, 'account').allowed) resetPassword(ap); return; }
     });
     $('#body').addEventListener('input', function (e) {
       if (e.target && e.target.id === 'acctSearch') {

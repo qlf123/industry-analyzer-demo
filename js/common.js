@@ -90,9 +90,10 @@
         { label: '课程计划管理', items: [
           { key: 'plan', label: '课程计划', icon: '▤', href: 'course-plan.html', perms: ['edu:base:manage'], landing: false }
         ] },
-        // 资源库管理：单列一级菜单（全校资源统一入口：AI 生成资源、老师上传素材、学校统一教材与电子教材分发）
+        // 资源库管理 / 工具库管理：单列一级菜单（全校资源与工具统一入口；工具库维护第三方工具与自研 Agent 台账）
         { key: 'top-res', label: '', items: [
-          { key: 'res-lib', label: '资源库管理', icon: '▤', href: 'resource-lib.html', perms: ['edu:base:manage'], landing: false }
+          { key: 'res-lib', label: '资源库管理', icon: '▤', href: 'resource-lib.html', perms: ['edu:base:manage'], landing: false },
+          { key: 'tool-lib', label: '工具库', icon: '▤', href: 'tool-lib.html', perms: ['edu:base:manage'], landing: false }
         ] },
         { key: 'top-assess', label: '', items: [
           { key: 'assess', label: '专业建设测评', icon: '◈', href: 'assess.html', feature: 'majorAssess',
@@ -195,6 +196,7 @@
           { key: 'pv-menu', label: '菜单管理', icon: '▤', href: 'platform/menu.html', perms: ['platform:menu:manage'] },
           { key: 'pv-dict', label: '字典管理', icon: '▤', href: 'platform/dict.html', perms: ['platform:dict:edit'] },
           { key: 'pv-graph-tpl', label: '图谱模板库', icon: '◇', href: 'platform/graph-templates.html', perms: ['platform:graph-template:manage'] },
+          { key: 'pv-tool-lib', label: '工具库', icon: '▤', href: 'platform/tool-lib.html', perms: ['platform:tenant:grant'] },
           { key: 'pv-staff', label: '平台账号', icon: '▤', href: 'platform/staff.html', perms: ['platform:staff:manage'] },
           { key: 'pv-brand', label: '门户信息管理', icon: '◈', href: 'platform/brand.html' },
           { key: 'pv-audit', label: '平台操作日志', icon: '▤', href: 'platform/audit.html', perms: ['platform:audit:view'] }
@@ -271,6 +273,7 @@
     'pv-dict': svgI('<rect x="4.5" y="3.5" width="15" height="17" rx="2"/><path d="M9 3.5v17"/><path d="M12.5 8.5h4"/><path d="M12.5 12.5h4"/>'),
     'pv-menu': svgI('<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h10"/><circle cx="18.5" cy="18" r="1.4"/>'),
     'pv-graph-tpl': svgI('<circle cx="6" cy="6" r="2.4"/><circle cx="18" cy="7" r="2.4"/><circle cx="12" cy="17.5" r="2.4"/><path d="M8.1 7.2l7.5-.2"/><path d="M7 8.2l3.8 7.2"/><path d="M17 9.2l-3.9 6.3"/>'),
+    'pv-tool-lib': svgI('<rect x="3.5" y="4" width="7" height="7" rx="1.5"/><rect x="13.5" y="4" width="7" height="7" rx="1.5"/><rect x="3.5" y="14" width="7" height="6" rx="1.5"/><path d="M13.5 17h7"/><path d="M17 13.5v7"/>'),
     'pv-audit': svgI('<path d="M14 3H7a1.5 1.5 0 0 0-1.5 1.5v15A1.5 1.5 0 0 0 7 21h10a1.5 1.5 0 0 0 1.5-1.5V7.5z"/><path d="M14 3v4.5h4.5"/><path d="M8.5 12.5l2 2 4-4"/>')
   };
   /* 一级菜单（分组标题）图标：按分组名匹配，与子项图标同一套风格 */
@@ -603,6 +606,48 @@
   }
   function uiSnapshot() { var u = loadUi(); return { accountId: u.accountId, orgId: u.orgId || '', why: !!u.why }; }
 
+  /* 首次登录 / 重置密码后强制改密：账号带 mustChangePassword 标记时弹出阻塞式改密窗 */
+  function enforcePasswordChange(ctx) {
+    try {
+      var doc = root.document;
+      if (!doc || !doc.body || doc.getElementById('forcePwdModal')) return;
+      var acc = (ctx.accounts || []).find(function (a) { return a.id === loadUi().accountId; });
+      if (!acc || !acc.mustChangePassword) return;
+      var inputStyle = 'width:100%;box-sizing:border-box;font:inherit;font-size:13px;padding:9px 10px;border:1px solid var(--rule);border-radius:9px;background:var(--card);color:var(--ink)';
+      var box = doc.createElement('div');
+      box.id = 'forcePwdModal';
+      box.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.46);display:flex;align-items:center;justify-content:center;padding:20px';
+      box.innerHTML = '<form id="forcePwdForm" style="width:360px;max-width:100%;background:var(--card);border:1px solid var(--rule);border-radius:14px;box-shadow:0 18px 48px rgba(0,0,0,.2);padding:24px;color:var(--ink);text-align:left">'
+        + '<h2 style="margin:0 0 8px;font-size:17px">首次登录需修改密码</h2>'
+        + '<p style="margin:0 0 16px;font-size:12.5px;color:var(--muted);line-height:1.6">当前账号使用的是平台统一初始密码，请设置新密码后再使用系统。</p>'
+        + '<label style="display:block;font-size:12px;color:var(--ink-2);margin-bottom:6px">新密码</label>'
+        + '<input id="fpNew" type="password" placeholder="至少 8 位" style="' + inputStyle + '">'
+        + '<label style="display:block;font-size:12px;color:var(--ink-2);margin:12px 0 6px">确认新密码</label>'
+        + '<input id="fpConfirm" type="password" placeholder="再次输入新密码" style="' + inputStyle + '">'
+        + '<div id="fpErr" style="min-height:18px;margin:8px 0 0;font-size:12px;color:var(--crit)"></div>'
+        + '<button type="submit" class="btn" style="width:100%;margin-top:6px">保存并进入系统</button>'
+        + '<button type="button" id="fpLogout" style="display:block;width:100%;margin-top:10px;border:0;background:none;color:var(--muted);font-size:12px;cursor:pointer">退出登录</button>'
+        + '</form>';
+      doc.body.appendChild(box);
+      box.querySelector('#forcePwdForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var p1 = box.querySelector('#fpNew').value;
+        var p2 = box.querySelector('#fpConfirm').value;
+        var err = box.querySelector('#fpErr');
+        if (p1.length < 8) { err.textContent = '新密码至少 8 位'; return; }
+        if (p1 !== p2) { err.textContent = '两次输入的新密码不一致'; return; }
+        acc.mustChangePassword = false;
+        if (root.PF && root.PF.clearMustChange) root.PF.clearMustChange(acc.id);
+        if (root.DEMO) {
+          root.DEMO.addAudit(ctx, acc.id, '修改密码', acc.name, null, { changed: true }, '成功');
+          root.DEMO.saveState(ctx);
+        }
+        box.remove();
+      });
+      box.querySelector('#fpLogout').addEventListener('click', function () { location.href = abs('login.html'); });
+    } catch (e) {}
+  }
+
   /* 页面入口：cfg = { portal: 'admin'|'teacher'|'student'|'auto', active: '菜单 key' }
    * auto：多端共用的页面（行业分析/能力图谱），显示 ?p= 指定的端；未指定或不可进入时按身份默认端 */
   function boot(cfg) {
@@ -631,6 +676,7 @@
       }
     }
     renderAll(ctx, _config);
+    enforcePasswordChange(ctx);
   }
 
   return {

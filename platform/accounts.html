@@ -22,9 +22,9 @@
     <div class="body" id="body"></div>
   </div>
 </div>
-<script src="../js/mock-data.js?v=4"></script>
+<script src="../js/mock-data.js?v=7"></script>
 <script src="../js/permission.js"></script>
-<script src="../js/common.js?v=38"></script>
+<script src="../js/common.js?v=43"></script>
 <script src="../js/message-hub.js?v=1"></script>
 <script src="../js/proto-notes.js?v=59"></script>
 <script src="../js/platform-kit.js?v=18"></script>
@@ -135,9 +135,9 @@
       '<label><span class="req">姓名</span><input data-k="name" value="' + esc(current ? current.name : '') + '"></label>' +
       '<label><span>手机号</span><input data-k="phone" value="' + esc(current ? current.phone : '') + '"></label>' +
       '<label class="full"><span>登录账号</span><input data-k="account" value="' + esc(current ? current.accountId : '') + '" placeholder="留空自动生成" ' + (isNew ? '' : ' disabled') + '></label>' +
-      '<label class="full"><span>初始密码</span><input data-k="pwd" value="' + esc(current ? (current.initPassword || PF.INITIAL_PASSWORD) : PF.INITIAL_PASSWORD) + '" placeholder="请输入初始密码"></label>' +
+      '<label class="full"><span>初始密码</span><input value="平台统一初始密码" disabled></label>' +
       '</div>' +
-      '<div class="pf-note">平台侧只维护院校管理员类账号；初始密码可由院校管理员首次登录后修改。</div>' +
+      '<div class="pf-note">平台侧只维护院校管理员类账号；新建与重置均恢复为平台统一初始密码，请通过短信、邮件或线下告知本人，本人首次登录必须修改密码。</div>' +
       '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:2px">' +
       '<button type="button" class="btn ghost" data-cancel>取消</button>' +
       '<button type="button" class="btn" data-submit>保存</button>' +
@@ -150,13 +150,11 @@
     var nameEl = dlg.querySelector('[data-k="name"]');
     var phoneEl = dlg.querySelector('[data-k="phone"]');
     var accEl = dlg.querySelector('[data-k="account"]');
-    var pwdEl = dlg.querySelector('[data-k="pwd"]');
 
     dlg.querySelector('[data-cancel]').addEventListener('click', function () { dlg.close(); });
     dlg.querySelector('[data-submit]').addEventListener('click', function () {
       dlg.querySelectorAll('.pf-err').forEach(function (x) { x.classList.remove('pf-err'); });
       if (!nameEl.value.trim()) { nameEl.classList.add('pf-err'); toast('请填写姓名'); return; }
-      if (!pwdEl.value.trim()) { pwdEl.classList.add('pf-err'); toast('请填写初始密码'); return; }
       var accInput = accEl.value.trim();
       if (isNew && accInput) {
         var dup = PF.allAccounts().some(function (x) { return String(x.account.accountId).toLowerCase() === accInput.toLowerCase(); });
@@ -164,13 +162,13 @@
       }
       if (isNew) {
         var acct = PF.addAccount(schoolSel.value, {
-          name: nameEl.value, phone: phoneEl.value, accountId: accInput, initPassword: pwdEl.value
+          name: nameEl.value, phone: phoneEl.value, accountId: accInput
         }, identity.account.name);
         if (!acct) { toast('新建失败'); return; }
-        toast('已新建院校管理员账号：' + acct.name);
+        toast('已新建院校管理员账号：' + acct.name + '，请通过短信、邮件或线下告知本人统一初始密码，首次登录须修改');
       } else {
         PF.updateAccount(currentSchool.id, current.accountId, {
-          name: nameEl.value, phone: phoneEl.value, initPassword: pwdEl.value
+          name: nameEl.value, phone: phoneEl.value
         }, identity.account.name);
         toast('已保存');
       }
@@ -188,9 +186,9 @@
   }
 
   function resetPassword(pair) {
-    if (!confirm('确定将「' + pair.account.name + '」的密码重置为 ' + PF.INITIAL_PASSWORD + ' 吗？')) return;
+    if (!confirm('确定将「' + pair.account.name + '」的密码恢复为平台统一初始密码吗？原密码将立即失效，请通过短信、邮件或线下告知本人，本人下次登录必须修改密码。')) return;
     PF.resetAccountPassword(pair.school.id, pair.account.accountId, identity.account.name);
-    toast('已重置为初始密码 ' + PF.INITIAL_PASSWORD);
+    toast('已恢复为初始密码，请告知本人，下次登录须修改');
     renderList();
   }
 

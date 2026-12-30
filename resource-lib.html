@@ -52,6 +52,23 @@
 .ub-l{font-size:12px;color:var(--muted);margin-bottom:5px}
 .ub-i{width:100%;height:34px;border:1px solid var(--rule);border-radius:8px;background:var(--card);font:inherit;font-size:12.5px;color:var(--ink);padding:0 10px;outline:none}
 .ub-i:focus{border-color:var(--brand)}
+/* 电子教材预览（模拟阅读器） */
+.pv-info{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-bottom:10px}
+.pv-wrap{display:grid;grid-template-columns:182px 1fr;gap:12px}
+.pv-nav{border-right:1px solid var(--rule-2);padding-right:8px;max-height:430px;overflow:auto}
+.pv-nav button{display:block;width:100%;text-align:left;font:inherit;font-size:12px;padding:6px 8px;border:0;background:none;border-radius:6px;cursor:pointer;color:var(--ink-2);line-height:1.45}
+.pv-nav button:hover{background:var(--card-2)}
+.pv-nav button.on{background:var(--brand-soft);color:var(--brand-ink);font-weight:600}
+.pv-pg{border:1px solid var(--rule-2);border-radius:10px;padding:14px 16px;background:var(--card);min-height:400px;max-height:430px;overflow:auto;font-size:12.5px;color:var(--ink-2);line-height:1.95}
+.pv-pg h4{margin:0 0 8px;font-size:13px;color:var(--ink)}
+.pv-sec{font-weight:600;font-size:12.5px;color:var(--ink);margin:12px 0 4px}
+.pv-p{font-size:12px;color:var(--muted);margin:0 0 6px}
+.pv-map{margin-top:12px;border-top:1px dashed var(--rule);padding-top:9px;font-size:11.5px;color:var(--muted);line-height:1.75}
+.pv-map b{color:var(--ink-2)}
+/* 源文件查看（模拟 PDF 翻页） */
+.src-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:11.5px;color:var(--muted);margin-bottom:9px}
+.src-paper{border:1px solid var(--rule-2);border-radius:10px;background:var(--card);padding:24px 28px;min-height:420px;font-size:12.5px;color:var(--ink-2);line-height:2}
+.src-hd{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);border-bottom:1px solid var(--rule-2);padding-bottom:7px;margin-bottom:14px}
 .ub-tip{font-size:11.5px;color:var(--brand-ink);margin-top:5px}
 .ub-file-name{font-size:12.5px;color:var(--ink);word-break:break-all}
 </style>
@@ -113,13 +130,14 @@
     </div>
   </div>
 </div>
-<script src="js/mock-data.js?v=4"></script>
+<script src="js/mock-data.js?v=7"></script>
 <script src="js/permission.js"></script>
-<script src="js/common.js?v=39"></script>
+<script src="js/common.js?v=43"></script>
 <script src="js/message-hub.js?v=1"></script>
 <script src="js/proto-notes.js?v=64"></script>
 <script src="js/assess-data.js"></script>
 <script src="js/teacher-kit.js?v=38"></script>
+<script src="js/res-lib-data.js?v=1"></script>
 <script>
 (function () {
   'use strict';
@@ -128,57 +146,72 @@
   var $ = function (s) { return document.querySelector(s); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
-  /* 电子教材目录：上传后自动识别（演示用固定章节模板） */
-  var TB_TOUR = [
-    { ch: '第一章 旅游概述', secs: ['第一节 旅游的概念与特征', '第二节 旅游的类型', '第三节 旅游发展简史'] },
-    { ch: '第二章 旅游者', secs: ['第一节 旅游者的定义与条件', '第二节 旅游者的行为特征'] },
-    { ch: '第三章 旅游资源', secs: ['第一节 旅游资源的分类', '第二节 旅游资源的评价', '第三节 旅游资源开发与保护'] },
-    { ch: '第四章 旅游业', secs: ['第一节 旅行社', '第二节 旅游饭店', '第三节 旅游交通'] },
-    { ch: '第五章 旅游市场与影响', secs: ['第一节 旅游市场', '第二节 旅游的影响'] }
-  ];
-  function tbTpl(course) {
-    if (course === '旅游学概论') return TB_TOUR;
-    if (course === '旅行策划') return [
-      { ch: '第一章 旅行产品认知', secs: ['第一节 旅行产品类型', '第二节 旅行市场与客户'] },
-      { ch: '第二章 需求调研与分析', secs: ['第一节 客户需求访谈', '第二节 需求整理与画像', '第三节 竞品与资源分析'] },
-      { ch: '第三章 行程与报价设计', secs: ['第一节 行程编排', '第二节 成本核算与报价'] },
-      { ch: '第四章 方案呈现与落地', secs: ['第一节 方案撰写与呈现', '第二节 执行与风险预案'] }
-    ];
-    return [
-      { ch: '第一章 课程导论', secs: ['第一节 课程定位与目标', '第二节 学习方法与要求'] },
-      { ch: '第二章 基础知识', secs: ['第一节 核心概念', '第二节 基础原理', '第三节 典型案例'] },
-      { ch: '第三章 实务操作', secs: ['第一节 流程与规范', '第二节 常见问题处理'] },
-      { ch: '第四章 综合应用', secs: ['第一节 场景演练', '第二节 总结与提升'] }
-    ];
-  }
+  /* 教材目录模板与资源台账来自 js/res-lib-data.js（与老师端共用同一份，避免两边各造数据） */
+  var TB_TOUR = ResLibData.TB_TOUR;
+  var tbTpl = ResLibData.tbTpl;
+  var RES = JSON.parse(JSON.stringify(ResLibData.RES));
   function tocCount(toc) {
     return { chs: toc.length, secs: toc.reduce(function (a, x) { return a + x.secs.length; }, 0) };
   }
 
-  /* 资源数据：与教师端备课产物同一口径（类型 / 来源 / 归属 / 状态 / 关联知识点） */
-  var RES = [
-    { id: 'R001', name: '《太和殿的建筑特色》课件.pptx', size: '12.4 MB', type: '课件', src: 'AI 生成', course: '古建筑鉴赏', major: '旅游管理', kp: 4, st: '已发布', owner: '王芳', up: '2026-12-20 10:24', ver: 'v3', scope: '校本可见' },
-    { id: 'R002', name: '《太和殿的建筑特色》教案.docx', size: '236 KB', type: '教案', src: 'AI 生成', course: '古建筑鉴赏', major: '旅游管理', kp: 2, st: '已发布', owner: '王芳', up: '2026-12-20 10:22', ver: 'v2', scope: '校本可见' },
-    { id: 'R003', name: '太和殿建筑构件示意图（3 张）', size: '5.6 MB', type: '图片素材', src: 'AI 生成', course: '古建筑鉴赏', major: '旅游管理', kp: 4, st: '已发布', owner: '王芳', up: '2026-12-20 10:25', ver: 'v1', scope: '校本可见' },
-    { id: 'R004', name: '故宫中轴线讲解视频.mp4', size: '86.2 MB', type: '视频素材', src: 'AI 生成', course: '古建筑鉴赏', major: '旅游管理', kp: 3, st: '已下架', owner: '王芳', up: '2026-12-19 16:40', ver: 'v1', scope: '校本可见', note: '画面字幕有误，待修正后重新发布' },
-    { id: 'R005', name: '导游投诉处理情景模拟.html', size: '1.2 MB', type: '情景互动游戏', src: 'AI 生成', course: '导游实务', major: '旅游管理', kp: 5, st: '已发布', owner: '李明', up: '2026-12-18 09:10', ver: 'v2', scope: '校本可见' },
-    { id: 'R006', name: '旅游学概论（第 3 版）.pdf', size: '48.0 MB', type: '教材', src: '学校上传', course: '旅游学概论', major: '旅游管理', kp: 12, st: '已发布', owner: '教务处', up: '2026-12-15 14:05', ver: '第 3 版', scope: '校本可见',
-      book: { parsed: true, share: '全校老师', stu: true, toc: TB_TOUR }, kb: { status: 'done', refs: 2, hasData: true } },
-    { id: 'R007', name: '酒店前厅服务流程.png', size: '2.1 MB', type: '图片素材', src: '老师上传', course: '前厅服务与管理', major: '酒店管理', kp: 0, st: '草稿', owner: '张丽', up: '2026-12-14 17:32', ver: 'v1', scope: '仅自己' },
-    { id: 'R008', name: '教案模板（标准版）.docx', size: '68 KB', type: '模板', tplType: '教案模板', src: '学校上传', course: '通用', major: '—', kp: 0, st: '已发布', owner: '教务处', up: '2026-12-10 11:00', ver: 'v2', scope: '校本可见', share: '全校老师', uses: 36 },
-    { id: 'R009', name: '景区突发事件应急处置.pptx', size: '8.7 MB', type: '课件', src: '老师上传', course: '景区开发与管理', major: '旅游管理', kp: 3, st: '已发布', owner: '李明', up: '2026-12-09 15:48', ver: 'v1', scope: '校本可见' },
-    { id: 'R010', name: '导游词撰写要点.docx', size: '104 KB', type: '教案', src: 'AI 生成', course: '导游实务', major: '旅游管理', kp: 2, st: '草稿', owner: '李明', up: '2026-12-08 08:50', ver: 'v1', scope: '仅自己' },
-    { id: 'R011', name: '旅行策划实务（第 2 版）.pdf', size: '36.2 MB', type: '教材', src: '学校上传', course: '旅行策划', major: '旅游管理', kp: 9, st: '已发布', owner: '教务处', up: '2026-12-12 09:30', ver: '第 2 版', scope: '校本可见',
-      book: { parsed: true, share: '全校老师', stu: true, toc: tbTpl('旅行策划') }, kb: { status: 'none' } },
-    { id: 'R017', name: '导游实务（第 2 版）.pdf', size: '52.4 MB', type: '教材', src: '学校上传', course: '导游实务', major: '旅游管理', kp: 8, st: '已发布', owner: '教务处', up: '2026-12-18 10:12', ver: '第 2 版', scope: '校本可见',
-      book: { parsed: true, share: '全校老师', stu: false, toc: tbTpl('导游实务') }, kb: { status: 'failed', reason: '扫描件未开启 OCR，无法识别文字' } },
-    { id: 'R012', name: '《旅游政策与法规》校级精品课件.pptx', size: '18.6 MB', type: '课件', src: '学校上传', course: '旅游政策与法规', major: '旅游管理', kp: 6, st: '已发布', owner: '教务处', up: '2026-12-11 15:20', ver: 'v2', scope: '校本可见' },
-    { id: 'R013', name: '《导游实务》校级示范教案.docx', size: '312 KB', type: '教案', src: '学校上传', course: '导游实务', major: '旅游管理', kp: 4, st: '已发布', owner: '教务处', up: '2026-12-11 15:10', ver: 'v1', scope: '校本可见' },
-    { id: 'R014', name: '《旅行策划》课件模板.pptx', size: '3.8 MB', type: '模板', tplType: '课件模板', src: '学校上传', course: '旅行策划', major: '旅游管理', kp: 0, st: '已发布', owner: '教务处', up: '2026-12-26 10:20', ver: 'v2', scope: '校本可见', share: '全校老师', uses: 18 },
-    { id: 'R015', name: '《导游实务》情境教案模板.docx', size: '96 KB', type: '模板', tplType: '教案模板', src: '老师上传', course: '导游实务', major: '旅游管理', kp: 0, st: '已发布', owner: '李明', up: '2026-12-24 16:35', ver: 'v1', scope: '校本可见', share: '全校老师', uses: 9 },
-    { id: 'R016', name: '《前厅服务与管理》课件模板.pptx', size: '4.2 MB', type: '模板', tplType: '课件模板', src: '学校上传', course: '前厅服务与管理', major: '酒店管理', kp: 0, st: '草稿', owner: '教务处', up: '2026-12-21 09:15', ver: 'v1', scope: '校本可见', share: '全校老师', uses: 0 }
-  ];
   var F = { q: '', own: '', course: '', st: '', time: '', kb: '' };
+
+  /* 教材归属知识体系（2026-12-28 定稿）：一本书只归一套体系，映射唯一、随版本走。
+     其他体系的课程只能用「参考教材」，不参与自动排课与备课资源匹配。 */
+  var SYS_LIST = ['导游', '旅行社经营与管理', '研学旅行方向', '酒店管理', '旅游管理', ''];
+  /* 目标知识库：知识库独立存在，不依附体系；一本书最多进一个库，也可不进（默认） */
+  var KB_LIBS = [
+    { id: 'KB004', name: '旅游管理专业教学资源库', covers: ['导游', '旅行社经营与管理', '研学旅行方向', '旅游管理'] },
+    { id: 'KB003', name: '现代酒店管理', covers: ['酒店管理'] },
+    { id: 'KB005', name: '导游实务案例集', covers: ['导游'] },
+    { id: 'KB006', name: '景区开发与管理规范', covers: ['旅游管理'] }
+  ];
+  function libOf(r) { return (r.kb && r.kb.lib) || ''; }
+  function libName(id) { var x = KB_LIBS.filter(function (l) { return l.id === id; })[0]; return x ? x.name : (id || ''); }
+  // 预选依据：同体系其他教材上次用的库；没有就不预选
+  function libHint(sys) {
+    var hit = '';
+    for (var i = 0; i < RES.length; i++) {
+      var x = RES[i];
+      if (x.sys === sys && x.kb && x.kb.lib) { hit = x.kb.lib; break; }
+    }
+    return hit;
+  }
+  function sysOf(r) { return r.sys || ''; }
+  function sysTxt(r) { return sysOf(r) ? sysOf(r) + '体系' : '公共 / 未归属'; }
+  // 采用记录：只回答「这本书被哪些课程用过」，不承载映射（映射在教材身上）
+  var ADOPT = {
+    R006: [{ course: '旅游学概论', cls: '导游 2024级 1班', role: '主教材', sys: '导游' }],
+    R011: [{ course: '旅行策划', cls: '导游 2024级 2班', role: '主教材', sys: '旅行社经营与管理' },
+           { course: '旅行策划', cls: '研学 2025级 1班', role: '参考教材', sys: '研学旅行方向' }],
+    R017: [{ course: '导游实务', cls: '导游 2024级 1班', role: '主教材', sys: '导游' }],
+    R018: [{ course: '前厅服务与管理', cls: '酒店 2024级 1班', role: '主教材', sys: '酒店管理' },
+           { course: '导游业务', cls: '导游 2024级 1班', role: '参考教材', sys: '导游' }]
+  };
+  function adoptOf(r) { return ADOPT[r.id] || []; }
+  function adoptTxt(r) {
+    var a = adoptOf(r);
+    if (!a.length) return '未被课程使用';
+    var main = a.filter(function (x) { return x.role === '主教材'; }).length;
+    return '被 ' + a.length + ' 门课引用（主教材 ' + main + ' · 参考 ' + (a.length - main) + '）';
+  }
+  // 章节 → 技能 / 知识点（一套，归属体系决定；演示用按章节标题派生）
+  var MAP_ST = { none: '未生成', draft: '草稿待确认', confirmed: '已确认' };
+  function chMapOf(r) {
+    var toc = (r.book && r.book.toc) || [];
+    return toc.map(function (c) {
+      var t = String(c.ch || '').replace(/^第.+?章\s*/, '');
+      return { ch: c.ch, secs: (c.secs || []).length, hours: (c.secs || []).length,
+        skills: [t + ' · 概念理解', t + ' · 应用分析'], kps: [t + ' · 基础知识点'] };
+    });
+  }
+  function mapStat(r) {
+    var st = (r.book && r.book.map) || 'none', m = chMapOf(r);
+    return { status: st, label: MAP_ST[st] || '未生成',
+      skills: st === 'none' ? 0 : m.reduce(function (a, x) { return a + x.skills.length; }, 0),
+      kps: st === 'none' ? 0 : m.reduce(function (a, x) { return a + x.kps.length; }, 0),
+      hours: m.reduce(function (a, x) { return a + x.hours; }, 0) };
+  }
 
   /* 一级 tab 只表达教学使用场景；归属、状态、时间都在场景内筛选 */
   var TABS = [
@@ -235,6 +268,14 @@
     var k = ensureKb(r);
     if (k.status === 'none') return '<span style="font-size:12px;color:var(--muted)">未接入</span>';
     var m = KB_ST[k.status] || KB_ST.queued;
+    if (k.status === 'done' && !libOf(r)) {
+      return '<span class="pill warn" title="已切分但未指定目标知识库，不会出现在任何知识库列表里">已接入 · 未指定库</span>';
+    }
+    // 失败态直接给一键补救，避免用户为了一个 OCR 开关跑去知识库配置
+    if (k.status === 'failed') {
+      return '<span class="pill ' + m.cls + '"' + (k.reason ? ' title="' + esc(k.reason) + '"' : '') + '>' + m.label + '</span>' +
+        '<div style="margin-top:3px"><button type="button" data-ocrtry="' + esc(r.id) + '" style="font:inherit;font-size:11.5px;background:none;border:0;padding:0;color:var(--brand-ink);cursor:pointer">开启 OCR 重试</button></div>';
+    }
     return '<span class="pill ' + m.cls + '"' + (k.reason ? ' title="' + esc(k.reason) + '"' : '') + '>' + m.label + '</span>';
   }
   // 模拟切分队列：queued / rebuild → parsing → done；中途取消后后续步骤自动失效
@@ -252,7 +293,9 @@
   }
   function kbJoin(r) {
     var k = ensureKb(r);
-    if (shareOf(r) === '仅自己') return TK.toast('仅自己可见的教材不参与检索，请先调整共享范围');
+    // 接入前先有目标库：知识库独立存在，没有库就没有检索落点
+    if (!libOf(r) && k.status === 'none') return TK.toast('请先在「目标知识库」里选一个库，再接入 AI 知识库');
+    // 可见性继承：仅自己可见也可接入，知识库文档同样仅自己可见，不进全校检索
     if (k.hasData) {
       k.status = 'done'; k.reason = '';
       render(); persistBooks();
@@ -272,11 +315,11 @@
       TK.toast('已关闭接入，本书不再参与 AI 检索');
     });
   }
-  // 共享范围收窄为「仅自己」时联动退出检索（知识库可见性不得宽于教材）
+  // 共享范围收窄为「仅自己」时，知识库文档同步收窄为仅自己可见（可见性不得宽于教材），但不退出检索
   function kbSyncScope(r) {
-    if (r.book && shareOf(r) === '仅自己' && r.kb && r.kb.status !== 'none') {
-      r.kb.status = 'none';
-      return true;
+    if (r.book && r.kb && r.kb.status !== 'none') {
+      r.kb.private = shareOf(r) === '仅自己';
+      return r.kb.private;
     }
     return false;
   }
@@ -291,10 +334,11 @@
     }).join('') + '</div>';
   }
   // 共享给老师端的教材清单（老师课程中心读取同一份，用于给课次分配讲课内容）
+  // 可见性继承：仅自己可见的教材也同步，但带 vis='私'，老师端会过滤掉，只留在管理员（作者）自己的知识库里
   function saveBooks() {
     try {
-      var books = RES.filter(function (r) { return r.book && r.book.parsed && r.st === '已发布' && r.book.share !== '仅自己'; }).map(function (r) {
-        return { id: r.id, name: r.name, course: r.course, ver: r.ver, share: r.book.share, stu: r.book.stu, toc: r.book.toc };
+      var books = RES.filter(function (r) { return r.book && r.book.parsed && r.st === '已发布'; }).map(function (r) {
+        return { id: r.id, name: r.name, course: r.course, ver: r.ver, share: r.book.share, stu: r.book.stu, toc: r.book.toc, sys: sysOf(r), map: (r.book && r.book.map) || 'none', vis: r.book.share === '仅自己' ? '私' : '校', chmap: (r.book.map && r.book.map !== 'none') ? chMapOf(r) : [], kbLib: libOf(r) };
       });
       localStorage.setItem('demoTextbooks.v1', JSON.stringify(books));
     } catch (e) {}
@@ -367,14 +411,14 @@
     return '<div class="rl-row book">' +
       '<div class="rl-name"><b title="' + esc(r.name) + '">' + esc(r.name) + '</b><span>' + esc(r.size) + ' · ' + esc(r.ver) + ' · ' + esc(r.owner) + '</span>' +
         (r.note ? '<div class="rl-share">下架原因：' + esc(r.note) + '</div>' : '') + '</div>' +
-      '<div>' + esc(r.course) + '<div class="rl-sub">' + esc(r.major) + '</div></div>' +
+      '<div>' + esc(r.course) + '<div class="rl-sub" title="教材归属的知识体系，决定章节映射成哪些技能">体系 · ' + esc(sysOf(r) || '公共') + '</div></div>' +
       '<div>' + chapters + '</div>' +
       '<div>' + esc(shareOf(r)) + '</div>' +
       '<div>' + (r.book && r.book.stu ? '学生可见' : '不可见') + '</div>' +
       '<div>' + stPill(r.st) + '</div>' +
       '<div>' + kbPill(r) + '</div>' +
       '<div>' + timeCell(r) + '</div>' +
-      '<div class="rl-a"><button data-v="' + r.id + '">查看目录</button>' + commonActions(r) + '</div>' +
+      '<div class="rl-a"><button data-pv="' + r.id + '">阅读</button><button data-v="' + r.id + '">查看详情</button>' + commonActions(r) + '</div>' +
       '</div>';
   }
   function templateRow(r) {
@@ -420,6 +464,79 @@
     $('#fkb').style.display = tab === 'book' ? '' : 'none';
   }
 
+  /* 阅读：按章节查看内容（正文视图）；源文件另开入口，避免和详情里的基础信息重复 */
+  function previewBook(r) {
+    var toc = (r.book && r.book.toc) || [];
+    if (!toc.length) return TK.toast('章节还在识别中，暂不能阅读');
+    var maps = chMapOf(r), cur = 0, k = ensureKb(r);
+    var dw = TK.drawer({
+      title: '阅读 · ' + r.name, width: 820,
+      body: '<div class="pv-info">' +
+          '<span>' + esc(sysTxt(r)) + '</span><span>' + esc(r.ver) + '</span>' +
+          '<span>' + tocCount(toc).chs + ' 章 ' + tocCount(toc).secs + ' 节</span>' +
+          '<span>' + esc(shareOf(r)) + '</span><span>' + (r.book.stu ? '学生可见' : '学生不可见') + '</span>' +
+        '</div>' +
+        '<div class="pv-wrap"><div class="pv-nav" id="pvNav"></div><div class="pv-pg" id="pvPg"></div></div>',
+      foot: '<span style="flex:1;font-size:11.5px;color:var(--muted)">' + (k.status === 'done' ? '已接入 AI 知识库，可在知识库查看分段与知识点匹配' : '未接入 AI 知识库，仅可阅读原文') + '</span>' +
+        '<button class="btn-s" data-src type="button">查看源文件</button>' +
+        '<button class="btn-s" data-c type="button">关闭</button>' +
+        (k.status === 'done' ? '<button class="btn" data-tokb type="button">去知识库看分段</button>' : '')
+    });
+    var nav = dw.body.querySelector('#pvNav'), pg = dw.body.querySelector('#pvPg');
+    dw.foot.querySelector('[data-c]').onclick = dw.close;
+    dw.foot.querySelector('[data-src]').onclick = function () { sourceView(r); };
+    var goKb = dw.foot.querySelector('[data-tokb]');
+    if (goKb) goKb.onclick = function () { location.href = 'graph/knowledge-base-detail.html'; };
+    function paint(i) {
+      cur = i;
+      nav.innerHTML = toc.map(function (c, j) {
+        return '<button type="button" data-pvch="' + j + '"' + (j === i ? ' class="on"' : '') + '>' + esc(c.ch) +
+          '<div style="font-weight:400;font-size:10.5px;color:var(--muted)">' + c.secs.length + ' 节</div></button>';
+      }).join('');
+      var c = toc[i], mm = maps[i] || { skills: [], kps: [], hours: 0 };
+      pg.innerHTML = '<h4>' + esc(c.ch) + '</h4>' +
+        c.secs.map(function (s) {
+          return '<div class="pv-sec">' + esc(s) + '</div>' +
+            '<p class="pv-p">本节围绕「' + esc(String(s).replace(/^第.+?节\s*/, '')) + '」展开：先界定基本概念，再结合职业场景讲要点，最后给案例与课后练习。（原型示意，未接入真实 PDF 渲染）</p>';
+        }).join('') +
+        '<div class="pv-map"><b>本章映射</b>：' + (mm.skills.length ? '技能 ' + esc(mm.skills.join('、')) : '未生成') +
+          '；知识点 ' + (mm.kps.length ? esc(mm.kps.join('、')) : '未生成') + '；建议 ' + mm.hours + ' 课时</div>';
+      nav.querySelectorAll('[data-pvch]').forEach(function (b) {
+        b.onclick = function () { paint(+b.getAttribute('data-pvch')); };
+      });
+    }
+    paint(0);
+  }
+
+  /* 查看源文件：模拟 PDF 翻页阅读（原型占位，不做真实渲染） */
+  function sourceView(r) {
+    var toc = (r.book && r.book.toc) || [];
+    var per = 2, total = Math.max(toc.length * per, 2), page = 1;
+    var dw = TK.drawer({
+      title: '源文件 · ' + r.name, width: 800,
+      body: '<div class="src-bar"><span>' + esc(r.size) + ' · ' + esc(r.ver) + '</span><span id="srcPg"></span></div><div class="src-paper" id="srcPaper"></div>',
+      foot: '<button class="btn-s" data-c type="button">关闭</button>'
+    });
+    dw.foot.querySelector('[data-c]').onclick = dw.close;
+    var paper = dw.body.querySelector('#srcPaper'), pgBar = dw.body.querySelector('#srcPg');
+    function paint() {
+      var ci = Math.min(toc.length - 1, Math.floor((page - 1) / per));
+      var c = toc[ci] || { ch: '封面', secs: [] }, sub = (page - 1) % per;
+      paper.innerHTML = '<div class="src-hd"><span>' + esc(String(r.name).replace(/\.[a-z0-9]+$/i, '')) + '</span><span>第 ' + page + ' / ' + total + ' 页</span></div>' +
+        '<h4 style="margin:0 0 10px;font-size:14px">' + esc(c.ch) + (sub ? '（续）' : '') + '</h4>' +
+        (c.secs.length ? c.secs.map(function (s) {
+          return '<div class="pv-sec">' + esc(s) + '</div><p class="pv-p">' + esc('（原文）本节内容：概念界定、要点讲解、案例分析、课后练习。此处为源文件渲染占位，实际接入后按 PDF 原始版式显示，支持缩放与全文检索。') + '</p>';
+        }).join('') : '<p class="pv-p">（封面页）教材名称、主编、出版社、版次、ISBN。</p>');
+      pgBar.innerHTML = '<button type="button" data-srcprev style="font:inherit;font-size:11.5px;background:none;border:0;color:var(--brand-ink);cursor:pointer"' + (page === 1 ? ' disabled style="opacity:.4"' : '') + '>上一页</button>' +
+        '<span style="margin:0 8px">' + page + ' / ' + total + '</span>' +
+        '<button type="button" data-srcnext style="font:inherit;font-size:11.5px;background:none;border:0;color:var(--brand-ink);cursor:pointer"' + (page === total ? ' disabled style="opacity:.4"' : '') + '>下一页</button>';
+      var pv = pgBar.querySelector('[data-srcprev]'), nx = pgBar.querySelector('[data-srcnext]');
+      if (pv) pv.onclick = function () { if (page > 1) { page--; paint(); } };
+      if (nx) nx.onclick = function () { if (page < total) { page++; paint(); } };
+    }
+    paint();
+  }
+
   function detail(r) {
     if (sceneOf(r) === 'book') {
       var k = ensureKb(r);
@@ -440,21 +557,50 @@
         title: '电子教材详情', width: 480,
         body: '<div class="rl-kv">' +
           '<div class="k">教材名称</div><div>' + esc(r.name) + '</div>' +
-          '<div class="k">关联课程</div><div>' + esc(r.course) + ' · ' + esc(r.major) + '</div>' +
+          '<div class="k">关联课程</div><div>' + esc(r.course) + '<div class="rl-sub">所属专业 ' + esc(r.major) + '</div></div>' +
+          '<div class="k">归属知识体系</div><div>' + esc(sysOf(r) || '公共 / 未归属') +
+            '<div class="rl-sub" style="margin-top:3px">一本书只归一套体系；其他体系的课程只能用「参考教材」，不参与自动排课与资源匹配</div></div>' +
+          '<div class="k">采用情况</div><div>' + esc(adoptTxt(r)) +
+            (adoptOf(r).length ? '<div class="rl-sub" style="margin-top:3px">' + adoptOf(r).map(function (x) {
+              return esc(x.course + ' · ' + x.cls) + '（' + esc(x.role) + (x.role === '参考教材' ? ' · ' + esc(x.sys) : '') + '）';
+            }).join('<br>') + '</div>' : '') + '</div>' +
+          '<div class="k">章节映射</div><div>' + (function () {
+            var s = mapStat(r);
+            if (s.status === 'none') return '<span style="color:var(--muted)">未生成，采用后按归属体系生成</span>';
+            return '<span class="pill ' + (s.status === 'confirmed' ? 'good' : 'warn') + '">' + esc(s.label) + '</span>' +
+              '<div class="rl-sub" style="margin-top:4px">' + s.skills + ' 个技能 · ' + s.kps + ' 个知识点 · 建议 ' + s.hours + ' 课时</div>';
+          })() + '</div>' +
           '<div class="k">版本 / 大小</div><div>' + esc(r.ver) + ' · ' + esc(r.size) + '</div>' +
           '<div class="k">共享范围</div><div>' + esc(shareOf(r)) + '</div>' +
           '<div class="k">学生可见</div><div>' + (r.book && r.book.stu ? '学生可在线阅读' : '学生不可见') + '</div>' +
           '<div class="k">状态</div><div>' + stPill(r.st) + '</div>' +
           '<div class="k">AI 知识库</div><div>' + kbPill(r) + '<div class="rl-sub" style="margin-top:4px">' + esc(kbDesc) + '</div></div>' +
+          '<div class="k">目标知识库</div><div>' +
+            '<select class="ub-i" data-kblib style="height:30px;font-size:12px">' +
+              '<option value=""' + (libOf(r) ? '' : ' selected') + '>暂不指定（不进任何知识库）</option>' +
+              KB_LIBS.map(function (l) { return '<option value="' + l.id + '"' + (libOf(r) === l.id ? ' selected' : '') + '>' + esc(l.name) + '</option>'; }).join('') +
+            '</select>' +
+            '<div class="rl-sub" style="margin-top:4px">' + (libOf(r)
+              ? '知识库文档会出现在「' + esc(libName(libOf(r))) + '」；一本书只进一个库'
+              : '知识库独立于知识体系，不是每个体系都有对应库；未指定时只在资源库可见') + '</div>' +
+          '</div>' +
           '<div class="k">上传人</div><div>' + esc(r.owner) + '</div>' +
           '<div class="k">更新时间</div><div>' + esc(r.up) + '</div>' +
-          '<div class="k">教材目录</div><div>' + (r.book && r.book.parsed ? tocHTML(r.book.toc) : '<span style="color:var(--muted)">正在识别章节目录…</span>') + '</div>' +
+          '<div class="k">章节结构</div><div>' + (r.book && r.book.parsed
+            ? (function () { var c = tocCount(r.book.toc); return c.chs + ' 章 ' + c.secs + ' 节 · 建议 ' + mapStat(r).hours + ' 课时<div class="rl-sub">具体目录与内容请用「阅读」查看，源文件在阅读页右上角</div>'; })()
+            : '<span style="color:var(--muted)">正在识别章节目录…</span>') + '</div>' +
           (r.note ? '<div class="k">下架原因</div><div>' + esc(r.note) + '</div>' : '') +
           '</div>',
         foot: '<span style="flex:1;font-size:11.5px;color:var(--muted)">关闭接入只退出检索，不删除已切分数据</span>' + kbBtn
       });
       var bj = m.foot.querySelector('[data-kb-join]');
       if (bj) bj.onclick = function () { m.close(); kbJoin(r); };
+      var lb = m.body.querySelector('[data-kblib]');
+      if (lb) lb.onchange = function () {
+        ensureKb(r).lib = this.value;
+        persistBooks(); saveBooks(); m.close(); render();
+        TK.toast(this.value ? '已指定进入「' + libName(this.value) + '」' : '已取消指定，本书不进任何知识库');
+      };
       var bc = m.foot.querySelector('[data-kb-close]');
       if (bc) bc.onclick = function () {
         m.close();
@@ -507,13 +653,30 @@
           '<div class="ul-file" id="ubFile"><span>支持 PDF / EPUB / DOCX，上传后自动识别章节目录</span><span style="flex:1"></span><button class="btn-s" data-pick type="button">选择文件</button></div></div>' +
         '<div><div class="ub-l">教材名称 <b style="color:var(--crit)">*</b></div><input class="ub-i" id="ubName" placeholder="选择文件后自动填入，可修改"><div class="ub-tip" id="ubNameTip" style="display:none">已按文件名自动填入，可修改</div></div>' +
         '<div><div class="ub-l">所属课程 <b style="color:var(--crit)">*</b></div><select class="ub-i" id="ubCourse">' + courses.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('') + '</select></div>' +
-        '<div><div class="ub-l">所属专业</div><select class="ub-i" id="ubMajor">' + majors.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('') + '</select></div>' +
+        '<div><div class="ub-l">归属知识体系</div><select class="ub-i" id="ubMajor">' + SYS_LIST.map(function (c) { return '<option value="' + esc(c) + '">' + esc(c || '公共 / 未归属（不做技能映射）') + '</option>'; }).join('') + '</select>' +
+          '<div style="font-size:11.5px;color:var(--muted);margin-top:5px">一本教材只归一套体系，章节按它映射成技能 / 知识点；其他体系的课程只能作为参考教材</div></div>' +
         '<div><div class="ub-l">版本 / 册次</div><input class="ub-i" id="ubVer" placeholder="如：第 3 版 / 上册"></div>' +
         '<div><div class="ub-l">共享范围</div><select class="ub-i" id="ubShare"><option>全校老师</option><option>指定课程老师</option><option>仅自己</option></select></div>' +
         '<div><div class="ub-l">AI 知识库</div>' +
           '<label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-2)"><input type="checkbox" id="ubKb" style="width:15px;height:15px;accent-color:var(--brand)">接入 AI 知识库，可用于备课检索与问答</label>' +
           '<div id="ubKbHint" style="font-size:11.5px;color:var(--muted);line-height:1.6;margin-top:5px">默认不接入，本书仅供在线阅读与讲课内容分配；开启后将在上传后自动解析并切分，耗时取决于页数</div>' +
-          '<div id="ubKbLock" style="display:none;font-size:11.5px;color:var(--crit);margin-top:5px">仅自己可见的教材不参与检索，无法接入</div></div>' +
+          '<div id="ubKbPreset" style="display:none;font-size:11.5px;color:var(--muted);line-height:1.6;margin-top:5px">采用教材预设：按章节切分 · OCR 自动识别 · 其余参数继承知识库默认</div>' +
+          '<div id="ubKbLib" style="display:none;margin-top:7px">' +
+            '<div style="display:flex;gap:9px;align-items:center"><span style="font-size:11.5px;color:var(--muted);width:70px;flex:none">进入知识库</span>' +
+              '<select class="ub-i" id="ubKbLibSel" style="height:30px;font-size:12px"></select></div>' +
+            '<div id="ubKbLibTip" style="font-size:11.5px;color:var(--muted);line-height:1.6;margin-top:4px"></div>' +
+          '</div>' +
+          '<div id="ubKbAdv" style="display:none;margin-top:6px">' +
+            '<button type="button" data-kbadv class="btn-t" style="font:inherit;font-size:11.5px;background:none;border:0;color:var(--brand-ink);cursor:pointer;padding:0">高级设置 ▾</button>' +
+            '<div id="ubKbAdvBox" style="display:none;border:1px solid var(--rule);border-radius:8px;padding:9px 11px;margin-top:6px;background:var(--card-2)">' +
+              '<div style="display:flex;gap:10px;align-items:center;margin-bottom:7px"><span style="font-size:11.5px;color:var(--muted);width:64px">OCR 识别</span>' +
+                '<select class="ub-i" id="ubOcr" style="height:28px;font-size:12px"><option value="auto">自动（无文本层时启用）</option><option value="on">始终启用</option><option value="off">不启用</option></select></div>' +
+              '<div style="display:flex;gap:10px;align-items:center;margin-bottom:7px"><span style="font-size:11.5px;color:var(--muted);width:64px">分段模式</span>' +
+                '<select class="ub-i" id="ubSegMode" style="height:28px;font-size:12px"><option value="ch">按章节切分（推荐）</option><option value="len">按长度切分</option></select></div>' +
+              '<div style="font-size:11px;color:var(--muted);line-height:1.55">分段长度、重叠、向量模型、匹配阈值继承知识库默认，由知识库管理员统一维护</div>' +
+            '</div>' +
+          '</div>' +
+          '<div id="ubKbLock" style="display:none;font-size:11.5px;color:var(--muted);line-height:1.6;margin-top:5px">本书为「仅自己可见」，知识库文档也只对你可见，不进入全校检索</div></div>' +
         '<label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-2)"><input type="checkbox" id="ubStu" style="width:15px;height:15px;accent-color:var(--brand)">同时共享给学生在线阅读</label>' +
         '</div>',
       foot: '<span style="flex:1;font-size:11.5px;color:var(--muted)">上传后自动识别章节目录，老师可用于给课次分配讲课内容</span>' +
@@ -545,15 +708,53 @@
     }
     bindPick();
 
+    // 归属体系按所属课程带出默认值（管理员可改）
+    var SYS_BY_COURSE = { '旅游学概论': '导游', '古建筑鉴赏': '导游', '导游实务': '导游', '前厅服务与管理': '酒店管理', '景区开发与管理': '导游', '旅行策划': '旅行社经营与管理', '通用': '' };
+    var courseSel = b.querySelector('#ubCourse'), sysSel = b.querySelector('#ubMajor');
+    function syncSys() { var s = SYS_BY_COURSE[courseSel.value]; if (s !== undefined) sysSel.value = s; if (kbBox && kbBox.checked) fillLib(sysSel.value); }
+    courseSel.onchange = syncSys;
+    syncSys();
+
     // 共享范围为「仅自己」时，接入开关自动关闭并置灰
     var kbBox = b.querySelector('#ubKb');
-    b.querySelector('#ubShare').onchange = function () {
-      var lock = this.value === '仅自己';
-      kbBox.disabled = lock;
-      if (lock) kbBox.checked = false;
-      b.querySelector('#ubKbLock').style.display = lock ? '' : 'none';
-      b.querySelector('#ubKbHint').style.display = lock ? 'none' : '';
+    var libSel = b.querySelector('#ubKbLibSel'), libTouched = false;
+    function fillLib(sys) {
+      libSel.innerHTML = '<option value="">暂不指定（不进任何知识库）</option>' + KB_LIBS.map(function (l) {
+        return '<option value="' + l.id + '">' + esc(l.name) + '</option>';
+      }).join('');
+      var hint = libHint(sys);
+      libSel.value = libTouched ? libSel.value : hint;
+      libTip(sys);
+    }
+    function libTip(sys) {
+      var id = libSel.value, tip = b.querySelector('#ubKbLibTip');
+      if (!id) { tip.style.color = 'var(--muted)'; tip.textContent = '暂不指定：教材只在资源库可见，不进任何知识库检索；后续可随时指定'; return; }
+      var lib = KB_LIBS.filter(function (l) { return l.id === id; })[0] || { covers: [] };
+      if (!sys) { tip.style.color = 'var(--muted)'; tip.textContent = '本书未归属体系，进库后不做章节映射'; return; }
+      if (lib.covers.indexOf(sys) >= 0) { tip.style.color = 'var(--muted)'; tip.textContent = '将进入「' + lib.name + '」，章节按' + sys + '体系映射'; }
+      else { tip.style.color = 'var(--warn-ink)'; tip.textContent = '本书归属' + sys + '体系，该库主要收录' + (lib.covers.join(' / ') || '其他') + '体系，确认要放进这里吗？'; }
+    }
+    function syncKbUI() {
+      var priv = b.querySelector('#ubShare').value === '仅自己';
+      // 可见性继承：仅自己也能接入，只是知识库文档同样仅自己可见
+      b.querySelector('#ubKbLock').style.display = priv ? '' : 'none';
+      var on = kbBox.checked;
+      b.querySelector('#ubKbHint').style.display = on ? 'none' : '';
+      b.querySelector('#ubKbPreset').style.display = on ? '' : 'none';
+      b.querySelector('#ubKbAdv').style.display = on ? '' : 'none';
+      b.querySelector('#ubKbLib').style.display = on ? '' : 'none';
+      if (on) fillLib(b.querySelector('#ubMajor').value);
+      if (!on) b.querySelector('#ubKbAdvBox').style.display = 'none';
+    }
+    kbBox.onchange = syncKbUI;
+    libSel.onchange = function () { libTouched = true; libTip(b.querySelector('#ubMajor').value); };
+    b.querySelector('[data-kbadv]').onclick = function () {
+      var box = b.querySelector('#ubKbAdvBox');
+      var open = box.style.display === 'none';
+      box.style.display = open ? '' : 'none';
+      this.textContent = open ? '高级设置 ▴' : '高级设置 ▾';
     };
+    b.querySelector('#ubShare').onchange = syncKbUI;
 
     m.foot.querySelector('[data-ok]').onclick = function () {
       var nm = b.querySelector('#ubName').value.trim();
@@ -564,18 +765,27 @@
       var stu = b.querySelector('#ubStu').checked;
       var ver = b.querySelector('#ubVer').value.trim() || '第 1 版';
       var major = b.querySelector('#ubMajor').value;
+      var sys = major;
       var r = {
         id: 'R' + Date.now().toString(36).toUpperCase(), name: /\.[a-z0-9]+$/i.test(nm) ? nm : nm + '.pdf',
-        size: '38.6 MB', type: '教材', src: '学校上传', course: course, major: major, kp: 0, st: '已发布',
+        size: '38.6 MB', type: '教材', src: '学校上传', course: course, major: major || '—', kp: 0, st: '已发布', sys: sys,
         owner: '教务处', up: nowTxt(), ver: ver, scope: share === '全校老师' ? '校本可见' : '仅自己',
-        book: { parsed: false, share: share, stu: stu, toc: tbTpl(course) }, kb: { status: 'none' }, uploaded: true
+        book: { parsed: false, share: share, stu: stu, toc: tbTpl(course), map: sys ? 'draft' : 'none' }, kb: { status: 'none' }, uploaded: true
       };
       RES.unshift(r);
       m.close();
       tab = 'book';
       render();
       persistBooks();
-      if (kbBox.checked && share !== '仅自己') kbRun(r);
+      if (kbBox.checked) {
+        // 记录本次采用的解析预设（仅 OCR 与分段模式可调，其余继承知识库默认）
+        r.kb.cfg = {
+          ocr: b.querySelector('#ubOcr').value,
+          segMode: b.querySelector('#ubSegMode').value
+        };
+        r.kb.lib = b.querySelector('#ubKbLibSel').value;   // 目标知识库；空 = 不进任何库
+        kbRun(r);
+      }
       TK.toast('已上传，正在识别章节目录…');
       setTimeout(function () {
         r.book.parsed = true;
@@ -663,7 +873,7 @@
       r.scope = v === '仅自己' ? '仅自己' : '校本可见';
       var kbOut = kbSyncScope(r);
       m.close(); render(); saveBooks(); persistBooks();
-      TK.toast((v === '仅自己' ? '已设为仅自己，老师端不再可见' : '已设为「' + v + '」共享') + (kbOut ? '，已同步退出 AI 知识库检索' : ''));
+      TK.toast((v === '仅自己' ? '已设为仅自己，老师端不再可见' : '已设为「' + v + '」共享') + (kbOut ? '，知识库文档已同步收窄为仅自己可见' : ''));
     };
   }
 
@@ -717,7 +927,18 @@
     var t = e.target.closest('button');
     if (!t) return;
     var id;
+    if ((id = t.getAttribute('data-pv'))) { var rp = find(id); if (rp) previewBook(rp); return; }
     if ((id = t.getAttribute('data-v'))) { detail(find(id)); return; }
+    // 切分失败一键补救：只切换 OCR 后重跑，不进入知识库配置页
+    if ((id = t.getAttribute('data-ocrtry'))) {
+      var ro = find(id); if (!ro) return;
+      ro.kb = ro.kb || {};
+      ro.kb.cfg = ro.kb.cfg || {};
+      ro.kb.cfg.ocr = 'on';
+      TK.toast('已开启 OCR，重新切分…');
+      kbRun(ro, 'queued');
+      return;
+    }
     if ((id = t.getAttribute('data-share'))) { var rs = find(id); if (rs) shareRes(rs); return; }
     if ((id = t.getAttribute('data-edit'))) { var re = find(id); if (re) editRes(re); return; }
     if ((id = t.getAttribute('data-use'))) {

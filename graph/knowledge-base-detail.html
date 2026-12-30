@@ -351,10 +351,10 @@ a.kp-link:hover{border-color:#5149e9;}
 </head>
 <body>
 <aside class="lnav gc-lnav" id="lnav"></aside>
-<!-- 左侧菜单与其它页面共用 ../js/common.js?v=38 -->
-<script src="../js/mock-data.js?v=4"></script>
+<!-- 左侧菜单与其它页面共用 ../js/common.js?v=43 -->
+<script src="../js/mock-data.js?v=7"></script>
 <script src="../js/permission.js"></script>
-<script src="../js/common.js?v=38"></script>
+<script src="../js/common.js?v=43"></script>
 <script src="../js/message-hub.js?v=1"></script>
 <script src="../js/proto-notes.js?v=59"></script>
 <script src="../js/resource-bridge.js"></script>
@@ -472,7 +472,7 @@ a.kp-link:hover{border-color:#5149e9;}
       <div class="kbd-set-row"><div class="kbd-set-label"><b>画面描述</b><span>图片画面内容</span></div><span class="kbd-set-val">系统默认图像理解模型</span></div>
       <div class="kbd-set-row"><div class="kbd-set-label"><b>语音转写</b><span>音频、视频音轨</span></div><span class="kbd-set-val">系统默认语音识别模型</span></div>
       <div class="kbd-section-title">知识点</div>
-      <div class="kbd-set-row"><div class="kbd-set-label"><b>知识体</b><span>知识点的关联与提取限定在该知识体内</span></div><span class="kbd-set-val">旅游类-酒店管理与数字化运营</span></div>
+      <div class="kbd-set-row"><div class="kbd-set-label"><b>知识体系</b><span>知识点的关联与提取限定在该知识体系内</span></div><span class="kbd-set-val" id="setKbBody">旅游类-酒店管理与数字化运营</span></div>
       <div class="kbd-section-title">分段规则</div>
       <div class="kbd-set-row"><div class="kbd-set-label"><b>分段模式</b><span>通用知识、多路分段</span></div><select><option>自动分段与清洗</option><option>自定义分段</option></select></div>
       <div class="kbd-set-row"><div class="kbd-set-label"><b>分段最大长度</b><span>单位 tokens</span></div><input value="500" style="width:120px"></div>
@@ -553,7 +553,7 @@ const KB_META = {
 };
 // 图谱中心：新建的知识库（创建页保存）；只有本次上传的文档
 const GC_NEW_KB = (()=>{ try{ return JSON.parse(sessionStorage.getItem('gc_kbs_new')||'[]'); }catch(e){ return []; } })();
-GC_NEW_KB.forEach(k=>{ KB_META[k.id]={name:k.name,creator:k.creator,editTime:'刚刚',isNew:true}; });
+GC_NEW_KB.forEach(k=>{ KB_META[k.id]={name:k.name,creator:k.creator,editTime:'刚刚',isNew:true,kbBody:k.kbBody||'',desc:k.desc||''}; });
 
 const STATUS = {
   available:{label:'可用',color:'#16a34a',bg:'#eaf6ec'},
@@ -792,14 +792,19 @@ function renderTable(){
   const rows=filtered();
   const box=document.getElementById('docRows');
   document.getElementById('selectAll').checked = rows.length>0 && rows.every(d=>selected.has(d.id));
-  if(!rows.length){box.innerHTML='<div style="padding:40px;text-align:center;color:#8b99ac;font-size:13px">没有匹配的文档</div>';updateBatch();return;}
+  if(!rows.length){
+    box.innerHTML=DOCS.length===0
+      ? '<div style="padding:48px 20px;text-align:center;color:#8b99ac;font-size:13px;line-height:1.9">这个知识库还是空的<br>可点上方「＋ 添加文件」上传资料，或「从电子教材选择」接入教材</div>'
+      : '<div style="padding:40px;text-align:center;color:#8b99ac;font-size:13px">没有匹配的文档</div>';
+    updateBatch();return;
+  }
   box.innerHTML=rows.map(d=>`<div class="kbd-row">
     <div class="kbd-cell-check"><input type="checkbox" class="kbd-check" ${selected.has(d.id)?'checked':''} onchange="toggleSelect('${d.id}')" aria-label="选择"></div>
     <div class="kbd-doc">
       <span class="kbd-doc-icon">${docIcon(d)}</span>
       <div style="min-width:0">
         <div class="kbd-doc-name" onclick="openDoc('${d.id}')" title="${esc(d.name)}">${esc(d.name)}</div>
-        <div class="kbd-doc-sub">${typeBadge(d)}</div>
+        <div class="kbd-doc-sub">${typeBadge(d)}${d.bookSys?`<span style="margin-left:6px;color:#8b99ac">· ${esc(d.bookSys)}体系</span>`:''}${d.visibility==='private'?`<span style="margin-left:6px;color:#8b99ac">· 仅自己可见</span>`:''}</div>
       </div>
     </div>
     <div style="white-space:nowrap">${segModeLabel(d)}</div>
@@ -980,56 +985,67 @@ function playFrom(id,t){
 const TB_KB_KEY='demoBookKb.v1';
 function textbookList(){ try{ return JSON.parse(localStorage.getItem('demoTextbooks.v1')||'[]'); }catch(e){ return []; } }
 function tbKbMap(){ try{ return JSON.parse(localStorage.getItem(TB_KB_KEY)||'{}')||{}; }catch(e){ return {}; } }
-function setTbKb(id,status,reason){
-  const map=tbKbMap(); map[id]={status:status,reason:reason||''};
+function setTbKb(id,status,reason,lib){
+  const map=tbKbMap(); map[id]={status:status,reason:reason||'',lib:lib||(map[id]||{}).lib||''};
   try{ localStorage.setItem(TB_KB_KEY,JSON.stringify(map)); }catch(e){}
 }
+/* 教材的目标知识库：知识库独立于体系，一本书最多进一个库，也可以不进任何库 */
+function curKbId(){ return new URLSearchParams(location.search).get('id')||'KB004'; }
+function tbLibOf(b,map){ const m=(map||{})[b.id]||{}; return m.lib||b.kbLib||''; }
 function tbDocStatus(s){ return s==='done'?'available':s==='failed'?'error':'indexing'; }
 function buildTbDoc(b,st,reason){
   const segs=(b.toc||[]).map(c=>c.ch+'：'+c.secs.join('；')+'。');
   const d={id:'tb-'+b.id,textbookId:b.id,cat:'text',name:b.name,ext:'PDF',size:'—',
-    status:tbDocStatus(st),source:'textbook',time:nowStr(),hits:0,
+    status:tbDocStatus(st),source:'textbook',time:nowStr(),hits:0,bookSys:b.sys||'',   // 一本教材一套标签，不按课程切视图
+    visibility:b.vis==='私'?'private':'school',   // 可见性继承教材共享范围，不得更宽
+    chmap:b.chmap||[],   // 章节 → 技能 / 知识点（来自资源库章节映射，分段按章继承）
     pageCount:segs.length,pages:segs.map((_,i)=>i+1),segs};
   if(st==='failed') d.errReason=reason||'教材切分失败';
   return d;
 }
 /* 按教材接入状态同步文档：开启则生成文档、切分中显示索引中、关闭则退出检索 */
 function syncTextbookDocs(){
-  const books=textbookList(), map=tbKbMap(), alive={};
-  books.forEach(b=>{ const st=(map[b.id]||{}).status||'none'; if(st!=='none') alive[b.id]=st; });
+  const books=textbookList(), map=tbKbMap(), alive={}, kbId=curKbId();
+  // 只同步「目标知识库 = 本库」的教材，避免打开任何知识库都看到同一批书
+  books.forEach(b=>{ const st=(map[b.id]||{}).status||'none'; if(st!=='none' && tbLibOf(b,map)===kbId) alive[b.id]=st; });
   DOCS=DOCS.filter(d=>d.source!=='textbook'?true:!!alive[d.textbookId]);
   Object.keys(alive).forEach(id=>{
     const b=books.find(x=>x.id===id); if(!b) return;
     const st=alive[id], reason=(map[id]||{}).reason||'';
     const exist=DOCS.find(d=>d.textbookId===id);
-    if(exist){ exist.status=tbDocStatus(st); if(st==='failed') exist.errReason=reason||'教材切分失败'; }
+    if(exist){ exist.status=tbDocStatus(st); exist.visibility=b.vis==='私'?'private':'school'; exist.chmap=b.chmap||[]; if(st==='failed') exist.errReason=reason||'教材切分失败'; }
     else DOCS.unshift(buildTbDoc(b,st,reason));
   });
 }
 function openTextbookPicker(){
-  const books=textbookList(), map=tbKbMap();
-  const body=books.length?books.map(b=>{
-    const st=(map[b.id]||{}).status||'none';
+  const books=textbookList(), map=tbKbMap(), kbId=curKbId();
+  const kbName=(KB_META[kbId]||KB_META.KB004).name;
+  // 只列能进本库的：未指定库的、或已指定本库的；已被别的库占用的不出现，避免一稿多投
+  const list=books.filter(b=>{ const l=tbLibOf(b,map); return !l || l===kbId; });
+  const body=list.length?list.map(b=>{
+    const st=(map[b.id]||{}).status||'none', lib=tbLibOf(b,map);
     const chs=(b.toc||[]).length, secs=(b.toc||[]).reduce((a,c)=>a+c.secs.length,0);
     const state=st==='done'?'<span style="font-size:12px;color:#2f7d4f;flex-shrink:0">已接入</span>'
       :st==='failed'?`<button class="kbd-primary" style="background:#c72c2a" onclick="importTextbook('${b.id}')">切分失败 · 重试</button>`
       :(st==='queued'||st==='parsing'||st==='rebuild')?'<span style="font-size:12px;color:#8b99ac;flex-shrink:0">切分中</span>'
       :`<button class="kbd-primary" onclick="importTextbook('${b.id}')">接入</button>`;
+    const sysHint=(b.sys && !lib)?`<span style="color:#8b99ac"> · 未指定库，接入后进入「${esc(kbName)}」，章节按${esc(b.sys)}体系映射</span>`:'';
     return `<div style="display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #eef1f6">
       <div style="flex:1;min-width:0"><div style="font-weight:600">${esc(b.name)}</div>
-      <div style="font-size:12px;color:#8b99ac;margin-top:3px">${esc(b.course)} · ${esc(b.ver)} · ${chs} 章 ${secs} 节 · ${esc(b.share)}</div></div>
+      <div style="font-size:12px;color:#8b99ac;margin-top:3px">${esc(b.course)} · ${esc(b.ver)} · ${chs} 章 ${secs} 节 · ${esc(b.share)} · ${esc(b.sys||'公共')}体系</div>
+      ${sysHint?'<div style="font-size:12px;margin-top:2px">'+sysHint+'</div>':''}</div>
       ${state}
     </div>`;
-  }).join(''):'<div style="padding:24px 0;color:#8b99ac;font-size:13px;line-height:1.8">暂无可用教材。请先在「资源库管理 → 电子教材」上传并发布教材，再回到本页接入。</div>';
+  }).join(''):'<div style="padding:24px 0;color:#8b99ac;font-size:13px;line-height:1.8">暂无可用教材。请先在「资源库管理 → 电子教材」上传并发布教材，并在接入时指定进入本知识库。</div>';
   document.getElementById('srcDrawerPanel').innerHTML=
     `<div class="drawer-head"><h2>从电子教材选择</h2><button class="kbd-close" data-act="srcClose">×</button></div>`
-    +`<div class="drawer-body"><p style="font-size:12px;color:#8b99ac;margin:0 0 6px;line-height:1.7">在资源库开启「接入 AI 知识库」的教材会自动出现在本文档列表里；在此接入等同在资源库开启。共享范围继承教材设置，仅自己可见的教材不会出现。</p>${body}</div>`;
+    +`<div class="drawer-body"><p style="font-size:12px;color:#8b99ac;margin:0 0 6px;line-height:1.7">知识库独立于知识体系，不是每个体系都有对应库，因此教材的目标库在资源库侧「目标知识库」里指定。这里只列出尚未指定库、或已指定到「${esc(kbName)}」的教材；已被别的库占用的不重复出现。可见范围继承教材共享设置，不得宽于教材。</p>${body}</div>`;
   document.getElementById('srcDrawer').classList.add('show');
 }
 function importTextbook(bookId){
   const b=textbookList().find(x=>x.id===bookId); if(!b) return;
   const kbId=new URLSearchParams(location.search).get('id')||'KB004';
-  setTbKb(bookId,'done');          // 写回教材侧真源，资源库刷新即显示已接入
+  setTbKb(bookId,'done','',kbId);          // 写回教材侧真源，资源库刷新即显示已接入（含目标库）
   syncTextbookDocs();
   document.getElementById('srcDrawer').classList.remove('show');
   renderTable();
@@ -1205,6 +1221,26 @@ function seedState(d){
   segKeys(d).forEach(k=> SEG_STATE[d.id][k]={kps:[],sugg:[],enabled:true});
   const link=(k,ids,by)=> ids.forEach(id=>{ const st=SEG_STATE[d.id][k]; if(!st.kps.includes(id)) st.kps.push(id); (st.src||(st.src={}))[id]={by:by||'manual',who:'平台管理员',time:'2026-09-20 15:30'}; });
   const sugg=(k,list)=> SEG_STATE[d.id][k].sugg=list.slice();
+  /* 电子教材：章节映射（知识点）下发——章节级直接关联，分段按章继承为 AI 关联；
+     图谱中还没有的知识点进「AI 建议待确认」，避免教材映射出一条查无实据的关联 */
+  if(d.source==='textbook' && d.chmap && d.chmap.length){
+    const groups=textChapters(d);
+    d.chmap.forEach((c,gi)=>{
+      const g=groups[gi]; if(!g) return;
+      const key=g.items[0].i;
+      (c.kps||[]).forEach(nm=>{
+        const short=String(nm).split('·')[0].trim();
+        const hit=KP.find(x=>x.name===nm)||KP.find(x=>x.name===short)||KP.find(x=>short&&x.name.indexOf(short)>=0);
+        if(hit){ addLink(chState(d,key),hit.id,'ai'); g.items.forEach(it=>addLink(segState(d,String(it.i)),hit.id,'ai')); }
+        else {
+          // 教材映射出的知识点在图谱里还没有：登记为「教材映射」来源的知识点，先按 AI 关联展示，可在图谱里补建
+          const pid='tbkp-'+d.id+'-'+gi+'-'+c.kps.indexOf(nm);
+          if(!KP.find(x=>x.id===pid)) KP.push({id:pid,name:nm,kw:[],from:'textbook',path:['教材映射',String(d.name).replace(/\.pdf$/i,''),c.ch]});
+          addLink(chState(d,key),pid,'ai'); g.items.forEach(it=>addLink(segState(d,String(it.i)),pid,'ai'));
+        }
+      });
+    });
+  }
   if(d.id==='d1'){
     link('2',['kp8'],'ai'); link('3',['kp2']); link('4',['kp3']); link('5',['kp10']);
     // 章节：第二章手动关联；第一章、第三章有章节级 AI 建议
@@ -1828,7 +1864,9 @@ document.addEventListener('change',e=>{
   const meta=KB_META[id]||KB_META.KB004;
   document.title=meta.name+'｜专业图谱平台';
   document.getElementById('kbTitle').textContent=meta.name;
-  document.getElementById('kbMeta').textContent=meta.creator+' · 更新于 '+(meta.editTime||'3 周前')+' · 知识体：旅游类-酒店管理与数字化运营';
+  const kbBodyText=meta.isNew?(meta.kbBody||'未设置'):'旅游类-酒店管理与数字化运营';
+  document.getElementById('kbMeta').textContent=meta.creator+' · 更新于 '+(meta.editTime||'3 周前')+' · 知识体系：'+kbBodyText;
+  document.getElementById('setKbBody').textContent=kbBodyText;
   if(meta.isNew) DOCS=[];
   const addedN=loadAddedDocs(id);
   syncTextbookDocs();   // 资源库已开启接入的教材，进入知识库文档列表

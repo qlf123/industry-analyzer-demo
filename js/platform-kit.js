@@ -108,7 +108,7 @@
   function fmt(d) {
     d = d instanceof Date ? d : new Date(d);
     return d.getFullYear() + '-' + pad(d.getMonth() + 1, 2) + '-' + pad(d.getDate(), 2) +
-      ' ' + pad(d.getHours(), 2) + ':' + pad(d.getMinutes(), 2);
+      ' ' + pad(d.getHours(), 2) + ':' + pad(d.getMinutes(), 2) + ':' + pad(d.getSeconds(), 2);
   }
   function clone(x) { return JSON.parse(JSON.stringify(x)); }
 
@@ -434,6 +434,7 @@
       initPassword: String(admin.initPassword || '').trim() || INITIAL_PASSWORD,
       status: '启用',
       platformProvisioned: true,
+      mustChangePassword: true,
       createdAt: now,
       createdBy: actor || ''
     };
@@ -515,16 +516,18 @@
       if (existing) {
         existing.name = String(acct.name || existing.name || '').trim();
         existing.phone = String(acct.phone || existing.phone || '').trim();
-        existing.kind = '院校超级管理员';
+        existing.kind = '管理员';
         existing.platformProvisioned = true;
         existing.status = demoStatus;
+        if (acct.mustChangePassword === true) existing.mustChangePassword = true;
       } else {
         (st.accounts || []).push({
           id: accId,
           name: String(acct.name || '').trim(),
           orgId: 'ORG-ROOT',
-          kind: '院校超级管理员',
+          kind: '管理员',
           platformProvisioned: true,
+          mustChangePassword: acct.mustChangePassword === true,
           status: demoStatus,
           studentId: null,
           phone: String(acct.phone || '').trim(),
@@ -563,9 +566,10 @@
       accountId: String(data.accountId || '').trim() || ('ACC-' + schoolId.replace('SCH-', 'S') + '-' + (school.accounts.length + 1)),
       name: String(data.name || '').trim(),
       phone: String(data.phone || '').trim(),
-      initPassword: String(data.initPassword || '').trim() || INITIAL_PASSWORD,
+      initPassword: INITIAL_PASSWORD,
       status: '启用',
       platformProvisioned: true,
+      mustChangePassword: true,
       createdAt: fmt(new Date()),
       createdBy: actor || ''
     };
@@ -586,7 +590,7 @@
     if (!acct) return null;
     if (patch.name != null) acct.name = String(patch.name).trim();
     if (patch.phone != null) acct.phone = String(patch.phone).trim();
-    if (patch.initPassword != null && String(patch.initPassword).trim()) acct.initPassword = String(patch.initPassword).trim();
+    acct.initPassword = INITIAL_PASSWORD;
     audit(s, actor, '编辑院校账号', school.name, '账号 ' + acct.name + '（' + acct.accountId + '）');
     save(s);
     syncAdminAccount(school);
@@ -613,9 +617,23 @@
     var acct = accountsOf(school).find(function (a) { return a.accountId === accountId; });
     if (!acct) return null;
     acct.initPassword = INITIAL_PASSWORD;
-    audit(s, actor, '重置院校账号密码', school.name, '账号 ' + acct.name + '（' + acct.accountId + '）');
+    acct.mustChangePassword = true;
+    audit(s, actor, '重置院校账号密码', school.name, '账号 ' + acct.name + '（' + acct.accountId + '），已恢复为统一初始密码，下次登录需修改');
     save(s);
+    syncAdminAccount(school);
     return acct;
+  }
+
+  /* 账号本人完成首次 / 重置后改密：清除平台侧标记，避免后续编辑同步时回弹改密窗 */
+  function clearMustChange(accountId) {
+    var s = state(), hit = false;
+    (s.schools || []).forEach(function (school) {
+      accountsOf(school).forEach(function (a) {
+        if (a.accountId === accountId && a.mustChangePassword) { a.mustChangePassword = false; hit = true; }
+      });
+    });
+    if (hit) save(s);
+    return hit;
   }
 
   function allAccounts() {
@@ -651,7 +669,7 @@
     if (!school) return null;
     var a0 = accountsOf(school)[0];
     if (a0) a0.initPassword = INITIAL_PASSWORD;
-    audit(s, actor, '重置管理员密码', school.name, '已重置为初始密码');
+    audit(s, actor, '重置管理员密码', school.name, '已恢复为统一初始密码');
     save(s);
     return school;
   }
@@ -965,6 +983,7 @@
     updateAccount: updateAccount,
     setAccountStatus: setAccountStatus,
     resetAccountPassword: resetAccountPassword,
+    clearMustChange: clearMustChange,
     featuresOf: featuresOf,
     quotaOf: quotaOf,
     uploadLimitsOf: uploadLimitsOf,

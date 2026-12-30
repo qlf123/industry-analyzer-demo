@@ -56,7 +56,7 @@
   };
 
   var MASK_NAME = {
-    all: '全量（院校超级管理员）', teacher: '教师', headCouns: '班主任/辅导员', stuAff: '学工',
+    all: '全量（管理员）', teacher: '教师', headCouns: '班主任/辅导员', stuAff: '学工',
     supervisor: '督导', info: '信息中心', academic: '教务', orgAdmin: '组织管理员',
     majorLeadEnter: '专业负责人/企业导师', platform: '平台管理员', other: '其他'
   };

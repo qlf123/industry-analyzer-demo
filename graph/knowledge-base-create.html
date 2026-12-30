@@ -124,16 +124,45 @@ mark.hw{background:#FEF0C7;color:inherit;border-radius:3px;padding:0 2px}
 @keyframes spin{to{transform:rotate(360deg)}}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#101828;color:#fff;font-size:14px;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:99}
 .toast.show{opacity:1}
+/* 创建空知识库弹窗 */
+.ek-modal{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center}
+.ek-modal.open{display:flex}
+.ek-backdrop{position:absolute;inset:0;background:rgba(31,45,70,.28)}
+.ek-dialog{position:relative;width:min(520px,94%);background:#fff;border-radius:14px;box-shadow:0 18px 60px rgba(30,49,82,.2);overflow:hidden}
+.ek-head{display:flex;align-items:flex-start;justify-content:space-between;padding:20px 24px 14px;border-bottom:1px solid var(--bd)}
+.ek-head h2{margin:0;font-size:17px;font-weight:700;color:var(--t2)}
+.ek-head p{margin:6px 0 0;font-size:12px;color:var(--t4)}
+.ek-close{border:0;background:transparent;color:var(--t4);font-size:24px;line-height:1;cursor:pointer}
+.ek-body{padding:20px 24px;display:flex;flex-direction:column;gap:14px}
+.ek-body label{display:block;font-size:13px;font-weight:600;color:var(--t1);margin-bottom:6px}
+.ek-body .field,.ek-body textarea{width:100%}
+.ek-body textarea{min-height:76px}
+.ek-err{font-size:12px;color:#D92D20;min-height:16px}
+.ek-warn{font-size:12.5px;color:#93370D;line-height:1.7;background:#FFFAEB;border:1px solid #FEDF89;border-radius:8px;padding:10px 12px;}
+.ek-tip{font-size:12px;color:var(--t4);line-height:1.7;background:var(--bg2);padding:10px 12px;border-radius:8px}
+.ek-actions{display:flex;justify-content:flex-end;gap:9px;padding:14px 24px;border-top:1px solid var(--bd);background:#fbfcfe}
+.ek-actions .btn{min-height:34px;padding:0 16px;font-size:13px;border-radius:8px}
+/* 选择知识体系弹窗 */
+.ks-opts{max-height:320px;overflow-y:auto;border:1px solid var(--bd);border-radius:10px}
+.ks-opt{display:flex;align-items:flex-start;gap:10px;padding:11px 14px;border-bottom:1px solid var(--bd);cursor:pointer}
+.ks-opt:last-child{border-bottom:0}
+.ks-opt:hover,.ks-opt.on{background:var(--pri-ll)}
+.ks-opt input{margin-top:3px;accent-color:var(--pri);width:15px;height:15px;flex:none}
+.ks-opt-main{flex:1;min-width:0}
+.ks-opt-name{font-size:14px;font-weight:600;color:var(--t2)}
+.ks-opt-sub{font-size:11.5px;color:var(--t4);line-height:1.6;margin-top:3px}
+.ks-opt-clear{padding:8px 0;font-size:13px;color:var(--t4);cursor:pointer}
+.ks-opt-clear:hover{color:#D92D20}
 </style>
   <link rel="stylesheet" href="design-tokens.css" />
   <link rel="stylesheet" href="gc-shell.css" />
 </head>
 <body>
 <aside class="lnav gc-lnav" id="lnav"></aside>
-<!-- 左侧菜单与其它页面共用 ../js/common.js?v=38 -->
-<script src="../js/mock-data.js?v=4"></script>
+<!-- 左侧菜单与其它页面共用 ../js/common.js?v=43 -->
+<script src="../js/mock-data.js?v=7"></script>
 <script src="../js/permission.js"></script>
-<script src="../js/common.js?v=38"></script>
+<script src="../js/common.js?v=43"></script>
 <script src="../js/message-hub.js?v=1"></script>
 <script src="../js/proto-notes.js?v=59"></script>
 <script src="gc-shell.js"></script>
@@ -150,6 +179,32 @@ mark.hw{background:#FEF0C7;color:inherit;border-radius:3px;padding:0 2px}
   </div>
   <div class="toast" id="toast"></div>
 </main>
+</div>
+
+<div class="ek-modal" id="emptyKbModal" aria-hidden="true">
+  <div class="ek-backdrop" data-ekclose></div>
+  <div class="ek-dialog">
+    <div class="ek-head"><div><h2>创建空知识库</h2><p>先创建一个空知识库，之后再上传文件</p></div><button class="ek-close" data-ekclose aria-label="关闭">×</button></div>
+    <div class="ek-body">
+      <div class="ek-warn" id="ekWarn" style="display:none"></div>
+      <div><label for="ekName">知识库名称 <span class="req">*</span></label><input class="field" id="ekName" maxlength="60" placeholder="例如：导游实务课程知识库" /></div>
+      <div><label for="ekDesc">描述（可选）</label><textarea id="ekDesc" maxlength="200" placeholder="简要说明这个知识库的用途或范围"></textarea></div>
+      <div class="ek-err" id="ekErr"></div>
+    </div>
+    <div class="ek-actions"><button class="btn" data-ekclose>取消</button><button class="btn pri" id="ekSave">创建空知识库</button></div>
+  </div>
+</div>
+
+<div class="ek-modal" id="ksPickModal" aria-hidden="true">
+  <div class="ek-backdrop" data-ksclose></div>
+  <div class="ek-dialog" style="width:min(560px,94%)">
+    <div class="ek-head"><div><h2>选择知识体系</h2><p>从已有知识体系中选择，决定知识点关联与提取范围（单选）</p></div><button class="ek-close" data-ksclose aria-label="关闭">×</button></div>
+    <div class="ek-body">
+      <div class="ks-opts" id="ksOpts"></div>
+      <div class="ks-opt-clear" id="ksClear">清除选择（不关联知识体系）</div>
+    </div>
+    <div class="ek-actions"><button class="btn" data-ksclose>取消</button><button class="btn pri" id="ksConfirm">确定</button></div>
+  </div>
 </div>
 
 <script>
@@ -269,8 +324,8 @@ const ADD_MOCK_NAMES = { t1:'前厅服务规范（2026 修订）.docx', t2:'夜�
 const S = {
   step:1, name:'', nameEdited:false, desc:'',
   source:'local', files:[], drag:false, tab:null,
-  // 知识体：分段完成后在该知识体内自动提取知识点（创建页暂不提供选择，使用默认知识体）
-  kbBody:'旅游类-酒店管理与数字化运营',
+  // 知识体系：用户从已有知识体系中选择；分段完成后在该知识体系内自动提取知识点
+  kbBody:'',
   // AI 自动关联知识点：只作用于本批上传的文件，默认关闭
   autoKp:false,
   // 通用
@@ -296,7 +351,7 @@ const esc=(s)=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt
 const fmt=(s)=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,p=n=>(n<10?'0':'')+n;return h?h+':'+p(m)+':'+p(x):p(m)+':'+p(x)};
 const valid=()=>S.files.filter(f=>!f.error);
 const defaultName=()=>valid()[0]?valid()[0].name:'未命名知识库';
-// 添加文件时沿用知识库已选的知识体
+// 添加文件时沿用知识库已选的知识体系
 const ADD_KB_BODY='旅游类-酒店管理与数字化运营';
 const extractOn=()=>(MODE==='add'?true:!!S.kbBody)&&S.autoKp;
 const ofKind=(k)=>valid().filter(f=>f.kind===k);
@@ -361,7 +416,6 @@ function viewStep1(){
   if(MODE==='add') return `<section class="col g24">
     <div class="col g6"><h2 class="h2">添加文件</h2>
       <span class="muted">文件将添加到知识库「${esc(KB_NAME)}」，按类型自动识别并分别解析。</span></div>
-    <div class="row g8"><span class="muted">数据来源</span><button class="btn mini${S.source==='local'?' pri':''}" data-act="source" data-v="local">本地上传</button><button class="btn mini${S.source==='prep'?' pri':''}" data-act="source" data-v="prep">备课资源</button></div>
     ${uploadBody()}
     <div class="row g12" style="justify-content:flex-end">
       <a class="btn" href="${DETAIL_URL}" style="text-decoration:none">取消</a>
@@ -371,12 +425,10 @@ function viewStep1(){
     <h2 class="h2">选择数据源</h2>
     <div class="srcs">
       ${sourceCard('local','<span class="ico">'+I.upload+'</span>','上传本地文件','文本、图文、音视频',true)}
-      ${sourceCard('prep','<span class="ico">'+I.folder+'</span>','从备课资源选择','资料库中已有的文件')}
-      ${staticCard('<span class="ico">'+I.notion+'</span>','同步自 Notion','导入页面与数据库内容')}
       ${staticCard('<span class="ico">'+I.web+'</span>','同步自 Web 站点','抓取站点正文')}</div>
     <div class="col g6">
-      <div class="row g10 wrapflex"><span class="btn static">选择知识体</span>${S.kbBody?`<span class="chip act" style="font-size:13px;padding:6px 10px">知识体：${esc(S.kbBody)}</span>`:''}</div>
-      <span class="muted">${S.kbBody?'知识点的关联与提取限定在该知识体内。':'未选择知识体时，不会自动提取知识点；可稍后在知识库设置中选择。'}</span></div>
+      <div class="row g10 wrapflex"><button type="button" class="btn" data-act="kspick">${S.kbBody?'更换知识体系':'选择知识体系'}</button>${S.kbBody?`<span class="chip act" style="font-size:13px;padding:6px 10px">知识体系：${esc(S.kbBody)}</span>`:'<span class="muted">未选择</span>'}</div>
+      <span class="muted">${S.kbBody?'知识点的关联与提取限定在该知识体系内。':'从已有知识体系中选择，分段完成后可在该体系内自动提取知识点；不选则只做检索，不自动提取。'}</span></div>
     ${uploadBody()}
     <div class="row" style="justify-content:flex-end"><button class="btn pri" id="step1Next" style="min-width:160px" data-act="go" data-v="2" ${canNext?'':'disabled'}>下一步 ${I.arrow}</button></div>
     <div class="hr"></div>
@@ -385,42 +437,10 @@ function viewStep1(){
 }
 
 /* ======================================================================
-   上传区域（文本 / 图文 / 音视频 / 备课资源）
+   上传区域（文本 / 图文 / 音视频）
    ====================================================================== */
-// 备课资源（资料库）中尚未加入知识库的文件
-function prepLibrary(){
-  if(!window.ResourceBridge) return [];
-  return ResourceBridge.libraryFiles().filter(f=>!f.kbOn);
-}
-// 把备课资源文件转成与本地文件一致的处理对象（复用后续解析流程）
-function fromPrepFile(p){
-  const kind=kindOf(p.ext)||'text';
-  const tpl=MOCK_FILES.find(m=>m.kind===kind&&!m.error)||MOCK_FILES[0];
-  const r=JSON.parse(JSON.stringify(tpl)); r.svg=tpl.svg;
-  Object.assign(r,{id:'p'+(uid++),name:p.name,ext:p.ext,kind:kind,size:p.size||'',
-    fromPrep:{resId:p.resId,fileId:p.fileId,resName:p.resName}});
-  if(kind==='av') r.media=['mp4','mov','mkv','webm'].includes(p.ext)?'video':'audio';
-  return r;
-}
 function uploadBody(){
   let body='';
-  if(S.source==='prep'){
-    const list=prepLibrary();
-    if(!list.length) return `<div class="col g12"><h3 class="h3">从备课资源选择</h3>
-      <div class="drop"><p style="margin:0">备课资源里暂无可选文件，或文件都已加入知识库。</p></div></div>`;
-    const rowOf=f=>{
-      const on=S.files.some(x=>x.fromPrep&&x.fromPrep.fileId===f.fileId);
-      return `<li class="frow"><label style="display:flex;align-items:center;gap:10px;width:100%;cursor:pointer">
-        <input type="checkbox" data-act="prepsel" data-v="${f.fileId}" ${on?'checked':''}>
-        <span class="fname">${esc(f.name)}</span>
-        <span class="muted" style="margin-left:auto;white-space:nowrap">${esc(f.resName||'独立资源')} · ${esc(f.type||'')} · ${esc(f.size)}</span></label></li>`;
-    };
-    body=`<div class="col g12"><h3 class="h3">从备课资源选择</h3>
-      <span class="muted">选择资料库中已有的文件，加入后按类型自动解析与分段。</span>
-      <ul class="col g8">${list.map(rowOf).join('')}</ul>
-      <span class="muted">已选 ${S.files.filter(f=>f.fromPrep).length} 个文件</span></div>`;
-    return body;
-  }
   if(S.source==='local'){
     const counts=['text','image','av'].map(k=>({k,n:S.files.filter(f=>f.kind===k).length})).filter(x=>x.n);
     const rows=S.files.map(f=>`<li class="frow ${f.error?'err':''}">
@@ -468,7 +488,7 @@ const pill=(act,k,label,cur)=>`<button class="pill ${String(cur)===String(k)?'on
 function kpSettings(){
   const label='AI 自动关联知识点', body=MODE==='add'?ADD_KB_BODY:(S.kbBody||'未选择');
   return `<div class="col g12"><h3 class="h3">知识点 <span class="muted" style="font-weight:400;font-size:13px">只对本批上传的文件生效</span></h3>
-    <div class="card">${tg('autoKp',label,`开启后，本批文件分段完成时，AI 在知识体「${esc(body)}」内自动识别知识点，结果需在文档详情中确认。`)}</div></div>`;
+    <div class="card">${tg('autoKp',label,`开启后，本批文件分段完成时，AI 在知识体系「${esc(body)}」内自动识别知识点，结果需在文档详情中确认。`)}</div></div>`;
 }
 const tg=(k,label,desc)=>`<div class="set"><div class="col" style="flex:1;gap:2px"><b>${label}</b><span class="muted">${desc}</span></div>
    <button class="tg ${S[k]?'on':''}" data-act="toggle" data-v="${k}" aria-label="${label}" aria-pressed="${S[k]}"></button></div>`;
@@ -618,7 +638,7 @@ function viewStep3(){
       <span class="pfile-ico">${fileIcon(f,16)}</span><span class="fname" style="flex:1;min-width:0">${esc(f.name)}</span>
       <span class="pfile-pct">${pct}%</span></li>`;}).join('')}</ul>`;
 
-  const kpLine=extractOn()?`提出 ${kpTotal} 个候选知识点，请在文档详情中确认。`:(S.kbBody?'未开启 AI 自动关联知识点，可在文档详情中手动关联知识点。':'未选择知识体，未提取知识点。');
+  const kpLine=extractOn()?`提出 ${kpTotal} 个候选知识点，请在文档详情中确认。`:(S.kbBody?'未开启 AI 自动关联知识点，可在文档详情中手动关联知识点。':'未选择知识体系，未提取知识点。');
   const head = MODE==='add'
     ? `<div class="col g6"><h2 class="h2">🎉 文件已添加</h2><span class="muted">已添加到知识库「${esc(KB_NAME)}」，处理在后台进行，无需等待处理完成即可前往文档。</span></div>`
     : `<div class="col g6"><h2 class="h2">🎉 知识库已创建</h2><span class="muted">我们自动为该知识库起了个名称，您也可以随时修改</span></div>
@@ -631,7 +651,7 @@ function viewStep3(){
       <span>解析与分段</span><b>系统默认规则（按文件类型）</b>
       <span>索引方式</span><b>${S.indexMode==='high'||MODE==='add'?'高质量':'经济'}</b>
       ${S.indexMode==='high'||MODE==='add'?`<span>向量模型</span><b>${MODE==='add'?EMBED_MODELS.default:EMBED_MODELS[S.embed]}</b>`:''}
-      <span>知识体</span><b>${esc(MODE==='add'?ADD_KB_BODY:(S.kbBody||'未选择'))}</b>
+      <span>知识体系</span><b>${esc(MODE==='add'?ADD_KB_BODY:(S.kbBody||'未选择'))}</b>
       <span>AI 自动关联知识点</span><b>${S.autoKp?'已开启（本批文件）':'未开启'}</b></div>`;
   const actions = `<div class="row g12">
       <button class="btn pri" data-act="finish">前往文档 ${I.arrow}</button>
@@ -688,9 +708,9 @@ function probeDuration(file,r){
 /* 添加模式：把本批文件交给文档详情页（同一会话内），格式与详情页 DOCS 一致 */
 function toDoc(f,status){
   const now=new Date(), p=n=>(n<10?'0':'')+n;
-  const d={id:f.docId, autoKp:extractOn(), cat:f.kind, name:f.name, ext:f.ext.toUpperCase(), size:f.size, status, source:f.fromPrep?'prep':'local',
+  const d={id:f.docId, autoKp:extractOn(), cat:f.kind, name:f.name, ext:f.ext.toUpperCase(), size:f.size, status, source:'local',
     time:now.getFullYear()+'-'+p(now.getMonth()+1)+'-'+p(now.getDate())+' '+p(now.getHours())+':'+p(now.getMinutes()), hits:0,
-    fromTeacher:!!f.fromPrep, teacherFileId:f.fromPrep?f.fromPrep.fileId:''};
+    fromTeacher:false, teacherFileId:''};
   if(f.kind==='text') Object.assign(d,{scanned:!!f.scanned, ocrOff:!!f.scanned&&!S.ocrScan, segs:textSegs(f).map(s=>s.t)});
   else if(f.kind==='image') Object.assign(d,{svg:f.svg, imgMode:S.imgMode}, imgParts(f));
   else Object.assign(d,{media:f.media, sec:f.sec, segMode:S.segMode, speakers:f.speakers, segs:f.segs.map(s=>[s[0],s[1],s[2],avText(s)])});
@@ -709,6 +729,111 @@ function saveNewKb(){
     sessionStorage.setItem('gc_kb_owner_'+NEW_KB_ID,GC.me());
   }catch(e){}
 }
+/* 选择知识体系：从图谱中心已构建的知识体系里单选；与图谱中心共用 localStorage ks_systems_v2 */
+const KS_DEFAULT=[
+  {id:'KS013',name:'旅游类-导游',range:'专业',nodes:503,desc:'面向导游岗位群，覆盖旅游基础、导览讲解、团队接待、应急处置与数字文旅服务'},
+  {id:'KS004',name:'旅游类-研学旅行管理与服务',range:'专业',nodes:137,desc:'面向研学旅行指导师、课程设计与基地运营岗位'},
+  {id:'KS001',name:'旅游类-休闲服务与管理',range:'专业',nodes:2186,desc:'休闲服务与管理专业'},
+  {id:'KS002',name:'旅游类-智慧景区开发与管理',range:'专业',nodes:1640,desc:'智慧景区开发与管理专业'},
+  {id:'KS003',name:'旅游类-智慧旅游技术应用',range:'专业',nodes:1280,desc:'智慧旅游技术应用专业'},
+  {id:'KS005',name:'旅游类-葡萄酒文化与营销',range:'专业',nodes:720,desc:'葡萄酒文化与营销专业'},
+  {id:'KS006',name:'旅游类-会展策划与管理',range:'专业',nodes:880,desc:'会展策划与管理专业'},
+  {id:'KS007',name:'旅游类-民宿管理与运营',range:'专业',nodes:650,desc:'民宿管理与运营专业'},
+  {id:'KS008',name:'旅游类-酒店管理与数字化运营',range:'专业',nodes:1540,desc:'酒店管理与数字化运营专业'},
+  {id:'KS009',name:'旅游类-定制旅行管理与服务',range:'专业',nodes:820,desc:'定制旅行管理与服务专业'},
+  {id:'KS010',name:'旅游类-旅游管理',range:'专业',nodes:2186,desc:'旅游管理专业'},
+  {id:'KS011',name:'旅游类-旅行社经营与管理',range:'专业',nodes:980,desc:'旅行社经营与管理专业'},
+  {id:'KS012',name:'旅游类-茶艺与茶文化',range:'专业',nodes:560,desc:'茶艺与茶文化专业'},
+  {id:'KS019',name:'导游业务',range:'课程',nodes:120,desc:'导游业务课程知识体系'}
+];
+let KS_PICK_TMP='';
+function ksOptions(){
+  let arr=[]; try{ arr=JSON.parse(localStorage.getItem('ks_systems_v2')||'[]'); }catch(e){}
+  if(!arr.length) arr=KS_DEFAULT;
+  return arr.filter(x=>(!x.buildStatus||x.buildStatus==='built') && (x.nodes||0)>0);
+}
+function renderKsOpts(){
+  const list=ksOptions(), box=document.getElementById('ksOpts'); if(!box) return;
+  box.innerHTML=list.map(x=>`<label class="ks-opt ${KS_PICK_TMP===x.name?'on':''}"><input type="radio" name="ksPick" value="${esc(x.name)}" ${KS_PICK_TMP===x.name?'checked':''}><span class="ks-opt-main"><span class="ks-opt-name">${esc(x.name)}</span><span class="ks-opt-sub">${esc(x.range||'知识体系')} · ${x.nodes||0} 个节点${x.desc?' · '+esc(x.desc.slice(0,46))+(x.desc.length>46?'…':''):''}</span></span></label>`).join('')
+    || '<div style="padding:24px;text-align:center;color:var(--t4);font-size:13px">暂无已构建的知识体系</div>';
+  [].slice.call(box.querySelectorAll('input')).forEach(inp=>{ inp.onchange=()=>{ KS_PICK_TMP=inp.value; renderKsOpts(); }; });
+}
+function openKsPick(){
+  KS_PICK_TMP=S.kbBody||'';
+  renderKsOpts();
+  const m=document.getElementById('ksPickModal');
+  m.classList.add('open'); m.setAttribute('aria-hidden','false');
+}
+function closeKsPick(){
+  const m=document.getElementById('ksPickModal');
+  m.classList.remove('open'); m.setAttribute('aria-hidden','true');
+}
+function confirmKsPick(){ S.kbBody=KS_PICK_TMP; closeKsPick(); render(); }
+const ksConfirmBtn=document.getElementById('ksConfirm'); if(ksConfirmBtn) ksConfirmBtn.onclick=confirmKsPick;
+const ksClearBtn=document.getElementById('ksClear'); if(ksClearBtn) ksClearBtn.onclick=()=>{ KS_PICK_TMP=''; renderKsOpts(); };
+
+/* 创建一个空知识库：跳过上传与解析流程，直接建库（0 文档），创建后进入该库详情页 */
+const DEFAULT_KB_NAMES=['xhf_test_09_14','知识工程与知识体系详解.docx','现代酒店管理','旅游管理专业教学资源库','导游实务案例集','景区开发与管理规范'];
+function openEmptyKbModal(){
+  const m=document.getElementById('emptyKbModal'); if(!m) return;
+  document.getElementById('ekName').value='';
+  document.getElementById('ekDesc').value='';
+  document.getElementById('ekErr').textContent='';
+  // 草稿一致处理：知识体系与文件都是用户在本次创建中主动填写的内容，切到「空知识库」时一律放弃
+  const n=S.files.length, hasKs=!!S.kbBody, warn=document.getElementById('ekWarn'), save=document.getElementById('ekSave');
+  if(n||hasKs){
+    const parts=[];
+    if(hasKs) parts.push('已选择知识体系「'+esc(S.kbBody)+'」');
+    if(n){
+      const names=S.files.slice(0,2).map(f=>'「'+esc(f.name)+'」').join('、')+(n>2?' 等':'');
+      parts.push('添加了 <b>'+n+'</b> 个文件（'+names+'）');
+    }
+    const tail=(hasKs&&n)?'创建空知识库不会保留以上内容，之后可重新选择知识体系、上传文件。'
+      :(hasKs?'创建空知识库不会保留该选择，之后可重新选择知识体系。'
+      :'创建空知识库不会导入这些文件，之后可重新上传。');
+    warn.innerHTML='你'+parts.join('，并')+'。'+tail;
+    warn.style.display='block';
+    save.textContent='创建';
+  }else{
+    warn.style.display='none';
+    save.textContent='创建';
+  }
+  m.classList.add('open'); m.setAttribute('aria-hidden','false');
+  setTimeout(()=>document.getElementById('ekName').focus(),0);
+}
+function closeEmptyKbModal(){
+  const m=document.getElementById('emptyKbModal'); if(!m) return;
+  m.classList.remove('open'); m.setAttribute('aria-hidden','true');
+}
+function saveEmptyKb(){
+  const nameEl=document.getElementById('ekName'), errEl=document.getElementById('ekErr');
+  const name=nameEl.value.trim(), desc=document.getElementById('ekDesc').value.trim();
+  if(!name){ errEl.textContent='请输入知识库名称'; nameEl.focus(); return; }
+  let list=[]; try{ list=JSON.parse(sessionStorage.getItem('gc_kbs_new')||'[]'); }catch(e){}
+  if(DEFAULT_KB_NAMES.indexOf(name)>=0 || list.some(k=>k.name===name)){
+    errEl.textContent='已有同名知识库，请换一个名称'; nameEl.focus(); return;
+  }
+  const id='KBN'+Date.now().toString(36).toUpperCase();
+  const now=new Date(), p=n=>(n<10?'0':'')+n, day=now.getFullYear()+'-'+p(now.getMonth()+1)+'-'+p(now.getDate());
+  list.unshift({id,name,desc,icon:'doc',creator:GC.me(),sharedTo:[],createdAt:day,editTime:'刚刚',updateTime:day,docs:0,views:0,tags:[],category:'all',kbBody:'',empty:true});
+  try{
+    sessionStorage.setItem('gc_kbs_new',JSON.stringify(list));
+    sessionStorage.setItem('gc_kb_owner_'+id,GC.me());
+  }catch(e){}
+  S.files=[]; S.kbBody=''; S.name=''; S.nameEdited=false; S.desc='';
+  closeEmptyKbModal();
+  location.href=GC.url('knowledge-base-detail.html?id='+encodeURIComponent(id));
+}
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-ekclose]')) closeEmptyKbModal();
+  if(e.target.closest('[data-ksclose]')) closeKsPick();
+});
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeEmptyKbModal(); closeKsPick(); } });
+const ekSaveBtn=document.getElementById('ekSave');
+if(ekSaveBtn) ekSaveBtn.onclick=saveEmptyKb;
+const ekNameInput=document.getElementById('ekName');
+if(ekNameInput) ekNameInput.onkeydown=e=>{ if(e.key==='Enter') saveEmptyKb(); };
+
 function handoff(status){
   if(MODE==='create'){ saveNewKb(); }
   else if(MODE!=='add') return;
@@ -736,17 +861,8 @@ document.addEventListener('click',e=>{
   const el=e.target.closest('[data-act]'); if(!el) return;
   const a=el.dataset.act, v=el.dataset.v;
   switch(a){
-    case 'source': S.source=v;
-      // 切换来源时只保留当前来源已选的文件，避免本地文件与备课资源文件混批
-      S.files=v==='prep'?S.files.filter(f=>!!f.fromPrep):S.files.filter(f=>!f.fromPrep);
-      break;
-    case 'prepsel': {
-      const ex=S.files.find(f=>f.fromPrep&&f.fromPrep.fileId===v);
-      if(ex) S.files=S.files.filter(f=>f!==ex);
-      else{ const p=prepLibrary().find(x=>x.fileId===v); if(p) S.files.push(fromPrepFile(p)); }
-      break;
-    }
-    case 'emptyKb': toast('创建空知识库功能开发中'); return;
+    case 'emptyKb': openEmptyKbModal(); return;
+    case 'kspick': openKsPick(); return;
     case 'pick': $('#picker').click(); return;
     case 'mock':
       if(S.files.some(f=>MOCK_FILES.some(m=>m.id===f.id))){toast('示例文件已载入');return;}

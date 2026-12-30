@@ -22,9 +22,9 @@
     <div class="body" id="body"></div>
   </div>
 </div>
-<script src="../js/mock-data.js?v=4"></script>
+<script src="../js/mock-data.js?v=7"></script>
 <script src="../js/permission.js"></script>
-<script src="../js/common.js?v=38"></script>
+<script src="../js/common.js?v=43"></script>
 <script src="../js/message-hub.js?v=1"></script>
 <script src="../js/proto-notes.js?v=59"></script>
 <script src="../js/platform-kit.js?v=18"></script>
@@ -146,9 +146,9 @@
       '<label><span class="req">姓名</span><input data-k="name" value="' + esc(a ? a.name : '') + '"></label>' +
       '<label><span>手机号</span><input data-k="phone" value="' + esc(a ? a.phone || '' : '') + '"></label>' +
       '<label class="full"><span>登录账号</span><input data-k="account" value="' + esc(a ? a.id : nextAccountId()) + '" ' + (isNew ? '' : 'disabled') + '></label>' +
-      '<label class="full"><span>初始密码</span><input value="' + PF.INITIAL_PASSWORD + '" disabled></label>' +
+      '<label class="full"><span>初始密码</span><input value="平台统一初始密码" disabled></label>' +
       '</div>' +
-      '<div class="pf-note">新建账号默认角色为「平台超级管理员」，拥有全部平台管理权限；初始密码 ' + PF.INITIAL_PASSWORD + '，首次登录后自行修改。</div>' +
+      '<div class="pf-note">新建账号默认角色为「平台超级管理员」，拥有全部平台管理权限；新建与重置均恢复为平台统一初始密码，请通过短信、邮件或线下告知本人，本人首次登录必须修改密码。</div>' +
       '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:2px">' +
       '<button type="button" class="btn ghost" data-cancel>取消</button>' +
       '<button type="button" class="btn" data-submit>保存</button>' +
@@ -171,7 +171,7 @@
           id: id, name: nameEl.value.trim(), orgId: null, kind: '平台管理员',
           status: '正常', studentId: null, phone: phoneEl.value.trim() || null,
           lastLoginAt: null, createdAt: now, createdBy: identity.account.name,
-          updatedAt: now, updatedBy: identity.account.name
+          updatedAt: now, updatedBy: identity.account.name, mustChangePassword: true
         };
         ctx.accounts.push(acc);
         ctx.assignments.push({
@@ -182,7 +182,7 @@
           extraPermIds: []
         });
         save();
-        toast('已新建平台账号：' + acc.name);
+        toast('已新建平台账号：' + acc.name + '，请通过短信、邮件或线下告知本人统一初始密码，首次登录须修改');
       } else {
         a.name = nameEl.value.trim();
         a.phone = phoneEl.value.trim() || null;
@@ -207,8 +207,10 @@
   }
 
   function resetPassword(a) {
-    if (!confirm('确定将「' + a.name + '」的密码重置为 ' + PF.INITIAL_PASSWORD + ' 吗？')) return;
-    toast('已重置为初始密码 ' + PF.INITIAL_PASSWORD);
+    if (!confirm('确定将「' + a.name + '」的密码恢复为平台统一初始密码吗？原密码将立即失效，请通过短信、邮件或线下告知本人，本人下次登录必须修改密码。')) return;
+    a.mustChangePassword = true;
+    save();
+    toast('已恢复为初始密码，请告知本人，下次登录须修改');
   }
 
   renderShell();

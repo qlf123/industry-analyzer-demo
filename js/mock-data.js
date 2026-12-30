@@ -10,7 +10,7 @@
   'use strict';
 
   var STORAGE_KEY = 'permission-demo-state';
-  var DATA_VERSION = 17; // 数据版本：seed 结构变更时 +1，旧 localStorage 缓存自动失效（v17：模块「教学成果统计」更名「教学达成分析」，权限名同步）
+  var DATA_VERSION = 20; // 数据版本：seed 结构变更时 +1，旧 localStorage 缓存自动失效（v20：清理 ACC-LI 历史遗留的超级管理员角色分配，超级管理员仅由平台创建）
 
   function clone(x) { return JSON.parse(JSON.stringify(x)); }
 
@@ -209,8 +209,8 @@
       description: '平台内部使用：创建院校、开通院校管理员账号、查看平台数据', createdBy: '系统', createdAt: '2026-11-22', permissionIds: [
       'platform:school:view','platform:school:create','platform:school:edit','platform:account:manage','platform:staff:manage','platform:data:view',
       'platform:audit:view','platform:dict:edit','platform:tenant:grant','platform:menu:manage','platform:graph-template:manage' ] },
-    { id: 'R-SUPER', key: 'super', portal: 'admin', name: '院校超级管理员', type: '内置',     status: '启用', aiQuota: 200,
-      description: '系统内置的最高权限角色，覆盖本校全部功能与数据', createdBy: '系统', createdAt: '2024-09-01', permissionIds: [
+    { id: 'R-SUPER', key: 'super', portal: 'admin', name: '管理员', type: '内置',     status: '启用', aiQuota: 200,
+      description: '系统内置的院校管理员角色，覆盖本校管理功能与数据', createdBy: '系统', createdAt: '2024-09-01', permissionIds: [
       'org:node:view','org:node:edit','org:account:view','org:account:edit','org:account:assign','org:teachingScope:grant',
       'org:role:define','org:audit:view','student:info:view','student:score:view','student:idcard:plain','teaching:profile:view',
       'teaching:content:view','teaching:content:audit','intern:task:view','resource:share','resource:schoolpub:publish','resource:schoolpub:view','org:member:manage','account:account:create',
@@ -260,32 +260,32 @@
 
   /* ── 账号 ── */
   var ACCOUNTS = [
-    { id: 'ACC-PLATFORM', name: '平台超管', orgId: null, kind: '平台管理员', status: '正常', studentId: null, phone: '13800000000', lastLoginAt: '2026-11-22 09:00', createdAt: '2026-11-22', createdBy: '系统', updatedAt: '2026-11-22 09:00', updatedBy: '系统' },
-    { id: 'ACC-PLATFORM-OPS', name: '林运营', orgId: null, kind: '平台管理员', status: '正常', studentId: null, phone: '13800000031', lastLoginAt: '2026-11-22 14:20', createdAt: '2026-11-22', createdBy: '平台超管', updatedAt: '2026-11-22 14:20', updatedBy: '平台超管' },
-    { id: 'ACC-PLATFORM-AUDIT', name: '周审计', orgId: null, kind: '平台管理员', status: '正常', studentId: null, phone: '13800000032', lastLoginAt: '2026-11-21 10:05', createdAt: '2026-11-22', createdBy: '平台超管', updatedAt: '2026-11-21 10:05', updatedBy: '平台超管' },
-    { id: 'ACC-SUPER', name: '超管',     orgId: 'ORG-ROOT',       kind: '院校超级管理员', platformProvisioned: true, status: '正常', studentId: null, phone: '13800000001', lastLoginAt: '2026-10-12 08:45', createdAt: '2024-09-01', createdBy: '系统',     updatedAt: '2026-10-12 08:45', updatedBy: '系统' },
-    { id: 'ACC-ZHANG', name: '张校管',   orgId: 'ORG-ROOT',       kind: '管理员',   status: '正常', studentId: null, phone: '13800000002', lastLoginAt: '2026-10-12 09:10', createdAt: '2024-09-05', createdBy: '系统',     updatedAt: '2026-10-11 18:22', updatedBy: '超管' },
-    { id: 'ACC-LIU',   name: '刘院管',   orgId: 'ORG-TOURISM',    kind: '管理员',   status: '正常', studentId: null, phone: '13800000003', lastLoginAt: '2026-10-11 16:30', createdAt: '2024-09-06', createdBy: '系统',     updatedAt: '2026-10-10 10:05', updatedBy: '张校管' },
-    { id: 'ACC-CHEN',  name: '陈双管',   orgId: 'ORG-EAST',       kind: '管理员',   status: '正常', studentId: null, phone: '13800000004', lastLoginAt: '2026-10-11 14:20', createdAt: '2024-09-07', createdBy: '系统',     updatedAt: '2026-10-09 11:40', updatedBy: '张校管' },
-    { id: 'ACC-LI',    name: '李老师',   orgId: 'ORG-HOTEL',      kind: '教师',     status: '正常', studentId: null, phone: '13800000005', lastLoginAt: '2026-10-12 07:55', createdAt: '2024-09-08', createdBy: '系统',     updatedAt: '2026-10-08 09:12', updatedBy: '刘院管' },
-    { id: 'ACC-WANG',  name: '王老师',   orgId: 'ORG-BASE-DEPT',  partOrgIds: ['ORG-TOURISM'], kind: '教师',     status: '正常', studentId: null, phone: '13800000006', lastLoginAt: '2026-10-11 20:15', createdAt: '2024-09-09', createdBy: '系统',     updatedAt: '2026-10-07 15:33', updatedBy: '刘院管' },
-    { id: 'ACC-HE',    name: '何老师',   orgId: 'ORG-TOUR-DEPT',  kind: '教师',     status: '正常', studentId: null, phone: '13800000007', lastLoginAt: '2026-10-10 11:02', createdAt: '2024-09-10', createdBy: '系统',     updatedAt: '2026-10-06 10:00', updatedBy: '张校管' },
-    { id: 'ACC-MA',    name: '马老师',   orgId: 'ORG-HOTEL',      kind: '教师',     status: '正常', studentId: null, phone: '13800000008', lastLoginAt: '2026-10-09 08:30', createdAt: '2024-09-11', createdBy: '系统',     updatedAt: '2026-10-05 16:48', updatedBy: '张校管' },
-    { id: 'ACC-ZHAO',  name: '赵辅导员', orgId: 'ORG-TOURISM',    kind: '辅导员',   status: '正常', studentId: null, phone: '13800000009', lastLoginAt: '2026-10-12 06:40', createdAt: '2024-09-12', createdBy: '系统',     updatedAt: '2026-10-04 14:21', updatedBy: '刘院管' },
-    { id: 'ACC-XU',    name: '许院管',   orgId: 'ORG-TOURISM',    kind: '管理员',   status: '正常', studentId: null, phone: '13800000010', lastLoginAt: '2026-10-08 17:05', createdAt: '2024-09-13', createdBy: '系统',     updatedAt: '2026-10-03 09:55', updatedBy: '张校管' },
-    { id: 'ACC-SUN',   name: '孙班主任', orgId: 'ORG-TOUR-MAJOR-DEPT', kind: '班主任', status: '正常', studentId: null, phone: '13800000011', lastLoginAt: '2026-10-07 13:18', createdAt: '2024-09-14', createdBy: '系统', updatedAt: '2026-10-02 08:10', updatedBy: '刘院管' },
-    { id: 'ACC-ZHOU',  name: '周教务',   orgId: 'ORG-ROOT',       kind: '教务',     status: '正常', studentId: null, phone: '13800000012', lastLoginAt: '2026-10-11 09:00', createdAt: '2024-09-15', createdBy: '系统',     updatedAt: '2026-10-01 15:45', updatedBy: '张校管' },
-    { id: 'ACC-WU',    name: '吴学工',   orgId: 'ORG-ROOT',       kind: '学工',     status: '正常', studentId: null, phone: '13800000013', lastLoginAt: '2026-10-10 19:30', createdAt: '2024-09-16', createdBy: '系统',     updatedAt: '2026-09-30 11:20', updatedBy: '张校管' },
-    { id: 'ACC-ZHENG', name: '郑督导',   orgId: 'ORG-ROOT',       kind: '督导',     status: '正常', studentId: null, phone: '13800000014', lastLoginAt: '2026-10-09 10:45', createdAt: '2024-09-17', createdBy: '系统',     updatedAt: '2026-09-29 16:05', updatedBy: '张校管' },
-    { id: 'ACC-QIAN',  name: '钱信息',   orgId: 'ORG-ROOT',       kind: '信息中心', status: '正常', studentId: null, phone: '13800000015', lastLoginAt: '2026-10-08 14:00', createdAt: '2024-09-18', createdBy: '系统',     updatedAt: '2026-09-28 09:30', updatedBy: '张校管' },
-    { id: 'ACC-FENG',  name: '冯导师',   orgId: 'ORG-HOTEL', baseId: 'BASE-HOTEL', kind: '企业导师', status: '正常', studentId: null, phone: '13800000016', lastLoginAt: '2026-10-05 10:30', createdAt: '2024-09-19', createdBy: '系统', updatedAt: '2026-09-27 14:15', updatedBy: '张校管' },
-    { id: 'ACC-GRAD',  name: '已毕业学生', orgId: 'ORG-TOUR-DEPT', kind: '学生',   status: '正常', studentId: 'STU-T23-1-01', phone: '13800000017', lastLoginAt: '2025-06-30 12:00', createdAt: '2024-09-20', createdBy: '系统', updatedAt: '2025-07-01 09:00', updatedBy: '系统' },
-    { id: 'ACC-STU',   name: '林同学',     orgId: 'ORG-GUIDE-ROOM', kind: '学生',   status: '正常', studentId: 'STU-G24-1-01', phone: '13800000020', lastLoginAt: '2026-10-20 09:30', createdAt: '2024-09-20', createdBy: '系统', updatedAt: '2026-10-20 09:30', updatedBy: '系统' },
-    { id: 'ACC-STOP',  name: '停用老师', orgId: 'ORG-HOTEL',      kind: '教师',     status: '停用', studentId: null, phone: '13800000018', lastLoginAt: '2026-01-15 09:00', createdAt: '2024-09-21', createdBy: '系统',     updatedAt: '2026-02-10 10:00', updatedBy: '刘院管' },
-    { id: 'ACC-QIN',   name: '秦秘书',   orgId: 'ORG-TOURISM',    kind: '管理员',   status: '正常', studentId: null, phone: '13800000019', lastLoginAt: null, createdAt: '2026-10-16', createdBy: '系统', updatedAt: '2026-10-16', updatedBy: '系统' },
-    { id: 'ACC-S2-ADMIN', name: '王敏', orgId: 'ORG-ROOT', kind: '院校超级管理员', platformProvisioned: true, status: '正常', studentId: null, phone: '13800000102', lastLoginAt: '2026-11-22 10:20', createdAt: '2026-06-15', createdBy: '平台超管', updatedAt: '2026-11-22 10:20', updatedBy: '平台超管' },
-    { id: 'ACC-S3-ADMIN', name: '陈涛', orgId: 'ORG-ROOT', kind: '院校超级管理员', platformProvisioned: true, status: '正常', studentId: null, phone: '13800000103', lastLoginAt: '2026-11-20 14:05', createdAt: '2026-07-28', createdBy: '平台超管', updatedAt: '2026-11-20 14:05', updatedBy: '平台超管' },
-    { id: 'ACC-S5-ADMIN', name: '赵磊', orgId: 'ORG-ROOT', kind: '院校超级管理员', platformProvisioned: true, status: '正常', studentId: null, phone: '13800000105', lastLoginAt: '2026-10-19 09:00', createdAt: '2026-10-15', createdBy: '平台超管', updatedAt: '2026-10-19 09:00', updatedBy: '平台超管' }
+    { id: 'ACC-PLATFORM', name: '平台超管', orgId: null, kind: '平台管理员', status: '正常', studentId: null, phone: '13800000000', lastLoginAt: '2026-11-22 09:00', createdAt: '2026-11-22 08:00:01', createdBy: '系统', updatedAt: '2026-11-22 09:00', updatedBy: '系统' },
+    { id: 'ACC-PLATFORM-OPS', name: '林运营', orgId: null, kind: '平台管理员', status: '正常', studentId: null, phone: '13800000031', lastLoginAt: '2026-11-22 14:20', createdAt: '2026-11-22 09:15:12', createdBy: '平台超管', updatedAt: '2026-11-22 14:20', updatedBy: '平台超管' },
+    { id: 'ACC-PLATFORM-AUDIT', name: '周审计', orgId: null, kind: '平台管理员', status: '正常', studentId: null, phone: '13800000032', lastLoginAt: '2026-11-21 10:05', createdAt: '2026-11-22 10:30:25', createdBy: '平台超管', updatedAt: '2026-11-21 10:05', updatedBy: '平台超管' },
+    { id: 'ACC-SUPER', name: '超管',     orgId: 'ORG-ROOT',       kind: '管理员', platformProvisioned: true, status: '正常', studentId: null, phone: '13800000001', lastLoginAt: '2026-10-12 08:45', createdAt: '2024-09-01 09:00:00', createdBy: '系统',     updatedAt: '2026-10-12 08:45', updatedBy: '系统' },
+    { id: 'ACC-ZHANG', name: '张校管',   orgId: 'ORG-ROOT',       kind: '管理员',   status: '正常', studentId: null, phone: '13800000002', lastLoginAt: '2026-10-12 09:10', createdAt: '2024-09-05 10:12:08', createdBy: '系统',     updatedAt: '2026-10-11 18:22', updatedBy: '超管' },
+    { id: 'ACC-LIU',   name: '刘院管',   orgId: 'ORG-TOURISM',    kind: '管理员',   status: '正常', studentId: null, phone: '13800000003', lastLoginAt: '2026-10-11 16:30', createdAt: '2024-09-06 11:20:15', createdBy: '系统',     updatedAt: '2026-10-10 10:05', updatedBy: '张校管' },
+    { id: 'ACC-CHEN',  name: '陈双管',   orgId: 'ORG-EAST',       kind: '管理员',   status: '正常', studentId: null, phone: '13800000004', lastLoginAt: '2026-10-11 14:20', createdAt: '2024-09-07 14:05:32', createdBy: '系统',     updatedAt: '2026-10-09 11:40', updatedBy: '张校管' },
+    { id: 'ACC-LI',    name: '李老师',   orgId: 'ORG-HOTEL',      kind: '教师',     status: '正常', studentId: null, phone: '13800000005', lastLoginAt: '2026-10-12 07:55', createdAt: '2024-09-08 09:30:10', createdBy: '系统',     updatedAt: '2026-10-08 09:12', updatedBy: '刘院管' },
+    { id: 'ACC-WANG',  name: '王老师',   orgId: 'ORG-BASE-DEPT',  partOrgIds: ['ORG-TOURISM'], kind: '教师',     status: '正常', studentId: null, phone: '13800000006', lastLoginAt: '2026-10-11 20:15', createdAt: '2024-09-09 15:42:18', createdBy: '系统',     updatedAt: '2026-10-07 15:33', updatedBy: '刘院管' },
+    { id: 'ACC-HE',    name: '何老师',   orgId: 'ORG-TOUR-DEPT',  kind: '教师',     status: '正常', studentId: null, phone: '13800000007', lastLoginAt: '2026-10-10 11:02', createdAt: '2024-09-10 08:45:22', createdBy: '系统',     updatedAt: '2026-10-06 10:00', updatedBy: '张校管' },
+    { id: 'ACC-MA',    name: '马老师',   orgId: 'ORG-HOTEL',      kind: '教师',     status: '正常', studentId: null, phone: '13800000008', lastLoginAt: '2026-10-09 08:30', createdAt: '2024-09-11 16:10:05', createdBy: '系统',     updatedAt: '2026-10-05 16:48', updatedBy: '张校管' },
+    { id: 'ACC-ZHAO',  name: '赵辅导员', orgId: 'ORG-TOURISM',    kind: '辅导员',   status: '正常', studentId: null, phone: '13800000009', lastLoginAt: '2026-10-12 06:40', createdAt: '2024-09-12 10:08:44', createdBy: '系统',     updatedAt: '2026-10-04 14:21', updatedBy: '刘院管' },
+    { id: 'ACC-XU',    name: '许院管',   orgId: 'ORG-TOURISM',    kind: '管理员',   status: '正常', studentId: null, phone: '13800000010', lastLoginAt: '2026-10-08 17:05', createdAt: '2024-09-13 13:25:36', createdBy: '系统',     updatedAt: '2026-10-03 09:55', updatedBy: '张校管' },
+    { id: 'ACC-SUN',   name: '孙班主任', orgId: 'ORG-TOUR-MAJOR-DEPT', kind: '班主任', status: '正常', studentId: null, phone: '13800000011', lastLoginAt: '2026-10-07 13:18', createdAt: '2024-09-14 09:50:12', createdBy: '系统', updatedAt: '2026-10-02 08:10', updatedBy: '刘院管' },
+    { id: 'ACC-ZHOU',  name: '周教务',   orgId: 'ORG-ROOT',       kind: '教务',     status: '正常', studentId: null, phone: '13800000012', lastLoginAt: '2026-10-11 09:00', createdAt: '2024-09-15 11:05:48', createdBy: '系统',     updatedAt: '2026-10-01 15:45', updatedBy: '张校管' },
+    { id: 'ACC-WU',    name: '吴学工',   orgId: 'ORG-ROOT',       kind: '学工',     status: '正常', studentId: null, phone: '13800000013', lastLoginAt: '2026-10-10 19:30', createdAt: '2024-09-16 14:33:20', createdBy: '系统',     updatedAt: '2026-09-30 11:20', updatedBy: '张校管' },
+    { id: 'ACC-ZHENG', name: '郑督导',   orgId: 'ORG-ROOT',       kind: '督导',     status: '正常', studentId: null, phone: '13800000014', lastLoginAt: '2026-10-09 10:45', createdAt: '2024-09-17 08:20:17', createdBy: '系统',     updatedAt: '2026-09-29 16:05', updatedBy: '张校管' },
+    { id: 'ACC-QIAN',  name: '钱信息',   orgId: 'ORG-ROOT',       kind: '信息中心', status: '正常', studentId: null, phone: '13800000015', lastLoginAt: '2026-10-08 14:00', createdAt: '2024-09-18 17:12:09', createdBy: '系统',     updatedAt: '2026-09-28 09:30', updatedBy: '张校管' },
+    { id: 'ACC-FENG',  name: '冯导师',   orgId: 'ORG-HOTEL', baseId: 'BASE-HOTEL', kind: '企业导师', status: '正常', studentId: null, phone: '13800000016', lastLoginAt: '2026-10-05 10:30', createdAt: '2024-09-19 10:40:55', createdBy: '系统', updatedAt: '2026-09-27 14:15', updatedBy: '张校管' },
+    { id: 'ACC-GRAD',  name: '已毕业学生', orgId: 'ORG-TOUR-DEPT', kind: '学生',   status: '正常', studentId: 'STU-T23-1-01', phone: '13800000017', lastLoginAt: '2025-06-30 12:00', createdAt: '2024-09-20 09:15:00', createdBy: '系统', updatedAt: '2025-07-01 09:00', updatedBy: '系统' },
+    { id: 'ACC-STU',   name: '林同学',     orgId: 'ORG-GUIDE-ROOM', kind: '学生',   status: '正常', studentId: 'STU-G24-1-01', phone: '13800000020', lastLoginAt: '2026-10-20 09:30', createdAt: '2024-09-20 14:28:33', createdBy: '系统', updatedAt: '2026-10-20 09:30', updatedBy: '系统' },
+    { id: 'ACC-STOP',  name: '停用老师', orgId: 'ORG-HOTEL',      kind: '教师',     status: '停用', studentId: null, phone: '13800000018', lastLoginAt: '2026-01-15 09:00', createdAt: '2024-09-21 16:05:41', createdBy: '系统',     updatedAt: '2026-02-10 10:00', updatedBy: '刘院管' },
+    { id: 'ACC-QIN',   name: '秦秘书',   orgId: 'ORG-TOURISM',    kind: '管理员',   status: '正常', studentId: null, phone: '13800000019', lastLoginAt: null, createdAt: '2026-10-16 11:30:00', createdBy: '系统', updatedAt: '2026-10-16', updatedBy: '系统' },
+    { id: 'ACC-S2-ADMIN', name: '王敏', orgId: 'ORG-ROOT', kind: '管理员', platformProvisioned: true, status: '正常', studentId: null, phone: '13800000102', lastLoginAt: '2026-11-22 10:20', createdAt: '2026-06-15 10:00:00', createdBy: '平台超管', updatedAt: '2026-11-22 10:20', updatedBy: '平台超管' },
+    { id: 'ACC-S3-ADMIN', name: '陈涛', orgId: 'ORG-ROOT', kind: '管理员', platformProvisioned: true, status: '正常', studentId: null, phone: '13800000103', lastLoginAt: '2026-11-20 14:05', createdAt: '2026-07-28 09:30:00', createdBy: '平台超管', updatedAt: '2026-11-20 14:05', updatedBy: '平台超管' },
+    { id: 'ACC-S5-ADMIN', name: '赵磊', orgId: 'ORG-ROOT', kind: '管理员', platformProvisioned: true, status: '正常', studentId: null, phone: '13800000105', lastLoginAt: '2026-10-19 09:00', createdAt: '2026-10-15 14:00:00', createdBy: '平台超管', updatedAt: '2026-10-19 09:00', updatedBy: '平台超管' }
   ];
 
   /* ── 角色分配（一条 = 角色 + 数据范围 + 教学范围 + 额外权限点） ── */
@@ -300,7 +300,6 @@
     { id: 'A-05', accountId: 'ACC-CHEN', roleId: 'R-ORG-ADMIN', scopeOrgIds: ['ORG-HOTEL'], scopeGrades: {}, scopeClassIds: [], teachingScope: { majorIds: [], classIds: [], courseIds: [] }, extraPermIds: [] },
     { id: 'A-06', accountId: 'ACC-LI', roleId: 'R-ORG-ADMIN', scopeOrgIds: ['ORG-HOTEL'], scopeGrades: {}, scopeClassIds: [], teachingScope: { majorIds: [], classIds: [], courseIds: [] }, extraPermIds: [] },
     { id: 'A-07', accountId: 'ACC-LI', roleId: 'R-TEACHER', scopeOrgIds: [], scopeGrades: {}, scopeClassIds: [], teachingScope: { majorIds: [], classIds: ['K-T26-1'], courseIds: ['CRS-T1', 'CRS-T3'] }, extraPermIds: [] },
-    { id: 'A-22', accountId: 'ACC-LI', roleId: 'R-SUPER', scopeOrgIds: ['ORG-HOTEL'], scopeGrades: {}, scopeClassIds: [], teachingScope: { majorIds: [], classIds: [], courseIds: [] }, extraPermIds: [] },
     { id: 'A-08', accountId: 'ACC-WANG', roleId: 'R-TEACHER', scopeOrgIds: [], scopeGrades: {}, scopeClassIds: [], teachingScope: { majorIds: [], classIds: ['K-T26-1', 'K-H26-1'], courseIds: ['CRS-T1', 'CRS-T2', 'CRS-H1', 'CRS-H2'] }, extraPermIds: [] },
     { id: 'A-30', accountId: 'ACC-HE', roleId: 'R-MAJOR-LEAD', scopeOrgIds: [], scopeGrades: {}, scopeClassIds: [], teachingScope: { majorIds: ['MAJOR-GUIDE'], classIds: [], courseIds: [] }, extraPermIds: [] },
     { id: 'A-09', accountId: 'ACC-HE', roleId: 'R-TEACHER', scopeOrgIds: [], scopeGrades: {}, scopeClassIds: [], teachingScope: { majorIds: [], classIds: ['K-T25-1'], courseIds: ['CRS-T1', 'CRS-T2'] }, extraPermIds: [] },

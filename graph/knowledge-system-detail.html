@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="mapping-polish.css" />
     <link rel="stylesheet" href="mapping-compact.css" />
     <link rel="stylesheet" href="mapping-reference.css" />
+    <link rel="stylesheet" href="ks-io.css" />
     <style>
       *{box-sizing:border-box;}
       .ksd-wrap{display:flex;height:calc(100vh - 0px);overflow:hidden;}
@@ -24,6 +25,7 @@
       .ksd-check-btn{margin-left:auto;height:32px;padding:0 14px;border:1px solid #dfe6ef;border-radius:6px;background:#fff;color:#2f405d;font-size:13px;cursor:pointer;}
       .ksd-check-btn:hover{border-color:#5149e9;color:#5149e9;}
       .ksd-check-btn:disabled{opacity:.6;cursor:default;}
+      .ksd-check-btn.ksd-io-btn{margin-left:0;}
       .ksd-header input{height:32px;padding:0 10px;border:1px solid #dfe6ef;border-radius:6px;font-size:13px;width:180px;}
       .ksd-canvas-wrap{flex:1;position:relative;overflow:hidden;background:#f5f3fa;}
       .ksd-canvas-wrap svg{width:100%;height:100%;display:block;}
@@ -161,10 +163,10 @@
 </head>
   <body>
     <aside class="lnav gc-lnav" id="lnav"></aside>
-<!-- 左侧菜单与其它页面共用 ../js/common.js?v=38 -->
-<script src="../js/mock-data.js?v=4"></script>
+<!-- 左侧菜单与其它页面共用 ../js/common.js?v=43 -->
+<script src="../js/mock-data.js?v=7"></script>
 <script src="../js/permission.js"></script>
-<script src="../js/common.js?v=38"></script>
+<script src="../js/common.js?v=43"></script>
 <script src="../js/message-hub.js?v=1"></script>
 <script src="../js/proto-notes.js?v=59"></script>
 <script src="gc-shell.js"></script>
@@ -198,6 +200,8 @@
             <input type="text" id="ksSearchInput" placeholder="搜索节点..." />
             <button type="button" class="ksd-check-btn ksd-tr-btn" id="trResourceBtn" onclick="trOpenFromBtn()">实训资源<span class="ksd-tr-badge" id="trBadge"></span></button>
             <button type="button" class="ksd-check-btn" id="checkUpdateBtn">检查更新</button>
+            <button type="button" class="ksd-check-btn ksd-io-btn" id="ksioImportBtn" onclick="ksioOpenImport()">导入文件</button>
+            <button type="button" class="ksd-check-btn ksd-io-btn" id="ksioExportBtn" onclick="ksioOpenExport()">导出</button>
           </div>
           <div class="ksd-canvas-wrap" id="canvasWrap">
             <svg id="ksSvg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid meet"></svg>
@@ -365,6 +369,7 @@
 
     <script src="graph-update.js"></script>
     <script src="node-retire.js"></script>
+    <script src="ks-io.js"></script>
     <script>
       function toast(text){var t=document.getElementById('toast');t.textContent=text;t.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(function(){t.classList.remove('show')},2200)}
 
@@ -1270,6 +1275,36 @@
       // 实训资源整体隐藏：顶部入口不显示（节点角标在 renderTree 内按开关跳过）
       if(TR_HIDE){var trBtn=document.getElementById('trResourceBtn');if(trBtn)trBtn.style.display='none';}
       renderTree();
+
+      // 导入 / 导出：增量追加到现有体系，原有节点保留，支持撤销本次导入
+      function ksioCurName(){
+        if(GC_KS)return GC_KS.name;
+        var sel=document.getElementById('ksSelect');
+        return sel&&sel.selectedOptions[0]?sel.selectedOptions[0].text:'知识体系';
+      }
+      function ksioLinkedCount(){
+        if(!GC_KS||!window.TK)return 0;
+        try{var S=TK.load();return S.edu.courses.filter(function(c){return c.ks==='GKS-'+GC_KS.id;}).length;}catch(e){return 0;}
+      }
+      function ksioOpenImport(){
+        if(!GC_KS){toast('请先在上方选择已创建的知识体系，再导入文件');return;}
+        if(GC_KS.buildStatus!=='built'){toast('该体系尚未构建完成，暂不能导入');return;}
+        KsIO.openImport({
+          getSystem:function(){return GC_KS;},
+          getTree:function(){return treeData;},
+          actor:(window.CURRENT_USER&&CURRENT_USER.name)||'当前用户',
+          linkedCount:ksioLinkedCount,
+          onSave:gcSaveKs,
+          onChange:function(){renderTree();refreshLegend();},
+          toast:toast
+        });
+      }
+      function ksioOpenExport(){
+        KsIO.openExport({system:{name:ksioCurName()},tree:treeData,toast:toast});
+      }
+      if(new URLSearchParams(location.search).get('action')==='import'){
+        setTimeout(ksioOpenImport,120);
+      }
     </script>
   </body>
 </html>

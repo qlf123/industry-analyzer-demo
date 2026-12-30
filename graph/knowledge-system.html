@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="mapping-polish.css" />
     <link rel="stylesheet" href="mapping-compact.css" />
     <link rel="stylesheet" href="mapping-reference.css" />
+    <link rel="stylesheet" href="ks-io.css" />
     <style>
       .ks-toolbar{display:flex;gap:8px;align-items:center;margin-bottom:20px;flex-wrap:wrap;}
       .ks-toolbar select,.ks-toolbar input{height:32px;padding:0 10px;border:1px solid #dfe6ef;border-radius:6px;font-size:13px;}
@@ -98,6 +99,41 @@
       .ks-dialog-body .ks-rel-field{flex:1;min-width:180px;display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:#60718a;margin-bottom:0;}
       .ks-dialog-body .ks-rel-field select{height:36px;margin-top:0;padding:0 10px;border:1px solid #dfe6ef;border-radius:8px;font-size:13px;color:#31425e;background:#fff;box-sizing:border-box;}
       .ks-card-unlinked{display:inline-block;font-size:10px;font-weight:500;color:#8b99ac;background:#eef1f6;padding:1px 6px;border-radius:4px;margin-left:6px;vertical-align:middle;}
+      /* 匹配课程：硬编码与 AI 双通道，来源标签 + AI 建议待人工采纳 */
+      .ks-mtool{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;margin-bottom:8px;}
+      .ks-mtool .ks-mstat{flex:1;min-width:0;font-size:12.5px;color:#60718a;line-height:1.7;}
+      .ks-mstat .ks-mnum{font-size:13.5px;font-weight:700;color:#31425e;}
+      .ks-mstat .ks-mitem.zero{color:#aab5c4;}
+      .ks-mstat .ks-mitem.zero .ks-mnum{color:#aab5c4;}
+      .ks-mstat .ks-msub{font-size:11px;color:#9aa7b8;margin-left:2px;}
+      .ks-mstat .ks-mdot{color:#c8d1de;margin:0 3px;}
+      .ks-mtool button{height:30px;padding:0 11px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;background:#fff;border:1px solid #d9d3ff;color:#5149e9;white-space:nowrap;}
+      .ks-mtool button:hover{background:#f5f6ff;}
+      .ks-mtool button.ghost{border-color:#dfe6ef;color:#60718a;}
+      .ks-mpend{color:#d93025;font-weight:600;}
+      .ks-mpend b{font-size:14px;}
+      .ks-msrc{display:inline-block;margin-bottom:3px;font-size:10px;font-weight:600;padding:1px 5px;border-radius:4px;background:#eaf5ee;color:#1f8a52;}
+      .ks-msrc.norm{background:#eef4ff;color:#1f6feb;}
+      .ks-msrc.ai{background:#f3efff;color:#6254d8;}
+      .ks-msrc.manual{background:#f1f4f9;color:#60718a;}
+      .ks-mwhy{display:block;margin-top:2px;font-size:11px;color:#8b99ac;line-height:1.55;}
+      .ks-mscroll{max-height:50vh;overflow:auto;border:1px solid #edf1f5;border-radius:10px;}
+      .ks-mscroll table{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px;table-layout:fixed;}
+      .ks-mscroll th{position:sticky;top:0;z-index:1;background:#f7f9fc;border-bottom:1px solid #e8edf5;}
+      .ks-mscroll td{vertical-align:top;}
+      .ks-mrow.pending{background:#fafbff;}
+      .ks-mrow.pending td:first-child{box-shadow:inset 3px 0 0 #5149e9;}
+      .ks-mfoot{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-top:9px;font-size:11.5px;color:#8b99ac;line-height:1.6;}
+      .ks-mspare{flex:1;padding:7px 10px;border:1px solid #edf1f5;border-radius:8px;background:#f7f9fc;}
+      .ks-mcount{margin-top:8px;font-size:12px;color:#60718a;line-height:1.6;}
+      .ks-ai{padding:5px 7px;border:1px solid #e2dcff;border-radius:6px;background:#f8f6ff;font-size:11px;color:#5b557a;line-height:1.5;overflow-wrap:anywhere;}
+      .ks-ai.unsure{border-color:#f2e3c9;background:#fffaf0;color:#8a6428;}
+      .ks-ai b{color:#5149e9;}
+      .ks-ai.unsure b{color:#a06b16;}
+      .ks-ai button{margin:3px 0 0 6px;padding:1px 7px;height:22px;border-radius:5px;border:1px solid #d9d3ff;background:#fff;color:#5149e9;font-size:11px;cursor:pointer;white-space:nowrap;}
+      .ks-ai button:hover{background:#efecff;}
+      .ks-ai .ks-aidone{color:#1f8a52;font-weight:600;}
+      .ks-ai .ks-aibase{color:#8b99ac;}
       .ks-range-readonly{background:#f5f7fa!important;color:#60718a!important;cursor:not-allowed;}
       .ks-dialog-actions{display:flex;justify-content:flex-end;gap:9px;padding:14px 24px;border-top:1px solid #edf1f5;background:#fbfcfe;}
       .ks-dialog-actions button{height:34px;padding:0 16px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;}
@@ -127,16 +163,22 @@
       .ks-org-node.collapsed > .ks-org-body{display:none;}
       .ks-org-node.collapsed > .ks-org-row .ks-org-toggle{transform:rotate(-90deg);}
       .ks-empty{text-align:center;color:#8b99ac;padding:40px 0;font-size:14px;}
+      /* 确认框说明行：主说明 / 分组标题 / 普通条目 / 弱化注释，数字用 {{ }} 标红强调 */
+      .ks-cli{font-size:13px;line-height:1.8;color:#42526b;margin:2px 0;}
+      .ks-cli-lead{list-style:none;margin-left:-18px;font-size:14px;font-weight:600;color:#253858;line-height:1.7;margin-bottom:4px;}
+      .ks-cli-head{list-style:none;margin-left:-18px;font-size:12px;font-weight:600;color:#253858;margin:12px 0 4px;}
+      .ks-cli-note{list-style:none;margin-left:-18px;font-size:12px;color:#8b99ac;line-height:1.7;}
+      .ks-cli-em{color:#c72c2a;font-weight:600;}
     </style>
     <link rel="stylesheet" href="design-tokens.css" />
   <link rel="stylesheet" href="gc-shell.css" />
 </head>
   <body>
     <aside class="lnav gc-lnav" id="lnav"></aside>
-<!-- 左侧菜单与其它页面共用 ../js/common.js?v=38 -->
-<script src="../js/mock-data.js?v=4"></script>
+<!-- 左侧菜单与其它页面共用 ../js/common.js?v=43 -->
+<script src="../js/mock-data.js?v=7"></script>
 <script src="../js/permission.js"></script>
-<script src="../js/common.js?v=38"></script>
+<script src="../js/common.js?v=43"></script>
 <script src="../js/message-hub.js?v=1"></script>
 <script src="../js/proto-notes.js?v=59"></script>
 <script src="gc-shell.js"></script>
@@ -201,6 +243,15 @@
             <button type="button" class="ks-type-btn active" data-type="standard" onclick="setKsType('standard')">自行搭建</button>
             <button type="button" class="ks-type-btn" data-type="file" onclick="setKsType('file')">参考文件创建</button>
           </div>
+          <div id="ksFileFields" style="display:none;">
+            <div class="ks-field-label">参考文件 <span class="req">*</span></div>
+            <div class="ks-file-drop" id="ksFileDrop" onclick="document.getElementById('ksFileInput').click()" ondragover="event.preventDefault()" ondrop="ksFileDrop(event)">
+              <input type="file" id="ksFileInput" accept=".html,.htm,.pdf,.markdown,.xls,.mdx,.properties,.xlsx,.txt,.vtt,.csv,.md,.docx" style="display:none;" onchange="onKsFileChange(this)" />
+              <span class="ks-file-icon">⇧</span>
+              <span class="ks-file-main" id="ksFileMain">点击或拖拽上传参考文件</span>
+              <span class="ks-file-formats" id="ksFileFormats">支持 html / pdf / markdown / xls / xlsx / txt / csv / md / docx</span>
+            </div>
+          </div>
           <div class="ks-field-label">体系类型</div>
           <div class="ks-kind-row" id="ksKindRow">
             <label id="ksKindStdLabel"><input type="radio" name="ksKind" id="ksKindStd" value="std" onclick="setKsKind('std')" />标准体系</label>
@@ -220,15 +271,6 @@
           <div id="ksStandardFields">
             <label>层次<select id="newKsSort"><option value="高职">高职</option><option value="中职">中职</option><option value="本科">本科</option></select></label>
           </div>
-          <div id="ksFileFields" style="display:none;">
-            <div class="ks-field-label">参考文件 <span class="req">*</span></div>
-            <div class="ks-file-drop" id="ksFileDrop" onclick="document.getElementById('ksFileInput').click()" ondragover="event.preventDefault()" ondrop="ksFileDrop(event)">
-              <input type="file" id="ksFileInput" accept=".html,.htm,.pdf,.markdown,.xls,.mdx,.properties,.xlsx,.txt,.vtt,.csv,.md,.docx" style="display:none;" onchange="onKsFileChange(this)" />
-              <span class="ks-file-icon">⇧</span>
-              <span class="ks-file-main" id="ksFileMain">点击或拖拽上传参考文件</span>
-              <span class="ks-file-formats" id="ksFileFormats">支持 html / pdf / markdown / xls / xlsx / txt / csv / md / docx</span>
-            </div>
-          </div>
           <label>描述<textarea id="newKsDesc" rows="3" placeholder="如：面向旅游管理专业导游岗位的能力与知识点体系"></textarea></label>
         </div>
         <div class="ks-dialog-actions">
@@ -247,13 +289,14 @@
           <button class="ks-close" onclick="closeEditKs()" aria-label="关闭">×</button>
         </div>
         <div class="ks-dialog-body">
-          <label>范围<select id="editKsRange" class="ks-range-readonly" disabled><option value="专业大类">专业大类</option><option value="专业">专业</option><option value="课程">课程</option></select></label>
           <div class="ks-field-label">体系类型</div>
           <div class="ks-kind-row" id="ksKindRowEdit">
             <label id="editKsKindStdLabel"><input type="radio" name="editKsKind" id="editKsKindStd" value="std" onclick="setEditKsKind('std')" />标准体系</label>
             <label id="editKsKindExtLabel"><input type="radio" name="editKsKind" id="editKsKindExt" value="ext" onclick="setEditKsKind('ext')" />拓展体系</label>
           </div>
           <div id="editKsKindHint" class="ks-rel-hint"></div>
+          <label>名称 <span class="req">*</span><input id="editKsName" type="text" maxlength="40" /></label>
+          <label>范围<select id="editKsRange" class="ks-range-readonly" disabled><option value="专业大类">专业大类</option><option value="专业">专业</option><option value="课程">课程</option></select></label>
           <div class="ks-field-label">关联对象</div>
           <div class="ks-rel-grid">
             <label class="ks-rel-field" id="editKsRelCatField" style="display:none;">关联专业大类<select id="editKsRelCat" onchange="onEditKsRelCatChange()"></select></label>
@@ -261,7 +304,6 @@
             <label class="ks-rel-field" id="editKsRelCourseField" style="display:none;">关联课程<select id="editKsRelCourse" onchange="onEditKsRelCourseChange()"></select></label>
           </div>
           <div id="editKsRelHint" class="ks-rel-hint">未关联，可在编辑中补充关联</div>
-          <label>名称 <span class="req">*</span><input id="editKsName" type="text" maxlength="40" /></label>
           <label>层次<select id="editKsSort"><option value="高职">高职</option><option value="中职">中职</option><option value="本科">本科</option></select></label>
           <label>描述<textarea id="editKsDesc" rows="3" placeholder="如：面向旅游管理专业导游岗位的能力与知识点体系"></textarea></label>
         </div>
@@ -272,15 +314,23 @@
       </div>
     </div>
     <script src="data.js"></script>
+    <script src="ks-io.js"></script>
     <script>
       function toast(text){var t=document.getElementById('toast');t.textContent=text;t.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(function(){t.classList.remove('show')},2200)}
       /* ── 页内确认框：替代原生 confirm / alert，沿用知识体系弹框的样式 ──
-         ksConfirm(标题, 行列表, 按钮文字, 确认回调, 取消按钮文字) ；cancelText 传空则只有确认按钮（提示型） */
+         ksConfirm(标题, 行列表, 按钮文字, 确认回调, 取消按钮文字) ；cancelText 传空则只有确认按钮（提示型）
+         行列表元素可为字符串，或 {type:'lead'|'head'|'text'|'note', text:'...'}；文本中 {{数字}} 会标红强调 */
       function ksEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+      function ksConfirmLine(x){
+        var o=(typeof x==='string')?{text:x}:(x||{});
+        var t=o.type||'text';
+        var html=ksEsc(o.text||'').replace(/\{\{([^{}]*)\}\}/g,'<b class="ks-cli-em">$1</b>');
+        return '<li class="ks-cli ks-cli-'+t+'">'+html+'</li>';
+      }
       function ksConfirm(title,lines,okText,onOk,cancelText){
         var md=document.createElement('div');md.className='ks-modal open';
         md.innerHTML='<div class="ks-modal-backdrop" data-x></div><div class="ks-dialog" style="width:min(480px,94%)"><div class="ks-dialog-head"><div><h2>'+ksEsc(title)+'</h2></div><button class="ks-close" data-x aria-label="关闭">×</button></div>'+
-          '<div class="ks-dialog-body"><ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.9;color:#42526b">'+lines.map(function(x){return '<li>'+ksEsc(x)+'</li>';}).join('')+'</ul></div>'+
+          '<div class="ks-dialog-body"><ul style="margin:0;padding-left:18px;color:#42526b">'+lines.map(ksConfirmLine).join('')+'</ul></div>'+
           '<div class="ks-dialog-actions">'+(cancelText?'<button class="ghost-button" data-x>'+ksEsc(cancelText)+'</button>':'')+'<button class="primary-button" data-ok>'+ksEsc(okText)+'</button></div></div>';
         document.body.appendChild(md);
         md.addEventListener('click',function(e){
@@ -686,8 +736,8 @@
         r.stdLabel.classList.toggle('off', r.std.disabled);
         r.extLabel.classList.toggle('off', r.ext.disabled);
         var h='';
-        if(editKind==='ext') h='拓展体系：仅用于备课拓展，不与教务课程关联，不计入达成率等统计'+(s.kind==='ext'?'；如需转为标准体系，请联系管理员':'');
-        else h=(s.kind==='std' && ksLinkedCourseCount(s)>0)?'已关联教务课程，不能改为拓展体系；如需调整请先解除课程关联':'标准体系：可关联教务课程；关联后备课、学情、达成率按它统计，未关联不产生统计';
+        if(editKind==='ext') h='拓展体系：不可与教务课程关联'+(s.kind==='ext'?'；如需转为标准体系，请联系管理员':'');
+        else h=(s.kind==='std' && ksLinkedCourseCount(s)>0)?'已关联教务课程，不能改为拓展体系；如需调整请先解除课程关联':'标准体系：可关联教务课程';
         document.getElementById('editKsKindHint').textContent=h;
       }
       function setEditKsKind(kind){
@@ -802,29 +852,47 @@
         if(editKind==='ext'){ rel=''; relMajor=''; }   // 拓展体系不保留教务关联（保存时同步解除）
         var oldRel=ksRelObject(s);
         var impacts=[];
-        if(s.kind==='std' && editKind==='ext') impacts.push('保存后本体系变为拓展体系：不与教务课程关联，不再计入达成率等统计');
         if(range==='课程' && rel){
           var linked=findLinkedKs(rel, s.id);
           if(linked) return toast('该课程已关联《'+linked+'》');
         }
         // 先收集「保存会产生的影响」，统一放进一个确认框列出，确认后一次性执行
         var relChanged=range!=='课程' && rel!==oldRel;
+        var courseRelChanged=range==='课程' && !!oldRel && rel!==oldRel;
         var other=(relChanged && rel) ? ksOtherRel(s, range, rel) : null;
         var nUnlink=(relChanged && oldRel) ? unlinkKsCourses(s, true) : 0;
         var rangeName=range==='专业'?'专业':'专业大类';
-        if(range==='课程' && oldRel && rel!==oldRel) impacts.push('原关联的课程《'+oldRel+'》会解除关联；若该课程能匹配到所属专业知识体系的同名课程节点，会自动回落关联');
+        var toExt=(s.kind==='std' && editKind==='ext');
+        var lead=function(t){return {type:'lead',text:t};};
+        var head=function(t){return {type:'head',text:t};};
+        var li=function(t){return {text:t};};
+        var note=function(t){return {type:'note',text:t};};
+        // 第一句先说清「这次改了什么」，后面按「本次变更 / 确认后」分组，避免规则和影响混在一起
+        if(toExt) impacts.push(lead('保存后本体系将变为拓展体系'));
+        else if(courseRelChanged) impacts.push(lead('将关联课程从《'+oldRel+'》改为《'+rel+'》'));
+        else if(relChanged) impacts.push(lead(rel
+          ? (oldRel ? '将关联'+rangeName+'从「'+oldRel+'」改为「'+rel+'」' : '将关联'+rangeName+'设为「'+rel+'」')
+          : '将解除与「'+oldRel+'」的关联'));
+        var changes=[];
+        if(toExt) changes.push(li('不再与教务课程关联，也不计入达成率等统计'));
+        if(courseRelChanged){
+          changes.push(li('《'+oldRel+'》将解除与本体系的关联'));
+          changes.push(note('若所属专业知识体系中有同名课程节点，会自动关联到该节点'));
+        }
         if(relChanged){
-          impacts.push('原关联'+rangeName+'：'+(oldRel||'未关联'));
-          impacts.push('新关联'+rangeName+'：'+(rel||'暂不关联'));
           if(other){
             var otherUnlink=unlinkKsCourses(other, true);
-            impacts.push('「'+rel+'」当前已关联《'+other.name+'》；确认后将解除原体系的'+rangeName+'关联'+(otherUnlink?'及其 '+otherUnlink+' 门课程关联':'')+'，一个'+rangeName+'同一时间只关联一个'+rangeName+'知识体系。');
+            changes.push(li('「'+rel+'」当前已关联《'+other.name+'》，确认后改由本体系关联'));
+            if(otherUnlink) changes.push(li('《'+other.name+'》下的 {{'+otherUnlink+'}} 门课程将一并解除关联'));
           }
-          if(oldRel){
-            impacts.push(nUnlink?'将解除原范围内 '+nUnlink+' 门课程与本体系的关联；已改关联到其他体系的课程不受影响。':'原范围内没有由本体系关联的课程，无需解除课程关联。');
-            impacts.push('只解除知识体系关联，不删除课程、课次、任务及历史学习数据。');
-          }
-          impacts.push(rel?'确认后更新'+rangeName+'关联，并进入新'+rangeName+'的课程匹配；同名课程仅预选，再次确认后才关联。':'确认后更新'+rangeName+'关联，不进入课程匹配。');
+          if(oldRel && nUnlink) changes.push(li('原'+rangeName+'下 {{'+nUnlink+'}} 门课程将解除与本体系的关联'));
+          if(oldRel) changes.push(note('课程、课次、任务及历史学习数据都会保留，只解除关联'));
+        }
+        if(changes.length){ impacts.push(head('本次变更')); impacts=impacts.concat(changes); }
+        if(relChanged && rel){
+          impacts.push(head('确认后'));
+          impacts.push(li('进入「'+rel+'」的课程匹配'));
+          impacts.push(note('同名课程仅预选，需再次确认才会关联'));
         }
         function applySave(){
           if(other){ unlinkKsCourses(other, false); other.relObject=''; other.relMajor=''; }
@@ -839,11 +907,14 @@
           saveKsSystems();
           closeEditKs();
           renderKsCards();
-          toast(relChanged?'已更新'+rangeName+'关联'+(nUnlink?'，解除 '+nUnlink+' 门旧课程关联':''):'已保存');
+          toast(relChanged?'已更新关联'+(nUnlink?'，解除 '+nUnlink+' 门课程的原关联':''):'已保存');
           if(relChanged && rel) openMatchCourses(s.id,{oldRel:oldRel,newRel:rel,unlinked:nUnlink});
         }
         if(!impacts.length) return applySave();
-        ksConfirm(relChanged?'确认'+rangeName+'关联变更':'保存前请确认', impacts, relChanged?'确认变更':'继续保存', applySave, '取消');
+        var isChange=relChanged||courseRelChanged;
+        var dlgTitle=relChanged?(rel?'确认变更关联'+rangeName:'确认解除'+rangeName+'关联'):(courseRelChanged?'确认变更关联课程':'保存前请确认');
+        var dlgOk=isChange?(relChanged&&!rel?'确认解除':'确认变更'):'继续保存';
+        ksConfirm(dlgTitle, impacts, dlgOk, applySave, '取消');
       }
 
       // ===== 创建知识体系 =====
@@ -877,8 +948,8 @@
         r.stdLabel.classList.toggle('off', r.std.disabled);
         r.extLabel.classList.remove('off');
         document.getElementById('ksKindHint').textContent = kind==='ext'
-          ? '拓展体系：仅用于备课拓展，不与教务课程关联，不计入达成率等统计'
-          : '标准体系：可关联教务课程；关联后备课、学情、达成率按它统计，未关联不产生统计';
+          ? '拓展体系：不可与教务课程关联'
+          : '标准体系：可关联教务课程';
         var ext=kind==='ext';
         document.getElementById('ksRelPanel').style.display=(ext||ksTeacher())?'none':'';
         if(ext){ document.getElementById('newKsRelCat').value=''; document.getElementById('newKsRelMajor').value=''; document.getElementById('newKsRelCourse').value=''; }
@@ -1099,13 +1170,53 @@
           c.ks=nd.id; c.ksName=k.name; c.ksVia='专业知识体系'; c.ksFrom=k.id; c.ksBy=CURRENT_USER.name; c.ksAt=ksToday(); return true;
         });
       }
+      /* 匹配课程 · AI 语义建议（原型用「叫法对照 + 上下文依据」模拟；正式接入时替换为模型服务）
+         原则：① 硬编码精确/规范化匹配优先；② AI 仅对未匹配且未关联的课程给建议，不预选、不直写；
+         ③ 采纳 AI 建议与硬编码、手选共用「确认变更」唯一写入口 */
+      var AI_ALIAS=[
+        {a:'导游实务',b:'导游业务',why:'同属导游专业核心课，带团接待与讲解服务任务、技能高度重合'},
+        {a:'旅游学概论',b:'旅游概论',why:'专业入门课常见别名，均覆盖旅游活动本质与要素'},
+        {a:'旅游政策法规',b:'旅游政策与法规',why:'仅词序差异，均覆盖合同、投诉、保险与安全法规'},
+        {a:'景区导游',b:'景区讲解',why:'景区讲解岗位对应课程的不同叫法'},
+        {a:'研学旅行实务',b:'研学旅行指导师实务',why:'研学方向实务课简称，课程任务与技能一致'},
+        {a:'导游英语口语',b:'导游英语',why:'导游外语讲解训练的不同叫法'},
+        {a:'旅行社计调业务',b:'旅行社经营与管理',why:'计调与门店经营常合为一门课，请核对本校开课口径'}
+      ];
+      var AI_IGNORED={};   // 会话内拒绝记忆：忽略过的建议不再重复推
+      function normCourseName(s){
+        return String(s||'').replace(/[（(][^）)]*[）)]/g,'').replace(/[\s《》「」『』"'·、,，.。:：\-—_]/g,'').toLowerCase();
+      }
       function openMatchCourses(id, changeCtx){
         var s=ksSystems.find(function(x){return x.id===id;}); if(!s||!window.TK) return;
         var S=TK.load(), E=S.edu, rel=ksRelObject(s), range=ksRange(s), nodes=ksCourseNodes(s);
         var mids=scopeMajorIds(E, rel), majName=function(mid){ var m=E.majors.filter(function(x){return x.id===mid;})[0]; return m?m.name:''; };
         var courses=E.courses.filter(function(c){ return c.status==='启用' && mids.indexOf(c.majorId)>=0; });
-        var byName={}; nodes.forEach(function(n){ byName[n.name]=n; });
+        var byName={}, byNorm={};
+        nodes.forEach(function(n){
+          byName[n.name]=n;
+          var nk=normCourseName(n.name);
+          if(nk&&!byNorm[nk]) byNorm[nk]=n;
+        });
         var KEEP='__KEEP__';
+        // 原型模拟 AI：有明确别名依据才给建议；只名称接近而无同课依据的，给「不确定」与相近候选
+        function aiSuggest(c){
+          var key=function(nid){ return (s.id||'')+'|'+c.id+'|'+nid; };
+          var hit=AI_ALIAS.filter(function(a){return a.a===c.name;})
+            .map(function(a){ return {node:nodes.filter(function(n){return n.name===a.b;})[0],why:a.why}; })
+            .filter(function(x){return !!x.node;})[0];
+          if(hit) return {level:'suggest',node:hit.node,why:hit.why,key:key(hit.node.id)};
+          var cn=normCourseName(c.name), bg=[];
+          for(var bi=0;bi<cn.length-1;bi++) bg.push(cn.slice(bi,bi+2));
+          var cands=nodes.map(function(n){
+            var nn=normCourseName(n.name), b2=[], hit=0, pre=0;
+            for(var j=0;j<nn.length-1;j++) b2.push(nn.slice(j,j+2));
+            bg.forEach(function(g){ if(b2.indexOf(g)>=0) hit++; });
+            while(pre<cn.length&&pre<nn.length&&cn[pre]===nn[pre]) pre++;
+            return {n:n,score:(bg.length?hit/bg.length:0)+(pre>=2?Math.min(pre,4)*0.08:0)};
+          }).filter(function(x){return x.score>=0.35;}).sort(function(a,b){return b.score-a.score;}).slice(0,2);
+          if(cands.length) return {level:'unsure',why:'未找到明确匹配的课程，请手动选择',cands:cands.map(function(x){return x.n.name;}),key:key(cands[0].n.id)};
+          return {level:'none',why:'未找到明确匹配的课程，请手动选择',key:key('')};
+        }
         function treeNode(tree, id){
           var found=null;
           (function walk(n){ if(found||!n)return; if(n.id===id){found=n;return;} (n.children||[]).forEach(walk); })(tree);
@@ -1125,17 +1236,64 @@
           return {kind:own?'own':'other',label:sysName+(nodeName?' › '+nodeName:''),sysName:sysName,nodeName:nodeName};
         }
         var rows=courses.map(function(c){
-          var ref=currentRef(c), auto=byName[c.name];
-          var st=ref.kind==='this'?'ok':(c.ks?'cross':(auto?'auto':'miss'));
-          var val=st==='ok'?c.ks:(st==='cross'?KEEP:(auto?auto.id:''));
-          return {c:c,st:st,val:val,ref:ref};
+          var ref=currentRef(c), exact=byName[c.name], normHit=exact?null:byNorm[normCourseName(c.name)];
+          var hit=exact||normHit;
+          var st=ref.kind==='this'?'ok':(c.ks?'cross':(hit?'auto':'miss'));
+          var val=st==='ok'?c.ks:(st==='cross'?KEEP:(hit?hit.id:''));
+          return {c:c,st:st,val:val,ref:ref,src:exact?'exact':(normHit?'norm':''),ai:null,aiState:''};
         }).sort(function(a,b){ var o={cross:0,miss:1,auto:2,ok:3}; return o[a.st]-o[b.st]; });
         var used={}; rows.forEach(function(r){ if(r.val&&r.val!==KEEP) used[r.val]=1; });
         var spare=nodes.filter(function(n){ return !used[n.id]; });
-        var cnt={ok:0,auto:0,miss:0,cross:0,own:0}; rows.forEach(function(r){cnt[r.st]++;if(r.ref.kind==='own')cnt.own++;});
         function options(r){
           var h=(r.st==='cross'?'<option value="'+KEEP+'" selected>保持现状</option>':'')+'<option value=""'+(!r.val?' selected':'')+'>不关联</option>';
           return h+nodes.map(function(n){return '<option value="'+ksEsc(n.id)+'"'+(n.id===r.val?' selected':'')+'>'+ksEsc(n.name)+'</option>';}).join('');
+        }
+        // 「匹配依据」列统一回答：这次关联是怎么来的（AI 建议 / 名称匹配 / 手动选择 / 保持现状）
+        function explainOf(r,i){
+          var v=valueOf(r);
+          var tag=function(cls,text){return '<span class="ks-msrc '+cls+'">'+text+'</span>';};
+          var why=function(t){return '<span class="ks-mwhy">'+ksEsc(t)+'</span>';};
+          if(r.aiState==='manual') return tag('manual','手动选择')+aiBlock(r,i);
+          if(r.ai) return tag('ai','AI 匹配')+aiBlock(r,i);
+          if(v!==r.val) return tag('manual','手动选择')+why(!v?'由你改为不关联':'由你指定课程节点');
+          if(v===KEEP) return tag('manual','保持现状')+why('已关联其他体系');
+          if(!v) return r.st==='miss'
+            ? why('未找到同名课程')
+            : tag('manual','本次不关联')+why('已取消同名匹配');
+          if(v===(r.c.ks||'')) return '<span style="color:#b8c2d0">—</span>';
+          if(r.src==='exact'&&v===r.val) return tag('','名称一致');
+          if(r.src==='norm'&&v===r.val) return tag('norm','格式差异')+why('名称格式不同');
+          return tag('manual','手动选择');
+        }
+        function aiBlock(r,i){
+          if(!r.ai) return '<span style="color:#b8c2d0">—</span>';
+          var a=r.ai;
+          if(r.aiState==='ignored') return '<div class="ks-ai"><span class="ks-aibase">已忽略 AI 建议，本次不再推荐</span></div>';
+          if(r.aiState==='manual') return '<div class="ks-ai"><span class="ks-aibase">已手动选择，AI 建议不覆盖</span></div>';
+          if(r.aiState==='accepted') return '<div class="ks-ai"><span class="ks-aidone">已采纳 AI 建议</span> · '+ksEsc(a.node.name)+'<button type="button" data-aiundo="'+i+'">撤销采纳</button></div>';
+          if(a.level==='suggest') return '<div class="ks-ai"><b>AI 建议</b>：'+ksEsc(a.node.name)+' · '+ksEsc(a.why)+'<button type="button" data-aiok="'+i+'">采纳</button><button type="button" data-aign="'+i+'">忽略</button></div>';
+          return '<div class="ks-ai unsure">未找到明确匹配的课程，请手动选择'
+            +(a.cands&&a.cands.length?'<span class="ks-mwhy">相近课程：'+ksEsc(a.cands.join('、'))+'</span>':'')+'</div>';
+        }
+        function sumText(){
+          var c={ok:0,cross:0,auto:0,miss:0,own:0,sug:0};
+          rows.forEach(function(r){
+            var v=valueOf(r);
+            if(r.st==='ok')c.ok++;
+            else if(r.st==='cross'){c.cross++;if(r.ref.kind==='own')c.own++;}
+            else if(r.st==='auto')c.auto++;
+            else c.miss++;
+            if(r.ai&&r.ai.level==='suggest'&&r.aiState==='pending')c.sug++;
+          });
+          var n=function(v){return '<b class="ks-mnum">'+v+'</b>';};
+          var it=function(label,v,sub){
+            return '<span class="ks-mitem'+(v?'':' zero')+'">'+label+' '+n(v)+' 门'
+              +(sub?'<span class="ks-msub">'+sub+'</span>':'')+'</span>';
+          };
+          var dot='<span class="ks-mdot">·</span>';
+          return it('已关联本体系',c.ok)+dot+it('已关联其他体系',c.cross,'（课程级 '+c.own+' 门）')+dot
+            +it('名称匹配',c.auto)+dot+it('AI 建议待采纳',c.sug)
+            +'<br><span style="color:#c27c0e">已有其他体系关联的课程默认「保持现状」；按课程名称匹配的结果与 AI 建议，均需点「确认变更」后才生效。</span>';
         }
         function stateOf(r,v){
           if(actionOf(r,v)) return {text:'待确认',color:'#1f6feb'};
@@ -1145,22 +1303,39 @@
         function operationOf(r,v){
           var a=actionOf(r,v);
           if(a){
-            if(a.type==='add') return {label:'新增关联',desc:r.st==='auto'&&v===r.val?'按课程名称自动匹配':(r.st==='auto'?'手动调整匹配节点':'手动选择课程节点'),color:'#1f6feb'};
+            if(a.type==='add') return {label:'新增关联',desc:'关联到该课程节点',color:'#1f6feb'};
             if(a.type==='migrate') return {label:'覆盖关联',desc:'将替换原知识体系关联',color:'#c27c0e'};
             if(a.type==='change') return {label:'变更节点',desc:'将调整本体系内的关联节点',color:'#c27c0e'};
-            return {label:'解除关联',desc:'原关联将在确认后解除',color:'#c27c0e'};
+            return {label:'解除关联',desc:'原关联将解除',color:'#c27c0e'};
           }
-          if(v===KEEP) return {label:'—',desc:r.ref.kind==='own'?'保留当前课程级体系，不变更':'保留当前知识体系关联，不变更',color:'#8b99ac'};
-          if(!r.c.ks&&!v) return {label:'—',desc:r.st==='miss'?'未找到同名课程，可手动选择':'已取消同名匹配，本次不关联',color:'#8b99ac'};
           return {label:'—',desc:'',color:'#8b99ac'};
         }
         var body;
         if(!nodes.length) body='<div style="font-size:13px;color:#60718a;line-height:1.8">《'+s.name+'》还没有课程节点，暂时无法匹配课程。构建出课程后，可在卡片「⋮ › 匹配课程」中再匹配。</div>';
-        else body='<div style="font-size:12.5px;color:#60718a;margin-bottom:10px;line-height:1.7">已关联本体系 '+cnt.ok+' 门，已关联其他体系 '+cnt.cross+' 门（其中课程级体系 '+cnt.own+' 门），已自动匹配待确认 '+cnt.auto+' 门，未匹配成功 '+cnt.miss+' 门。<br><span style="color:#c27c0e">已有其他体系关联的课程默认「保持现状」；只有主动选择本体系节点或「不关联」才会变更。</span></div>'+
-          (rows.length?'<div style="max-height:48vh;overflow:auto;border:1px solid #edf1f5;border-radius:10px"><table style="width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed"><thead><tr style="background:#f7f9fc;color:#60718a;text-align:left"><th style="padding:8px 10px;width:17%">教务课程</th><th style="padding:8px 10px;width:24%">当前关联</th><th style="padding:8px 10px;width:20%">本次关联</th><th style="padding:8px 10px;width:10%">状态</th><th style="padding:8px 10px;width:29%">变更说明</th></tr></thead><tbody>'+
-          rows.map(function(r,i){ var st=stateOf(r,r.val),op=operationOf(r,r.val); return '<tr style="border-top:1px solid #edf1f5"><td style="padding:8px 10px;word-break:break-all">'+ksEsc(r.c.name)+'<div style="font-size:11px;color:#8b99ac">'+ksEsc(majName(r.c.majorId))+' · '+ksEsc(r.c.type||'专业课')+'</div></td><td style="padding:8px 10px;color:'+(r.c.ks?'#42526b':'#8b99ac')+';line-height:1.55;word-break:break-all">'+ksEsc(r.ref.label)+(r.ref.kind==='own'?'<div style="font-size:11px;color:#8b99ac">课程级知识体系</div>':'')+'</td><td style="padding:8px 10px"><select data-mi="'+i+'" style="width:100%;height:32px;border:1px solid #dbe3ee;border-radius:6px;background:#fff">'+options(r)+'</select></td><td data-ms="'+i+'" style="padding:8px 10px;color:'+st.color+';line-height:1.55">'+ksEsc(st.text)+'</td><td style="padding:8px 10px;line-height:1.45;word-break:break-all"><div><span data-mop="'+i+'" style="color:'+op.color+'">'+ksEsc(op.label)+'</span><button type="button" data-mundo="'+i+'" style="display:none;margin-left:7px;padding:0;border:0;background:none;color:#5149e9;font-size:12px;cursor:pointer">撤销</button></div><div data-mod="'+i+'" style="margin-top:3px;font-size:11px;color:#8b99ac">'+ksEsc(op.desc)+'</div></td></tr>'; }).join('')+
-          '</tbody></table></div>':'<div style="font-size:13px;color:#60718a">「'+rel+'」下还没有启用的教务课程。</div>')+
-          (spare.length?'<div style="font-size:12px;color:#8b99ac;margin-top:10px;line-height:1.7">体系里有、本专业暂未开设的课程（'+spare.length+'）：'+spare.map(function(n){return n.name;}).join('、')+'</div>':'');
+        else body=(rows.length
+            ? '<div class="ks-mtool"><div class="ks-mstat" data-msum></div>'
+              +'<button type="button" data-airun>✦ AI 匹配</button>'
+              +'<button type="button" class="ghost" data-aiall style="display:none">采纳全部 AI 建议</button></div>'
+            : '<div class="ks-mstat" style="font-size:12.5px;color:#60718a;margin-bottom:10px;line-height:1.7" data-msum></div>')+
+          (rows.length?'<div class="ks-mscroll"><table><thead><tr style="color:#60718a;text-align:left">'
+            +'<th style="padding:8px 10px;width:16%">教务课程</th>'
+            +'<th style="padding:8px 10px;width:22%">当前关联</th>'
+            +'<th style="padding:8px 10px;width:18%">本次关联</th>'
+            +'<th style="padding:8px 10px;width:9%">状态</th>'
+            +'<th style="padding:8px 10px;width:21%">匹配依据</th>'
+            +'<th style="padding:8px 10px;width:14%">确认后变更</th></tr></thead><tbody>'+
+          rows.map(function(r,i){ var st=stateOf(r,r.val), op=operationOf(r,r.val); return '<tr class="ks-mrow" data-mrow="'+i+'" style="border-top:1px solid #edf1f5">'
+            +'<td style="padding:8px 10px;overflow-wrap:anywhere">'+ksEsc(r.c.name)+'<div style="font-size:11px;color:#8b99ac">'+ksEsc(majName(r.c.majorId))+' · '+ksEsc(r.c.type||'专业课')+'</div></td>'
+            +'<td style="padding:8px 10px;color:'+(r.c.ks?'#42526b':'#8b99ac')+';line-height:1.55;overflow-wrap:anywhere">'+ksEsc(r.ref.label)
+            +(r.ref.kind==='own'?'<div style="font-size:11px;color:#8b99ac">课程级知识体系</div>':'')+'</td>'
+            +'<td style="padding:8px 10px"><select data-mi="'+i+'" style="width:100%;height:32px;border:1px solid #dbe3ee;border-radius:6px;background:#fff">'+options(r)+'</select></td>'
+            +'<td data-ms="'+i+'" style="padding:8px 10px;color:'+st.color+';line-height:1.55">'+ksEsc(st.text)+'</td>'
+            +'<td style="padding:8px 10px;line-height:1.45;overflow-wrap:anywhere"><div data-aibox="'+i+'"></div></td>'
+            +'<td style="padding:8px 10px;line-height:1.45;overflow-wrap:anywhere"><div><span data-mop="'+i+'" style="color:'+op.color+'">'+ksEsc(op.label)+'</span><button type="button" data-mundo="'+i+'" style="display:none;margin-left:7px;padding:0;border:0;background:none;color:#5149e9;font-size:12px;cursor:pointer">撤销</button></div><div data-mod="'+i+'" style="margin-top:3px;font-size:11px;color:#8b99ac">'+ksEsc(op.desc)+'</div></td></tr>'; }).join('')+
+          '</tbody></table></div>'
+          +(spare.length?'<div class="ks-mfoot"><div class="ks-mspare">体系里有、本专业暂未开设的课程（'+spare.length+'）：'+spare.map(function(n){return n.name;}).join('、')+'</div></div>':'')
+          +'<div class="ks-mcount">共 '+rows.length+' 门课程 · <span class="ks-mpend" data-mpend>待确认 <b>0</b> 门</span></div>'
+          :'<div style="font-size:13px;color:#60718a">「'+rel+'」下还没有启用的教务课程。</div>');
         var changeNotice=changeCtx?'<div style="margin-bottom:12px;padding:10px 12px;border:1px solid #dfe4ff;border-radius:8px;background:#f5f6ff;color:#5149b9;font-size:12.5px;line-height:1.7">已更新关联'+ksRange(s)+'：「'+ksEsc(changeCtx.oldRel||'未关联')+'」→「'+ksEsc(changeCtx.newRel)+'」。'+(changeCtx.oldRel?(changeCtx.unlinked?'原范围内 '+changeCtx.unlinked+' 门课程已解除本体系关联。':'原范围没有需要解除的课程关联。'):'')+'请在下方确认新'+ksRange(s)+'课程匹配；选择「稍后再说」不会恢复旧关联。</div>':'';
         var md=document.createElement('div'); md.className='ks-modal open';
         md.innerHTML='<div class="ks-modal-backdrop" data-x></div><div class="ks-dialog" style="width:min(1040px,96%)"><div class="ks-dialog-head"><div><h2>匹配课程 · '+ksEsc(s.name)+'</h2></div><button class="ks-close" data-x aria-label="关闭">×</button></div>'+
@@ -1172,27 +1347,83 @@
           if(v) return {r:r,v:v,type:r.c.ks?(r.ref.kind==='this'?'change':'migrate'):'add'};
           return r.c.ks?{r:r,v:'',type:'remove'}:null;
         }
-        function refresh(){
-          var count=0;
+        function renderExplain(){
           rows.forEach(function(r,i){
-            var v=valueOf(r), st=stateOf(r,v), op=operationOf(r,v), cell=md.querySelector('[data-ms="'+i+'"]'), label=md.querySelector('[data-mop="'+i+'"]'), desc=md.querySelector('[data-mod="'+i+'"]'), undo=md.querySelector('[data-mundo="'+i+'"]');
-            cell.textContent=st.text; cell.style.color=st.color;
-            label.textContent=op.label; label.style.color=op.color; desc.textContent=op.desc;
-            undo.style.display=v!==r.val?'inline':'none';
-            if(actionOf(r,v)) count++;
+            var box=md.querySelector('[data-aibox="'+i+'"]');
+            if(box) box.innerHTML=explainOf(r,i);
           });
+        }
+        function runAiMatch(){
+          var target=rows.filter(function(r){ return r.st==='miss'&&!r.c.ks&&!r.ai; });
+          if(!target.length){ toast('当前没有需要 AI 匹配的课程'); return; }
+          target.forEach(function(r){ var a=aiSuggest(r.c); if(!AI_IGNORED[a.key]) r.ai=a; });
+          renderExplain(); refresh();
+          var n=target.filter(function(r){return r.ai&&r.ai.level==='suggest';}).length;
+          toast(n?('AI 给出 '+n+' 条建议，采纳后仍需点「确认变更」生效'):'AI 未找到明确匹配的课程，请手动选择');
+        }
+        function refresh(){
+          var count=0, usedNow={};
+          rows.forEach(function(r){ var v=valueOf(r); if(v&&v!==KEEP) usedNow[v]=(usedNow[v]||0)+1; });
+          rows.forEach(function(r,i){
+            var v=valueOf(r), st=stateOf(r,v), op=operationOf(r,v), act=actionOf(r,v), rowEl=md.querySelector('[data-mrow="'+i+'"]'), cell=md.querySelector('[data-ms="'+i+'"]'), label=md.querySelector('[data-mop="'+i+'"]'), desc=md.querySelector('[data-mod="'+i+'"]'), undo=md.querySelector('[data-mundo="'+i+'"]');
+            if(rowEl) rowEl.classList.toggle('pending',!!act);
+            if(cell){ cell.textContent=st.text; cell.style.color=st.color; }
+            label.textContent=op.label; label.style.color=op.color;
+            desc.textContent=op.desc+(r.aiState==='accepted'&&v&&usedNow[v]>1?'（该节点已被多门课选中，请核对是否重复开课）':'');
+            undo.style.display=v!==r.val?'inline':'none';
+            if(act) count++;
+          });
+          renderExplain();
+          var sum=md.querySelector('[data-msum]'); if(sum) sum.innerHTML=sumText();
+          var pend=md.querySelector('[data-mpend]'); if(pend) pend.innerHTML='待确认 <b>'+count+'</b> 门';
+          var all=md.querySelector('[data-aiall]');
+          if(all) all.style.display=rows.some(function(r){return r.ai&&r.ai.level==='suggest'&&r.aiState==='pending';})?'inline-block':'none';
           var btn=md.querySelector('[data-ok]');
           if(btn){btn.textContent='确认变更（'+count+'）';btn.disabled=!count;btn.style.opacity=count?'1':'.5';btn.style.cursor=count?'pointer':'not-allowed';}
         }
         refresh();
         md.addEventListener('change',function(e){
-          if(e.target.closest('[data-mi]')) refresh();
+          if(e.target.closest('[data-mi]')){
+            var mi=+e.target.getAttribute('data-mi'), rr=rows[mi];
+            if(rr&&rr.aiState==='accepted'&&e.target.value!==(rr.ai&&rr.ai.node.id)){ rr.aiState='manual'; renderExplain(); }
+            refresh();
+          }
         });
         md.addEventListener('click', function(e){
           var undo=e.target.closest('[data-mundo]');
           if(undo){
             var i=+undo.getAttribute('data-mundo'), sel=md.querySelector('[data-mi="'+i+'"]');
-            sel.value=rows[i].val; refresh(); return;
+            sel.value=rows[i].val;
+            if(rows[i].aiState==='accepted'){ rows[i].aiState='pending'; renderExplain(); }
+            refresh(); return;
+          }
+          if(e.target.closest('[data-airun]')){ runAiMatch(); return; }
+          if(e.target.closest('[data-aiall]')){
+            rows.forEach(function(r,i){
+              if(r.ai&&r.ai.level==='suggest'&&r.aiState==='pending'){
+                var sel=md.querySelector('[data-mi="'+i+'"]'); if(sel) sel.value=r.ai.node.id;
+                r.aiState='accepted';
+              }
+            });
+            renderExplain(); refresh(); toast('已采纳全部 AI 建议，请点「确认变更」后生效'); return;
+          }
+          var aiOk=e.target.closest('[data-aiok]');
+          if(aiOk){
+            var i1=+aiOk.getAttribute('data-aiok'), r1=rows[i1], sel1=md.querySelector('[data-mi="'+i1+'"]');
+            if(r1&&r1.ai&&r1.ai.node){ r1.aiState='accepted'; if(sel1) sel1.value=r1.ai.node.id; renderExplain(); refresh(); }
+            return;
+          }
+          var aiNo=e.target.closest('[data-aign]');
+          if(aiNo){
+            var i2=+aiNo.getAttribute('data-aign'), r2=rows[i2], sel2=md.querySelector('[data-mi="'+i2+'"]');
+            if(r2&&r2.ai){ if(r2.ai.key) AI_IGNORED[r2.ai.key]=true; r2.aiState='ignored'; if(sel2) sel2.value=r2.val; renderExplain(); refresh(); }
+            return;
+          }
+          var aiUndo=e.target.closest('[data-aiundo]');
+          if(aiUndo){
+            var i3=+aiUndo.getAttribute('data-aiundo'), r3=rows[i3], sel3=md.querySelector('[data-mi="'+i3+'"]');
+            if(r3){ r3.aiState='pending'; if(sel3) sel3.value=r3.val; renderExplain(); refresh(); }
+            return;
           }
           if(e.target.closest('[data-x]')){ md.remove(); return; }
           var ok=e.target.closest('[data-ok]'); if(!ok||ok.disabled) return;
@@ -1417,11 +1648,14 @@
         ksMenuId=id;
         var s=ksSystems.find(function(x){return x.id===id;});
         var building=s && s.buildStatus==='building';
+        var shared=s?ksIsShared(s):false;
         var range=s?ksRange(s):'', rel=s?ksRelObject(s):'';
         var isTch=window.GC && GC.teacher();   // 关联权收归教务：教师端不提供关联课程 / 匹配课程入口（2026-11-17）
         var items='';
         if(!building){
           items+='<div class="ks-action-item" data-act="edit">编辑</div>';
+          if(s && s.tree && s.buildStatus==='built' && !shared) items+='<div class="ks-action-item" data-act="import">导入文件</div>';
+          if(s && s.tree) items+='<div class="ks-action-item" data-act="export">导出</div>';
           if(!isTch){
             // 课程级还没关联教务课程 → 关联课程；专业/大类已关联 → 匹配课程
             if(range==='课程' && !rel) items+='<div class="ks-action-item" data-act="link">关联课程</div>';
@@ -1446,6 +1680,8 @@
           var act=it?it.getAttribute('data-act'):null;
           hideKsMenu();
           if(act==='edit') editKs(id);
+          else if(act==='import') openKsIoImport(id);
+          else if(act==='export') openKsIoExport(id);
           else if(act==='link') openLinkCourse(id);
           else if(act==='match') openMatchCourses(id);
           else if(act==='settings') openKsSettings(id);
@@ -1455,6 +1691,26 @@
       function hideKsMenu(){
         if(ksMenuEl){ ksMenuEl.remove(); ksMenuEl=null; }
         ksMenuId=null;
+      }
+      // 导入 / 导出：增量追加到已有体系，保留原有内容，支持撤销本次导入
+      function openKsIoImport(id){
+        var s=ksSystems.find(function(x){return x.id===id;});
+        if(!s||!s.tree||s.buildStatus!=='built') return toast('该体系尚未构建完成，暂不能导入');
+        if(ksIsShared(s)) return toast('他人共享的体系仅可查看与导出');
+        KsIO.openImport({
+          getSystem:function(){return ksSystems.find(function(x){return x.id===id;});},
+          getTree:function(){var cur=ksSystems.find(function(x){return x.id===id;});return cur&&cur.tree?cur.tree:{name:cur?cur.name:'知识体系',type:'root'};},
+          actor:CURRENT_USER.name,
+          linkedCount:function(){var cur=ksSystems.find(function(x){return x.id===id;});return cur?ksLinkedCourseCount(cur):0;},
+          onSave:saveKsSystems,
+          onChange:renderKsCards,
+          toast:toast
+        });
+      }
+      function openKsIoExport(id){
+        var s=ksSystems.find(function(x){return x.id===id;});
+        if(!s||!s.tree) return toast('该体系暂无可导出的内容');
+        KsIO.openExport({system:s,tree:s.tree,toast:toast});
       }
       document.addEventListener('click', function(e){
         if(!e.target.closest('.ks-action-menu') && !e.target.closest('.ks-corner-more')) hideKsMenu();

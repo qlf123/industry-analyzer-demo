@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工具库</title>
+<link rel="stylesheet" href="../css/common.css">
+<link rel="stylesheet" href="../css/teacher.css">
+<link rel="stylesheet" href="platform.css?v=6">
+<style>
+/* 平台端工具库：平台维护目录与接入配置；院校默认可用全部已接入工具，按校收窄在院校管理配置 */
+.ptl-sum{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;font-size:12px;color:var(--muted)}
+.ptl-sum b{color:var(--ink);font-weight:600}
+.ptl-sum .sp{flex:1}
+.ptl-scene{display:flex;align-items:center;gap:14px;margin-bottom:12px;font-size:12px;color:var(--muted);line-height:1.65}
+.ptl-scene b{color:var(--ink-2)}
+.ptl-tabdesc{flex:1}
+.ptl-row{display:grid;grid-template-columns:minmax(220px,2.3fr) 90px 60px minmax(120px,1fr) 72px minmax(224px,auto);gap:10px;align-items:center;padding:11px 16px;border-top:1px solid var(--rule-2);font-size:12.5px}
+.ptl-row:first-child{border-top:0}
+.ptl-row:not(.ptl-head):hover{background:var(--card-2)}
+.ptl-head{background:var(--card-2);font-size:11.5px;color:var(--muted)}
+.ptl-name{min-width:0}
+.ptl-name b{display:block;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ptl-name .ptl-sub{display:block;font-size:11px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ptl-code{display:inline-block;width:auto;font-family:var(--mono);font-size:10.5px;color:var(--brand-ink);background:var(--brand-soft);padding:1px 5px;border-radius:4px;margin-right:6px}
+.ptl-way{font-size:11.5px;color:var(--ink-2);line-height:1.45;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ptl-a{display:flex;gap:9px;justify-content:flex-end;white-space:nowrap}
+.ptl-a button{font:inherit;font-size:12px;background:none;border:0;color:var(--brand-ink);cursor:pointer;padding:0}
+.ptl-a button:hover{text-decoration:underline}
+.ptl-a button.del{color:var(--crit)}
+.ptl-foot{display:flex;justify-content:space-between;gap:12px;padding:10px 16px;border-top:1px solid var(--rule-2);font-size:12px;color:var(--muted)}
+.ptl-kv{display:grid;grid-template-columns:96px 1fr;gap:10px 12px;font-size:12.5px;line-height:1.65}
+.ptl-kv .k{color:var(--muted)}
+.ptl-kv .v{color:var(--ink-2)}
+.ptl-note{margin-top:12px;padding:9px 12px;border-radius:8px;background:var(--card-2);border:1px solid var(--rule-2);font-size:11.5px;color:var(--muted);line-height:1.7}
+.ptl-fgrp{margin:14px 0 8px;padding:6px 10px;border-left:3px solid var(--brand);background:var(--card-2);font-size:12px;font-weight:600;color:var(--ink-2)}
+.ptl-fgrp small{font-weight:400;color:var(--muted);margin-left:8px}
+.ptl-fgrp.internal{border-left-color:var(--muted)}
+.ptl-empty{padding:40px 12px;text-align:center;color:var(--muted);font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="lnav" id="lnav"></aside>
+  <div class="panel">
+    <div class="ptop">
+      <div class="ptop-r">
+        <div class="pt-l">
+          <h1 class="pt-t">工具库</h1>
+          <div class="pt-d">平台统一维护第三方工具与自研 Agent 目录及接入配置；学校默认可使用全部已接入工具，按校收窄在「院校管理 → 工具授权」中配置</div>
+        </div>
+      </div>
+    </div>
+    <div class="body" id="body"></div>
+  </div>
+</div>
+<script src="../js/mock-data.js?v=7"></script>
+<script src="../js/permission.js"></script>
+<script src="../js/common.js?v=43"></script>
+<script src="../js/message-hub.js?v=1"></script>
+<script src="../js/teacher-kit.js?v=38"></script>
+<script src="../js/platform-kit.js?v=18"></script>
+<script src="../js/tool-lib-data.js?v=7"></script>
+<script>
+(function () {
+  'use strict';
+  UI.boot({ portal: 'platform', active: 'pv-tool-lib', base: '../' });
+  var $ = function (s) { return document.querySelector(s); };
+  var esc = TK.esc, TD = ToolLibData, CATS = TD.CATS;
+  var D = TD.load();
+  var F = { cat: '', q: '', st: '', way: '' };
+
+  // 院校可见字段：同步到学校端「工具库」展示，供师生选用工具
+  var PUB_FIELDS = [
+    { k: 'name', label: '工具名称', type: 'text', req: true, full: true, ph: '例如：导游词创作与改写' },
+    { k: 'cat', label: '分类', type: 'select', options: CATS.map(function (c) { return c.name; }), req: true },
+    { k: 'who', label: '使用者', type: 'select', options: ['学生', '教师', '共用'] },
+    { k: 'solve', label: '解决什么问题', type: 'text', full: true },
+    { k: 'input', label: '典型输入', type: 'text', full: true },
+    { k: 'output', label: '典型输出', type: 'text', full: true },
+    { k: 'pos', label: '对应岗位', type: 'text', full: true }
+  ];
+  // 平台内部字段：仅平台管理端维护，不同步到院校端
+  var INT_FIELDS = [
+    { k: 'status', label: '当前状态', type: 'select', options: ['规划中', '已接入', '已停用'] },
+    { k: 'way', label: '接入方式', type: 'text', ph: '自研 Agent / 第三方 / 组合，可附具体能力' },
+    { k: 'entry', label: '使用入口', type: 'text', full: true, ph: '填入工具地址或平台内入口，规划中可留空' },
+    { k: 'note', label: '接入备注', type: 'textarea', full: true, max: 300, ph: '供应商、密钥托管方式、调用限制等' }
+  ];
+  var FIELDS = PUB_FIELDS.concat(INT_FIELDS);
+
+  function persist() { TD.save(D); }
+  function stPill(s) { return '<span class="pill ' + (s === '已接入' ? 'good' : s === '已停用' ? 'crit' : 'warn') + '">' + esc(s) + '</span>'; }
+  function wayShort(w) { return String(w || '').split('（')[0].split('(')[0].trim(); }
+  function catName(k) { return TD.catOf(k).name; }
+  function byCode(c) { return D.items.filter(function (x) { return x.code === c; })[0]; }
+
+  function render() { renderCatalog(); }
+
+  function filtered() {
+    var q = F.q.trim().toLowerCase();
+    return D.items.filter(function (x) {
+      if (F.cat && x.cat !== F.cat) return false;
+      if (F.st && x.status !== F.st) return false;
+      if (F.way && wayShort(x.way).indexOf(F.way) !== 0) return false;
+      if (q && [x.code, x.name, x.solve, x.pos, x.way, catName(x.cat)].join(' ').toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+  }
+  function renderCatalogList() {
+    var n = D.items.length, on = D.items.filter(function (x) { return x.status === '已接入'; }).length;
+    var plan = D.items.filter(function (x) { return x.status === '规划中'; }).length;
+    var off = D.items.filter(function (x) { return x.status === '已停用'; }).length;
+    $('#sum').innerHTML = '<span>目录共 <b>' + n + '</b> 项 · 已接入 <b>' + on + '</b> · 规划中 <b>' + plan + '</b> · 已停用 <b>' + off + '</b></span>' +
+      '<span class="sp"></span><button class="btn-s" type="button" data-reset>恢复默认清单</button>';
+    var c = F.cat ? TD.catOf(F.cat) : null;
+    $('#cdesc').innerHTML = c ? '<b>' + esc(c.name) + '</b> · ' + esc(c.desc) :
+      '<b>平台统一维护 40 项候选工具</b>，按需逐个接入；已接入工具默认对所有院校可用，如需按校收窄在「院校管理 → 工具授权」中配置。';
+    $('#ctabs').innerHTML = [{ key: '', short: '全部分类' }].concat(CATS).map(function (x) {
+      var cnt = x.key ? D.items.filter(function (i) { return i.cat === x.key; }).length : D.items.length;
+      return '<button class="chip" type="button" data-cat="' + esc(x.key) + '" aria-pressed="' + (F.cat === x.key) + '">' + esc(x.short) + ' ' + cnt + '</button>';
+    }).join(' ');
+    var list = filtered();
+    if (!list.length) { $('#list').innerHTML = '<div class="ptl-empty">没有符合条件的工具</div>'; $('#foot').innerHTML = '<span>共 0 项</span>'; return; }
+    var head = '<div class="ptl-row ptl-head"><div>工具</div><div>分类</div><div>使用者</div><div>接入方式</div><div>状态</div><div style="text-align:right">操作</div></div>';
+    var body = list.map(function (x) {
+      var ops = '<button type="button" data-detail="' + esc(x.code) + '">详情</button>' +
+        '<button type="button" data-edit="' + esc(x.code) + '">编辑</button>' +
+        (x.status === '规划中'
+          ? '<button type="button" data-connect="' + esc(x.code) + '">接入配置</button>'
+          : '<button type="button" data-toggle="' + esc(x.code) + '">' + (x.status === '已接入' ? '停用' : '启用') + '</button>') +
+        '<button type="button" class="del" data-del="' + esc(x.code) + '">删除</button>';
+      return '<div class="ptl-row"><div class="ptl-name"><b><span class="ptl-code">' + esc(x.code) + '</span>' + esc(x.name) + '</b><span class="ptl-sub">' + esc(x.solve) + '</span></div>' +
+        '<div>' + esc(TD.catOf(x.cat).short) + '</div><div>' + esc(x.who) + '</div>' +
+        '<div class="ptl-way" title="' + esc(x.way) + '">' + esc(wayShort(x.way)) + '</div>' +
+        '<div>' + stPill(x.status) + '</div>' +
+        '<div class="ptl-a">' + ops + '</div></div>';
+    }).join('');
+    $('#list').innerHTML = head + body;
+    $('#foot').innerHTML = '<span>显示 ' + list.length + ' / ' + D.items.length + ' 项 · 接入状态变更即时生效</span><span>院校可用范围在「院校管理 → 工具授权」中配置</span>';
+  }
+  function renderCatalog() {
+    $('#body').innerHTML =
+      '<div class="ptl-sum" id="sum"></div><div class="ptl-scene"><div class="ptl-tabdesc" id="cdesc"></div></div>' +
+      '<div class="pf-toolbar"><input class="pf-in" id="q" placeholder="搜索工具名称、编号或岗位">' +
+      '<select class="pf-sel" id="fst"><option value="">全部状态</option><option>已接入</option><option>规划中</option><option>已停用</option></select>' +
+      '<select class="pf-sel" id="fway"><option value="">全部接入方式</option><option value="自研 Agent">自研 Agent</option><option value="第三方">第三方</option><option value="组合">组合</option><option value="自研（">自研（规则 / 前端）</option></select>' +
+      '<span class="sp"></span><button class="btn" type="button" id="add">＋ 接入工具</button></div>' +
+      '<div class="pf-card"><div class="ptl-scene" style="margin:0;padding:12px 16px 0"><div class="ptl-tabdesc" id="ctabs"></div></div><div id="list"></div><div class="ptl-foot" id="foot"></div></div>';
+    $('#q').value = F.q; $('#fst').value = F.st; $('#fway').value = F.way;
+    renderCatalogList();
+  }
+
+  function formValues(x, connect) {
+    var v = x ? Object.assign({}, x) : { cat: CATS[0].name, who: '学生', status: '规划中', way: '自研 Agent' };
+    if (x) v.cat = catName(x.cat);
+    if (connect) v.status = '已接入';
+    return v;
+  }
+  function nextCode(cat) {
+    var max = 0;
+    D.items.forEach(function (x) { if (x.cat === cat && /^[A-G]\d+$/.test(x.code || '')) max = Math.max(max, +x.code.slice(1)); });
+    return cat + (max + 1);
+  }
+  function openForm(x, connect) {
+    var v = formValues(x, connect);
+    var title = x ? (connect ? '接入配置 · ' + x.name : '编辑工具 · ' + x.name) : '接入新工具';
+    var body = (connect ? '<div class="ptl-note" style="margin:0 0 12px">填写入口与接入备注后保存，状态将设为「已接入」，默认对所有院校可用；如需按校收窄，请到「院校管理 → 工具授权」取消勾选。</div>' : '') +
+      '<div class="ptl-fgrp">院校可见信息<small>同步到学校端「工具库」展示，供师生选用</small></div>' + TK.formHTML(PUB_FIELDS, v) +
+      '<div class="ptl-fgrp internal">平台内部接入配置<small>编号、状态、接入方式、使用入口与接入备注仅平台可见，不同步到院校端</small></div>' + TK.formHTML(INT_FIELDS, v);
+    var m = TK.modal({ title: title, width: 680, body: body,
+      foot: '<button class="btn-s" data-c>取消</button><button class="btn" data-o style="height:32px">保存</button>' });
+    TK.bindForm(m.body);
+    m.foot.querySelector('[data-c]').onclick = m.close;
+    m.foot.querySelector('[data-o]').onclick = function () {
+      var r = TK.readForm(m.body, FIELDS);
+      if (r.bad.length) { TK.toast('请填写：' + r.bad.join('、')); return; }
+      var idx = CATS.map(function (c) { return c.name; }).indexOf(r.v.cat);
+      if (idx < 0) { TK.toast('请选择工具分类'); return; }
+      if (x) {
+        Object.assign(x, r.v, { cat: CATS[idx].key });
+        TK.toast(connect ? '已配置为「已接入」，默认对所有院校可用' : '已保存「' + x.name + '」');
+      } else {
+        var rec = Object.assign({}, r.v, { cat: CATS[idx].key, code: nextCode(CATS[idx].key) });
+        D.items.push(rec);
+        TK.toast('已接入「' + rec.name + '」');
+      }
+      persist(); m.close(); render();
+    };
+  }
+  function openDetail(x) {
+    var pubRows = [
+      ['分类', catName(x.cat)], ['使用者', x.who],
+      ['解决什么问题', x.solve], ['典型输入', x.input], ['典型输出', x.output],
+      ['对应岗位', x.pos]
+    ];
+    var intRows = [
+      ['目录编号', x.code], ['状态', x.status], ['接入方式', x.way],
+      ['使用入口', x.entry || '平台统一提供'], ['接入备注', x.note || '—']
+    ];
+    var kv = function (rows) {
+      return '<div class="ptl-kv">' + rows.map(function (r) {
+        return '<div class="k">' + esc(r[0]) + '</div><div class="v">' + esc(r[1]) + '</div>';
+      }).join('') + '</div>';
+    };
+    var m = TK.modal({ title: x.name, width: 620,
+      body: '<div class="ptl-fgrp">院校可见信息<small>同步到学校端展示</small></div>' + kv(pubRows) +
+        '<div class="ptl-fgrp internal">平台内部接入配置<small>仅平台管理端可见，不同步到院校端</small></div>' + kv(intRows) +
+        '<div class="ptl-note">工具由平台统一接入；默认对所有院校可用，按校收窄在「院校管理 → 工具授权」中配置。产出可引用到任务提交、备课资源或知识库，不替代任务提交与教师评价。</div>',
+      foot: '<button class="btn-s" data-c>关闭</button><button class="btn" data-o style="height:32px">' + (x.status === '规划中' ? '接入配置' : '编辑') + '</button>' });
+    m.foot.querySelector('[data-c]').onclick = m.close;
+    m.foot.querySelector('[data-o]').onclick = function () { m.close(); openForm(x, x.status === '规划中'); };
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (document.querySelector('.tmd-scrim') && !t.closest('.tmd-scrim')) return;
+    var cat = t.closest('[data-cat]'); if (cat) { F.cat = cat.getAttribute('data-cat'); renderCatalogList(); return; }
+    if (t.closest('[data-reset]')) {
+      TK.confirm('确定恢复为默认 40 项工具清单吗？本地新增、编辑与接入配置将被覆盖，且不可恢复。', function () {
+        D = TD.reset(); F = { cat: '', q: '', st: '', way: '' };
+        render(); TK.toast('已恢复默认工具清单');
+      });
+      return;
+    }
+    if (t.closest('#add')) { openForm(null, false); return; }
+    var d = t.closest('[data-detail]'); if (d) { var x = byCode(d.getAttribute('data-detail')); if (x) openDetail(x); return; }
+    var ed = t.closest('[data-edit]'); if (ed) { var y = byCode(ed.getAttribute('data-edit')); if (y) openForm(y, false); return; }
+    var cn = t.closest('[data-connect]'); if (cn) { var z = byCode(cn.getAttribute('data-connect')); if (z) openForm(z, true); return; }
+    var tg = t.closest('[data-toggle]');
+    if (tg) {
+      var q = byCode(tg.getAttribute('data-toggle')); if (!q) return;
+      q.status = q.status === '已接入' ? '已停用' : '已接入';
+      persist(); render();
+      TK.toast(q.status === '已停用' ? '已停用「' + q.name + '」，各校端不再显示该工具' : '已启用「' + q.name + '」，未被收窄授权的院校可使用');
+      return;
+    }
+    var dl = t.closest('[data-del]');
+    if (dl) {
+      var r = byCode(dl.getAttribute('data-del')); if (!r) return;
+      TK.confirm('确定删除「' + r.name + '」吗？删除后不可恢复，且将从所有院校的可用工具中移除。', function () {
+        D.items = D.items.filter(function (x) { return x.code !== r.code; });
+        Object.keys(D.grants || {}).forEach(function (sid) {
+          D.grants[sid] = D.grants[sid].filter(function (c) { return c !== r.code; });
+        });
+        persist(); render(); TK.toast('已删除「' + r.name + '」');
+      });
+    }
+  });
+  document.addEventListener('input', function (e) {
+    if (e.target.id === 'q') { F.q = e.target.value; renderCatalogList(); }
+  });
+  document.addEventListener('change', function (e) {
+    var id = e.target.id;
+    if (id === 'fst') F.st = e.target.value;
+    else if (id === 'fway') F.way = e.target.value;
+    else return;
+    renderCatalogList();
+  });
+  render();
+})();
+</script>
+</body>
+</html>
