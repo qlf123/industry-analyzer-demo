@@ -31,7 +31,7 @@
       var n = incoming[i];
       if (levelOf(n.type) <= min) {
         return '无法导入：文件中的「' + n.name + '」不能放到「' + targetNode.name
-          + '」下面。请改选更上层的导入位置，或调整文件开头的内容。';
+          + '」下面。请改选导入节点，或调整导入文件。';
       }
     }
     return '';
@@ -47,7 +47,7 @@
       if (existing) hit = name;
     });
     return hit
-      ? '导入失败：所选位置下已存在「' + hit + '」。请修改文件内容，或改选其它导入位置后重试。'
+      ? '导入失败：所选节点下已存在「' + hit + '」。'
       : '';
   }
   var ACCEPT = '.json,.md,.markdown,.csv,.txt,.xlsx';

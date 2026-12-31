@@ -1191,12 +1191,8 @@
         var S=TK.load(), E=S.edu, rel=ksRelObject(s), range=ksRange(s), nodes=ksCourseNodes(s);
         var mids=scopeMajorIds(E, rel), majName=function(mid){ var m=E.majors.filter(function(x){return x.id===mid;})[0]; return m?m.name:''; };
         var courses=E.courses.filter(function(c){ return c.status==='启用' && mids.indexOf(c.majorId)>=0; });
-        var byName={}, byNorm={};
-        nodes.forEach(function(n){
-          byName[n.name]=n;
-          var nk=normCourseName(n.name);
-          if(nk&&!byNorm[nk]) byNorm[nk]=n;
-        });
+        var byName={};
+        nodes.forEach(function(n){ byName[n.name]=n; });
         var KEEP='__KEEP__';
         // 原型模拟 AI：有明确别名依据才给建议；只名称接近而无同课依据的，给「不确定」与相近候选
         function aiSuggest(c){
@@ -1235,20 +1231,20 @@
           }
           return {kind:own?'own':'other',label:sysName+(nodeName?' › '+nodeName:''),sysName:sysName,nodeName:nodeName};
         }
+        // 进入弹框不做名称自动预选：未关联的课程由用户手动选择，或点「AI 匹配」给出建议
         var rows=courses.map(function(c){
-          var ref=currentRef(c), exact=byName[c.name], normHit=exact?null:byNorm[normCourseName(c.name)];
-          var hit=exact||normHit;
-          var st=ref.kind==='this'?'ok':(c.ks?'cross':(hit?'auto':'miss'));
-          var val=st==='ok'?c.ks:(st==='cross'?KEEP:(hit?hit.id:''));
-          return {c:c,st:st,val:val,ref:ref,src:exact?'exact':(normHit?'norm':''),ai:null,aiState:''};
-        }).sort(function(a,b){ var o={cross:0,miss:1,auto:2,ok:3}; return o[a.st]-o[b.st]; });
+          var ref=currentRef(c);
+          var st=ref.kind==='this'?'ok':(c.ks?'cross':'miss');
+          var val=st==='ok'?c.ks:(st==='cross'?KEEP:'');
+          return {c:c,st:st,val:val,ref:ref,ai:null,aiState:''};
+        }).sort(function(a,b){ var o={cross:0,miss:1,ok:2}; return o[a.st]-o[b.st]; });
         var used={}; rows.forEach(function(r){ if(r.val&&r.val!==KEEP) used[r.val]=1; });
         var spare=nodes.filter(function(n){ return !used[n.id]; });
         function options(r){
           var h=(r.st==='cross'?'<option value="'+KEEP+'" selected>保持现状</option>':'')+'<option value=""'+(!r.val?' selected':'')+'>不关联</option>';
           return h+nodes.map(function(n){return '<option value="'+ksEsc(n.id)+'"'+(n.id===r.val?' selected':'')+'>'+ksEsc(n.name)+'</option>';}).join('');
         }
-        // 「匹配依据」列统一回答：这次关联是怎么来的（AI 建议 / 名称匹配 / 手动选择 / 保持现状）
+        // 「匹配依据」列统一回答：这次关联是怎么来的（AI 建议 / 手动选择 / 保持现状）
         function explainOf(r,i){
           var v=valueOf(r);
           var tag=function(cls,text){return '<span class="ks-msrc '+cls+'">'+text+'</span>';};
@@ -1257,12 +1253,8 @@
           if(r.ai) return tag('ai','AI 匹配')+aiBlock(r,i);
           if(v!==r.val) return tag('manual','手动选择')+why(!v?'由你改为不关联':'由你指定课程节点');
           if(v===KEEP) return tag('manual','保持现状')+why('已关联其他体系');
-          if(!v) return r.st==='miss'
-            ? why('未找到同名课程')
-            : tag('manual','本次不关联')+why('已取消同名匹配');
+          if(!v) return '<span style="color:#b8c2d0">—</span>';
           if(v===(r.c.ks||'')) return '<span style="color:#b8c2d0">—</span>';
-          if(r.src==='exact'&&v===r.val) return tag('','名称一致');
-          if(r.src==='norm'&&v===r.val) return tag('norm','格式差异')+why('名称格式不同');
           return tag('manual','手动选择');
         }
         function aiBlock(r,i){
@@ -1276,13 +1268,10 @@
             +(a.cands&&a.cands.length?'<span class="ks-mwhy">相近课程：'+ksEsc(a.cands.join('、'))+'</span>':'')+'</div>';
         }
         function sumText(){
-          var c={ok:0,cross:0,auto:0,miss:0,own:0,sug:0};
+          var c={ok:0,cross:0,own:0,sug:0};
           rows.forEach(function(r){
-            var v=valueOf(r);
             if(r.st==='ok')c.ok++;
             else if(r.st==='cross'){c.cross++;if(r.ref.kind==='own')c.own++;}
-            else if(r.st==='auto')c.auto++;
-            else c.miss++;
             if(r.ai&&r.ai.level==='suggest'&&r.aiState==='pending')c.sug++;
           });
           var n=function(v){return '<b class="ks-mnum">'+v+'</b>';};
@@ -1292,8 +1281,8 @@
           };
           var dot='<span class="ks-mdot">·</span>';
           return it('已关联本体系',c.ok)+dot+it('已关联其他体系',c.cross,'（课程级 '+c.own+' 门）')+dot
-            +it('名称匹配',c.auto)+dot+it('AI 建议待采纳',c.sug)
-            +'<br><span style="color:#c27c0e">已有其他体系关联的课程默认「保持现状」；按课程名称匹配的结果与 AI 建议，均需点「确认变更」后才生效。</span>';
+            +it('AI 建议待采纳',c.sug)
+            +'<br><span style="color:#c27c0e">已有其他体系关联的课程默认「保持现状」；手动关联或采纳 AI 建议后，需点「确认变更」才生效。</span>';
         }
         function stateOf(r,v){
           if(actionOf(r,v)) return {text:'待确认',color:'#1f6feb'};
